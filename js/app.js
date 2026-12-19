@@ -7,9 +7,9 @@ import { sessionGame } from './session.js';
 import { LEVELS, CHARACTERS, characterArt } from './characters.js';
 import { storyGame, phonicsGame } from './stories.js';
 import { mathsGame, lenguaGame, medioGame } from './subjects.js';
-import { starCatch, emojiMemory, simon, mole, penalty, carRace, motoJump } from './fun.js?v=2.3.0';
+import { starCatch, emojiMemory, simon, mole, penalty, carRace, motoJump } from './fun.js?v=2.4.0';
 
-const APP_VERSION = '2.3.0';
+const APP_VERSION = '2.4.0';
 const app = document.getElementById('app');
 const THEMES = [
   { id: 'animals', icon: '🦁', color: 'green', mission: 'Safari de palabras' },
@@ -98,7 +98,7 @@ async function home() {
       <article class="mission-card purple"><div class="mission-icon">🧠</div><h3>Memoria de emojis</h3><p>Encuentra las 6 parejas</p><button id="fun-memory">Jugar</button></article>
       <article class="mission-card orange"><div class="mission-icon">🎵</div><h3>Simón dice</h3><p>Repite la secuencia de colores</p><button id="fun-simon">Jugar</button></article>
       <article class="mission-card green"><div class="mission-icon">⚽</div><h3>Penaltis</h3><p>5 tiros contra el portero</p><button id="fun-penalty">Jugar</button></article>
-      <article class="mission-card orange"><div class="mission-icon">🏎️</div><h3>Carrera de coches</h3><p>Esquiva los conos</p><button id="fun-car">Jugar</button></article>
+      <article class="mission-card orange"><div class="mission-icon">🏎️</div><h3>Gran Carrera Héroe</h3><p>3 circuitos, curvas y adelantamientos</p><button id="fun-car">Jugar</button></article>
       <article class="mission-card blue"><div class="mission-icon">🏍️</div><h3>Saltos de moto</h3><p>Salta en el momento justo</p><button id="fun-moto">Jugar</button></article>
       <article class="mission-card green"><div class="mission-icon">🐹</div><h3>Atrapa al topo</h3><p>30 segundos de puntería</p><button id="fun-mole">Jugar</button></article></div></section>
     <section data-view="learn" class="arcade-banner"><div><h2>🕹️ Zona Arcade</h2><p>Explota globos, atrapa palabras y gana puntos de héroe. Cada partida dura menos de un minuto.</p></div><div class="arcade-icons">🎈 ⭐ 🦸</div></section>

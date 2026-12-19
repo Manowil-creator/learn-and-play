@@ -319,25 +319,19 @@ export const penalty = (el, back) => launch(el, back, 'Penaltis', '⚽', api => 
   },
 }));
 
-export const carRace = (el, back) => launch(el, back, 'Carrera de coches', '🏎️', api => baseScene(api, {
-  create({ hud, finish, controls }) {
-    // Carretera pseudo-3D con curvas y adelantamientos, estilo arcade clásico.
-    let score = 0, time = 45, speed = 0, position = 0, playerX = 0, steer = 0, overtaken = 0;
-    const rivals = Array.from({ length: 7 }, (_, i) => ({
-      z: 900 + i * 1400 + Math.random() * 500,
-      lane: [-0.55, 0, 0.55][i % 3], color: [0x4361ee, 0xffd166, 0x06d6a0, 0x7209b7][i % 4],
-      passed: false,
-    }));
-    const curveAt = z => Math.sin(z / 2600) * 1.6 + Math.sin(z / 1100) * .7;
-    controls.innerHTML = '<button id="left" style="pointer-events:auto;font-size:2.4rem;min-width:96px;min-height:96px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid rgba(255,255,255,.7)">⬅️</button><button id="right" style="pointer-events:auto;font-size:2.4rem;min-width:96px;min-height:96px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid rgba(255,255,255,.7)">➡️</button>';
-    const hold = (id, v) => { const b = controls.querySelector(id);
-      b.onpointerdown = e => { e.preventDefault(); steer = v; };
-      b.onpointerup = b.onpointerleave = () => { if (steer === v) steer = 0; }; };
-    hold('#left', -1); hold('#right', 1);
-    this.input.on('pointerdown', p => steer = p.x < 450 ? -1 : 1);
-    this.input.on('pointerup', () => steer = 0);
-    const road = this.add.graphics();
-    const drawCar = (x, y, scale, color, hero = false) => {
+export const carRace = (el, back) => launch(el, back, 'Gran Carrera Héroe', '🏎️', api => baseScene(api, {
+  create({ hud, finish, controls, msg }) {
+    const CIRCUITS = [
+      { name: '🏙️ Ciudad', sky: [0x87ceeb, 0xcaf0f8], grass: [0x95d5b2, 0x74c69d], curve: 1, rivals: 6, time: 45 },
+      { name: '🏖️ Playa', sky: [0xffd6a5, 0xfff3b0], grass: [0xffe5b4, 0xf4d58d], curve: 1.5, rivals: 8, time: 45 },
+      { name: '⛰️ Montaña', sky: [0x90e0ef, 0xe0fbfc], grass: [0x6a994e, 0x386641], curve: 2.1, rivals: 10, time: 50 },
+    ];
+    let circuit = null, state = 'menu';
+    let score = 0, time = 45, speed = 0, position = 0, playerX = 0, steer = 0, overtaken = 0, crashes = 0, turbo = 0;
+    let rivals = [];
+    const records = JSON.parse(localStorage.getItem('lp-race-records') || '{}');
+    const road = this.add.graphics().setDepth(0);
+    const drawCar = (color, hero = false) => {
       const g = this.add.graphics();
       g.fillStyle(0x000000, .35); g.fillEllipse(0, 58, 210, 34);
       g.fillStyle(0x111111, 1); g.fillRoundedRect(-104, 6, 42, 58, 12); g.fillRoundedRect(62, 6, 42, 58, 12);
@@ -347,70 +341,134 @@ export const carRace = (el, back) => launch(el, back, 'Carrera de coches', '🏎
       g.fillStyle(0x111111, 1); g.fillRoundedRect(-108, -102, 216, 20, 9);
       g.fillStyle(0xffd166, 1); g.fillRoundedRect(-84, -8, 52, 18, 8); g.fillRoundedRect(32, -8, 52, 18, 8);
       g.fillStyle(0xffffff, 1); g.fillRoundedRect(-34, 26, 68, 24, 6);
-      const c = this.add.container(x, y, [g]).setScale(scale);
+      const c = this.add.container(450, 470, [g]).setDepth(20);
       if (hero) c.add(this.add.text(0, 38, 'HERO', { fontFamily: 'system-ui', fontSize: '17px', fontStyle: '900', color: '#14213d' }).setOrigin(.5));
       return c;
     };
-    const hero = drawCar(450, 470, 1, 0xef233c, true);
-    const rivalSprites = rivals.map(r => drawCar(450, 200, .3, r.color));
-    this.time.addEvent({ delay: 1000, repeat: 44, callback: () => { time--; if (time <= 0) finish(score); } });
+    const hero = drawCar(0xef233c, true);
+    let rivalSprites = [];
+    const curveAt = z => (Math.sin(z / 2600) * 1.6 + Math.sin(z / 1100) * .7) * (circuit?.curve || 1);
+    // Menú de circuitos
+    const menu = this.add.container(0, 0).setDepth(30);
+    const title = this.add.text(450, 92, '🏎️ GRAN CARRERA HÉROE', { fontFamily: 'system-ui', fontSize: '52px', fontStyle: '900', color: '#ffffff', stroke: '#14213d', strokeThickness: 8 }).setOrigin(.5);
+    menu.add(title);
+    CIRCUITS.forEach((c, i) => {
+      const x = 225 + i * 225;
+      const card = this.add.rectangle(x, 300, 205, 230, 0xffffff, .94).setStrokeStyle(6, 0xffd166)
+        .setInteractive({ useHandCursor: true });
+      const label = this.add.text(x, 245, c.name, { fontFamily: 'system-ui', fontSize: '31px', fontStyle: '900', color: '#14213d' }).setOrigin(.5);
+      const rec = this.add.text(x, 315, records[c.name] ? `🏆 Récord: ${records[c.name]}` : 'Sin récord aún',
+        { fontFamily: 'system-ui', fontSize: '21px', fontStyle: '700', color: '#4361ee' }).setOrigin(.5);
+      const diff = this.add.text(x, 360, '⭐'.repeat(i + 1), { fontSize: '30px' }).setOrigin(.5);
+      menu.add([card, label, rec, diff]);
+      card.on('pointerdown', () => startRace(c));
+    });
+    msg.textContent = 'Elige circuito. Adelanta sin chocar; las llamas dan turbo.';
+    hud.textContent = 'Gran Carrera Héroe';
+    const startRace = c => {
+      circuit = c; menu.destroy(); state = 'countdown';
+      time = c.time; score = 0; speed = 0; position = 0; playerX = 0; overtaken = 0; crashes = 0; turbo = 0;
+      rivals = Array.from({ length: c.rivals }, (_, i) => ({
+        z: 1000 + i * 1250 + Math.random() * 450,
+        lane: [-0.55, 0, 0.55][i % 3],
+        color: [0x4361ee, 0xffd166, 0x06d6a0, 0x7209b7, 0xf72585][i % 5], passed: false,
+      }));
+      rivalSprites = rivals.map(r => drawCar(r.color));
+      controls.innerHTML = '<button id="left" style="pointer-events:auto;font-size:2.4rem;min-width:96px;min-height:96px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid rgba(255,255,255,.7)">⬅️</button><button id="right" style="pointer-events:auto;font-size:2.4rem;min-width:96px;min-height:96px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid rgba(255,255,255,.7)">➡️</button>';
+      const hold = (id, v) => { const b = controls.querySelector(id);
+        b.onpointerdown = e => { e.preventDefault(); steer = v; };
+        b.onpointerup = b.onpointerleave = () => { if (steer === v) steer = 0; }; };
+      hold('#left', -1); hold('#right', 1);
+      let n = 3;
+      const count = this.add.text(450, 250, '3', { fontFamily: 'system-ui', fontSize: '130px', fontStyle: '900', color: '#ffd166', stroke: '#14213d', strokeThickness: 12 }).setOrigin(.5).setDepth(40);
+      const tick = () => {
+        if (n > 0) { count.setText(String(n)); this.tweens.add({ targets: count, scale: 1.35, duration: 300, yoyo: true }); n--; this.time.delayedCall(750, tick); }
+        else { count.setText('¡VAMOS!'); state = 'race';
+          this.time.delayedCall(600, () => count.destroy());
+          this.time.addEvent({ delay: 1000, repeat: time - 1, callback: () => {
+            time--;
+            if (time <= 0) {
+              const pos = Math.max(1, circuit.rivals + 1 - overtaken + crashes);
+              score += Math.max(0, (circuit.rivals + 1 - pos)) * 5;
+              if (!records[circuit.name] || score > records[circuit.name]) {
+                records[circuit.name] = score;
+                localStorage.setItem('lp-race-records', JSON.stringify(records));
+              }
+              msg.textContent = `🏁 Posición ${pos}º de ${circuit.rivals + 1} en ${circuit.name}`;
+              finish(score);
+            } } });
+        }
+      };
+      tick();
+    };
+    this.input.on('pointerdown', p => { if (state === 'race') steer = p.x < 450 ? -1 : 1; });
+    this.input.on('pointerup', () => steer = 0);
     this.events.on('update', (t, delta) => {
-      const dt = delta / 1000;
-      speed = Math.min(260, speed + dt * 55);
-      position += speed * dt * 9;
-      playerX = Phaser.Math.Clamp(playerX + steer * dt * 1.7 - curveAt(position) * dt * .16, -1.25, 1.25);
-      hud.textContent = `${score} puntos · ${Math.round(speed)} km/h · adelantados ${overtaken} · ${time}s`;
-      // Dibujar carretera por segmentos con curva
+      const c = circuit || CIRCUITS[0];
       road.clear();
-      road.fillGradientStyle(0x87ceeb, 0x87ceeb, 0xcaf0f8, 0xcaf0f8, 1); road.fillRect(0, 0, 900, 215);
+      road.fillGradientStyle(c.sky[0], c.sky[0], c.sky[1], c.sky[1], 1); road.fillRect(0, 0, 900, 215);
       road.fillStyle(0xffd166, 1); road.fillCircle(805, 62, 34);
+      if (state === 'menu') { hero.setPosition(450, 478); return; }
+      const dt = delta / 1000;
+      if (state === 'race') {
+        turbo = Math.max(0, turbo - dt);
+        speed = Math.min(turbo > 0 ? 340 : 265, speed + dt * (turbo > 0 ? 130 : 55));
+        position += speed * dt * 9;
+        playerX = Phaser.Math.Clamp(playerX + steer * dt * 1.7 - curveAt(position) * dt * .16, -1.25, 1.25);
+        hud.textContent = `${score} pts · ${Math.round(speed)} km/h · posición ${Math.max(1, c.rivals + 1 - overtaken + crashes)}º · ${time}s${turbo > 0 ? ' 🔥' : ''}`;
+      }
       let x = 450 - playerX * 300, dx = 0;
-      const segH = 14;
       for (let i = 24; i >= 0; i--) {
         const z = position + i * 160;
         const scale = 1 / (1 + i * .16);
-        const y = 560 - i * segH * (1 + i * .045);
+        const y = 560 - i * 14 * (1 + i * .045);
         const w = 430 * scale + 30;
         const cx = x + dx;
         dx += curveAt(z) * scale * 26;
         const alt = Math.floor(z / 320) % 2;
-        road.fillStyle(alt ? 0x74c69d : 0x95d5b2, 1); road.fillRect(0, y - segH * 2.2, 900, segH * 2.4);
+        road.fillStyle(alt ? c.grass[0] : c.grass[1], 1); road.fillRect(0, y - 31, 900, 34);
         road.fillStyle(alt ? 0xffffff : 0xef476f, 1);
-        road.fillRect(cx - w - 26 * scale, y - segH * 2.2, 26 * scale, segH * 2.4);
-        road.fillRect(cx + w, y - segH * 2.2, 26 * scale, segH * 2.4);
+        road.fillRect(cx - w - 26 * scale, y - 31, 26 * scale, 34);
+        road.fillRect(cx + w, y - 31, 26 * scale, 34);
         road.fillStyle(alt ? 0x343a40 : 0x3d434b, 1);
-        road.fillRect(cx - w, y - segH * 2.2, w * 2, segH * 2.4);
-        if (alt) { road.fillStyle(0xffd166, 1); road.fillRect(cx - 4 * scale, y - segH * 2.2, 8 * scale, segH * 2.4); }
+        road.fillRect(cx - w, y - 31, w * 2, 34);
+        if (alt) { road.fillStyle(0xffd166, 1); road.fillRect(cx - 4 * scale, y - 31, 8 * scale, 34); }
+        // Llamas de turbo en la carretera
+        if (Math.floor(z / 1600) !== Math.floor((z - 160) / 1600) && i > 2 && i < 22) {
+          const fx = cx + Math.sin(z) * w * .5;
+          road.fillStyle(0xff8500, 1); road.fillCircle(fx, y - 26, 8 + scale * 20); road.fillStyle(0xffd166, 1); road.fillCircle(fx, y - 26, 4 + scale * 10);
+          if (state === 'race' && i <= 3 && Math.abs(playerX - Math.sin(z) * .5) < .3 && turbo <= 0) {
+            turbo = 2.2; score += 5; this.boom(hero.x, 430, 0xff8500, 26);
+          }
+        }
       }
       hero.x = 450 + playerX * 90;
       hero.angle = steer * 7;
       hero.y = 470 + Math.sin(t / 90) * 2;
+      if (turbo > 0) this.boom(hero.x, 530, 0xff8500, 2);
       rivals.forEach((r, i) => {
         const dz = r.z - position;
         const sp = rivalSprites[i];
-        if (dz < -220) { // reaparece delante
-          r.z = position + 7000 + Math.random() * 2500; r.lane = [-0.55, 0, 0.55][Phaser.Math.Between(0, 2)]; r.passed = false;
-        }
+        if (!sp) return;
+        if (dz < -220) { r.z = position + 7500 + Math.random() * 2500;
+          r.lane = [-0.55, 0, 0.55][Phaser.Math.Between(0, 2)]; r.passed = false; }
         const scale = Phaser.Math.Clamp(620 / Math.max(160, dz), .08, 1.05);
         const y = 215 + (1 - Math.min(1, dz / 6500)) * 285;
         const curveShift = curveAt(r.z) * (1 - scale) * 130;
         sp.setPosition(450 + (r.lane - playerX * .55) * 330 * scale + curveShift, y).setScale(scale);
         sp.setVisible(dz > -120 && dz < 6800).setDepth(10 - scale);
-        if (!r.passed && dz < 60 && dz > -160) {
+        if (state === 'race' && !r.passed && dz < 60 && dz > -160) {
           r.passed = true;
           if (Math.abs(r.lane - playerX) < .34) {
-            score = Math.max(0, score - 8); speed = Math.max(70, speed - 85);
-            this.boom(hero.x, 450, 0xef476f, 24); this.cameras.main.shake(190, .007);
-          } else {
-            overtaken++; score += 15;
-            this.boom(hero.x, 420, 0xffd166, 20);
-          }
+            crashes++; score = Math.max(0, score - 8); speed = Math.max(70, speed - 90);
+            this.boom(hero.x, 450, 0xef476f, 26); this.cameras.main.shake(200, .008);
+          } else { overtaken++; score += 15; this.boom(hero.x, 420, 0xffd166, 20); }
         }
       });
       hero.setDepth(20);
     });
   },
-}), 'Carretera con curvas: adelanta coches sin chocar. Mantén pulsadas las flechas.');
+}), 'Elige circuito y adelanta sin chocar.');
 
 export const motoJump = (el, back) => launch(el, back, 'Saltos de moto', '🏍️', api => baseScene(api, {
   create({ hud, finish, msg, controls }) {
