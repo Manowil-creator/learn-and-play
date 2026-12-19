@@ -7,9 +7,9 @@ import { sessionGame } from './session.js';
 import { LEVELS, CHARACTERS, characterArt } from './characters.js';
 import { storyGame, phonicsGame } from './stories.js';
 import { mathsGame, lenguaGame, medioGame } from './subjects.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048 } from './fun.js?v=3.4.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic } from './fun.js?v=3.5.0';
 
-const APP_VERSION = '3.4.0';
+const APP_VERSION = '3.5.0';
 const app = document.getElementById('app');
 const THEMES = [
   { id: 'animals', icon: '🦁', color: 'green', mission: 'Safari de palabras' },
@@ -100,6 +100,9 @@ async function home() {
       <article class="mission-card green"><div class="mission-icon">🍬</div><h3>Alimenta a la rana</h3><p>Corta la cuerda y acierta</p><button id="fun-rope">Jugar</button></article>
       <article class="mission-card blue"><div class="mission-icon">🧪</div><h3>Ordena las bolas</h3><p>Cada tubo, un solo color</p><button id="fun-sort">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">🔢</div><h3>2048</h3><p>Desliza y suma iguales</p><button id="fun-2048">Jugar</button></article>
+      <article class="mission-card green"><div class="mission-icon">⚽</div><h3>Penaltis</h3><p>Desliza y marca al portero</p><button id="fun-penalties">Jugar</button></article>
+      <article class="mission-card orange"><div class="mission-icon">🏍️</div><h3>Moto de colinas</h3><p>Gas, freno y volteretas</p><button id="fun-moto">Jugar</button></article>
+      <article class="mission-card blue"><div class="mission-icon">🚗</div><h3>Esquiva el tráfico</h3><p>Cambia de carril deslizando</p><button id="fun-traffic">Jugar</button></article>
       <article class="mission-card green"><div class="mission-icon">🫧</div><h3>Burbujas</h3><p>Toca las burbujas con estrella</p><button id="fun-bubbles">Jugar</button></article></div></section>
     <section data-view="learn" class="arcade-banner"><div><h2>🕹️ Zona Arcade</h2><p>Explota globos, atrapa palabras y gana puntos de héroe. Cada partida dura menos de un minuto.</p></div><div class="arcade-icons">🎈 ⭐ 🦸</div></section>
     <section data-view="family" class="parents"><h2>👨‍👩‍👧 Para familias</h2>
@@ -124,6 +127,9 @@ async function home() {
   app.querySelector('#fun-rope').onclick=()=>cutRope(app,backGames);
   app.querySelector('#fun-sort').onclick=()=>ballSort(app,backGames);
   app.querySelector('#fun-2048').onclick=()=>game2048(app,backGames);
+  app.querySelector('#fun-penalties').onclick=()=>penalties(app,backGames);
+  app.querySelector('#fun-moto').onclick=()=>hillMoto(app,backGames);
+  app.querySelector('#fun-traffic').onclick=()=>traffic(app,backGames);
     app.querySelector('#stories').onclick=()=>storyGame(app,home);
   app.querySelector('#phonics').onclick=()=>phonicsGame(app,home);
   app.querySelector('#toggle-motion').onclick=()=>document.body.classList.toggle('reduce-motion');
