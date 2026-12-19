@@ -7,9 +7,9 @@ import { sessionGame } from './session.js';
 import { LEVELS, CHARACTERS, characterArt } from './characters.js';
 import { storyGame, phonicsGame } from './stories.js';
 import { mathsGame, lenguaGame, medioGame } from './subjects.js';
-import { fruitSlice, bubbles, emojiMemory, simon } from './fun.js?v=3.1.1';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048 } from './fun.js?v=3.2.0';
 
-const APP_VERSION = '3.1.1';
+const APP_VERSION = '3.2.0';
 const app = document.getElementById('app');
 const THEMES = [
   { id: 'animals', icon: '🦁', color: 'green', mission: 'Safari de palabras' },
@@ -97,6 +97,9 @@ async function home() {
       <article class="mission-card blue"><div class="mission-icon">🍉</div><h3>Corta la fruta</h3><p>Desliza y corta. ¡Cuidado con las bombas!</p><button id="fun-fruit">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">🧠</div><h3>Memoria de emojis</h3><p>Encuentra las 6 parejas</p><button id="fun-memory">Jugar</button></article>
       <article class="mission-card orange"><div class="mission-icon">🎵</div><h3>Simón dice</h3><p>Repite la secuencia de colores</p><button id="fun-simon">Jugar</button></article>
+      <article class="mission-card green"><div class="mission-icon">🍬</div><h3>Alimenta a la rana</h3><p>Corta la cuerda y acierta</p><button id="fun-rope">Jugar</button></article>
+      <article class="mission-card blue"><div class="mission-icon">🧪</div><h3>Ordena las bolas</h3><p>Cada tubo, un solo color</p><button id="fun-sort">Jugar</button></article>
+      <article class="mission-card purple"><div class="mission-icon">🔢</div><h3>2048</h3><p>Desliza y suma iguales</p><button id="fun-2048">Jugar</button></article>
       <article class="mission-card green"><div class="mission-icon">🫧</div><h3>Burbujas</h3><p>Toca las burbujas con estrella</p><button id="fun-bubbles">Jugar</button></article></div></section>
     <section data-view="learn" class="arcade-banner"><div><h2>🕹️ Zona Arcade</h2><p>Explota globos, atrapa palabras y gana puntos de héroe. Cada partida dura menos de un minuto.</p></div><div class="arcade-icons">🎈 ⭐ 🦸</div></section>
     <section data-view="family" class="parents"><h2>👨‍👩‍👧 Para familias</h2>
@@ -118,6 +121,9 @@ async function home() {
   app.querySelector('#fun-bubbles').onclick=()=>bubbles(app,backGames);
   app.querySelector('#fun-memory').onclick=()=>emojiMemory(app,backGames);
   app.querySelector('#fun-simon').onclick=()=>simon(app,backGames);
+  app.querySelector('#fun-rope').onclick=()=>cutRope(app,backGames);
+  app.querySelector('#fun-sort').onclick=()=>ballSort(app,backGames);
+  app.querySelector('#fun-2048').onclick=()=>game2048(app,backGames);
     app.querySelector('#stories').onclick=()=>storyGame(app,home);
   app.querySelector('#phonics').onclick=()=>phonicsGame(app,home);
   app.querySelector('#toggle-motion').onclick=()=>document.body.classList.toggle('reduce-motion');
