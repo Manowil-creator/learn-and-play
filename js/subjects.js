@@ -60,10 +60,15 @@ const LENGUA = [
   { prompt: '¿Cuál lleva tilde?', correct: 'árbol', options: ['arbol', 'árbol', 'arból', 'árból'], why: 'Árbol es llana terminada en l.' },
   { prompt: 'En «La niña lee un cuento», ¿quién lee?', correct: 'La niña', options: ['El cuento', 'La niña', 'Nadie', 'La mesa'], why: 'La niña es el sujeto.' },
   { prompt: '¿Qué signo va al final de una pregunta?', correct: '?', options: ['.', '?', '!', ','], why: 'Las preguntas terminan en ?' },
+  { prompt: '¿Cuál está bien escrita?', correct: 'bicicleta', options: ['bicicleta', 'vizicleta', 'bicikleta', 'visicleta'], why: 'Bicicleta se escribe con b y c.' },
+  { prompt: 'El femenino de «actor» es…', correct: 'actriz', options: ['actora', 'actriz', 'actor a', 'actriz a'], why: 'Actor → actriz.' },
+  { prompt: '¿Qué palabra es un adjetivo?', correct: 'bonito', options: ['casa', 'bonito', 'saltar', 'ayer'], why: 'Bonito describe cómo es algo.' },
+  { prompt: '«María y yo ______ al parque.»', correct: 'vamos', options: ['voy', 'vamos', 'va', 'van'], why: 'María y yo = nosotros: vamos.' },
+  { prompt: 'Sinónimo de «mirar»:', correct: 'observar', options: ['escuchar', 'observar', 'tocar', 'oler'], why: 'Mirar y observar son parecidos.' },
 ];
 
 export function lenguaGame(el, back) {
-  quiz(el, back, 'Lengua castellana', '📚', shuffle(LENGUA), 'lengua');
+  quiz(el, back, 'Lengua castellana', '📚', shuffle(LENGUA).slice(0, 10), 'lengua');
 }
 
 const MEDIO = [
@@ -75,8 +80,13 @@ const MEDIO = [
   { prompt: '¿Qué sentido usamos para oler?', correct: 'El olfato', options: ['La vista', 'El oído', 'El olfato', 'El gusto'], why: 'Olemos con la nariz.' },
   { prompt: 'La Luna gira alrededor de…', correct: 'La Tierra', options: ['El Sol directamente', 'La Tierra', 'Marte', 'Las estrellas'], why: 'La Luna es el satélite de la Tierra.' },
   { prompt: '¿Qué material se puede reciclar en el contenedor amarillo?', correct: 'Plástico', options: ['Vidrio', 'Papel', 'Plástico', 'Restos de comida'], why: 'El amarillo es para envases de plástico.' },
+  { prompt: '¿Qué gas respiramos del aire?', correct: 'Oxígeno', options: ['Oxígeno', 'Humo', 'Vapor de gasolina', 'Arena'], why: 'Respiramos oxígeno.' },
+  { prompt: 'Las estaciones del año son…', correct: 'Primavera, verano, otoño e invierno', options: ['Dos', 'Primavera, verano, otoño e invierno', 'Solo verano e invierno', 'Doce'], why: 'Son cuatro estaciones.' },
+  { prompt: '¿Qué animal es un mamífero?', correct: 'El delfín', options: ['El tiburón', 'El delfín', 'La rana', 'La gallina'], why: 'El delfín mama y respira aire.' },
+  { prompt: 'El Sol sale por el…', correct: 'Este', options: ['Oeste', 'Norte', 'Este', 'Sur'], why: 'El Sol sale por el este y se pone por el oeste.' },
+  { prompt: '¿Qué parte de la planta hace la fotosíntesis?', correct: 'Las hojas', options: ['La raíz', 'Las hojas', 'La flor', 'El tallo seco'], why: 'Las hojas captan la luz.' },
 ];
 
 export function medioGame(el, back) {
-  quiz(el, back, 'Conocimiento del medio', '🌍', shuffle(MEDIO), 'medio');
+  quiz(el, back, 'Conocimiento del medio', '🌍', shuffle(MEDIO).slice(0, 10), 'medio');
 }

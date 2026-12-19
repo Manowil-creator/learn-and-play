@@ -29,6 +29,15 @@ export const STORIES = [
   { id: 'moon-trip', icon: '🌙', title: 'Trip to the Moon', level: '9-10 años',
     pages: ['Astro Cat puts on her helmet.', 'The rocket counts down: three, two, one… lift off!', 'In space, everything floats.', 'From the Moon, Earth looks blue and beautiful.'],
     question: 'How does Earth look from the Moon?', options: ['🔴 Red', '🔵 Blue and beautiful', '🟢 Green only'], correct: 1 },
+  { id: 'christmas-star', icon: '🎄', title: 'The Christmas Star', level: '7-8 años',
+    pages: ['The family decorates the Christmas tree.', 'Dad puts the star at the top.', 'Santa leaves presents under the tree.', 'In the morning, everyone smiles. Merry Christmas!'],
+    question: 'What is at the top of the tree?', options: ['⭐ A star', '🔔 A bell', '🎁 A present'], correct: 0 },
+  { id: 'sea-turtle', icon: '🐢', title: 'The Sea Turtle', level: '9-10 años',
+    pages: ['A baby turtle hatches on the sand.', 'She walks slowly to the sea.', 'Waves help her swim away.', 'Years later, she returns to the same beach.'],
+    question: 'Where does the turtle hatch?', options: ['🌊 In the sea', '🏖️ On the sand', '🌳 In a tree'], correct: 1 },
+  { id: 'music-band', icon: '🎸', title: 'Our Music Band', level: '11-12 años',
+    pages: ['Four friends start a band at school.', 'Ana plays guitar, Leo plays drums.', 'They practise every Friday after class.', 'At the concert, the whole school claps the rhythm.'],
+    question: 'When do they practise?', options: ['📅 Every Monday', '🎉 Every Friday', '🌙 Every night'], correct: 1 },
 ];
 
 export const PHONICS = [
