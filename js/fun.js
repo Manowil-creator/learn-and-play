@@ -24,8 +24,9 @@ function award(score) {
 
 async function launch(el, back, title, icon, sceneFactory, msg = '') {
   el.innerHTML = `<section class="game-screen" id="stage-wrap"><div class="hud"><span>${icon} ${title}</span><span id="hud"></span><button id="fullscreen" aria-label="Pantalla completa">⛶</button></div>
-  <div style="position:relative"><div id="phaser" style="border-radius:1.5rem;overflow:hidden;box-shadow:0 18px 40px rgba(20,33,61,.25)"></div>
-  <div id="controls" style="position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none"></div></div>
+  <div style="position:relative;touch-action:none;user-select:none;-webkit-user-select:none"><div id="phaser" style="border-radius:1.5rem;overflow:hidden;box-shadow:0 18px 40px rgba(20,33,61,.25)"></div>
+  <button id="exit-game" aria-label="Salir del juego" style="position:absolute;top:12px;left:12px;z-index:5;min-width:56px;min-height:56px;border-radius:50%;background:rgba(29,20,64,.82);color:#ffd23f;border:3px solid #ffd23f;font-size:1.4rem;font-family:'Lilita One',system-ui">✕</button>
+  <div id="controls" style="position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none;z-index:5"></div></div>
   <p id="msg" aria-live="polite">${msg}</p></section>`;
   const goFull = async () => {
     const w = el.querySelector('#stage-wrap');
@@ -40,7 +41,9 @@ async function launch(el, back, title, icon, sceneFactory, msg = '') {
   goFull();
   await loadPhaser();
   const hud = el.querySelector('#hud'), controls = el.querySelector('#controls');
+  hud.style.cssText = "background:#1d1440;color:#ffd23f;font-family:'Lilita One',system-ui;padding:.45rem 1rem;border-radius:999px;border:3px solid #ffd23f";
   let game;
+  el.querySelector('#exit-game').onclick = () => { game?.destroy(true); if (document.fullscreenElement) document.exitFullscreen(); back(); };
   const finish = score => {
     const stars = award(score);
     game?.destroy(true);
