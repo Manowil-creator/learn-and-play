@@ -43,7 +43,12 @@ export function mathsGame(el, back, age = '9-10') {
     if (type === 2) { const a = rnd(2, 12), b = rnd(2, 12); return { prompt: `${a} × ${b} = ?`, correct: a * b, options: [a * b, a * b + a, Math.max(0, a * b - b), a * (b + 1)], why: `${b} grupos de ${a}.` }; }
     const b = rnd(2, 12), c = rnd(2, 12); return { prompt: `${b * c} ÷ ${b} = ?`, correct: c, options: [c, c + 1, Math.max(1, c - 1), c + 2], why: `Porque ${b} × ${c} = ${b * c}.` };
   });
-  quiz(el, back, 'Matemáticas', '🔢', questions, 'maths');
+  const problems = [
+    { prompt: '🍎 Ana tiene 12 manzanas y regala 5. ¿Cuántas le quedan?', correct: 7, options: [7, 17, 6, 8], why: '12 − 5 = 7.' },
+    { prompt: '✏️ Hay 4 cajas con 6 lápices cada una. ¿Cuántos lápices hay?', correct: 24, options: [24, 10, 18, 30], why: '4 × 6 = 24.' },
+    { prompt: '🍬 Repartimos 20 caramelos entre 5 niños a partes iguales. ¿Cuántos toca a cada uno?', correct: 4, options: [4, 5, 15, 25], why: '20 ÷ 5 = 4.' },
+  ];
+  quiz(el, back, 'Matemáticas', '🔢', [...questions.slice(0, 7), ...problems], 'maths');
 }
 
 const LENGUA = [

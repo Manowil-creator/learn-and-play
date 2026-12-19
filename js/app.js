@@ -22,6 +22,9 @@ const THEMES = [
   { id: 'transport', icon: '🚆', color: 'blue', mission: 'Transportes' },
   { id: 'clothes', icon: '👕', color: 'purple', mission: 'La ropa' },
   { id: 'jobs', icon: '👩‍🏫', color: 'orange', mission: 'Profesiones' },
+  { id: 'sports', icon: '⚽', color: 'green', mission: 'Deportes' },
+  { id: 'nature', icon: '🌳', color: 'green', mission: 'Naturaleza' },
+  { id: 'city', icon: '🏙️', color: 'blue', mission: 'La ciudad' },
   { id: 'life', icon: '🌱', color: 'green', mission: 'The Three Life Processes' },
 ];
 const AGES = [
