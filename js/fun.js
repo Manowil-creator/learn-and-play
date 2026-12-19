@@ -23,9 +23,8 @@ function award(score) {
 }
 
 async function launch(el, back, title, icon, sceneFactory, msg = '') {
-  el.innerHTML = `<section class="game-screen" id="stage-wrap"><div class="hud"><span>${icon} ${title}</span><span id="hud"></span><button id="fullscreen" aria-label="Pantalla completa">⛶</button></div>
-  <div style="position:relative;touch-action:none;user-select:none;-webkit-user-select:none"><div id="phaser" style="border-radius:1.5rem;overflow:hidden;box-shadow:0 18px 40px rgba(20,33,61,.25)"></div>
-  <button id="exit-game" aria-label="Salir del juego" style="position:absolute;top:12px;left:12px;z-index:5;min-width:56px;min-height:56px;border-radius:50%;background:rgba(29,20,64,.82);color:#ffd23f;border:3px solid #ffd23f;font-size:1.4rem;font-family:'Lilita One',system-ui">✕</button>
+  el.innerHTML = `<section class="game-screen" id="stage-wrap"><div class="hud"><span>${icon} ${title}</span><span id="hud"></span><button id="exit-game" aria-label="Salir del juego">✕ Salir</button><button id="fullscreen" aria-label="Pantalla completa">⛶</button></div>
+  <div style="position:relative;touch-action:none;user-select:none;-webkit-user-select:none"><div id="phaser" style="width:100%;height:min(72vh,640px);border-radius:1.5rem;overflow:hidden;box-shadow:0 18px 40px rgba(20,33,61,.25);background:#14213d"></div>
   <div id="controls" style="position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none;z-index:5"></div></div>
   <p id="msg" aria-live="polite">${msg}</p></section>`;
   const goFull = async () => {

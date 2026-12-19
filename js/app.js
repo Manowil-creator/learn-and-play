@@ -7,9 +7,9 @@ import { sessionGame } from './session.js';
 import { LEVELS, CHARACTERS, characterArt } from './characters.js';
 import { storyGame, phonicsGame } from './stories.js';
 import { mathsGame, lenguaGame, medioGame } from './subjects.js';
-import { starCatch, emojiMemory, simon, mole } from './fun.js?v=3.0.0';
+import { starCatch, emojiMemory, simon, mole } from './fun.js?v=3.0.1';
 
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.0.1';
 const app = document.getElementById('app');
 const THEMES = [
   { id: 'animals', icon: '🦁', color: 'green', mission: 'Safari de palabras' },
