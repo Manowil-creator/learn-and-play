@@ -7,9 +7,9 @@ import { sessionGame } from './session.js';
 import { LEVELS, CHARACTERS, characterArt } from './characters.js';
 import { storyGame, phonicsGame } from './stories.js';
 import { mathsGame, lenguaGame, medioGame } from './subjects.js';
-import { fruitSlice, bubbles, emojiMemory, simon } from './fun.js?v=3.1.0';
+import { fruitSlice, bubbles, emojiMemory, simon } from './fun.js?v=3.1.1';
 
-const APP_VERSION = '3.1.0';
+const APP_VERSION = '3.1.1';
 const app = document.getElementById('app');
 const THEMES = [
   { id: 'animals', icon: '🦁', color: 'green', mission: 'Safari de palabras' },
@@ -93,11 +93,11 @@ async function home() {
       <article class="mission-card green"><div class="mission-icon">🔢</div><h3>Matemáticas</h3><p>Cálculo mental por edad</p><button id="maths">Jugar</button></article>
       <article class="mission-card orange"><div class="mission-icon">📚</div><h3>Lengua</h3><p>Ortografía y vocabulario</p><button id="lengua">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">🌍</div><h3>Medio</h3><p>Naturaleza y nuestro planeta</p><button id="medio">Jugar</button></article></div></section>
-    <section data-view="games" class="subjects"><h2>🎮 Zona de juegos <span class="version">v${APP_VERSION} · Phaser 3</span></h2><p>Juegos sencillos y bonitos para un rato. Dan estrellas de héroe.</p><div class="mission-grid">
-      <article class="mission-card blue"><div class="mission-icon">⭐</div><h3>Atrapa la estrella</h3><p>30 segundos de reflejos</p><button id="fun-star">Jugar</button></article>
+    <section data-view="games" class="subjects"><h2>🎮 Zona de juegos <span class="version">v${APP_VERSION} </span></h2><p>Juegos sencillos y bonitos para un rato. Dan estrellas de héroe.</p><div class="mission-grid">
+      <article class="mission-card blue"><div class="mission-icon">🍉</div><h3>Corta la fruta</h3><p>Desliza y corta. ¡Cuidado con las bombas!</p><button id="fun-fruit">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">🧠</div><h3>Memoria de emojis</h3><p>Encuentra las 6 parejas</p><button id="fun-memory">Jugar</button></article>
       <article class="mission-card orange"><div class="mission-icon">🎵</div><h3>Simón dice</h3><p>Repite la secuencia de colores</p><button id="fun-simon">Jugar</button></article>
-      <article class="mission-card green"><div class="mission-icon">🐹</div><h3>Atrapa al topo</h3><p>30 segundos de puntería</p><button id="fun-mole">Jugar</button></article></div></section>
+      <article class="mission-card green"><div class="mission-icon">🫧</div><h3>Burbujas</h3><p>Toca las burbujas con estrella</p><button id="fun-bubbles">Jugar</button></article></div></section>
     <section data-view="learn" class="arcade-banner"><div><h2>🕹️ Zona Arcade</h2><p>Explota globos, atrapa palabras y gana puntos de héroe. Cada partida dura menos de un minuto.</p></div><div class="arcade-icons">🎈 ⭐ 🦸</div></section>
     <section data-view="family" class="parents"><h2>👨‍👩‍👧 Para familias</h2>
       ${(() => { const m = masteryStats(); return `<p>Palabras vistas: <strong>${m.seen}</strong> · Dominadas: <strong>${m.mastered}</strong> · Para repasar hoy: <strong>${m.due}</strong> · Sesiones: <strong>${p.sessions || 0}</strong></p>`; })()}
