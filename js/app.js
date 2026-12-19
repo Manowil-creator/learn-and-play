@@ -3,6 +3,7 @@ import { memoryGame } from './games/memory.js';
 import { sentenceGame } from './games/sentence.js';
 import { balloonsGame, catcherGame } from './games/arcade.js';
 import { load } from './progress.js';
+import { sessionGame } from './session.js';
 
 const app = document.getElementById('app');
 const THEMES = [
@@ -37,9 +38,11 @@ async function home() {
   const themes = await Promise.all(THEMES.map(t => loadTheme(t.id)));
   app.innerHTML = `
     <header class="hero">
-      <div class="hero-copy"><p class="eyebrow">English adventure</p><h1>Learn<br>and Play</h1><p>Aprende inglés con misiones, dibujos y juegos arcade.</p><div class="hero-badges"><span>⭐ ${p.stars} estrellas</span><span>🦸 Sin cuentas</span></div></div>
+      <div class="hero-copy"><p class="eyebrow">English adventure</p><h1>Learn<br>and Play</h1><p>Aprende inglés con misiones, dibujos y juegos arcade.</p><div class="hero-badges"><span>⭐ ${p.stars} estrellas</span><span>🔥 Racha ${p.streak || 0}</span><span>🚀 ${p.sessions || 0} misiones</span></div></div>
       <div class="hero-scene"><span class="cloud c1"></span><span class="cloud c2"></span>${heroSvg}<span class="speech">Let's play!</span></div>
     </header>
+    <section class="daily-mission"><div><p class="eyebrow dark">Misión de hoy</p><h2>🚀 Sesión completa</h2><p>Ejercicios mezclados de Animales, Comida y Superhéroes: escuchar, traducir, dibujos, verdadero o falso y frases. Objetivo, corazones, estrellas y premios.</p></div><button id="start-session">▶ Empezar misión</button></section>
+    <p class="rotate-hint">📱 Gira el móvil o la tablet: Learn and Play se juega mejor en horizontal.</p>
     <section class="age-picker" aria-label="Elige tu edad"><h2>¿Cuántos años tienes?</h2><div class="row">${AGES.map(a => `<button class="age ${age === a.id ? 'selected' : ''}" data-age="${a.id}"><strong>${a.label}</strong><span>${a.note}</span></button>`).join('')}</div></section>
     <section><h2 class="section-title">🗺️ Mapa de misiones</h2><div class="mission-grid">
       ${themes.map((t, i) => `<article class="mission-card ${THEMES[i].color}"><div class="mission-icon">${THEMES[i].icon}</div><h3>${t.title_es}</h3><p>${THEMES[i].mission}</p><div class="game-buttons">
@@ -50,8 +53,10 @@ async function home() {
         <button data-game="catcher" data-theme="${t.theme}">🕹️ Arcade</button>
       </div></article>`).join('')}
     </div></section>
+    <section class="rewards"><h2>🏅 Tus premios</h2><div class="badge-shelf">${(p.badges && p.badges.length) ? p.badges.map(b => `<span>${({ 'first-mission':'🚀 Primera misión','perfect':'🏆 Sesión perfecta','hero-50':'🦸 Héroe de 50 estrellas','streak-3':'🔥 Racha de 3 días','explorer':'🗺️ Explorador de temas' })[b] || b}</span>`).join('') : '<span>🌱 Completa tu primera misión para ganar un premio</span>'}</div></section>
     <section class="arcade-banner"><div><h2>🕹️ Zona Arcade</h2><p>Explota globos, atrapa palabras y gana puntos de héroe. Cada partida dura menos de un minuto.</p></div><div class="arcade-icons">🎈 ⭐ 🦸</div></section>
     <footer><p>Sin cuentas ni publicidad: tu progreso se guarda solo en este navegador.</p></footer>`;
+  app.querySelector('#start-session').onclick = () => { sessionGame(app, themes, home, age); window.scrollTo({top:0,behavior:'smooth'}); };
   app.querySelectorAll('[data-age]').forEach(b => b.onclick = () => { age = b.dataset.age; localStorage.setItem('learn-and-play-age', age); home(); });
   app.querySelectorAll('button[data-game]').forEach(b => b.onclick = () => {
     const theme = themes.find(t => t.theme === b.dataset.theme);
