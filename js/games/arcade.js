@@ -5,8 +5,8 @@ const shuffle = a => [...a].sort(() => Math.random() - 0.5);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 function finish(el, title, score, back) {
-  addStars(score, 'arcade');
-  el.innerHTML = `<section class="game-screen celebration"><div class="burst">⭐</div><h2>${title}</h2><p class="big-score">${score} puntos de héroe</p><p>Great job! You are a super learner.</p><button id="back">Volver al mapa</button></section>`;
+  const stars = Math.floor(score / 10); addStars(stars, 'arcade');
+  el.innerHTML = `<section class="game-screen celebration"><div class="burst">⭐</div><h2>${title}</h2><p class="big-score">${score} puntos de héroe</p><p>⭐ +${stars} estrellas para tu Camino de héroes</p><p>Great job! You are a super learner.</p><button id="back">Volver al mapa</button></section>`;
   el.querySelector('#back').onclick = back;
 }
 

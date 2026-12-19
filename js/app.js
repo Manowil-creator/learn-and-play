@@ -4,6 +4,7 @@ import { sentenceGame } from './games/sentence.js';
 import { balloonsGame, catcherGame } from './games/arcade.js';
 import { load } from './progress.js';
 import { sessionGame } from './session.js';
+import { LEVELS, CHARACTERS, characterArt } from './characters.js';
 
 const app = document.getElementById('app');
 const THEMES = [
@@ -17,21 +18,14 @@ const AGES = [
   { id: '11-12', label: '11-12 años', note: 'Más velocidad y reto' },
 ];
 let age = localStorage.getItem('learn-and-play-age') || '9-10';
+let character = localStorage.getItem('learn-and-play-character') || 'captain';
 
 async function loadTheme(name) {
   const res = await fetch(`data/${name}.json`);
   return res.json();
 }
 
-const heroSvg = `<svg class="hero-art" viewBox="0 0 320 240" role="img" aria-label="Superhéroe de dibujos animados volando">
-  <path d="M74 92 C20 112 18 176 54 218 C82 184 112 178 132 142 Z" fill="#ef476f"/>
-  <circle cx="178" cy="72" r="42" fill="#ffd6a5"/><path d="M136 62 Q178 8 222 62 Q202 42 178 48 Q154 42 136 62" fill="#243b53"/>
-  <path d="M140 70 Q178 54 216 70 L208 94 Q178 82 148 94 Z" fill="#118ab2"/><circle cx="162" cy="76" r="6" fill="#fff"/><circle cx="196" cy="76" r="6" fill="#fff"/>
-  <path d="M128 112 Q178 92 228 112 L214 190 Q178 208 142 190 Z" fill="#4361ee"/><path d="M178 116 L194 148 L162 148 Z" fill="#ffd166"/>
-  <path d="M132 124 L70 160 L88 184 L142 158 Z" fill="#4361ee"/><path d="M224 124 L286 92 L300 120 L232 156 Z" fill="#4361ee"/>
-  <circle cx="76" cy="174" r="17" fill="#ffd6a5"/><circle cx="294" cy="104" r="17" fill="#ffd6a5"/>
-  <path d="M150 192 L132 232 L164 232 L176 202 L194 232 L224 224 L202 188 Z" fill="#073b4c"/>
-</svg>`;
+const heroSvg = () => characterArt(character, 'hero-art');
 
 async function home() {
   const p = load();
@@ -39,7 +33,7 @@ async function home() {
   app.innerHTML = `
     <header class="hero">
       <div class="hero-copy"><p class="eyebrow">English adventure</p><h1>Learn<br>and Play</h1><p>Aprende inglés con misiones, dibujos y juegos arcade.</p><div class="hero-badges"><span>⭐ ${p.stars} estrellas</span><span>🔥 Racha ${p.streak || 0}</span><span>🚀 ${p.sessions || 0} misiones</span></div></div>
-      <div class="hero-scene"><span class="cloud c1"></span><span class="cloud c2"></span>${heroSvg}<span class="speech">Let's play!</span></div>
+      <div class="hero-scene"><span class="cloud c1"></span><span class="cloud c2"></span>${heroSvg()}<span class="speech">Let's play!</span></div>
     </header>
     <section class="daily-mission"><div><p class="eyebrow dark">Misión de hoy</p><h2>🚀 Sesión completa</h2><p>Ejercicios mezclados de Animales, Comida y Superhéroes: escuchar, traducir, dibujos, verdadero o falso y frases. Objetivo, corazones, estrellas y premios.</p></div><button id="start-session">▶ Empezar misión</button></section>
     <p class="rotate-hint">📱 Gira el móvil o la tablet: Learn and Play se juega mejor en horizontal.</p>
@@ -53,9 +47,14 @@ async function home() {
         <button data-game="catcher" data-theme="${t.theme}">🕹️ Arcade</button>
       </div></article>`).join('')}
     </div></section>
+    <section class="path-card" aria-label="Camino de héroes"><h2>🌈 Camino de héroes</h2>
+      ${(() => { const cur=[...LEVELS].reverse().find(l=>p.stars>=l.stars)||LEVELS[0]; const next=LEVELS.find(l=>l.stars>p.stars); const pct=next?Math.min(100,Math.round((p.stars-cur.stars)/(next.stars-cur.stars)*100)):100; return `<p class="path-now">Estás en <strong>${cur.icon} ${cur.name}</strong>${next?` · Te faltan <strong>${next.stars-p.stars} ⭐</strong> para ${next.icon} ${next.name}`:' · ¡Camino completado!'}</p><div class="path-track"><span style="width:${pct}%"></span></div>`; })()}
+      <ol class="path-nodes">${LEVELS.map(l=>`<li class="${p.stars>=l.stars?'done':''}"><span>${p.stars>=l.stars?l.icon:'🔒'}</span><strong>${l.name}</strong><small>${l.stars} ⭐</small></li>`).join('')}</ol>
+      <h3>Elige tu personaje</h3><div class="character-grid">${CHARACTERS.map(c=>{const unlocked=p.stars>=c.stars; return `<button class="character ${character===c.id?'selected':''}" data-character="${c.id}" ${unlocked?'':'disabled'}>${unlocked?characterArt(c.id):'<span class="lock">🔒</span>'}<strong>${c.name}</strong><small>${unlocked?(character===c.id?'¡Eres tú!':'Tócame'):c.stars+' ⭐'}</small></button>`;}).join('')}</div></section>
     <section class="rewards"><h2>🏅 Tus premios</h2><div class="badge-shelf">${(p.badges && p.badges.length) ? p.badges.map(b => `<span>${({ 'first-mission':'🚀 Primera misión','perfect':'🏆 Sesión perfecta','hero-50':'🦸 Héroe de 50 estrellas','streak-3':'🔥 Racha de 3 días','explorer':'🗺️ Explorador de temas' })[b] || b}</span>`).join('') : '<span>🌱 Completa tu primera misión para ganar un premio</span>'}</div></section>
     <section class="arcade-banner"><div><h2>🕹️ Zona Arcade</h2><p>Explota globos, atrapa palabras y gana puntos de héroe. Cada partida dura menos de un minuto.</p></div><div class="arcade-icons">🎈 ⭐ 🦸</div></section>
     <footer><p>Sin cuentas ni publicidad: tu progreso se guarda solo en este navegador.</p></footer>`;
+  app.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{character=b.dataset.character;localStorage.setItem('learn-and-play-character',character);home();});
   app.querySelector('#start-session').onclick = () => { sessionGame(app, themes, home, age); window.scrollTo({top:0,behavior:'smooth'}); };
   app.querySelectorAll('[data-age]').forEach(b => b.onclick = () => { age = b.dataset.age; localStorage.setItem('learn-and-play-age', age); home(); });
   app.querySelectorAll('button[data-game]').forEach(b => b.onclick = () => {
