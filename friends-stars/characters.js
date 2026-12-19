@@ -1,5 +1,5 @@
 /* =====================================================================
-   Friends Stars · catálogo de personajes por rareza y cápsulas sorpresa
+   Friends Stars · catálogo de personajes por rareza y cápsulas de premio seguro
    Este archivo solo tiene DATOS y la lógica pura de las cápsulas:
    el juego (index.html) lo lee como window.FS_CHARS.
    ===================================================================== */
@@ -54,12 +54,10 @@ window.FS_CHARS=(function(){
     rng=rng||Math.random;
     if(!state||state.coins<CAPSULE.price)return null;
     state.coins-=CAPSULE.price;state.capsules=(state.capsules|0)+1;
-    const pity=(state.pity|0)+1>=CAPSULE.pity;   // 24 sin legendario → la 25ª lo trae seguro
-    const rar=pity?'legend':rollRarity(rng);
-    let pool=LIST.filter(c=>c.rar===rar);
-    if(pity){const nuevos=pool.filter(c=>!state.chars.includes(c.id));if(nuevos.length)pool=nuevos;}
-    const ch=pool[Math.floor(rng()*pool.length)];
-    state.pity=rar==='legend'?0:(state.pity|0)+1;
+    // Premio determinista (sin azar): la cápsula trae el siguiente personaje que aún no tienes.
+    const ch=LIST.find(c=>!state.chars.includes(c.id))||LIST[LIST.length-1];
+    const rar=ch.rar; const pity=false;
+    state.pity=0;
     const dup=state.chars.includes(ch.id);let coins=0;
     if(dup){coins=RARITY[rar].dup;state.coins+=coins;}else state.chars.push(ch.id);
     return {ch,rar,dup,coins,pity};

@@ -5,6 +5,7 @@ import { balloonsGame, catcherGame } from './games/arcade.js';
 import { load, masteryStats } from './progress.js';
 import { sessionGame } from './session.js';
 import { LEVELS, CHARACTERS, characterArt } from './characters.js';
+import { storyGame, phonicsGame } from './stories.js';
 
 const app = document.getElementById('app');
 const THEMES = [
@@ -62,13 +63,17 @@ async function home() {
       <ol class="path-nodes">${LEVELS.map(l=>`<li class="${p.stars>=l.stars?'done':''}"><span>${p.stars>=l.stars?l.icon:'🔒'}</span><strong>${l.name}</strong><small>${l.stars} ⭐</small></li>`).join('')}</ol>
       <h3>Elige tu personaje</h3><div class="character-grid">${CHARACTERS.map(c=>{const unlocked=p.stars>=c.stars; return `<button class="character ${character===c.id?'selected':''}" data-character="${c.id}" ${unlocked?'':'disabled'}>${unlocked?characterArt(c.id):'<span class="lock">🔒</span>'}<strong>${c.name}</strong><small>${unlocked?(character===c.id?'¡Eres tú!':'Tócame'):c.stars+' ⭐'}</small></button>`;}).join('')}</div></section>
     <section class="rewards"><h2>🏅 Tus premios</h2><div class="badge-shelf">${(p.badges && p.badges.length) ? p.badges.map(b => `<span>${({ 'first-mission':'🚀 Primera misión','perfect':'🏆 Sesión perfecta','hero-50':'🦸 Héroe de 50 estrellas','streak-3':'🔥 Racha de 3 días','explorer':'🗺️ Explorador de temas' })[b] || b}</span>`).join('') : '<span>🌱 Completa tu primera misión para ganar un premio</span>'}</div></section>
+    <section class="reading-zone"><div><h2>📖 Historias y sonidos</h2><p>Lee cuentos cortos tocando cada palabra para escucharla, responde la pregunta final y practica sonidos del inglés como sh, ch y ee.</p></div><div class="row"><button id="stories">📖 Leer historias</button><button id="phonics">🔤 Sonidos</button></div></section>
     <section class="friends-stars"><div><p class="eyebrow">Arena de equipo</p><h2>⭐ Friends Stars</h2><p>Equipo Azul contra Equipo Rojo, personajes por rareza, cápsulas sorpresa, monedas y logros. Tus estrellas de inglés viajan contigo.</p></div><a class="play-big" href="friends-stars/">▶ Jugar a Friends Stars</a></section>
     <section class="arcade-banner"><div><h2>🕹️ Zona Arcade</h2><p>Explota globos, atrapa palabras y gana puntos de héroe. Cada partida dura menos de un minuto.</p></div><div class="arcade-icons">🎈 ⭐ 🦸</div></section>
     <section class="parents"><h2>👨‍👩‍👧 Para familias</h2>
       ${(() => { const m = masteryStats(); return `<p>Palabras vistas: <strong>${m.seen}</strong> · Dominadas: <strong>${m.mastered}</strong> · Para repasar hoy: <strong>${m.due}</strong> · Sesiones: <strong>${p.sessions || 0}</strong></p>`; })()}
+      ${(() => { const weak = Object.entries(p.mastery || {}).filter(([,m]) => m.level < 3).sort((a,b) => a[1].level - b[1].level).slice(0,6).map(([en]) => en); return weak.length ? `<p>Palabras a reforzar: <strong>${weak.join(', ')}</strong>. Siguiente objetivo: completar una sesión y repasarlas en voz alta.</p>` : '<p>Siguiente objetivo: completar la primera sesión para ver aquí las palabras a reforzar.</p>'; })()}
       <p>Learn and Play no pide cuentas ni recoge datos: el progreso vive solo en este navegador. Friends Stars tiene modo online con login: úsalo solo con un adulto y sin compartir datos personales. Recomendamos sesiones de 10-15 minutos y una pausa activa entre partidas.</p>
       <div class="row"><button id="toggle-motion">Reducir movimiento</button><button id="toggle-text">Texto más grande</button></div></section>
     <footer><p>Sin cuentas ni publicidad: tu progreso se guarda solo en este navegador.</p></footer>`;
+  app.querySelector('#stories').onclick=()=>storyGame(app,home);
+  app.querySelector('#phonics').onclick=()=>phonicsGame(app,home);
   app.querySelector('#toggle-motion').onclick=()=>document.body.classList.toggle('reduce-motion');
   app.querySelector('#toggle-text').onclick=()=>document.body.classList.toggle('big-text');
   app.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{character=b.dataset.character;localStorage.setItem('learn-and-play-character',character);home();});

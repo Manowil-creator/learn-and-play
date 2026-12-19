@@ -591,7 +591,7 @@ body:not([data-scr=menu]) #goalBar{display:none}
         <button id="chEquip" class="mid"></button>
       </div>
       <div class="chright">
-        <div class="caprow"><span class="chip" id="wc3"><i data-ico="coin"></i><b class="coins">0</b></span><button id="capBtn" class="mid cap"><span class="capico"></span> Abrir cápsula <i data-ico="coin"></i><b id="capPrice">150</b></button><p id="pityTxt"></p></div>
+        <div class="caprow"><span class="chip" id="wc3"><i data-ico="coin"></i><b class="coins">0</b></span><button id="capBtn" class="mid cap"><span class="capico"></span> Premio seguro <i data-ico="coin"></i><b id="capPrice">150</b></button><p id="pityTxt"></p></div>
         <div id="chCount"></div>
         <div id="chList" class="chlist"></div>
       </div>
@@ -2653,7 +2653,7 @@ function buildChars(){
   $('chCount').textContent=`Tienes ${st.chars.length} de ${CH.LIST.length} personajes`;
   $('capPrice').textContent=CH.CAPSULE.price;$('capBtn').classList.toggle('poor',st.coins<CH.CAPSULE.price);
   const left=CH.CAPSULE.pity-(st.pity|0);
-  $('pityTxt').innerHTML=left<=1?'¡La próxima cápsula trae un <b>Legendario</b> seguro!':`Legendario seguro como mucho en <b>${left}</b> cápsulas`;
+  $('pityTxt').innerHTML='Sin azar: la próxima cápsula trae un personaje nuevo seguro.';
   $('chList').innerHTML=CH.ORDER.map(r=>{const R=CH.RARITY[r],L=CH.LIST.filter(c=>c.rar===r);
     return `<div class="rgh"><span class="rar ${r}">${R.n}</span><small>${R.p}% · ${R.bonus?'+'+Math.round(R.bonus*100)+'%':'base'}</small></div><div class="ctl">`+
       L.map(c=>{const own=st.chars.includes(c.id);return `<button class="ctile ${r} ${own?'':'lock'} ${c.id===chView?'view':''}" data-cid="${c.id}" aria-label="${own?c.n:'Bloqueado'}">`+
@@ -2667,7 +2667,7 @@ function showChDetail(){
   let h=bars(A)+`<div class="supn">★ Súper: ${SUPN[def.av]}</div>`;
   if(def.bonus)h+=`<div class="bon">▲ ${bonusTxt(def)}</div>`;
   if(def.passive){const P=CH.PASSIVES[def.passive];h+=`<div class="pas">✦ ${P.n}: ${P.d}</div>`;}
-  if(!own)h+=`<div class="lockt">Sale en las cápsulas (${chancePct(def)}%)</div>`;
+  if(!own)h+=`<div class="lockt">Se consigue con la cápsula de premio seguro</div>`;
   $('chInfo').innerHTML=h;
   const b=$('chEquip');b.className='mid '+(own?(st.sel.ch===def.id?'on':''):'dis');b.textContent=own?(st.sel.ch===def.id?'✓ Equipado':'¡Equipar!'):'🔒 Bloqueado';
   paintCv(cv);

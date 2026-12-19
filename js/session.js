@@ -2,7 +2,7 @@ import { speak } from './speech.js';
 import { completeSession, recordAnswer, load } from './progress.js';
 
 const shuffle = a => [...a].sort(() => Math.random() - 0.5);
-const TYPES = ['listen', 'translate', 'picture', 'sentence', 'truefalse', 'spelling'];
+const TYPES = ['listen', 'translate', 'picture', 'sentence', 'truefalse', 'spelling', 'speaking'];
 
 export function sessionGame(el, themes, back, age = '9-10') {
   const all = themes.flatMap(t => t.words.map(w => ({ ...w, themeTitle: t.title_es })));
@@ -66,6 +66,20 @@ export function sessionGame(el, themes, back, age = '9-10') {
       el.querySelector('#check-spell').onclick = check;
       el.querySelector('#spell').onkeydown = e => { if (e.key === 'Enter') check(); };
       el.querySelector('#spell').focus();
+    } else if (type === 'speaking') {
+      shell(`<p class="exercise-kind">${word.themeTitle}</p><h2>🎤 Di en voz alta: ${word.emoji} ${word.en}</h2><p class="hint">${word.example}</p><div class="row"><button id="hear-say">🔊 Escuchar</button><button id="mic">🎤 Hablar</button><button id="said">Lo he dicho ✅</button></div><p id="feedback" aria-live="polite">Escucha, repite y toca el micrófono si tu navegador lo permite.</p>`);
+      el.querySelector('#hear-say').onclick = () => speak(word.example);
+      el.querySelector('#said').onclick = () => answer(true, word.en, word);
+      el.querySelector('#mic').onclick = () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { el.querySelector('#feedback').textContent = 'Este navegador no escucha la voz: repite en voz alta y toca «Lo he dicho».'; return; }
+        const rec = new SR(); rec.lang = 'en-GB'; rec.interimResults = false;
+        el.querySelector('#feedback').textContent = 'Te escucho… di la palabra.';
+        rec.onresult = e => { const said = e.results[0][0].transcript.toLowerCase(); answer(said.includes(word.en), word.en, word); };
+        rec.onerror = () => { el.querySelector('#feedback').textContent = 'No te he oído bien: repite en voz alta y toca «Lo he dicho».'; };
+        rec.start();
+      };
+      speak(word.example);
     } else {
       const target = word.example.replace('.', '').split(' ');
       let picked = [];
