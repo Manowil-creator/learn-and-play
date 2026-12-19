@@ -7,9 +7,9 @@ import { sessionGame } from './session.js';
 import { LEVELS, CHARACTERS, characterArt } from './characters.js';
 import { storyGame, phonicsGame } from './stories.js';
 import { mathsGame, lenguaGame, medioGame } from './subjects.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048 } from './fun.js?v=3.2.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048 } from './fun.js?v=3.3.0';
 
-const APP_VERSION = '3.2.0';
+const APP_VERSION = '3.3.0';
 const app = document.getElementById('app');
 const THEMES = [
   { id: 'animals', icon: '🦁', color: 'green', mission: 'Safari de palabras' },

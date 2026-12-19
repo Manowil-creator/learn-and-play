@@ -6,11 +6,20 @@ function shell(app,title,icon,back){
   <canvas id="cv" style="width:100%;height:100%;display:block"></canvas>
   <div id="hud" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#1d1440;color:#ffd23f;font-family:'Lilita One',system-ui;font-size:1.25rem;padding:.4rem 1.1rem;border-radius:999px;border:3px solid #ffd23f;white-space:nowrap"></div>
   <button id="start" style="position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);background:#4ee06b;color:#1d1440;border:4px solid #1d1440;border-radius:999px;font-family:'Lilita One',system-ui;font-size:1.8rem;padding:.7rem 2.4rem;box-shadow:0 6px 0 #1d1440;cursor:pointer">▶ START</button>
+  <button id="exit-fs" aria-label="Salir del juego" style="position:absolute;top:12px;left:12px;z-index:6;min-width:52px;min-height:52px;border-radius:50%;background:rgba(29,20,64,.85);color:#ffd23f;border:3px solid #ffd23f;font-size:1.3rem;font-family:'Lilita One',system-ui;cursor:pointer">✕</button>
   </div></section>`;
-  app.querySelector('#exit-game').onclick=back;
+  const goBack=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});back()};
+  app.querySelector('#exit-game').onclick=goBack;
+  app.querySelector('#exit-fs').onclick=goBack;
+  const startBtn=app.querySelector('#start');
+  startBtn.addEventListener('click',()=>{
+    const box=app.querySelector('#cv').parentElement; if(box.requestFullscreen)box.requestFullscreen().catch(()=>{});
+    if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});
+    setTimeout(resize,350);
+  });
   const cv=app.querySelector('#cv'),ctx=cv.getContext('2d');
   function resize(){const r=cv.parentElement.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio}
-  resize();addEventListener('resize',resize);
+  resize();addEventListener('resize',resize);document.addEventListener('fullscreenchange',()=>setTimeout(resize,120));
   return{cv,ctx,hud:app.querySelector('#hud'),start:app.querySelector('#start')};
 }
 function bg(ctx,w,h,c1,c2){const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}
@@ -20,7 +29,7 @@ function text(ctx,t,x,y,size,col='#fff'){ctx.fillStyle=col;ctx.font=`${size}px '
 export function fruitSlice(app,back){
   const{cv,ctx,hud,start}=shell(app,'Corta la fruta','🍉',back);
   const fruits=['🍉','🍎','🍊','🍓','🍍','🥝','🍑'];
-  let items=[],score=0,lives=3,running=false,last=0,spawn=0,trail=[];
+  let items=[],halves=[],drops=[],score=0,lives=3,running=false,last=0,spawn=0,trail=[];
   hud.textContent='Desliza para cortar 🍉';
   function draw(now){
     const w=cv.width,h=cv.height,d=devicePixelRatio;
@@ -34,18 +43,29 @@ export function fruitSlice(app,back){
         ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.rot);text(ctx,it.e,0,26*d,64*d);ctx.restore();
         if(it.y>h+80&&!it.bomb){lives--;hud.textContent=`${score} pts · ${'❌'.repeat(3-lives)}${'⭕'.repeat(lives)}`;if(lives<=0)end();return false}
         return it.y<h+90});
+      halves=halves.filter(hf=>{hf.vy+=h*1.15*dt;hf.x+=hf.vx*dt;hf.y+=hf.vy*dt;hf.rot+=hf.vr*dt;
+        ctx.save();ctx.translate(hf.x,hf.y);ctx.rotate(hf.rot);
+        ctx.beginPath();ctx.rect(hf.side<0?-70*d:0,-70*d,70*d,140*d);ctx.clip();
+        text(ctx,hf.e,0,26*d,64*d);ctx.restore();return hf.y<h+90});
+      drops=drops.filter(dr=>{dr.vy+=h*1.3*dt;dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;
+        ctx.fillStyle=dr.c;ctx.beginPath();ctx.arc(dr.x,dr.y,dr.r,0,7);ctx.fill();return dr.y<h+30});
       ctx.strokeStyle='#ffd23f';ctx.lineWidth=5*d;ctx.lineCap='round';ctx.beginPath();
       trail.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
     }
     if(running)requestAnimationFrame(draw);
   }
   function end(){running=false;const stars=Math.max(1,Math.floor(score/6));addStars(stars);hud.textContent=`🏁 ${score} pts · +${stars} ⭐`;start.textContent='▶ Otra vez';start.style.display='block'}
-  start.onclick=()=>{items=[];score=0;lives=3;running=true;last=performance.now();start.style.display='none';hud.textContent='0 pts · ⭕⭕⭕';requestAnimationFrame(draw)};
+  start.onclick=()=>{items=[];halves=[];drops=[];score=0;lives=3;running=true;last=performance.now();start.style.display='none';hud.textContent='0 pts · ⭕⭕⭕';requestAnimationFrame(draw)};
   requestAnimationFrame(draw);
   cv.onpointermove=e=>{if(!running)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*devicePixelRatio,y=(e.clientY-r.top)*devicePixelRatio;
     trail.push({x,y});if(trail.length>14)trail.shift();
     items=items.filter(it=>{if(Math.hypot(it.x-x,it.y-y)<58*devicePixelRatio){
-      if(it.bomb){lives--;score=Math.max(0,score-5);if(lives<=0)end()}else score++;
+      if(it.bomb){lives--;score=Math.max(0,score-5);for(let k=0;k<18;k++)drops.push({x:it.x,y:it.y,vx:(Math.random()-.5)*520*devicePixelRatio,vy:(Math.random()-.7)*520*devicePixelRatio,r:(3+Math.random()*5)*devicePixelRatio,c:'#ff4d5e'});if(lives<=0)end()}
+      else{score++;
+        halves.push({x:it.x-8*devicePixelRatio,y:it.y,vx:-190*devicePixelRatio,vy:it.vy*.55,rot:it.rot,vr:-3.2,e:it.e,side:-1});
+        halves.push({x:it.x+8*devicePixelRatio,y:it.y,vx:190*devicePixelRatio,vy:it.vy*.55,rot:it.rot,vr:3.2,e:it.e,side:1});
+        const juice={'🍉':'#ff4d6d','🍎':'#e63946','🍊':'#ff9f1c','🍓':'#ff4d6d','🍍':'#ffd23f','🥝':'#80b918','🍑':'#ffb4a2'}[it.e]||'#ffd23f';
+        for(let k=0;k<16;k++)drops.push({x:it.x,y:it.y,vx:(Math.random()-.5)*560*devicePixelRatio,vy:(Math.random()-.6)*560*devicePixelRatio,r:(3+Math.random()*6)*devicePixelRatio,c:juice});}
       hud.textContent=`${score} pts · ${'❌'.repeat(3-lives)}${'⭕'.repeat(Math.max(0,lives))}`;return false}return true})};
   cv.onpointerup=cv.onpointerleave=()=>trail=[];
 }
@@ -135,7 +155,7 @@ export function simon(app,back){
 // 🍬 Alimenta a la rana: corta la cuerda (estilo Cut the Rope)
 export function cutRope(app,back){
   const{cv,ctx,hud,start}=shell(app,'Alimenta a la rana','🍬',back);
-  let candy,ropes,stars,level=1,running=false,trail=[],won=false;
+  let candy,ropes,stars,level=1,running=false,trail=[],won=false,eatT=0,hearts=[];
   hud.textContent='Corta la cuerda y dale el caramelo a la rana';
   function setup(){
     const w=cv.width,h=cv.height;
@@ -148,12 +168,17 @@ export function cutRope(app,back){
   function draw(){
     const w=cv.width,h=cv.height,d=devicePixelRatio;
     bg(ctx,w,h,'#fefae0','#faedcd');
-    // Rana
-    text(ctx,'🐸',w*.5,h*.92,86*d);
+    // Rana que abre la boca cuando el caramelo se acerca
+    const nearFrog=running&&Math.hypot(w*.5-candy.x,h*.88-candy.y)<h*.30;
+    const frogScale=eatT>0?1+Math.sin(eatT*18)*.12:(nearFrog?1.18:1);
+    ctx.save();ctx.translate(w*.5,h*.92);ctx.scale(frogScale,frogScale);
+    text(ctx,eatT>0?'😋':'🐸',0,0,86*d);ctx.restore();
+    if(nearFrog&&eatT<=0)text(ctx,'👅',w*.5,h*.80,44*d);
+    hearts=hearts.filter(ht=>{ht.y-=1.6*d;ht.life-=0.016;text(ctx,'💚',ht.x,ht.y,30*d);return ht.life>0});
     stars.forEach(s=>{if(!s.got)text(ctx,'⭐',s.x,s.y,40*d)});
     ropes.forEach(r=>{if(r.cut)return;ctx.strokeStyle='#8a5a2b';ctx.lineWidth=4*d;ctx.beginPath();ctx.moveTo(r.ax,r.ay);ctx.lineTo(candy.x,candy.y);ctx.stroke();
       ctx.fillStyle='#6c757d';ctx.beginPath();ctx.arc(r.ax,r.ay,10*d,0,7);ctx.fill()});
-    text(ctx,'🍬',candy.x,candy.y+candy.r*.75,candy.r*1.7);
+    if(eatT<=0||eatT>.55)text(ctx,'🍬',candy.x,candy.y+candy.r*.75,candy.r*1.7*(eatT>0?.55:1));
     ctx.strokeStyle='#ff4d5e';ctx.lineWidth=4*d;ctx.lineCap='round';ctx.beginPath();
     trail.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
     if(!running){text(ctx,'🍬',w/2,h*.34,90*d);text(ctx,'Desliza para cortar la cuerda',w/2,h*.48,24*d,'#1d1440')}
@@ -173,8 +198,11 @@ export function cutRope(app,back){
       candy.vy+=h*1.6*dt;candy.x+=candy.vx*dt*8;candy.y+=candy.vy*dt;
     }
     stars.forEach(s=>{if(!s.got&&Math.hypot(s.x-candy.x,s.y-candy.y)<52*d){s.got=true;hud.textContent='⭐ ¡Estrella! Nivel '+level}});
-    if(!won&&Math.hypot(w*.5-candy.x,h*.88-candy.y)<74*d){
-      won=true;const got=stars.filter(s=>s.got).length;const pts=got+2;addStars(pts);
+    if(eatT>0)eatT-=dt;
+    if(!won&&Math.hypot(w*.5-candy.x,h*.88-candy.y)<84*d){
+      won=true;eatT=1.1;candy.x=w*.5;candy.y=h*.86;
+      for(let k=0;k<8;k++)hearts.push({x:w*.5+(Math.random()-.5)*160*d,y:h*.82,life:1+Math.random()});
+      const got=stars.filter(s=>s.got).length;const pts=got+2;addStars(pts);
       hud.textContent=`🐸 ¡Ñam! Nivel ${level} · ${got}⭐ · +${pts} estrellas`;
       level++;setTimeout(()=>{setup();hud.textContent='Nivel '+level+' · corta la cuerda'},1400);
     }
