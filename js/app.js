@@ -35,6 +35,13 @@ async function home() {
       <div class="hero-copy"><p class="eyebrow">English adventure</p><h1>Learn<br>and Play</h1><p>Aprende inglés con misiones, dibujos y juegos arcade.</p><div class="hero-badges"><span>⭐ ${p.stars} estrellas</span><span>🔥 Racha ${p.streak || 0}</span><span>🚀 ${p.sessions || 0} misiones</span></div></div>
       <div class="hero-scene"><span class="cloud c1"></span><span class="cloud c2"></span>${heroSvg()}<span class="speech">Let's play!</span></div>
     </header>
+    <section class="unified"><h2>🎯 Objetivos de hoy</h2><div class="objective-grid">
+      ${(() => { const today=new Date().toISOString().slice(0,10); let fs={}; try{fs=JSON.parse(localStorage.getItem('fs_save')||'{}')}catch{}; const sDone=p.lastSessionDay===today, fDone=p.lastFsDay===today; return `
+      <div class="objective ${sDone?'done':''}"><span>${sDone?'✅':'🚀'}</span><strong>Sesión de inglés</strong><small>${sDone?'Hecha hoy':'Gana estrellas y monedas'}</small></div>
+      <div class="objective ${fDone?'done':''}"><span>${fDone?'✅':'⭐'}</span><strong>Partida Friends Stars</strong><small>${fDone?'Hecha hoy':'Victoria = 5 ⭐ al Camino'}</small></div>
+      <div class="objective ${sDone&&fDone?'done':''}"><span>${sDone&&fDone?'🌈':'🔒'}</span><strong>Día completo</strong><small>Inglés + arena = +10 ⭐</small></div>
+      <div class="objective wallet"><span>🪙</span><strong>${fs.coins||0} monedas · 🏆 ${fs.trophies||0}</strong><small>${fs.wins||0} victorias en la arena</small></div>`; })()}
+    </div><p class="exchange">1 ⭐ de inglés = 2 🪙 en Friends Stars · Victoria en la arena = 5 ⭐ para tu Camino de héroes</p></section>
     <section class="daily-mission"><div><p class="eyebrow dark">Misión de hoy</p><h2>🚀 Sesión completa</h2><p>Ejercicios mezclados de Animales, Comida y Superhéroes: escuchar, traducir, dibujos, verdadero o falso y frases. Objetivo, corazones, estrellas y premios.</p></div><button id="start-session">▶ Empezar misión</button></section>
     <p class="rotate-hint">📱 Gira el móvil o la tablet: Learn and Play se juega mejor en horizontal.</p>
     <section class="age-picker" aria-label="Elige tu edad"><h2>¿Cuántos años tienes?</h2><div class="row">${AGES.map(a => `<button class="age ${age === a.id ? 'selected' : ''}" data-age="${a.id}"><strong>${a.label}</strong><span>${a.note}</span></button>`).join('')}</div></section>

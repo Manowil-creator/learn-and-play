@@ -63,9 +63,9 @@ export function sessionGame(el, themes, back, age = '9-10') {
     }
   }
   function finish() {
-    const { progress, earned } = completeSession(score, total);
+    const { progress, earned, coins } = completeSession(score, total);
     const medal = score === total ? '🏆' : score >= total * 0.7 ? '🥇' : score >= total * 0.4 ? '🥈' : '🌱';
-    el.innerHTML = `<section class="session-screen celebration"><div class="burst">${medal}</div><h2>¡Misión completada!</h2><p class="big-score">${score} de ${total} aciertos</p><p>Has ganado ⭐ ${score} estrellas · Racha 🔥 ${progress.streak} día${progress.streak === 1 ? '' : 's'} · Sesiones 🚀 ${progress.sessions}</p>${earned.length ? `<div class="new-badges"><h3>¡Premios nuevos!</h3>${earned.map(b => `<span>${b}</span>`).join('')}</div>` : ''}<div class="row"><button id="again">Otra misión</button><button id="back">Volver al mapa</button></div></section>`;
+    el.innerHTML = `<section class="session-screen celebration"><div class="burst">${medal}</div><h2>¡Misión completada!</h2><p class="big-score">${score} de ${total} aciertos</p><p>Has ganado ⭐ ${score} estrellas · Racha 🔥 ${progress.streak} día${progress.streak === 1 ? '' : 's'} · Sesiones 🚀 ${progress.sessions}${coins ? ` · 🪙 +${coins} monedas para Friends Stars` : ''}</p>${earned.length ? `<div class="new-badges"><h3>¡Premios nuevos!</h3>${earned.map(b => `<span>${b}</span>`).join('')}</div>` : ''}<div class="row"><button id="again">Otra misión</button><button id="back">Volver al mapa</button></div></section>`;
     el.querySelector('#back').onclick = back;
     el.querySelector('#again').onclick = () => sessionGame(el, themes, back, age);
   }
