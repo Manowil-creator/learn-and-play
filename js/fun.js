@@ -77,3 +77,69 @@ export function mole(el, back) {
   const popper = setInterval(pop, 900);
   const timer = setInterval(() => { time--; hud.textContent = `${score} puntos · ${time}s`; if (time <= 0) { clearInterval(timer); clearInterval(popper); win(el, back, 'Atrapa al topo', score); } }, 1000);
 }
+
+export function penalty(el, back) {
+  let score = 0, shots = 0;
+  const zones = ['↖️','⬆️','↗️','↙️','⬇️','↘️'];
+  function render(msg = 'Elige dónde chutar. El portero se mueve…') {
+    if (shots >= 5) return win(el, back, 'Penaltis', score);
+    el.innerHTML = `<section class="game-screen"><div class="hud"><span>⚽ Penaltis</span><span>${shots}/5 · ${score} puntos</span></div><div style="font-size:4rem;text-align:center">🥅🧤</div><p>${msg}</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem">${zones.map((z,i)=>`<button data-z="${i}" style="font-size:2rem;min-height:76px;border-radius:1rem">${z}</button>`).join('')}</div></section>`;
+    el.querySelectorAll('[data-z]').forEach(b => b.onclick = () => {
+      const keeper = Math.floor(Math.random() * 6);
+      shots++;
+      if (+b.dataset.z === keeper) render('🧤 ¡Parada del portero! Prueba otra esquina.');
+      else { score += 10; render('⚽ ¡GOOOL! +10 puntos'); }
+    });
+  }
+  render();
+}
+
+export function carRace(el, back) {
+  let score = 0, lane = 1, time = 30, obstacles = [];
+  el.innerHTML = `<section class="game-screen"><div class="hud"><span>🏎️ Carrera de coches</span><span id="hud">0 puntos · 30s</span></div><div id="road" style="position:relative;height:52vh;background:repeating-linear-gradient(#343a40 0 40px,#495057 40px 80px);border-radius:1.5rem;overflow:hidden"></div><div class="row" style="justify-content:center;gap:1rem;margin-top:.6rem"><button id="left" style="font-size:2rem;min-width:84px">⬅️</button><button id="right" style="font-size:2rem;min-width:84px">➡️</button></div><p>Esquiva los conos cambiando de carril.</p></section>`;
+  const road = el.querySelector('#road'), hud = el.querySelector('#hud');
+  const car = document.createElement('div');
+  car.textContent = '🏎️'; car.style.cssText = 'position:absolute;bottom:8px;font-size:3.2rem;transition:left .15s';
+  road.appendChild(car);
+  const place = () => car.style.left = (lane * 33 + 8) + '%';
+  place();
+  el.querySelector('#left').onclick = () => { lane = Math.max(0, lane - 1); place(); };
+  el.querySelector('#right').onclick = () => { lane = Math.min(2, lane + 1); place(); };
+  const spawner = setInterval(() => {
+    const o = document.createElement('div');
+    o.textContent = '🚧'; o.dataset.lane = Math.floor(Math.random() * 3); o.dataset.y = -10;
+    o.style.cssText = `position:absolute;font-size:2.6rem;left:${o.dataset.lane * 33 + 8}%`;
+    road.appendChild(o); obstacles.push(o);
+  }, 800);
+  const mover = setInterval(() => {
+    obstacles = obstacles.filter(o => {
+      o.dataset.y = +o.dataset.y + 4; o.style.top = o.dataset.y + '%';
+      if (+o.dataset.y > 82 && +o.dataset.y < 96 && +o.dataset.lane === lane) { score = Math.max(0, score - 5); o.remove(); hud.textContent = `${score} puntos · ${time}s 💥`; return false; }
+      if (+o.dataset.y >= 100) { score += 5; o.remove(); hud.textContent = `${score} puntos · ${time}s`; return false; }
+      return true;
+    });
+  }, 60);
+  const timer = setInterval(() => { time--; hud.textContent = `${score} puntos · ${time}s`; if (time <= 0) { clearInterval(timer); clearInterval(spawner); clearInterval(mover); win(el, back, 'Carrera de coches', score); } }, 1000);
+}
+
+export function motoJump(el, back) {
+  let score = 0, jumps = 0;
+  function render(msg = 'Pulsa SALTAR cuando la rampa esté cerca. ¡Ni antes ni después!') {
+    if (jumps >= 5) return win(el, back, 'Saltos de moto', score);
+    el.innerHTML = `<section class="game-screen"><div class="hud"><span>🏍️ Saltos de moto</span><span>${jumps}/5 · ${score} puntos</span></div><div id="track" style="position:relative;height:34vh;background:linear-gradient(#caf0f8 60%,#95d5b2 60%);border-radius:1.5rem;overflow:hidden"><div id="moto" style="position:absolute;bottom:18%;left:4%;font-size:3.4rem">🏍️</div><div style="position:absolute;bottom:12%;left:62%;font-size:2.6rem">🛝</div><div style="position:absolute;bottom:12%;left:82%;font-size:2.6rem">🏁</div></div><p>${msg}</p><button id="jump" style="font-size:1.4rem;width:100%">🚀 SALTAR</button></section>`;
+    const moto = el.querySelector('#moto');
+    let x = 4, done = false;
+    const rider = setInterval(() => {
+      x += 1.1; moto.style.left = x + '%';
+      if (x >= 92 && !done) { done = true; clearInterval(rider); jumps++; setTimeout(() => render('💨 Sin salto… la moto se quedó corta.'), 500); }
+    }, 40);
+    el.querySelector('#jump').onclick = () => {
+      if (done) return; done = true; clearInterval(rider); jumps++;
+      moto.style.bottom = '52%'; moto.style.left = '78%';
+      if (x >= 48 && x <= 64) { score += 20; setTimeout(() => render('🏆 ¡Salto perfecto! +20 puntos'), 600); }
+      else if (x >= 36 && x <= 76) { score += 10; setTimeout(() => render('👍 Buen salto. +10 puntos'), 600); }
+      else setTimeout(() => render(x < 36 ? '🐌 Demasiado pronto…' : '⏰ Demasiado tarde…'), 600);
+    };
+  }
+  render();
+}

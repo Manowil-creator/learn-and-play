@@ -7,7 +7,7 @@ import { sessionGame } from './session.js';
 import { LEVELS, CHARACTERS, characterArt } from './characters.js';
 import { storyGame, phonicsGame } from './stories.js';
 import { mathsGame, lenguaGame, medioGame } from './subjects.js';
-import { starCatch, emojiMemory, simon, mole } from './fun.js';
+import { starCatch, emojiMemory, simon, mole, penalty, carRace, motoJump } from './fun.js';
 
 const app = document.getElementById('app');
 const THEMES = [
@@ -96,6 +96,9 @@ async function home() {
       <article class="mission-card blue"><div class="mission-icon">⭐</div><h3>Atrapa la estrella</h3><p>30 segundos de reflejos</p><button id="fun-star">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">🧠</div><h3>Memoria de emojis</h3><p>Encuentra las 6 parejas</p><button id="fun-memory">Jugar</button></article>
       <article class="mission-card orange"><div class="mission-icon">🎵</div><h3>Simón dice</h3><p>Repite la secuencia de colores</p><button id="fun-simon">Jugar</button></article>
+      <article class="mission-card green"><div class="mission-icon">⚽</div><h3>Penaltis</h3><p>5 tiros contra el portero</p><button id="fun-penalty">Jugar</button></article>
+      <article class="mission-card orange"><div class="mission-icon">🏎️</div><h3>Carrera de coches</h3><p>Esquiva los conos</p><button id="fun-car">Jugar</button></article>
+      <article class="mission-card blue"><div class="mission-icon">🏍️</div><h3>Saltos de moto</h3><p>Salta en el momento justo</p><button id="fun-moto">Jugar</button></article>
       <article class="mission-card green"><div class="mission-icon">🐹</div><h3>Atrapa al topo</h3><p>30 segundos de puntería</p><button id="fun-mole">Jugar</button></article></div></section>
     <section data-view="learn" class="arcade-banner"><div><h2>🕹️ Zona Arcade</h2><p>Explota globos, atrapa palabras y gana puntos de héroe. Cada partida dura menos de un minuto.</p></div><div class="arcade-icons">🎈 ⭐ 🦸</div></section>
     <section data-view="family" class="parents"><h2>👨‍👩‍👧 Para familias</h2>
@@ -117,6 +120,9 @@ async function home() {
   app.querySelector('#fun-memory').onclick=()=>emojiMemory(app,backGames);
   app.querySelector('#fun-simon').onclick=()=>simon(app,backGames);
   app.querySelector('#fun-mole').onclick=()=>mole(app,backGames);
+  app.querySelector('#fun-penalty').onclick=()=>penalty(app,backGames);
+  app.querySelector('#fun-car').onclick=()=>carRace(app,backGames);
+  app.querySelector('#fun-moto').onclick=()=>motoJump(app,backGames);
   app.querySelector('#stories').onclick=()=>storyGame(app,home);
   app.querySelector('#phonics').onclick=()=>phonicsGame(app,home);
   app.querySelector('#toggle-motion').onclick=()=>document.body.classList.toggle('reduce-motion');
