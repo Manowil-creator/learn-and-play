@@ -1,16 +1,14 @@
-# Learn and Play (nombre provisional)
+# Learn and Play ⭐
 
-Web de aprendizaje y juegos de inglés para niños desde 7 años.
-Sin cuentas: el progreso se guarda en el navegador.
+Plataforma web de aprendizaje para niños de 5 a 12 años: inglés, Matemáticas, Lengua castellana y Conocimiento del medio. Aprender da créditos y tiempo para **Friends Stars**, el juego de recompensa.
 
-## Cómo probarla en local
-Abre `index.html` en el navegador o sirve la carpeta con cualquier servidor estático.
+- 300 palabras de inglés en 25 temas, con dominio por palabra y repetición espaciada
+- 12 historias cortas con lectura palabra a palabra y pregunta de comprensión
+- Sesiones guiadas, Camino de héroes, arcade y phonics
+- Perfiles locales por niño, sin cuentas ni datos de menores
+- Instalable y sin conexión (PWA), panel familiar con ficha imprimible
+- Exportar/importar progreso y borrado de datos desde la pestaña Familia
+- Sin publicidad, sin compras, sin azar: premios seguros ligados a objetivos
 
-## Estructura
-- `index.html` — página principal y pantallas de juego
-- `css/styles.css` — estilos
-- `js/app.js` — arranque y navegación
-- `js/games/` — un fichero por juego
-- `data/` — vocabulario por tema en JSON
-- `assets/img/` — imágenes e iconos
-- `docs/` — plan y decisiones
+Web: https://manowil-creator.github.io/learn-and-play/
+Privacidad: https://manowil-creator.github.io/learn-and-play/privacidad.html
