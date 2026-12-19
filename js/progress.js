@@ -1,5 +1,5 @@
 const KEY = 'learn-and-play-progress';
-const defaults = () => ({ stars: 0, played: {}, sessions: 0, badges: [], bestSession: 0, lastSessionDay: '', streak: 0, fsGames: 0, lastFsDay: '', comboDays: 0, lastComboDay: '', mastery: {}, minutesToday: 0, playDay: '' });
+const defaults = () => ({ stars: 0, played: {}, sessions: 0, badges: [], bestSession: 0, lastSessionDay: '', streak: 0, fsGames: 0, lastFsDay: '', comboDays: 0, lastComboDay: '', mastery: {}, minutesToday: 0, playDay: '', playMinutes: 5, creditsEarned: 0 });
 export function load() {
   try { return { ...defaults(), ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; }
   catch { return defaults(); }
@@ -23,11 +23,11 @@ export function completeSession(score, total) {
   award('streak-3', '🔥 Racha de 3 días', p.streak >= 3);
   award('explorer', '🗺️ Explorador de temas', p.sessions >= 3);
   // Objetivo fusionado: las estrellas de inglés se convierten en monedas de Friends Stars (1 estrella = 2 monedas)
-  let coins = 0;
+  let coins = 0; const minutes = Math.min(12, score); p.playMinutes = (p.playMinutes || 0) + minutes;
   try { const fs = JSON.parse(localStorage.getItem('fs_save') || 'null'); if (fs) { coins = score * 2; fs.coins = (fs.coins || 0) + coins; localStorage.setItem('fs_save', JSON.stringify(fs)); } } catch {}
   if (p.lastFsDay === today && p.lastComboDay !== today) { p.comboDays += 1; p.lastComboDay = today; p.stars += 10; earned.push('🌈 Día completo: inglés + Friends Stars (+10 ⭐)'); }
   save(p);
-  return { progress: p, earned, coins };
+  p.creditsEarned = (p.creditsEarned || 0) + coins; save(p); return { progress: p, earned, coins, minutes };
 }
 
 // Dominio por palabra: nivel 0-5 y fecha de repaso (repetición espaciada sencilla)

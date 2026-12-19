@@ -54,3 +54,16 @@ body.reduce-motion *{animation:none!important;transition:none!important}body.big
 .reading-zone{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;text-align:left;background:linear-gradient(120deg,#d8f3dc,#caf0f8);border-radius:1.8rem;padding:1.2rem 1.5rem;margin:1.2rem 0}.reading-zone h2{font-size:2.3rem;margin:.1rem 0}
 .story-page{font-size:clamp(2rem,6vw,3.6rem);font-weight:900;line-height:1.5;margin:3rem auto;max-width:900px}.story-word{background:transparent;color:var(--ink);box-shadow:none;font-size:inherit;padding:.1rem .25rem;border-radius:.6rem}.story-word:hover{background:#fff3b0}
 @media(orientation:portrait) and (max-width:760px){.reading-zone{display:block;text-align:center}}
+
+/* App profesional: barra superior, navegación inferior y áreas seguras */
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:.7rem;background:rgba(255,250,240,.92);backdrop-filter:blur(10px);border:2px solid #ffe5ec;border-radius:999px;padding:.55rem 1rem;margin-bottom:1rem;font-weight:900}
+.topbar strong{margin-right:auto;font-family:'Lilita One',sans-serif;font-size:1.25rem;color:#3b2a8f}
+.topbar span{background:#fff;border-radius:999px;padding:.35rem .7rem;box-shadow:0 2px 8px rgba(23,50,79,.1)}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;display:grid;grid-template-columns:repeat(5,1fr);gap:.3rem;width:min(680px,calc(100vw - 20px));background:rgba(23,32,79,.96);border-radius:1.4rem;padding:.45rem;box-shadow:0 16px 38px rgba(23,32,79,.35)}
+.bottom-nav button{background:transparent;box-shadow:none;color:#cdb4ff;padding:.55rem .2rem;border-radius:1rem;font-size:.92rem;min-height:58px}
+.bottom-nav button span{display:block;font-size:1.45rem}.bottom-nav button.active{background:#ffd166;color:#17324f}
+button{min-height:48px}button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #2f9bff;outline-offset:2px}
+.time-bank{font-size:1.35rem;font-weight:900;color:#ffd166}
+section{scroll-margin-top:90px}
+@media(max-width:640px){.topbar{gap:.35rem;padding:.45rem .6rem}.topbar strong{font-size:1.05rem}.topbar span{padding:.3rem .45rem;font-size:.9rem}main{padding:.65rem}.hero{border-radius:1.4rem}}
