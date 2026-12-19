@@ -3506,5 +3506,108 @@ if(/localnet/.test(location.hash))window.__fs={NET,fireBolt,switchWeapon,bagAdd,
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 }
 </script>
-<a href="../" id="lp-back" style="position:fixed;left:12px;top:12px;z-index:99999;background:#ffd166;color:#17324f;font-family:system-ui,sans-serif;font-weight:900;text-decoration:none;padding:.65rem 1rem;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3)">← Learn and Play <span id="lp-stars"></span></a><script>try{var p=JSON.parse(localStorage.getItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''))||'{}');if(p.stars)document.getElementById('lp-stars').textContent='· ⭐ '+p.stars;}catch(e){}</script><script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#online');if(!b)return;if(sessionStorage.getItem('lp-adult')==='1')return;e.preventDefault();e.stopImmediatePropagation();var a=7+Math.floor(Math.random()*6),c=6+Math.floor(Math.random()*7);var r=prompt('Zona para jugar con un adulto. ¿Cuánto es '+a+' × '+c+'?');if(Number(r)===a*c){sessionStorage.setItem('lp-adult','1');b.click();}else{alert('Pide ayuda a un adulto para jugar online.');}},true);</script><script>(function(){function lp(){try{return JSON.parse(localStorage.getItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''))||'{}')}catch(e){return{}}}function save(p){localStorage.setItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''),JSON.stringify(p))}var p=lp();if(p.playMinutes==null){p.playMinutes=5;save(p)}var badge=document.getElementById('lp-stars');function paint(){if(badge)badge.textContent='· ⏱️ '+Math.max(0,Math.ceil(p.playMinutes||0))+' min de premio'}paint();function lock(){if(document.getElementById('lp-lock'))return;var d=document.createElement('div');d.id='lp-lock';d.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(23,32,79,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:system-ui,sans-serif';d.innerHTML='<div style="font-size:72px">⭐</div><h1 style="font-size:40px;margin:8px">¡Tiempo de premio terminado!</h1><p style="font-size:20px;max-width:560px">Friends Stars es tu premio por aprender. Completa una misión de inglés para ganar más minutos y créditos.</p><a href="../" style="background:#ffd166;color:#17324f;font-weight:900;font-size:22px;text-decoration:none;padding:16px 28px;border-radius:16px">🚀 Ganar más tiempo aprendiendo</a>';document.body.appendChild(d)}if((p.playMinutes||0)<=0){lock();return}setInterval(function(){p=lp();p.playMinutes=Math.max(0,(p.playMinutes||0)-1/6);save(p);paint();if(p.playMinutes<=0)lock()},10000)})();</script></body>
+<a href="../" id="lp-back" style="position:fixed;left:12px;top:12px;z-index:99999;background:#ffd166;color:#17324f;font-family:system-ui,sans-serif;font-weight:900;text-decoration:none;padding:.65rem 1rem;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3)">← Learn and Play <span id="lp-stars"></span></a><script>try{var p=JSON.parse(localStorage.getItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''))||'{}');if(p.stars)document.getElementById('lp-stars').textContent='· ⭐ '+p.stars;}catch(e){}</script><script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#online');if(!b)return;if(sessionStorage.getItem('lp-adult')==='1')return;e.preventDefault();e.stopImmediatePropagation();var a=7+Math.floor(Math.random()*6),c=6+Math.floor(Math.random()*7);var r=prompt('Zona para jugar con un adulto. ¿Cuánto es '+a+' × '+c+'?');if(Number(r)===a*c){sessionStorage.setItem('lp-adult','1');b.click();}else{alert('Pide ayuda a un adulto para jugar online.');}},true);</script><script>(function(){function lp(){try{return JSON.parse(localStorage.getItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''))||'{}')}catch(e){return{}}}function save(p){localStorage.setItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''),JSON.stringify(p))}var p=lp();if(p.playMinutes==null){p.playMinutes=5;save(p)}var badge=document.getElementById('lp-stars');function paint(){if(badge)badge.textContent='· ⏱️ '+Math.max(0,Math.ceil(p.playMinutes||0))+' min de premio'}paint();function lock(){if(document.getElementById('lp-lock'))return;var d=document.createElement('div');d.id='lp-lock';d.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(23,32,79,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:system-ui,sans-serif';d.innerHTML='<div style="font-size:72px">⭐</div><h1 style="font-size:40px;margin:8px">¡Tiempo de premio terminado!</h1><p style="font-size:20px;max-width:560px">Friends Stars es tu premio por aprender. Completa una misión de inglés para ganar más minutos y créditos.</p><a href="../" style="background:#ffd166;color:#17324f;font-weight:900;font-size:22px;text-decoration:none;padding:16px 28px;border-radius:16px">🚀 Ganar más tiempo aprendiendo</a>';document.body.appendChild(d)}if((p.playMinutes||0)<=0){lock();return}setInterval(function(){p=lp();p.playMinutes=Math.max(0,(p.playMinutes||0)-1/6);save(p);paint();if(p.playMinutes<=0)lock()},10000)})();</script><script>
+(function(){
+  var btn=document.createElement('button');
+  btn.textContent='🏎️ Carrera';
+  btn.style.cssText='position:fixed;right:12px;top:12px;z-index:99999;background:#ffd23f;color:#1d1440;font-family:"Lilita One",system-ui;font-size:18px;border:3px solid #1d1440;border-radius:999px;padding:.6rem 1rem;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer';
+  document.body.appendChild(btn);
+  btn.onclick=function(){
+    var wrap=document.createElement('div');
+    wrap.style.cssText='position:fixed;inset:0;z-index:100001;background:#1d1440;touch-action:none;user-select:none;-webkit-user-select:none';
+    wrap.innerHTML='<canvas id="raceCv" style="width:100%;height:100%;display:block"></canvas>'
+      +'<button id="raceExit" style="position:absolute;top:12px;left:12px;min-width:56px;min-height:56px;border-radius:50%;background:rgba(29,20,64,.85);color:#ffd23f;border:3px solid #ffd23f;font-size:22px">✕</button>'
+      +'<div id="raceHud" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#1d1440;color:#ffd23f;font-family:\'Lilita One\',system-ui;font-size:20px;padding:.45rem 1.1rem;border-radius:999px;border:3px solid #ffd23f"></div>'
+      +'<button id="raceL" style="position:absolute;left:18px;bottom:18px;min-width:96px;min-height:96px;border-radius:50%;background:rgba(255,255,255,.25);border:3px solid rgba(255,255,255,.75);font-size:40px">⬅️</button>'
+      +'<button id="raceR" style="position:absolute;right:18px;bottom:18px;min-width:96px;min-height:96px;border-radius:50%;background:rgba(255,255,255,.25);border:3px solid rgba(255,255,255,.75);font-size:40px">➡️</button>';
+    document.body.appendChild(wrap);
+    if(wrap.requestFullscreen)wrap.requestFullscreen().catch(function(){});
+    if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});
+    var cv=wrap.querySelector('#raceCv'),ctx=cv.getContext('2d'),hud=wrap.querySelector('#raceHud');
+    function resize(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;}
+    resize();addEventListener('resize',resize);
+    var W=function(){return cv.width},H=function(){return cv.height};
+    var score=0,time=45,speed=0,pos=0,px=0,steer=0,over=0,crashes=0,turbo=0,running=true,last=performance.now();
+    var rivals=[];for(var i=0;i<8;i++)rivals.push({z:1000+i*1250+Math.random()*450,lane:[-.55,0,.55][i%3],col:['#2f9bff','#ff5aa8','#4ee06b','#b04dff','#ff8a3d'][i%5],passed:false});
+    function curve(z){return Math.sin(z/2600)*1.6+Math.sin(z/1100)*.7}
+    function hold(id,v){var b=wrap.querySelector(id);b.onpointerdown=function(e){e.preventDefault();steer=v};b.onpointerup=b.onpointerleave=function(){if(steer===v)steer=0}}
+    hold('#raceL',-1);hold('#raceR',1);
+    wrap.querySelector('#raceExit').onclick=function(){running=false;wrap.remove();if(document.fullscreenElement)document.exitFullscreen()};
+    var timer=setInterval(function(){time--;if(time<=0){clearInterval(timer);finish()}},1000);
+    function finish(){
+      running=false;
+      var place=Math.max(1,9-over+crashes);score+=Math.max(0,9-place)*5;
+      try{var fs=JSON.parse(localStorage.getItem('fs_save')||'null');if(fs){fs.coins=(fs.coins||0)+score;localStorage.setItem('fs_save',JSON.stringify(fs))}}catch(e){}
+      hud.textContent='🏁 Posición '+place+'º · +'+score+' monedas';
+      setTimeout(function(){wrap.remove();if(document.fullscreenElement)document.exitFullscreen()},2600);
+    }
+    function car(x,y,s,col,hero){
+      ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+      ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,58,105,17,0,0,7);ctx.fill();
+      ctx.fillStyle='#111';rr(-104,6,42,58,12);rr(62,6,42,58,12);
+      ctx.fillStyle=col;rr(-92,-38,184,96,30);
+      ctx.fillStyle='#1d1440';rr(-62,-86,124,58,22);
+      ctx.fillStyle='rgba(144,224,239,.9)';rr(-52,-78,104,30,14);
+      ctx.fillStyle='#111';rr(-108,-102,216,20,9);
+      ctx.fillStyle='#ffd23f';rr(-84,-8,52,18,8);rr(32,-8,52,18,8);
+      // Piloto bolita Friends Stars
+      ctx.fillStyle=hero?'#ffd23f':col;ctx.beginPath();ctx.arc(0,-78,34,0,7);ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#1d1440';ctx.stroke();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-12,-84,10,0,7);ctx.arc(12,-84,10,0,7);ctx.fill();
+      ctx.fillStyle='#1d1440';ctx.beginPath();ctx.arc(-12,-82,5,0,7);ctx.arc(12,-82,5,0,7);ctx.fill();
+      ctx.fillStyle='#ff8fc7';ctx.beginPath();ctx.arc(-22,-66,7,0,7);ctx.arc(22,-66,7,0,7);ctx.fill();
+      ctx.fillStyle=hero?'#ff4d5e':'#1d1440';ctx.beginPath();ctx.ellipse(0,-106,36,15,0,0,7);ctx.fill();
+      ctx.restore();
+    }
+    function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+    function frame(now){
+      if(!running)return;
+      var dt=Math.min(.05,(now-last)/1000);last=now;
+      turbo=Math.max(0,turbo-dt);
+      speed=Math.min(turbo>0?340:265,speed+dt*(turbo>0?130:55));
+      pos+=speed*dt*9;
+      px=Math.max(-1.25,Math.min(1.25,px+steer*dt*1.7-curve(pos)*dt*.16));
+      hud.textContent=score+' pts · '+Math.round(speed)+' km/h · posición '+Math.max(1,9-over+crashes)+'º · '+time+'s'+(turbo>0?' 🔥':'');
+      var w=W(),h=H(),hor=h*.38;
+      var g=ctx.createLinearGradient(0,0,0,hor);g.addColorStop(0,'#2f9bff');g.addColorStop(1,'#caf0f8');
+      ctx.fillStyle=g;ctx.fillRect(0,0,w,hor);
+      ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(w*.9,h*.12,34*devicePixelRatio,0,7);ctx.fill();
+      var x=w/2-px*w*.32,dx=0;
+      for(var i=24;i>=0;i--){
+        var z=pos+i*160,sc=1/(1+i*.16),y=h-i*(h*.025)*(1+i*.045),rw=w*.48*sc+30,cx=x+dx;
+        dx+=curve(z)*sc*w*.03;
+        var alt=Math.floor(z/320)%2;
+        ctx.fillStyle=alt?'#74c69d':'#95d5b2';ctx.fillRect(0,y-h*.055,w,h*.06);
+        ctx.fillStyle=alt?'#fff':'#ff4d5e';
+        ctx.fillRect(cx-rw-26*sc,y-h*.055,26*sc,h*.06);ctx.fillRect(cx+rw,y-h*.055,26*sc,h*.06);
+        ctx.fillStyle=alt?'#343a40':'#3d434b';ctx.fillRect(cx-rw,y-h*.055,rw*2,h*.06);
+        if(alt){ctx.fillStyle='#ffd23f';ctx.fillRect(cx-4*sc,y-h*.055,8*sc,h*.06)}
+        if(Math.floor(z/1600)!==Math.floor((z-160)/1600)&&i>2&&i<22){
+          var fx=cx+Math.sin(z)*rw*.5;
+          ctx.fillStyle='#ff8a3d';ctx.beginPath();ctx.arc(fx,y-h*.045,8+sc*20,0,7);ctx.fill();
+          ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(fx,y-h*.045,4+sc*10,0,7);ctx.fill();
+          if(i<=3&&Math.abs(px-Math.sin(z)*.5)<.3&&turbo<=0){turbo=2.2;score+=5}
+        }
+      }
+      rivals.forEach(function(r){
+        var dz=r.z-pos;
+        if(dz<-220){r.z=pos+7500+Math.random()*2500;r.lane=[-.55,0,.55][Math.floor(Math.random()*3)];r.passed=false}
+        if(dz>-120&&dz<6800){
+          var sc=Math.max(.08,Math.min(1.05,620/Math.max(160,dz)))*devicePixelRatio;
+          var y=hor+(1-Math.min(1,dz/6500))*h*.5;
+          car(w/2+(r.lane-px*.55)*w*.37*sc/devicePixelRatio+curve(r.z)*(1-sc/devicePixelRatio)*130,y,sc,r.col,false);
+        }
+        if(!r.passed&&dz<60&&dz>-160){
+          r.passed=true;
+          if(Math.abs(r.lane-px)<.34){crashes++;score=Math.max(0,score-8);speed=Math.max(70,speed-90)}
+          else{over++;score+=15}
+        }
+      });
+      car(w/2+px*w*.1,h*.86,devicePixelRatio,'#ff4d5e',true);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  };
+})();
+</script>
+</body>
 </html>
