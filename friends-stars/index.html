@@ -571,7 +571,7 @@ body:not([data-scr=menu]) #goalBar{display:none}
     <button class="x" data-go="menu" aria-label="Volver">✕</button>
     <div class="tabs">
       <button data-tab="up" aria-label="Taller de mejoras" class="tabup">🔧<small>Taller</small></button>
-      <button data-tab="wp" aria-label="Armas"><canvas data-icon="cohete"></canvas></button>
+      <button data-tab="wp" aria-label="Poderes"><canvas data-icon="cohete"></canvas></button>
       <button data-tab="sh" aria-label="Escudos"><canvas data-icon="escudo"></canvas></button>
       <button data-tab="it" aria-label="Objetos especiales"><canvas data-icon="emp"></canvas></button>
     </div>
@@ -1315,7 +1315,7 @@ const WEAP={burbuja:{name:'Pistola de burbujas',ammo:3,reload:.8,cd:.25,range:45
   laser:{name:'Láser arcoíris',ammo:8,reload:.3,cd:.12,range:480},misil:{name:'Cohetes buscadores',ammo:2,reload:1.5,cd:.45,range:560},confeti:{name:'Lanzaconfeti',ammo:3,reload:1.05,cd:.5,range:250},
   rayo:{name:'Rayo eléctrico',ammo:3,reload:1,cd:.45,range:380},hielo:{name:'Pistola de hielo',ammo:3,reload:.9,cd:.3,range:430},atrapa:{name:'Burbuja atrapadora',ammo:1,reload:2.2,cd:.6,range:420}};
 const SEC={granada:{name:'Mega Granada',cd:5},bomba:{name:'Bomba',cd:5}};
-/* ================= taller: mejoras de arma (1-25) y de escudo (1-20) ================= */
+/* ================= taller: mejoras de poder (1-25) y de escudo (1-20) ================= */
 // coste para pasar del nivel L al L+1 = base * crecimiento^(L-1)  → los primeros niveles son baratos y los últimos cuestan muchas partidas
 const UPG_GROWTH={w:1.25,s:1.3};
 const fx2=v=>v.toFixed(2).replace('.',','),pc=v=>Math.round(v*100)+'%';
@@ -2624,7 +2624,7 @@ function buildUpg(){
     return `<div class="uprow"><span class="ui">${U.ic}</span><div class="um"><div class="un"><b>${U.n}</b><small>Nv ${L}/${U.max}</small></div>
       <div class="ub"><i style="width:${L/U.max*100}%"></i></div><small class="uv">${cv}${mx?' · <em>¡MÁXIMO!</em>':` → <em>${nv}</em>`}</small></div>
       <button class="ubuy ${mx?'mx':playerState.coins<c?'poor':''}" data-up="${k}" ${mx?'disabled':''}>${mx?'MAX':`${ICO.coin}<b>${c}</b>`}</button></div>`;};
-  return `<div class="upcol"><h3>Arma <span class="tierdot" style="background:${WTIERC[t]}"></span><small>Disparos ${WTIERN[t]}${t<5?` · ${WTIERN[nx]} al nivel medio ${nx*5} (ahora ${fx2(avg).replace(/,?0+$/,'')})`:''}</small></h3>${['dmg','rate','spd'].map(row).join('')}</div>
+  return `<div class="upcol"><h3>Poder <span class="tierdot" style="background:${WTIERC[t]}"></span><small>Disparos ${WTIERN[t]}${t<5?` · ${WTIERN[nx]} al nivel medio ${nx*5} (ahora ${fx2(avg).replace(/,?0+$/,'')})`:''}</small></h3>${['dmg','rate','spd'].map(row).join('')}</div>
     <div class="upcol"><h3>Escudo <span class="tierdot" style="background:${ESC}"></span><small>Se recarga solo si no te dan</small></h3>${['cap','reg','inv'].map(row).join('')}</div>`;
 }
 $('shopGrid').addEventListener('click',e=>{const b=e.target.closest('[data-up]');if(!b)return;const k=b.dataset.up,u=playerState.up,L=u[k];
@@ -3262,7 +3262,7 @@ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 const CLOUD_CFG={enabled:true,table:'saves',rpc:'fs_save',google:true,redirect:location.origin+location.pathname};
 // logros en cadena: cada uno tiene 4 niveles (Bronce, Plata, Oro, Diamante) con premios cada vez mejores
 const TIERS=[{n:'Bronce',col:'#d08a4a',ic:'🥉'},{n:'Plata',col:'#c4cbe0',ic:'🥈'},{n:'Oro',col:'#ffd23f',ic:'🥇'},{n:'Diamante',col:'#7ff0ff',ic:'💎'}];
-// premio de cada nivel: monedas, planos de armas especiales, +5% de monedas para siempre (Oro y Diamante) y cápsula de alta rareza
+// premio de cada nivel: monedas, planos de poderes especiales, +5% de monedas para siempre (Oro y Diamante) y cápsula de alta rareza
 const TREW=[{c:50},{c:150,pl:1},{c:400,pl:1,mul:.05,cap:'mega'},{c:1500,pl:2,mul:.05,cap:'legend'}];
 const upSum=s=>Object.values(s.up||{}).reduce((a,v)=>a+Math.max(0,(v|0)-1),0);
 const CHAINS=[
@@ -3272,7 +3272,7 @@ const CHAINS=[
   {id:'games',i:'🎮',n:'Partidas jugadas',v:s=>s.games,t:[10,100,500,2000]},
   {id:'troph',i:'🏅',n:'Trofeos',v:s=>s.trophies,t:[100,1000,5000,20000]},
   {id:'lvl',i:'🔥',n:'Nivel de arena',v:s=>s.rec.lvl,t:[3,5,7,10]},
-  {id:'best',i:'💥',n:'Rivales en una partida',v:s=>s.rec.kills,t:[3,6,10,15]},
+  {id:'best',i:'💥',n:'Rescates en una partida',v:s=>s.rec.kills,t:[3,6,10,15]},
   {id:'chars',i:'🧸',n:'Personajes',v:s=>s.chars.length,t:[3,7,12,17]},
   {id:'caps',i:'🥚',n:'Cápsulas abiertas',v:s=>s.capsules,t:[5,25,100,400]},
   {id:'up',i:'🔧',n:'Niveles de taller',v:upSum,t:[5,25,60,129]},
@@ -3294,13 +3294,13 @@ function checkAch(){ // sube de nivel las cadenas completadas, da los premios y 
   return n;
 }
 // cápsulas de premio: se abren al volver al menú (si se cierra la app antes, siguen guardadas)
-// siguiente objetivo: el logro más cercano, la próxima arma especial y la próxima mejora del taller (va rotando)
+// siguiente objetivo: el logro más cercano, la próximo poder especial y la próxima mejora del taller (va rotando)
 let goalI=0;
 function goalList(){
   const s=playerState,L=[];
   let best=null;for(const c of CHAINS){const t=s.at[c.id]|0;if(t>=4)continue;const v=c.v(s),p=v/c.t[t];if(!best||p>best.p)best={p,c,t,v};}
   if(best)L.push({p:best.p,txt:`${TIERS[best.t].ic} ${best.c.n}: ${fmtN(Math.min(best.v,best.c.t[best.t]))} / ${fmtN(best.c.t[best.t])}`,go:()=>openSettings('ach')});
-  const k=nextSpecial(s);if(k)L.push({p:s.planos/SHOPW[k].pl,txt:`📜 Próxima arma especial, ${SHOPW[k].n}: ${s.planos} / ${SHOPW[k].pl} planos`,go:()=>{tab='wp';show('shop');}});
+  const k=nextSpecial(s);if(k)L.push({p:s.planos/SHOPW[k].pl,txt:`📜 Próximo poder especial, ${SHOPW[k].n}: ${s.planos} / ${SHOPW[k].pl} planos`,go:()=>{tab='wp';show('shop');}});
   let cu=null;for(const q of UPKEYS){const lv=s.up[q];if(lv>=UPG[q].max)continue;const c=upCost(q,lv);if(!cu||c<cu.c)cu={q,c};}
   if(cu)L.push({p:s.coins/cu.c,txt:`🔧 Siguiente mejora de ${UPG[cu.q].n.toLowerCase()}: ${fmtN(Math.min(s.coins,cu.c))} / ${fmtN(cu.c)} monedas`,go:()=>{tab='up';show('shop');}});
   return L;
@@ -3421,7 +3421,7 @@ function refreshAccUI(){
 }
 function buildAch(){
   const s=playerState,r=s.rec,m=Math.round((coinMul()-1)*100);
-  $('recs').innerHTML=`<span>Monedas extra para siempre <b>+${m}%</b></span><span>Planos <b>${s.planos}</b></span><span>Mejor nivel de arena <b>${r.lvl}</b></span><span>Más rivales en una partida <b>${r.kills}</b></span><span>Mejor racha <b>${r.best}</b></span>`;
+  $('recs').innerHTML=`<span>Monedas extra para siempre <b>+${m}%</b></span><span>Planos <b>${s.planos}</b></span><span>Mejor nivel de arena <b>${r.lvl}</b></span><span>Más rescates en una partida <b>${r.kills}</b></span><span>Mejor racha <b>${r.best}</b></span>`;
   $('achList').innerHTML=CHAINS.map(c=>{const t=s.at[c.id]|0,v=c.v(s),done=t>=4,tg=done?c.t[3]:c.t[t],pv=done?100:Math.min(100,v/tg*100),R=done?null:TREW[t];
     return `<div class="ach ${t?'on':''}"><i>${c.i}</i><div class="achm"><b>${c.n}</b><span class="medals">${TIERS.map((T,k)=>`<em style="background:${k<t?T.col:'#e4e0f2'}" title="${T.n}">${k<t?T.ic:''}</em>`).join('')}</span>
       <span class="gb"><i style="width:${pv}%;background:${done?'#7ff0ff':TIERS[t].col}"></i></span><small>${done?'¡Diamante conseguido!':`${TIERS[t].n}: ${fmtN(Math.min(v,tg))} / ${fmtN(tg)} · ${[`+${fmtN(R.c)}`,R.pl?`📜${R.pl}`:'',R.mul?'+5%':'',R.cap?(R.cap==='mega'?'cápsula Mega':'cápsula Legendaria'):''].filter(Boolean).join(' ')}`}</small></div></div>`;}).join('');
@@ -3506,5 +3506,5 @@ if(/localnet/.test(location.hash))window.__fs={NET,fireBolt,switchWeapon,bagAdd,
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 }
 </script>
-<a href="../" id="lp-back" style="position:fixed;left:12px;top:12px;z-index:99999;background:#ffd166;color:#17324f;font-family:system-ui,sans-serif;font-weight:900;text-decoration:none;padding:.65rem 1rem;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3)">← Learn and Play <span id="lp-stars"></span></a><script>try{var p=JSON.parse(localStorage.getItem('learn-and-play-progress')||'{}');if(p.stars)document.getElementById('lp-stars').textContent='· ⭐ '+p.stars;}catch(e){}</script></body>
+<a href="../" id="lp-back" style="position:fixed;left:12px;top:12px;z-index:99999;background:#ffd166;color:#17324f;font-family:system-ui,sans-serif;font-weight:900;text-decoration:none;padding:.65rem 1rem;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3)">← Learn and Play <span id="lp-stars"></span></a><script>try{var p=JSON.parse(localStorage.getItem('learn-and-play-progress')||'{}');if(p.stars)document.getElementById('lp-stars').textContent='· ⭐ '+p.stars;}catch(e){}</script><script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#online');if(!b)return;if(sessionStorage.getItem('lp-adult')==='1')return;e.preventDefault();e.stopImmediatePropagation();var a=7+Math.floor(Math.random()*6),c=6+Math.floor(Math.random()*7);var r=prompt('Zona para jugar con un adulto. ¿Cuánto es '+a+' × '+c+'?');if(Number(r)===a*c){sessionStorage.setItem('lp-adult','1');b.click();}else{alert('Pide ayuda a un adulto para jugar online.');}},true);</script></body>
 </html>

@@ -48,3 +48,6 @@ h1,h2,h3,.play-big,.daily-mission button{font-family:'Lilita One',ui-rounded,sys
 .objective{background:rgba(255,255,255,.14);border:3px solid rgba(255,255,255,.25);border-radius:1.3rem;padding:1rem .6rem}.objective.done{background:#fff3b0;color:#17324f;border-color:#ffd166}
 .objective span{display:block;font-size:2.6rem}.objective strong,.objective small{display:block}.exchange{font-weight:900;color:#ffd166}
 @media(max-width:900px){.objective-grid{grid-template-columns:repeat(2,1fr)}}
+.parents{background:#fff;border:4px solid #d8f3dc;border-radius:1.7rem;padding:1.1rem;margin:1.2rem 0;text-align:left}.parents h2{text-align:center}
+.spell-input{font-size:1.8rem;padding:.8rem 1rem;border:4px solid #caf0f8;border-radius:1rem;text-align:center;max-width:320px}
+body.reduce-motion *{animation:none!important;transition:none!important}body.big-text{font-size:120%}

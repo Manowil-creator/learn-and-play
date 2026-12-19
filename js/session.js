@@ -1,18 +1,24 @@
 import { speak } from './speech.js';
-import { completeSession } from './progress.js';
+import { completeSession, recordAnswer, load } from './progress.js';
 
 const shuffle = a => [...a].sort(() => Math.random() - 0.5);
-const TYPES = ['listen', 'translate', 'picture', 'sentence', 'truefalse'];
+const TYPES = ['listen', 'translate', 'picture', 'sentence', 'truefalse', 'spelling'];
 
 export function sessionGame(el, themes, back, age = '9-10') {
   const all = themes.flatMap(t => t.words.map(w => ({ ...w, themeTitle: t.title_es })));
   const total = age === '7-8' ? 8 : age === '11-12' ? 12 : 10;
-  const exercises = shuffle(all).slice(0, total).map((word, i) => ({ word, type: TYPES[i % TYPES.length] }));
+  const mastery = load().mastery || {};
+  const ranked = [...all].sort((a, b) => {
+    const ma = mastery[a.en], mb = mastery[b.en];
+    const score = m => !m ? 2 : m.due <= Date.now() ? 0 : m.level < 3 ? 1 : 3;
+    return score(ma) - score(mb) || Math.random() - 0.5;
+  });
+  const exercises = ranked.slice(0, total).map((word, i) => ({ word, type: TYPES[i % TYPES.length] }));
   const objective = age === '7-8' ? 'Consigue 6 aciertos y gana tu medalla' : age === '11-12' ? 'Supera 10 aciertos sin perder tus 3 corazones' : 'Consigue 8 aciertos y completa la misión';
   let index = 0, score = 0, hearts = 3, answered = false;
 
   function shell(content) {
-    const pct = Math.round(index / total * 100);
+    const pct = Math.round(Math.min(index, total) / total * 100);
     el.innerHTML = `<section class="session-screen">
       <div class="session-top"><button class="ghost" id="exit">✕</button><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><span>${'❤️'.repeat(hearts)}${'🤍'.repeat(3 - hearts)}</span><strong>⭐ ${score}</strong></div>
       <p class="objective">🎯 Objetivo: ${objective}</p>${content}</section>`;
@@ -22,21 +28,22 @@ export function sessionGame(el, themes, back, age = '9-10') {
     const count = age === '7-8' ? 3 : 4;
     return shuffle([word, ...shuffle(all.filter(w => w.en !== word.en)).slice(0, count - 1)]);
   }
-  function answer(ok, correctText) {
+  function answer(ok, correctText, word) {
     if (answered) return; answered = true;
     const msg = el.querySelector('#feedback');
-    if (ok) { score++; msg.className = 'feedback good'; msg.textContent = '¡Correcto! ⭐ +1'; }
-    else { hearts--; msg.className = 'feedback bad'; msg.textContent = `Casi… La respuesta es ${correctText}.`; }
+    if (word) recordAnswer(word.en, ok);
+    if (ok) { score++; msg.className = 'feedback good'; msg.textContent = '¡Correcto! ⭐ +1' + (word ? ' · ' + word.example : ''); if (word) speak(word.example); }
+    else { hearts = Math.max(0, hearts - 1); msg.className = 'feedback bad'; msg.textContent = `Casi… La respuesta es ${correctText}. La repasaremos otra vez en esta misión.`; if (word && exercises.length < total + 4) exercises.push({ word, type: 'translate' }); }
     el.querySelectorAll('.answer').forEach(b => b.disabled = true);
-    setTimeout(() => { index++; hearts <= 0 ? finish() : render(); }, 1300);
+    setTimeout(() => { index++; index >= exercises.length ? finish() : render(); }, 1600);
   }
   function choiceExercise(word, prompt, renderOption, correctValue) {
     shell(`<p class="exercise-kind">${word.themeTitle}</p><h2>${prompt}</h2><div class="answers">${options(word).map(o => `<button class="answer" data-value="${o.en}">${renderOption(o)}</button>`).join('')}</div><p id="feedback" aria-live="polite"></p>`);
-    el.querySelectorAll('.answer').forEach(b => b.onclick = () => answer(b.dataset.value === correctValue, correctValue));
+    el.querySelectorAll('.answer').forEach(b => b.onclick = () => answer(b.dataset.value === correctValue, correctValue, word));
   }
   function render() {
     answered = false;
-    if (index >= total) return finish();
+    if (index >= exercises.length) return finish();
     const { word, type } = exercises[index];
     if (type === 'listen') {
       choiceExercise(word, '🎧 Escucha y elige la palabra', o => `<span class="answer-emoji">${o.emoji}</span>${o.en}`, word.en);
@@ -50,7 +57,15 @@ export function sessionGame(el, themes, back, age = '9-10') {
     } else if (type === 'truefalse') {
       const shown = Math.random() < 0.5 ? word : shuffle(all.filter(w => w.en !== word.en))[0];
       shell(`<p class="exercise-kind">${word.themeTitle}</p><h2>¿Es verdad?</h2><div class="truth-card"><span>${shown.emoji}</span><strong>${word.en}</strong><p>significa «${shown.es}»</p></div><div class="answers two"><button class="answer" data-ok="${shown.en === word.en}">✅ Sí</button><button class="answer" data-ok="${shown.en !== word.en}">❌ No</button></div><p id="feedback" aria-live="polite"></p>`);
-      el.querySelectorAll('.answer').forEach(b => b.onclick = () => answer(b.dataset.ok === 'true', `${word.en} = ${word.es}`));
+      el.querySelectorAll('.answer').forEach(b => b.onclick = () => answer(b.dataset.ok === 'true', `${word.en} = ${word.es}`, word));
+    } else if (type === 'spelling') {
+      const hint = word.en[0] + ' _'.repeat(Math.max(0, word.en.length - 1));
+      shell(`<p class="exercise-kind">${word.themeTitle}</p><h2>Escribe en inglés: ${word.emoji} ${word.es}</h2><p class="hint">Pista: ${hint}</p><div class="row"><input id="spell" class="spell-input" autocomplete="off" autocapitalize="none" placeholder="Escribe aquí"><button id="check-spell">Comprobar</button><button id="hear-spell">🔊</button></div><p id="feedback" aria-live="polite"></p>`);
+      el.querySelector('#hear-spell').onclick = () => speak(word.en);
+      const check = () => answer(el.querySelector('#spell').value.trim().toLowerCase() === word.en, word.en, word);
+      el.querySelector('#check-spell').onclick = check;
+      el.querySelector('#spell').onkeydown = e => { if (e.key === 'Enter') check(); };
+      el.querySelector('#spell').focus();
     } else {
       const target = word.example.replace('.', '').split(' ');
       let picked = [];
@@ -58,7 +73,7 @@ export function sessionGame(el, themes, back, age = '9-10') {
       el.querySelectorAll('.word-chip').forEach(ch => ch.onclick = () => {
         if (answered) return; picked.push(ch.textContent); ch.disabled = true;
         el.querySelector('#built').textContent = picked.join(' ');
-        if (picked.length === target.length) { const ok = picked.join(' ') === target.join(' '); if (ok) speak(word.example); answer(ok, word.example); }
+        if (picked.length === target.length) { const ok = picked.join(' ') === target.join(' '); if (ok) speak(word.example); answer(ok, word.example, word); }
       });
     }
   }

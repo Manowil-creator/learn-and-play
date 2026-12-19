@@ -1,5 +1,5 @@
 const KEY = 'learn-and-play-progress';
-const defaults = () => ({ stars: 0, played: {}, sessions: 0, badges: [], bestSession: 0, lastSessionDay: '', streak: 0, fsGames: 0, lastFsDay: '', comboDays: 0, lastComboDay: '' });
+const defaults = () => ({ stars: 0, played: {}, sessions: 0, badges: [], bestSession: 0, lastSessionDay: '', streak: 0, fsGames: 0, lastFsDay: '', comboDays: 0, lastComboDay: '', mastery: {}, minutesToday: 0, playDay: '' });
 export function load() {
   try { return { ...defaults(), ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; }
   catch { return defaults(); }
@@ -28,4 +28,17 @@ export function completeSession(score, total) {
   if (p.lastFsDay === today && p.lastComboDay !== today) { p.comboDays += 1; p.lastComboDay = today; p.stars += 10; earned.push('🌈 Día completo: inglés + Friends Stars (+10 ⭐)'); }
   save(p);
   return { progress: p, earned, coins };
+}
+
+// Dominio por palabra: nivel 0-5 y fecha de repaso (repetición espaciada sencilla)
+export function recordAnswer(en, ok) {
+  const p = load(); const m = p.mastery[en] || { level: 0, ok: 0, ko: 0, due: 0 };
+  if (ok) { m.ok++; m.level = Math.min(5, m.level + 1); } else { m.ko++; m.level = Math.max(0, m.level - 1); }
+  const days = [0, 1, 2, 4, 7, 14][m.level];
+  m.due = Date.now() + days * 86400000;
+  p.mastery[en] = m; save(p); return m;
+}
+export function masteryStats() {
+  const p = load(); const vals = Object.values(p.mastery);
+  return { seen: vals.length, mastered: vals.filter(m => m.level >= 4).length, due: vals.filter(m => m.due <= Date.now()).length };
 }
