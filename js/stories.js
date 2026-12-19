@@ -23,6 +23,12 @@ export const STORIES = [
   { id: 'train-trip', icon: '🚆', title: 'The Train Trip', level: '11-12 años',
     pages: ['The family arrives at the station early.', 'Their train crosses a long bridge over the river.', 'From the window they count fields, villages and mountains.', 'At the end of the journey, grandma is waiting with a smile.'],
     question: 'Who is waiting at the end?', options: ['👩‍🏫 The teacher', '👵 Grandma', '👮 A police officer'], correct: 1 },
+  { id: 'farm-day', icon: '🐄', title: 'A Day on the Farm', level: '7-8 años',
+    pages: ['The cow says moo in the morning.', 'Leo collects eggs from the hens.', 'The horse runs in the field.', 'At night, all the animals sleep in the barn.'],
+    question: 'Where do the animals sleep?', options: ['🏚️ In the barn', '🏠 In the house', '🌳 In a tree'], correct: 0 },
+  { id: 'moon-trip', icon: '🌙', title: 'Trip to the Moon', level: '9-10 años',
+    pages: ['Astro Cat puts on her helmet.', 'The rocket counts down: three, two, one… lift off!', 'In space, everything floats.', 'From the Moon, Earth looks blue and beautiful.'],
+    question: 'How does Earth look from the Moon?', options: ['🔴 Red', '🔵 Blue and beautiful', '🟢 Green only'], correct: 1 },
 ];
 
 export const PHONICS = [
