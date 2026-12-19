@@ -1,10 +1,10 @@
-const KEY = 'learn-and-play-progress';
+const KEY = () => 'learn-and-play-progress' + (localStorage.getItem('learn-and-play-profile') ? '-' + localStorage.getItem('learn-and-play-profile') : '');
 const defaults = () => ({ stars: 0, played: {}, sessions: 0, badges: [], bestSession: 0, lastSessionDay: '', streak: 0, fsGames: 0, lastFsDay: '', comboDays: 0, lastComboDay: '', mastery: {}, minutesToday: 0, playDay: '', playMinutes: 5, creditsEarned: 0 });
 export function load() {
-  try { return { ...defaults(), ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; }
+  try { return { ...defaults(), ...(JSON.parse(localStorage.getItem(KEY())) || {}) }; }
   catch { return defaults(); }
 }
-export function save(p) { localStorage.setItem(KEY, JSON.stringify(p)); }
+export function save(p) { localStorage.setItem(KEY(), JSON.stringify(p)); }
 export function addStars(n, game) { const p = load(); p.stars += n; p.played[game] = (p.played[game] || 0) + 1; save(p); return p; }
 export function completeSession(score, total) {
   const p = load();
