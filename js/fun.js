@@ -1,237 +1,133 @@
-import { load, save } from './progress.js';
+import { addStars } from './progress.js';
 
-// Zona de juegos con Phaser 3 (vendor/phaser.min.js, sin conexión).
-// Friends Stars usa canvas propio; aquí usamos motor profesional: escenas,
-// tweens, partículas, física arcade y entrada táctil unificada.
-// Guion de cada juego en docs/guion-juegos.md
-
-let phaserReady = null;
-function loadPhaser() {
-  if (window.Phaser) return Promise.resolve();
-  if (!phaserReady) phaserReady = new Promise((res, rej) => {
-    const s = document.createElement('script');
-    s.src = 'vendor/phaser.min.js'; s.onload = res; s.onerror = rej;
-    document.head.appendChild(s);
-  });
-  return phaserReady;
+function shell(app,title,icon,back){
+  app.innerHTML=`<section class="mission"><div class="mission-head"><h2>${icon} ${title}</h2><div class="game-tools"><button id="exit-game">✕ Salir</button></div></div>
+  <div style="position:relative;width:100%;height:min(74vh,660px);border-radius:1.5rem;overflow:hidden;box-shadow:0 18px 40px rgba(20,33,61,.25);background:#1d1440;touch-action:none;user-select:none;-webkit-user-select:none">
+  <canvas id="cv" style="width:100%;height:100%;display:block"></canvas>
+  <div id="hud" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#1d1440;color:#ffd23f;font-family:'Lilita One',system-ui;font-size:1.25rem;padding:.4rem 1.1rem;border-radius:999px;border:3px solid #ffd23f;white-space:nowrap"></div>
+  <button id="start" style="position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);background:#4ee06b;color:#1d1440;border:4px solid #1d1440;border-radius:999px;font-family:'Lilita One',system-ui;font-size:1.8rem;padding:.7rem 2.4rem;box-shadow:0 6px 0 #1d1440;cursor:pointer">▶ START</button>
+  </div></section>`;
+  app.querySelector('#exit-game').onclick=back;
+  const cv=app.querySelector('#cv'),ctx=cv.getContext('2d');
+  function resize(){const r=cv.parentElement.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio}
+  resize();addEventListener('resize',resize);
+  return{cv,ctx,hud:app.querySelector('#hud'),start:app.querySelector('#start')};
 }
+function bg(ctx,w,h,c1,c2){const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}
+function text(ctx,t,x,y,size,col='#fff'){ctx.fillStyle=col;ctx.font=`${size}px 'Lilita One',system-ui`;ctx.textAlign='center';ctx.fillText(t,x,y)}
 
-function award(score) {
-  const stars = Math.max(1, Math.round(score / 5));
-  const p = load(); p.stars += stars; p.played.fun = (p.played.fun || 0) + 1; save(p);
-  return stars;
-}
-
-async function launch(el, back, title, icon, sceneFactory, msg = '') {
-  el.innerHTML = `<section class="game-screen" id="stage-wrap"><div class="hud"><span>${icon} ${title}</span><span id="hud"></span><button id="exit-game" aria-label="Salir del juego">✕ Salir</button><button id="fullscreen" aria-label="Pantalla completa">⛶</button></div>
-  <div style="position:relative;touch-action:none;user-select:none;-webkit-user-select:none"><div id="phaser" style="width:100%;height:min(72vh,640px);border-radius:1.5rem;overflow:hidden;box-shadow:0 18px 40px rgba(20,33,61,.25);background:#14213d"></div>
-  <div id="controls" style="position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none;z-index:5"></div></div>
-  <p id="msg" aria-live="polite">${msg}</p></section>`;
-  const goFull = async () => {
-    const w = el.querySelector('#stage-wrap');
-    try {
-      if (!document.fullscreenElement) await w.requestFullscreen();
-      await screen.orientation?.lock?.('landscape').catch(() => {});
-    } catch {}
-  };
-  el.querySelector('#fullscreen').onclick = () => {
-    if (document.fullscreenElement) document.exitFullscreen(); else goFull();
-  };
-  goFull();
-  await loadPhaser();
-  const hud = el.querySelector('#hud'), controls = el.querySelector('#controls');
-  hud.style.cssText = "background:#1d1440;color:#ffd23f;font-family:'Lilita One',system-ui;padding:.45rem 1rem;border-radius:999px;border:3px solid #ffd23f";
-  let game;
-  el.querySelector('#exit-game').onclick = () => { game?.destroy(true); if (document.fullscreenElement) document.exitFullscreen(); back(); };
-  const finish = score => {
-    const stars = award(score);
-    game?.destroy(true);
-    el.innerHTML = `<section class="game-screen celebration"><div class="burst">🏆</div><h2>¡${title}!</h2><p class="big-score">${score} puntos</p><p>⭐ +${stars} estrellas de héroe</p><button id="again">Jugar otra vez</button> <button id="back">Volver a juegos</button></section>`;
-    el.querySelector('#back').onclick = back;
-    el.querySelector('#again').onclick = () => launch(el, back, title, icon, sceneFactory, msg);
-  };
-  const SceneClass = sceneFactory({ hud, controls, finish, msg: el.querySelector('#msg') });
-  game = new Phaser.Game({
-    type: Phaser.AUTO, parent: 'phaser', width: 900, height: 560,
-    backgroundColor: '#14213d', scene: SceneClass,
-    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-    physics: { default: 'arcade', arcade: { gravity: { y: 0 }, debug: false } },
-    render: { antialias: true }, banner: false,
-  });
-}
-
-function baseScene(api, { create, update }) {
-  return class extends Phaser.Scene {
-    constructor() { super('game'); }
-    create() {
-      // Textura de partícula reutilizable
-      const g = this.make.graphics({ x: 0, y: 0 }, false);
-      g.fillStyle(0xffffff, 1); g.fillCircle(8, 8, 8); g.generateTexture('dot', 16, 16); g.destroy();
-      this.boom = (x, y, tint = 0xffd166, n = 24) => {
-        const e = this.add.particles(x, y, 'dot', {
-          speed: { min: 60, max: 320 }, lifespan: 650, quantity: 0,
-          scale: { start: .9, end: 0 }, tint, emitting: false,
-        });
-        e.explode(n); this.time.delayedCall(800, () => e.destroy());
-      };
-      this.emoji = (e, x, y, size = 80) => this.add.text(x, y, e, { fontSize: size + 'px' }).setOrigin(.5);
-      this.gradient = (top, bottom) => {
-        const gr = this.make.graphics({ x: 0, y: 0 }, false);
-        gr.fillGradientStyle(top, top, bottom, bottom, 1); gr.fillRect(0, 0, 900, 560);
-        gr.generateTexture('bg' + top, 900, 560); gr.destroy();
-        return this.add.image(450, 280, 'bg' + top).setDepth(-10);
-      };
-      create.call(this, api);
+// 🍉 Corta la fruta: un solo gesto, deslizar
+export function fruitSlice(app,back){
+  const{cv,ctx,hud,start}=shell(app,'Corta la fruta','🍉',back);
+  const fruits=['🍉','🍎','🍊','🍓','🍍','🥝','🍑'];
+  let items=[],score=0,lives=3,running=false,last=0,spawn=0,trail=[];
+  hud.textContent='Desliza para cortar 🍉';
+  function draw(now){
+    const w=cv.width,h=cv.height,d=devicePixelRatio;
+    bg(ctx,w,h,'#2b1055','#7597de');
+    text(ctx,'🍉',w/2,h*.38,90*d);
+    text(ctx,'Desliza el dedo para cortar la fruta',w/2,h*.52,24*d);
+    if(running){
+      const dt=Math.min(.04,(now-last)/1000);last=now;spawn-=dt;
+      if(spawn<=0){spawn=.75;const bomb=Math.random()<.16;items.push({x:w*(.15+Math.random()*.7),y:h+60,vx:(Math.random()-.5)*220*d,vy:-(h*.95+Math.random()*h*.25),e:bomb?'💣':fruits[Math.floor(Math.random()*fruits.length)],bomb,rot:0})}
+      items=items.filter(it=>{it.vy+=h*1.15*dt;it.x+=it.vx*dt;it.y+=it.vy*dt;it.rot+=dt*2;
+        ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.rot);text(ctx,it.e,0,26*d,64*d);ctx.restore();
+        if(it.y>h+80&&!it.bomb){lives--;hud.textContent=`${score} pts · ${'❌'.repeat(3-lives)}${'⭕'.repeat(lives)}`;if(lives<=0)end();return false}
+        return it.y<h+90});
+      ctx.strokeStyle='#ffd23f';ctx.lineWidth=5*d;ctx.lineCap='round';ctx.beginPath();
+      trail.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
     }
-    update(time, delta) { update?.call(this, api, time, delta); }
-  };
+    if(running)requestAnimationFrame(draw);
+  }
+  function end(){running=false;const stars=Math.max(1,Math.floor(score/6));addStars(stars);hud.textContent=`🏁 ${score} pts · +${stars} ⭐`;start.textContent='▶ Otra vez';start.style.display='block'}
+  start.onclick=()=>{items=[];score=0;lives=3;running=true;last=performance.now();start.style.display='none';hud.textContent='0 pts · ⭕⭕⭕';requestAnimationFrame(draw)};
+  requestAnimationFrame(draw);
+  cv.onpointermove=e=>{if(!running)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*devicePixelRatio,y=(e.clientY-r.top)*devicePixelRatio;
+    trail.push({x,y});if(trail.length>14)trail.shift();
+    items=items.filter(it=>{if(Math.hypot(it.x-x,it.y-y)<58*devicePixelRatio){
+      if(it.bomb){lives--;score=Math.max(0,score-5);if(lives<=0)end()}else score++;
+      hud.textContent=`${score} pts · ${'❌'.repeat(3-lives)}${'⭕'.repeat(Math.max(0,lives))}`;return false}return true})};
+  cv.onpointerup=cv.onpointerleave=()=>trail=[];
 }
 
-export const starCatch = (el, back) => launch(el, back, 'Atrapa la estrella', '⭐', api => baseScene(api, {
-  create({ hud, finish }) {
-    this.gradient(0x0b132b, 0x4361ee);
-    for (let i = 0; i < 80; i++) {
-      const s = this.add.circle(Phaser.Math.Between(0, 900), Phaser.Math.Between(0, 560), Phaser.Math.Between(1, 3), 0xffffff, .8);
-      this.tweens.add({ targets: s, alpha: .15, duration: Phaser.Math.Between(500, 1400), yoyo: true, repeat: -1 });
+// 🫧 Burbujas: tocar la burbuja con la estrella
+export function bubbles(app,back){
+  const{cv,ctx,hud,start}=shell(app,'Burbujas','🫧',back);
+  let items=[],score=0,time=30,running=false,last=0,spawn=0;
+  hud.textContent='Toca las burbujas ⭐';
+  function draw(now){
+    const w=cv.width,h=cv.height,d=devicePixelRatio;
+    bg(ctx,w,h,'#00b4d8','#90e0ef');
+    text(ctx,'🫧',w/2,h*.38,90*d);text(ctx,'Toca las burbujas con estrella',w/2,h*.52,24*d);
+    if(running){
+      const dt=Math.min(.04,(now-last)/1000);last=now;time-=dt;spawn-=dt;
+      if(time<=0){running=false;const stars=Math.max(1,Math.floor(score/5));addStars(stars);hud.textContent=`🏁 ${score} pts · +${stars} ⭐`;start.textContent='▶ Otra vez';start.style.display='block'}
+      if(spawn<=0){spawn=.55;items.push({x:w*(.1+Math.random()*.8),y:h+50,r:(26+Math.random()*22)*d,v:(120+Math.random()*120)*d,star:Math.random()<.75})}
+      items=items.filter(it=>{it.y-=it.v*dt;
+        ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(it.x,it.y,it.r,0,7);ctx.fill();
+        ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=3*d;ctx.stroke();
+        text(ctx,it.star?'⭐':'💣',it.x,it.y+it.r*.35,it.r*.9);
+        return it.y>-70});
+      hud.textContent=`${score} pts · ${Math.ceil(time)}s`;
     }
-    let score = 0, combo = 1, time = 30;
-    const star = this.emoji('⭐', 450, 280, 110).setInteractive({ useHandCursor: true });
-    star.setShadow(0, 0, '#ffd166', 35, true, true);
-    this.tweens.add({ targets: star, scale: 1.18, duration: 320, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    let mover;
-    const move = () => {
-      star.setPosition(Phaser.Math.Between(90, 810), Phaser.Math.Between(90, 470));
-      mover?.remove();
-      mover = this.time.delayedCall(Math.max(650, 1350 - (30 - time) * 24), () => { combo = 1; move(); });
-    };
-    star.on('pointerdown', () => {
-      score += 5 * combo; combo = Math.min(3, combo + 1);
-      this.boom(star.x, star.y); this.cameras.main.shake(70, .002); move();
-    });
-    this.time.addEvent({ delay: 1000, repeat: 29, callback: () => { time--; if (time <= 0) finish(score); } });
-    this.events.on('update', () => hud.textContent = `${score} puntos · combo x${combo} · ${time}s`);
-  },
-}), 'Toca la estrella dorada. ¡Encadena aciertos para multiplicar!');
+    if(running)requestAnimationFrame(draw);
+  }
+  start.onclick=()=>{items=[];score=0;time=30;running=true;last=performance.now();start.style.display='none';requestAnimationFrame(draw)};
+  requestAnimationFrame(draw);
+  cv.onpointerdown=e=>{if(!running)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*devicePixelRatio,y=(e.clientY-r.top)*devicePixelRatio;
+    items=items.filter(it=>{if(Math.hypot(it.x-x,it.y-y)<it.r+14*devicePixelRatio){score+=it.star?1:-3;score=Math.max(0,score);return false}return true})};
+}
 
-export const emojiMemory = (el, back) => launch(el, back, 'Memoria de emojis', '🧠', api => baseScene(api, {
-  create({ hud, finish }) {
-    this.gradient(0x3a0ca3, 0x7209b7);
-    const emojis = ['🦊', '🐢', '🚀', '🍎', '⚽', '🎸'];
-    const deck = Phaser.Utils.Array.Shuffle([...emojis, ...emojis]);
-    let open = [], matched = 0, moves = 0, lock = false;
-    hud.textContent = '0/6 parejas';
-    deck.forEach((e, i) => {
-      const x = 140 + (i % 4) * 210, y = 130 + Math.floor(i / 4) * 165;
-      const card = this.add.container(x, y);
-      const face = this.add.rectangle(0, 0, 165, 140, 0xffd166).setStrokeStyle(5, 0xffffff);
-      const label = this.emoji('⭐', 0, 0, 58);
-      card.add([face, label]); card.setSize(165, 140).setInteractive({ useHandCursor: true });
-      card.e = e; card.open = false;
-      card.on('pointerdown', () => {
-        if (lock || card.open) return;
-        card.open = true; open.push(card);
-        this.tweens.add({ targets: card, scaleX: 0, duration: 140, yoyo: true,
-          onYoyo: () => { face.setFillStyle(0xffffff); label.setText(e).setFontSize(76); } });
-        if (open.length === 2) {
-          moves++; lock = true;
-          const [a, b] = open;
-          if (a.e === b.e) {
-            this.time.delayedCall(330, () => {
-              [a, b].forEach(c => { c.list[0].setFillStyle(0x06d6a0); this.boom(c.x, c.y, 0x06d6a0, 18);
-                this.tweens.add({ targets: c, scale: 1.12, duration: 160, yoyo: true }); });
-              matched++; open = []; lock = false;
-              hud.textContent = `${matched}/6 parejas · ${moves} intentos`;
-              if (matched === 6) this.time.delayedCall(700, () => finish(Math.max(15, 80 - moves * 3)));
-            });
-          } else {
-            this.time.delayedCall(820, () => {
-              [a, b].forEach(c => { c.open = false;
-                this.tweens.add({ targets: c, x: c.x + 9, duration: 55, yoyo: true, repeat: 3 });
-                this.tweens.add({ targets: c, scaleX: 0, duration: 140, yoyo: true,
-                  onYoyo: () => { c.list[0].setFillStyle(0xffd166); c.list[1].setText('⭐').setFontSize(58); } }); });
-              open = []; lock = false;
-              hud.textContent = `${matched}/6 parejas · ${moves} intentos`;
-            });
-          }
-        }
-      });
-    });
-  },
-}), 'Gira dos cartas y encuentra las 6 parejas.');
+// 🧠 Memoria sencilla
+export function emojiMemory(app,back){
+  const{cv,ctx,hud,start}=shell(app,'Memoria','🧠',back);
+  const emojis=['🦊','🚀','🍎','⚽','🎸','🐢'];let cards=[],open=[],matched=0,moves=0,running=false,lock=false;
+  hud.textContent='Encuentra las parejas';
+  function deal(){cards=[...emojis,...emojis].sort(()=>Math.random()-.5).map(e=>({e,up:false,done:false}));open=[];matched=0;moves=0}
+  function draw(){
+    const w=cv.width,h=cv.height,d=devicePixelRatio;bg(ctx,w,h,'#3a0ca3','#7209b7');
+    const cols=4,rows=3,gap=14*d,cw=Math.min((w-gap*5)/cols,(h-gap*4)/rows*.82),ch=cw*1.18;
+    const x0=(w-(cw*cols+gap*(cols-1)))/2,y0=(h-(ch*rows+gap*(rows-1)))/2+20*d;
+    cards.forEach((c,i)=>{const x=x0+(i%cols)*(cw+gap),y=y0+Math.floor(i/cols)*(ch+gap);c.x=x;c.y=y;c.w=cw;c.h=ch;
+      ctx.fillStyle=c.done?'#4ee06b':c.up?'#fff':'#ffd23f';ctx.beginPath();ctx.roundRect(x,y,cw,ch,18*d);ctx.fill();
+      ctx.lineWidth=4*d;ctx.strokeStyle='#1d1440';ctx.stroke();
+      text(ctx,c.up||c.done?c.e:'⭐',x+cw/2,y+ch*.62,cw*.52)});
+    if(!running){text(ctx,'🧠',w/2,h*.38,90*d);text(ctx,'Encuentra las 6 parejas',w/2,h*.52,24*d)}
+  }
+  start.onclick=()=>{deal();running=true;start.style.display='none';hud.textContent='0 movimientos';draw()};
+  deal();draw();
+  cv.onpointerdown=e=>{if(!running||lock)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*devicePixelRatio,y=(e.clientY-r.top)*devicePixelRatio;
+    const c=cards.find(c=>!c.up&&!c.done&&x>c.x&&x<c.x+c.w&&y>c.y&&y<c.y+c.h);if(!c)return;
+    c.up=true;open.push(c);draw();
+    if(open.length===2){moves++;hud.textContent=moves+' movimientos';
+      if(open[0].e===open[1].e){open.forEach(o=>o.done=true);matched++;open=[];draw();
+        if(matched===6){running=false;const stars=moves<=10?5:moves<=14?4:3;addStars(stars);hud.textContent=`🏁 ${moves} movimientos · +${stars} ⭐`;start.textContent='▶ Otra vez';start.style.display='block'}}
+      else{lock=true;setTimeout(()=>{open.forEach(o=>o.up=false);open=[];lock=false;draw()},750)}}};
+}
 
-export const simon = (el, back) => launch(el, back, 'Simón dice', '🎵', api => baseScene(api, {
-  create({ hud, finish, msg }) {
-    this.gradient(0x14213d, 0x3a0ca3);
-    const defs = [[0xef476f, 300, 165, '🔴', 523], [0x4361ee, 600, 165, '🔵', 659],
-                  [0x06d6a0, 300, 395, '🟢', 784], [0xffd166, 600, 395, '🟡', 1047]];
-    let seq = [], step = 0, score = 0, accepting = false;
-    const audio = new (window.AudioContext || window.webkitAudioContext)();
-    const tone = f => { const o = audio.createOscillator(), g = audio.createGain();
-      o.frequency.value = f; o.connect(g); g.connect(audio.destination);
-      g.gain.setValueAtTime(.18, audio.currentTime);
-      g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .35);
-      o.start(); o.stop(audio.currentTime + .36); };
-    const pads = defs.map(([color, x, y, icon, freq], i) => {
-      const pad = this.add.rectangle(x, y, 255, 195, color, .45).setStrokeStyle(5, 0xffffff, .5)
-        .setInteractive({ useHandCursor: true });
-      this.emoji(icon, x, y, 66);
-      pad.flash = () => { tone(freq); pad.setFillStyle(color, 1); pad.setScale(1.05);
-        this.time.delayedCall(360, () => { pad.setFillStyle(color, .45); pad.setScale(1); }); };
-      pad.on('pointerdown', () => {
-        if (!accepting) return;
-        pad.flash();
-        if (i === seq[step]) { step++;
-          if (step === seq.length) { score += seq.length * 5; accepting = false;
-            msg.textContent = '¡Muy bien! Nivel siguiente…';
-            this.time.delayedCall(800, next); } }
-        else { accepting = false; this.cameras.main.flash(250, 239, 71, 111);
-          msg.textContent = '¡Casi! Esa no era.';
-          this.time.delayedCall(850, () => finish(score)); }
-      });
-      return pad;
-    });
-    const playSeq = () => {
-      accepting = false; hud.textContent = `${score} puntos`;
-      msg.textContent = `Nivel ${seq.length}: mira y escucha…`;
-      seq.forEach((v, i) => this.time.delayedCall(540 * (i + 1), () => pads[v].flash()));
-      this.time.delayedCall(540 * (seq.length + 1), () => {
-        msg.textContent = '¡Tu turno! Repite la secuencia.'; step = 0; accepting = true; });
-    };
-    const next = () => { seq.push(Phaser.Math.Between(0, 3)); playSeq(); };
-    this.time.delayedCall(600, next);
-  },
-}));
-
-export const mole = (el, back) => launch(el, back, 'Atrapa al topo', '🐹', api => baseScene(api, {
-  create({ hud, finish }) {
-    this.gradient(0x74c69d, 0x2d6a4f);
-    let score = 0, time = 30, active = null;
-    const pos = i => [180 + (i % 3) * 270, 150 + Math.floor(i / 3) * 165];
-    for (let i = 0; i < 9; i++) {
-      const [x, y] = pos(i);
-      this.add.ellipse(x, y + 40, 190, 58, 0x5a3a1a);
-      this.add.ellipse(x, y + 36, 148, 42, 0x3d2610);
-    }
-    const pop = () => {
-      active?.destroy();
-      const i = Phaser.Math.Between(0, 8), [x, y] = pos(i);
-      const r = Math.random(), kind = r < .12 ? 'crown' : r < .24 ? 'bomb' : 'mole';
-      active = this.add.container(x, y + 46);
-      const body = this.emoji(kind === 'bomb' ? '💣' : '🐹', 0, 0, 98);
-      active.add(body);
-      if (kind === 'crown') active.add(this.emoji('👑', 0, -62, 48));
-      active.setSize(150, 130).setInteractive({ useHandCursor: true });
-      this.tweens.add({ targets: active, y: y - 22, duration: 170, ease: 'Back.easeOut' });
-      active.on('pointerdown', () => {
-        if (kind === 'bomb') { score = Math.max(0, score - 10); this.cameras.main.shake(160, .006); }
-        else { score += kind === 'crown' ? 15 : 5; this.boom(x, y - 25, kind === 'crown' ? 0xffd166 : 0x95d5b2); }
-        pop();
-      });
-      this.time.delayedCall(Math.max(950, 1650 - (30 - time) * 24), () => { if (active?.active) pop(); });
-    };
-    pop();
-    this.time.addEvent({ delay: 1000, repeat: 29, callback: () => { time--; if (time <= 0) finish(score); } });
-    this.events.on('update', () => hud.textContent = `${score} puntos · ${time}s`);
-  },
-}), 'Toca los topos. El de la corona vale triple; evita la bomba.');
-
+// 🎵 Simón dice sencillo
+export function simon(app,back){
+  const{cv,ctx,hud,start}=shell(app,'Simón dice','🎵',back);
+  const cols=['#ff4d5e','#2f9bff','#4ee06b','#ffd23f'];let seq=[],step=0,running=false,showing=false,lit=-1;
+  hud.textContent='Repite la secuencia';
+  function draw(){
+    const w=cv.width,h=cv.height,d=devicePixelRatio;bg(ctx,w,h,'#1d1440','#3a0ca3');
+    const s=Math.min(w,h)*.30,gap=16*d,x0=w/2-s-gap/2,y0=h/2-s-gap/2+16*d;
+    cols.forEach((c,i)=>{const x=x0+(i%2)*(s+gap),y=y0+Math.floor(i/2)*(s+gap);
+      ctx.fillStyle=c;ctx.globalAlpha=lit===i?1:.55;ctx.beginPath();ctx.roundRect(x,y,s,s,26*d);ctx.fill();ctx.globalAlpha=1;
+      ctx.lineWidth=lit===i?7*d:4*d;ctx.strokeStyle='#fff';ctx.stroke()});
+    if(!running){text(ctx,'🎵',w/2,h*.34,90*d);text(ctx,'Mira y repite los colores',w/2,h*.48,24*d)}
+  }
+  function beep(i){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=[392,494,587,784][i];o.connect(g);g.connect(a.destination);g.gain.value=.12;o.start();o.stop(a.currentTime+.22)}catch(e){}}
+  function show(){showing=true;let i=0;hud.textContent='👀 Mira…';
+    const iv=setInterval(()=>{if(i>=seq.length){clearInterval(iv);lit=-1;showing=false;step=0;hud.textContent='👆 Tu turno · nivel '+seq.length;draw();return}
+      lit=seq[i];beep(lit);draw();setTimeout(()=>{lit=-1;draw()},330);i++},560)}
+  start.onclick=()=>{seq=[Math.floor(Math.random()*4)];running=true;start.style.display='none';draw();setTimeout(show,450)};
+  draw();
+  cv.onpointerdown=e=>{if(!running||showing)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*devicePixelRatio,y=(e.clientY-r.top)*devicePixelRatio;
+    const w=cv.width,h=cv.height,d=devicePixelRatio,s=Math.min(w,h)*.30,gap=16*d,x0=w/2-s-gap/2,y0=h/2-s-gap/2+16*d;
+    let idx=-1;cols.forEach((c,i)=>{const cx=x0+(i%2)*(s+gap),cy=y0+Math.floor(i/2)*(s+gap);if(x>cx&&x<cx+s&&y>cy&&y<cy+s)idx=i});
+    if(idx<0)return;lit=idx;beep(idx);draw();setTimeout(()=>{lit=-1;draw()},220);
+    if(idx===seq[step]){step++;if(step===seq.length){seq.push(Math.floor(Math.random()*4));hud.textContent='✅ Nivel '+seq.length;setTimeout(show,700)}}
+    else{running=false;const stars=Math.max(1,seq.length-1);addStars(stars);hud.textContent=`🏁 Nivel ${seq.length} · +${stars} ⭐`;start.textContent='▶ Otra vez';start.style.display='block'}};
+}

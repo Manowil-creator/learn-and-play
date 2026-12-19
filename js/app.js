@@ -7,9 +7,9 @@ import { sessionGame } from './session.js';
 import { LEVELS, CHARACTERS, characterArt } from './characters.js';
 import { storyGame, phonicsGame } from './stories.js';
 import { mathsGame, lenguaGame, medioGame } from './subjects.js';
-import { starCatch, emojiMemory, simon, mole } from './fun.js?v=3.0.1';
+import { fruitSlice, bubbles, emojiMemory, simon } from './fun.js?v=3.1.0';
 
-const APP_VERSION = '3.0.1';
+const APP_VERSION = '3.1.0';
 const app = document.getElementById('app');
 const THEMES = [
   { id: 'animals', icon: '🦁', color: 'green', mission: 'Safari de palabras' },
@@ -114,11 +114,11 @@ async function home() {
   app.querySelector('#lengua').onclick=()=>lenguaGame(app,home);
   app.querySelector('#medio').onclick=()=>medioGame(app,home);
   const backGames=()=>{view='games';home();};
-  app.querySelector('#fun-star').onclick=()=>starCatch(app,backGames);
+    app.querySelector('#fun-fruit').onclick=()=>fruitSlice(app,backGames);
+  app.querySelector('#fun-bubbles').onclick=()=>bubbles(app,backGames);
   app.querySelector('#fun-memory').onclick=()=>emojiMemory(app,backGames);
   app.querySelector('#fun-simon').onclick=()=>simon(app,backGames);
-  app.querySelector('#fun-mole').onclick=()=>mole(app,backGames);
-  app.querySelector('#stories').onclick=()=>storyGame(app,home);
+    app.querySelector('#stories').onclick=()=>storyGame(app,home);
   app.querySelector('#phonics').onclick=()=>phonicsGame(app,home);
   app.querySelector('#toggle-motion').onclick=()=>document.body.classList.toggle('reduce-motion');
   app.querySelector('#toggle-text').onclick=()=>document.body.classList.toggle('big-text');
