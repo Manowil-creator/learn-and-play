@@ -342,7 +342,18 @@ export const carRace = (el, back) => launch(el, back, 'Gran Carrera Héroe', '�
       g.fillStyle(0xffd166, 1); g.fillRoundedRect(-84, -8, 52, 18, 8); g.fillRoundedRect(32, -8, 52, 18, 8);
       g.fillStyle(0xffffff, 1); g.fillRoundedRect(-34, 26, 68, 24, 6);
       const c = this.add.container(450, 470, [g]).setDepth(20);
-      if (hero) c.add(this.add.text(0, 38, 'HERO', { fontFamily: 'system-ui', fontSize: '17px', fontStyle: '900', color: '#14213d' }).setOrigin(.5));
+      // Piloto estilo Friends Stars: bolita con ojos, mejillas y gorro
+      const pg = this.add.graphics();
+      const skin = hero ? 0xffd23f : [0x2f9bff, 0xff5aa8, 0x4ee06b, 0xb04dff, 0xff8a3d][Math.floor(Math.random() * 5)];
+      pg.fillStyle(skin, 1); pg.fillCircle(0, -78, 34);
+      pg.fillStyle(0xffffff, 1); pg.fillCircle(-12, -84, 10); pg.fillCircle(12, -84, 10);
+      pg.fillStyle(0x1d1440, 1); pg.fillCircle(-12, -82, 5); pg.fillCircle(12, -82, 5);
+      pg.fillStyle(0xff8fc7, .9); pg.fillCircle(-22, -66, 7); pg.fillCircle(22, -66, 7);
+      pg.lineStyle(4, 0x1d1440, 1); pg.beginPath(); pg.arc(0, -70, 11, .15 * Math.PI, .85 * Math.PI); pg.strokePath();
+      pg.fillStyle(hero ? 0xff4d5e : 0x1d1440, 1); pg.fillEllipse(0, -106, 72, 30);
+      pg.fillRoundedRect(-8, -124, 16, 14, 5);
+      c.add(pg);
+      if (hero) c.add(this.add.text(0, 38, 'HERO', { fontFamily: '"Lilita One",system-ui', fontSize: '17px', color: '#1d1440' }).setOrigin(.5));
       return c;
     };
     const hero = drawCar(0xef233c, true);
@@ -350,15 +361,15 @@ export const carRace = (el, back) => launch(el, back, 'Gran Carrera Héroe', '�
     const curveAt = z => (Math.sin(z / 2600) * 1.6 + Math.sin(z / 1100) * .7) * (circuit?.curve || 1);
     // Menú de circuitos
     const menu = this.add.container(0, 0).setDepth(30);
-    const title = this.add.text(450, 92, '🏎️ GRAN CARRERA HÉROE', { fontFamily: 'system-ui', fontSize: '52px', fontStyle: '900', color: '#ffffff', stroke: '#14213d', strokeThickness: 8 }).setOrigin(.5);
+    const title = this.add.text(450, 92, 'GRAN CARRERA HÉROE', { fontFamily: '"Lilita One",system-ui', fontSize: '58px', color: '#ffd23f', stroke: '#1d1440', strokeThickness: 10 }).setOrigin(.5);
     menu.add(title);
     CIRCUITS.forEach((c, i) => {
       const x = 225 + i * 225;
-      const card = this.add.rectangle(x, 300, 205, 230, 0xffffff, .94).setStrokeStyle(6, 0xffd166)
+      const card = this.add.rectangle(x, 300, 205, 230, 0x2a1b5e, .97).setStrokeStyle(6, 0xffd23f)
         .setInteractive({ useHandCursor: true });
-      const label = this.add.text(x, 245, c.name, { fontFamily: 'system-ui', fontSize: '31px', fontStyle: '900', color: '#14213d' }).setOrigin(.5);
+      const label = this.add.text(x, 245, c.name, { fontFamily: '"Lilita One",system-ui', fontSize: '31px', color: '#ffffff' }).setOrigin(.5);
       const rec = this.add.text(x, 315, records[c.name] ? `🏆 Récord: ${records[c.name]}` : 'Sin récord aún',
-        { fontFamily: 'system-ui', fontSize: '21px', fontStyle: '700', color: '#4361ee' }).setOrigin(.5);
+        { fontFamily: '"Lilita One",system-ui', fontSize: '21px', color: '#7ff0ff' }).setOrigin(.5);
       const diff = this.add.text(x, 360, '⭐'.repeat(i + 1), { fontSize: '30px' }).setOrigin(.5);
       menu.add([card, label, rec, diff]);
       card.on('pointerdown', () => startRace(c));
@@ -406,9 +417,9 @@ export const carRace = (el, back) => launch(el, back, 'Gran Carrera Héroe', '�
     this.events.on('update', (t, delta) => {
       const c = circuit || CIRCUITS[0];
       road.clear();
+      if (state === 'menu') { road.fillGradientStyle(0x1d1440, 0x1d1440, 0x3a0ca3, 0x3a0ca3, 1); road.fillRect(0, 0, 900, 560); hero.setPosition(450, 478); return; }
       road.fillGradientStyle(c.sky[0], c.sky[0], c.sky[1], c.sky[1], 1); road.fillRect(0, 0, 900, 215);
       road.fillStyle(0xffd166, 1); road.fillCircle(805, 62, 34);
-      if (state === 'menu') { hero.setPosition(450, 478); return; }
       const dt = delta / 1000;
       if (state === 'race') {
         turbo = Math.max(0, turbo - dt);
