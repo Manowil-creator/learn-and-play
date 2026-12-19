@@ -7,8 +7,9 @@ import { sessionGame } from './session.js';
 import { LEVELS, CHARACTERS, characterArt } from './characters.js';
 import { storyGame, phonicsGame } from './stories.js';
 import { mathsGame, lenguaGame, medioGame } from './subjects.js';
-import { starCatch, emojiMemory, simon, mole, penalty, carRace, motoJump } from './fun.js';
+import { starCatch, emojiMemory, simon, mole, penalty, carRace, motoJump } from './fun.js?v=2.1.0';
 
+const APP_VERSION = '2.1.0';
 const app = document.getElementById('app');
 const THEMES = [
   { id: 'animals', icon: '🦁', color: 'green', mission: 'Safari de palabras' },
@@ -92,7 +93,7 @@ async function home() {
       <article class="mission-card green"><div class="mission-icon">🔢</div><h3>Matemáticas</h3><p>Cálculo mental por edad</p><button id="maths">Jugar</button></article>
       <article class="mission-card orange"><div class="mission-icon">📚</div><h3>Lengua</h3><p>Ortografía y vocabulario</p><button id="lengua">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">🌍</div><h3>Medio</h3><p>Naturaleza y nuestro planeta</p><button id="medio">Jugar</button></article></div></section>
-    <section data-view="games" class="subjects"><h2>🎮 Zona de juegos</h2><p>Juegos cortitos para divertirse un rato. Dan estrellas de héroe.</p><div class="mission-grid">
+    <section data-view="games" class="subjects"><h2>🎮 Zona de juegos <span class="version">v${APP_VERSION} · Phaser 3</span></h2><p>Juegos cortitos para divertirse un rato. Dan estrellas de héroe.</p><div class="mission-grid">
       <article class="mission-card blue"><div class="mission-icon">⭐</div><h3>Atrapa la estrella</h3><p>30 segundos de reflejos</p><button id="fun-star">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">🧠</div><h3>Memoria de emojis</h3><p>Encuentra las 6 parejas</p><button id="fun-memory">Jugar</button></article>
       <article class="mission-card orange"><div class="mission-icon">🎵</div><h3>Simón dice</h3><p>Repite la secuencia de colores</p><button id="fun-simon">Jugar</button></article>
@@ -108,7 +109,7 @@ async function home() {
       <p>Learn and Play no pide cuentas ni recoge datos: el progreso vive solo en este navegador. Friends Stars tiene modo online con login: úsalo solo con un adulto y sin compartir datos personales. Recomendamos sesiones de 10-15 minutos y una pausa activa entre partidas.</p>
       <div class="row"><button id="toggle-motion">Reducir movimiento</button><button id="toggle-text">Texto más grande</button><button id="print-sheet">🖨️ Ficha imprimible</button><button id="export-progress">⬇️ Exportar progreso</button><label class="import-label">⬆️ Importar<input id="import-progress" type="file" accept="application/json" hidden></label><button id="delete-progress">🗑️ Borrar datos</button></div><p><button id="share-app">📤 Compartir con otra familia</button></p><p><a href="privacidad.html">Privacidad y seguridad para familias</a> · <a href="terminos.html">Condiciones de uso</a></p></section>
     <nav class="bottom-nav" aria-label="Navegación principal">${[['home','🏠','Inicio'],['learn','🚀','Aprender'],['games','🎮','Juegos'],['stories','📖','Historias'],['reward','⭐','Premio'],['family','👨‍👩‍👧','Familia']].map(([id,icon,label])=>`<button data-nav="${id}" class="${view===id?'active':''}" aria-current="${view===id}"><span>${icon}</span>${label}</button>`).join('')}</nav>
-    <footer><p>Sin cuentas ni publicidad: tu progreso se guarda solo en este navegador.</p></footer>`;
+    <footer><p>Sin cuentas ni publicidad: tu progreso se guarda solo en este navegador.</p><p class="version">Learn and Play v${APP_VERSION} · Juegos con Phaser 3</p></footer>`;
   app.querySelector('#profile').onchange=e=>{localStorage.setItem('learn-and-play-profile',e.target.value);home();};
   app.querySelectorAll('[data-view]').forEach(el=>{el.style.display = el.dataset.view===view ? '' : 'none';});
   app.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{view=b.dataset.nav;home();window.scrollTo({top:0});});
