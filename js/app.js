@@ -16,6 +16,8 @@ const THEMES = [
   { id: 'family', icon: '👨‍👩‍👧‍👦', color: 'orange', mission: 'Mi familia' },
   { id: 'school', icon: '🏫', color: 'green', mission: 'En el colegio' },
   { id: 'colors', icon: '🌈', color: 'purple', mission: 'Colores y números' },
+  { id: 'body', icon: '💪', color: 'orange', mission: 'El cuerpo' },
+  { id: 'weather', icon: '🌈', color: 'blue', mission: 'El tiempo' },
   { id: 'life', icon: '🌱', color: 'green', mission: 'The Three Life Processes' },
 ];
 const AGES = [
@@ -77,8 +79,9 @@ async function home() {
     <section data-view="family" class="parents"><h2>👨‍👩‍👧 Para familias</h2>
       ${(() => { const m = masteryStats(); return `<p>Palabras vistas: <strong>${m.seen}</strong> · Dominadas: <strong>${m.mastered}</strong> · Para repasar hoy: <strong>${m.due}</strong> · Sesiones: <strong>${p.sessions || 0}</strong></p>`; })()}
       ${(() => { const weak = Object.entries(p.mastery || {}).filter(([,m]) => m.level < 3).sort((a,b) => a[1].level - b[1].level).slice(0,6).map(([en]) => en); return weak.length ? `<p>Palabras a reforzar: <strong>${weak.join(', ')}</strong>. Siguiente objetivo: completar una sesión y repasarlas en voz alta.</p>` : '<p>Siguiente objetivo: completar la primera sesión para ver aquí las palabras a reforzar.</p>'; })()}
+      <p>Materias jugadas: 🔢 Matemáticas <strong>${p.played?.maths || 0}</strong> · 📚 Lengua <strong>${p.played?.lengua || 0}</strong> · 🌍 Medio <strong>${p.played?.medio || 0}</strong> · Tiempo de premio: <strong>${Math.ceil(p.playMinutes || 0)} min</strong></p>
       <p>Learn and Play no pide cuentas ni recoge datos: el progreso vive solo en este navegador. Friends Stars tiene modo online con login: úsalo solo con un adulto y sin compartir datos personales. Recomendamos sesiones de 10-15 minutos y una pausa activa entre partidas.</p>
-      <div class="row"><button id="toggle-motion">Reducir movimiento</button><button id="toggle-text">Texto más grande</button></div></section>
+      <div class="row"><button id="toggle-motion">Reducir movimiento</button><button id="toggle-text">Texto más grande</button><button id="print-sheet">🖨️ Ficha imprimible</button></div></section>
     <nav class="bottom-nav" aria-label="Navegación principal">${[['home','🏠','Inicio'],['learn','🚀','Aprender'],['stories','📖','Historias'],['reward','⭐','Premio'],['family','👨‍👩‍👧','Familia']].map(([id,icon,label])=>`<button data-nav="${id}" class="${view===id?'active':''}" aria-current="${view===id}"><span>${icon}</span>${label}</button>`).join('')}</nav>
     <footer><p>Sin cuentas ni publicidad: tu progreso se guarda solo en este navegador.</p></footer>`;
   app.querySelector('#profile').onchange=e=>{localStorage.setItem('learn-and-play-profile',e.target.value);home();};
@@ -91,6 +94,7 @@ async function home() {
   app.querySelector('#phonics').onclick=()=>phonicsGame(app,home);
   app.querySelector('#toggle-motion').onclick=()=>document.body.classList.toggle('reduce-motion');
   app.querySelector('#toggle-text').onclick=()=>document.body.classList.toggle('big-text');
+  app.querySelector('#print-sheet').onclick=async()=>{const all=(await Promise.all(themes.map(t=>loadWords(t.id)))).flat();const w=window.open('','_blank');w.document.write(`<title>Ficha Learn and Play</title><h1>⭐ Learn and Play — Repaso de inglés</h1><p>Nombre: ____________ Fecha: ____________</p>${all.slice(0,24).map(x=>`<p style="font-size:20px">${x.emoji} <b>${x.en}</b> = ${x.es} · <i>${x.example}</i></p>`).join('')}<script>print()<\/script>`);w.document.close();};
   app.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{character=b.dataset.character;localStorage.setItem('learn-and-play-character',character);home();});
   app.querySelector('#start-session').onclick = () => { sessionGame(app, themes, home, age); window.scrollTo({top:0,behavior:'smooth'}); };
   app.querySelectorAll('[data-age]').forEach(b => b.onclick = () => { age = b.dataset.age; localStorage.setItem('learn-and-play-age', age); home(); });
