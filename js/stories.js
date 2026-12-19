@@ -11,6 +11,9 @@ export const STORIES = [
   { id: 'school', icon: '🏫', title: 'A New Friend at School', level: '11-12 años',
     pages: ['Today is my first day at a new school.', 'I have a blue bag and a red pencil.', 'A kind girl says, Hello! Do you want to play?', 'We read a book together. Now I have a new friend.'],
     question: 'What do they do together?', options: ['📖 Read a book', '⚽ Play football', '🎨 Paint a picture'], correct: 0 },
+  { id: 'life-processes', icon: '🌱', title: 'The Three Life Processes', level: '2.º · Science',
+    pages: ['Living things need nutrition. We eat and drink for energy.', 'We use our senses to interact with the world.', 'I see with my eyes and hear with my ears.', 'A mother bird lays eggs. A flower makes seeds. This is reproduction.'],
+    question: 'Which life process gives us energy?', options: ['🍽️ Nutrition', '🤝 Interaction', '🐣 Reproduction'], correct: 0 },
 ];
 
 export const PHONICS = [

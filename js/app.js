@@ -15,6 +15,7 @@ const THEMES = [
   { id: 'family', icon: '👨‍👩‍👧‍👦', color: 'orange', mission: 'Mi familia' },
   { id: 'school', icon: '🏫', color: 'green', mission: 'En el colegio' },
   { id: 'colors', icon: '🌈', color: 'purple', mission: 'Colores y números' },
+  { id: 'life', icon: '🌱', color: 'green', mission: 'The Three Life Processes' },
 ];
 const AGES = [
   { id: '7-8', label: '7-8 años', note: 'Letras grandes y ritmo tranquilo' },
