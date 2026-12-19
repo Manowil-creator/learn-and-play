@@ -28,6 +28,12 @@ const THEMES = [
   { id: 'time', icon: '📅', color: 'purple', mission: 'Días y meses' },
   { id: 'farm', icon: '🐄', color: 'green', mission: 'La granja' },
   { id: 'space', icon: '🚀', color: 'blue', mission: 'El espacio' },
+  { id: 'feelings', icon: '😊', color: 'orange', mission: 'Emociones' },
+  { id: 'music', icon: '🎸', color: 'purple', mission: 'Instrumentos' },
+  { id: 'sea', icon: '🐬', color: 'blue', mission: 'El mar' },
+  { id: 'christmas', icon: '🎄', color: 'green', mission: 'Navidad' },
+  { id: 'actions', icon: '🏃', color: 'orange', mission: 'Verbos de acción' },
+  { id: 'opposites', icon: '↔️', color: 'purple', mission: 'Opuestos' },
   { id: 'life', icon: '🌱', color: 'green', mission: 'The Three Life Processes' },
 ];
 const AGES = [
