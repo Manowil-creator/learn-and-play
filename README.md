@@ -1,6 +1,6 @@
 # Learn and Play ⭐
 
-Plataforma web de aprendizaje para niños de 5 a 12 años: inglés, Matemáticas, Lengua castellana y Conocimiento del medio. Aprender da créditos y tiempo para **Friends Stars**, el juego de recompensa.
+Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años: inglés, Matemáticas, Lengua castellana y Conocimiento del medio. Aprender da créditos y tiempo para **Friends Stars**, el juego de recompensa.
 
 - 300 palabras de inglés en 25 temas, con dominio por palabra y repetición espaciada
 - 12 historias cortas con lectura palabra a palabra y pregunta de comprensión
