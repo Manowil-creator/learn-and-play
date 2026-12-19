@@ -23,9 +23,15 @@ function award(score) {
 }
 
 async function launch(el, back, title, icon, sceneFactory, msg = '') {
-  el.innerHTML = `<section class="game-screen"><div class="hud"><span>${icon} ${title}</span><span id="hud"></span></div>
-  <div id="phaser" style="border-radius:1.5rem;overflow:hidden;box-shadow:0 18px 40px rgba(20,33,61,.25)"></div>
-  <p id="msg" aria-live="polite">${msg}</p><div id="controls" class="row" style="justify-content:center;gap:1rem"></div></section>`;
+  el.innerHTML = `<section class="game-screen" id="stage-wrap"><div class="hud"><span>${icon} ${title}</span><span id="hud"></span><button id="fullscreen" aria-label="Pantalla completa">⛶</button></div>
+  <div style="position:relative"><div id="phaser" style="border-radius:1.5rem;overflow:hidden;box-shadow:0 18px 40px rgba(20,33,61,.25)"></div>
+  <div id="controls" style="position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none"></div></div>
+  <p id="msg" aria-live="polite">${msg}</p></section>`;
+  el.querySelector('#fullscreen').onclick = () => {
+    const w = el.querySelector('#stage-wrap');
+    if (document.fullscreenElement) document.exitFullscreen();
+    else w.requestFullscreen?.().catch(() => {});
+  };
   await loadPhaser();
   const hud = el.querySelector('#hud'), controls = el.querySelector('#controls');
   let game;
@@ -224,44 +230,82 @@ export const mole = (el, back) => launch(el, back, 'Atrapa al topo', '🐹', api
 export const penalty = (el, back) => launch(el, back, 'Penaltis', '⚽', api => baseScene(api, {
   create({ hud, finish, msg }) {
     this.gradient(0x40916c, 0x1b4332);
+    // Grada y focos
     const g = this.add.graphics();
-    g.lineStyle(10, 0xffffff, 1); g.strokeRect(150, 60, 600, 330);
+    g.fillStyle(0x14213d, .85); g.fillRect(0, 0, 900, 54);
+    for (let i = 0; i < 60; i++) this.emoji(['👏','🎉','🙌'][i % 3], 20 + i * 15, 27, 20);
+    g.lineStyle(12, 0xffffff, 1); g.strokeRect(150, 70, 600, 320);
     g.lineStyle(2, 0xffffff, .35);
-    for (let x = 188; x < 750; x += 38) g.lineBetween(x, 60, x, 390);
-    for (let y = 98; y < 390; y += 38) g.lineBetween(150, y, 750, y);
+    for (let x = 188; x < 750; x += 38) g.lineBetween(x, 70, x, 390);
+    for (let y = 108; y < 390; y += 38) g.lineBetween(150, y, 750, y);
     g.lineStyle(4, 0xffffff, .8);
-    for (let i = 0; i < 5; i++) g.lineBetween(0, 445 + i * 24, 900, 445 + i * 24);
-    const zones = [[255, 150], [450, 130], [645, 150], [255, 320], [450, 330], [645, 320]];
+    for (let i = 0; i < 5; i++) g.lineBetween(0, 452 + i * 22, 900, 452 + i * 22);
+    const zones = [[255, 155], [450, 140], [645, 155], [255, 325], [450, 335], [645, 325]];
     let score = 0, shots = 0, busy = false;
     const history = [];
-    const keeper = this.emoji('🧤', 450, 330, 104);
-    const ball = this.emoji('⚽', 450, 478, 66);
-    const label = this.add.text(450, 512, '', { fontFamily: 'system-ui', fontSize: '52px', fontStyle: '900', color: '#ffd166', stroke: '#14213d', strokeThickness: 8 }).setOrigin(.5);
+    // Portero dibujado: cuerpo, cabeza, brazos y guantes
+    const keeper = this.add.container(450, 300);
+    const kg = this.add.graphics();
+    kg.fillStyle(0xef476f, 1); kg.fillRoundedRect(-42, -52, 84, 96, 22);       // camiseta
+    kg.fillStyle(0x14213d, 1); kg.fillRoundedRect(-40, 40, 80, 42, 10);        // pantalón
+    kg.fillStyle(0xffd6a5, 1); kg.fillCircle(0, -82, 30);                      // cabeza
+    kg.fillStyle(0x3d2610, 1); kg.fillEllipse(0, -100, 62, 30);                 // pelo
+    kg.fillStyle(0x14213d, 1); kg.fillCircle(-11, -82, 4); kg.fillCircle(11, -82, 4);
+    kg.lineStyle(17, 0xef476f, 1); kg.lineBetween(-40, -38, -88, -6); kg.lineBetween(40, -38, 88, -6); // brazos
+    keeper.add(kg);
+    keeper.add(this.emoji('🧤', -96, -2, 52)); keeper.add(this.emoji('🧤', 96, -2, 52));
+    this.tweens.add({ targets: keeper, x: 432, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const ball = this.emoji('⚽', 450, 482, 68);
+    ball.setShadow(0, 10, 'rgba(0,0,0,.4)', 10, true, true);
+    const label = this.add.text(450, 520, '', { fontFamily: 'system-ui', fontSize: '50px', fontStyle: '900', color: '#ffd166', stroke: '#14213d', strokeThickness: 8 }).setOrigin(.5);
     const ready = text => { hud.textContent = `${shots}/5 tiros · ${score} puntos`; msg.textContent = text; };
-    zones.forEach(([zx, zy], zone) => {
-      const hit = this.add.zone(zx, zy, 200, 165).setInteractive({ useHandCursor: true });
-      hit.on('pointerdown', () => {
-        if (busy || shots >= 5) return;
-        busy = true; shots++; label.setText('');
-        const fav = history.length && Math.random() < .45
-          ? history[Phaser.Math.Between(0, history.length - 1)] : Phaser.Math.Between(0, 5);
-        history.push(zone);
-        this.tweens.add({ targets: keeper, x: zones[fav][0], y: zones[fav][1], duration: 430, ease: 'Cubic.easeOut' });
-        this.tweens.add({ targets: ball, x: zx, y: zy, scale: .72, angle: 260, duration: 460, ease: 'Cubic.easeIn',
-          onComplete: () => {
-            const goal = zone !== fav;
-            if (goal) { score += 10; this.boom(zx, zy, 0xffd166, 40); label.setText('¡GOOOL!'); }
-            else { label.setText('¡PARADA!'); this.cameras.main.shake(140, .004); }
-            this.time.delayedCall(1000, () => {
-              if (shots >= 5) return finish(score);
-              ball.setPosition(450, 478).setScale(1).setAngle(0);
-              keeper.setPosition(450, 330); label.setText(''); busy = false;
-              ready(goal ? '¡Gol! El portero aprende tus esquinas…' : 'Parada. Cambia de esquina.');
-            });
-          } });
-      });
+    // Trazar la ruta del balón con el dedo
+    let path = [], drawing = false;
+    const trail = this.add.graphics();
+    this.input.on('pointerdown', p => { if (!busy && shots < 5) { drawing = true; path = [{ x: p.x, y: p.y }]; } });
+    this.input.on('pointermove', p => {
+      if (!drawing) return;
+      path.push({ x: p.x, y: p.y });
+      trail.clear(); trail.lineStyle(7, 0xffd166, .95);
+      trail.beginPath(); trail.moveTo(450, 482);
+      path.forEach(pt => trail.lineTo(pt.x, pt.y)); trail.strokePath();
     });
-    ready('Toca una zona de la portería para chutar.');
+    this.input.on('pointerup', p => {
+      if (!drawing) return; drawing = false; trail.clear();
+      if (busy || shots >= 5) return;
+      const end = path[path.length - 1] || { x: p.x, y: p.y };
+      // Zona destino según el final del trazo
+      let zone = 0, best = 1e9;
+      zones.forEach(([zx, zy], i) => { const d = Math.hypot(end.x - zx, end.y - zy); if (d < best) { best = d; zone = i; } });
+      busy = true; shots++; label.setText('');
+      const fav = history.length && Math.random() < .45
+        ? history[Phaser.Math.Between(0, history.length - 1)] : Phaser.Math.Between(0, 5);
+      history.push(zone);
+      this.tweens.killTweensOf(keeper);
+      this.tweens.add({ targets: keeper, x: zones[fav][0], y: zones[fav][1] + 28,
+        angle: zones[fav][0] < 450 ? -38 : zones[fav][0] > 450 ? 38 : 0,
+        duration: 460, ease: 'Cubic.easeOut' });
+      // El balón sigue la ruta trazada (o recta a la zona si el trazo es corto)
+      const pts = path.length > 4 ? path.filter((_, i) => i % 2 === 0) : [{ x: zones[zone][0], y: zones[zone][1] }];
+      pts.push({ x: zones[zone][0], y: zones[zone][1] });
+      const curve = new Phaser.Curves.Spline([{ x: 450, y: 482 }, ...pts]);
+      const follower = { t: 0 };
+      this.tweens.add({ targets: follower, t: 1, duration: 520, ease: 'Cubic.easeIn',
+        onUpdate: () => { const pt = curve.getPoint(follower.t); ball.setPosition(pt.x, pt.y); ball.angle += 14; ball.setScale(1 - follower.t * .3); },
+        onComplete: () => {
+          const goal = zone !== fav;
+          if (goal) { score += 10; this.boom(zones[zone][0], zones[zone][1], 0xffd166, 44); label.setText('¡GOOOL!'); }
+          else { label.setText('¡PARADA!'); this.cameras.main.shake(150, .005); }
+          this.time.delayedCall(1050, () => {
+            if (shots >= 5) return finish(score);
+            ball.setPosition(450, 482).setScale(1).setAngle(0);
+            keeper.setPosition(450, 300).setAngle(0); label.setText(''); busy = false;
+            this.tweens.add({ targets: keeper, x: 432, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+            ready(goal ? '¡Gol! Traza otra ruta con efecto…' : 'Parada. Traza la ruta a otra esquina.');
+          });
+        } });
+    });
+    ready('Traza con el dedo la ruta del balón hacia la portería.');
   },
 }));
 
@@ -278,12 +322,25 @@ export const carRace = (el, back) => launch(el, back, 'Carrera de coches', '🏎
       d.off = off; this.dashes.push(d);
     });
     let lane = 1, score = 0, time = 30, speed = 5;
-    const car = this.physics.add.sprite(450, 482).setVisible(false);
-    const carEmoji = this.emoji('🏎️', 450, 482, 108);
-    carEmoji.setShadow(0, 12, 'rgba(0,0,0,.4)', 12, true, true);
+    const carEmoji = this.add.container(450, 478);
+    const cg = this.add.graphics();
+    cg.fillStyle(0x000000, .35); cg.fillEllipse(0, 58, 210, 34);                    // sombra
+    cg.fillStyle(0x111111, 1); cg.fillRoundedRect(-104, 6, 42, 58, 12); cg.fillRoundedRect(62, 6, 42, 58, 12); // ruedas
+    cg.fillStyle(0xef233c, 1); cg.fillRoundedRect(-92, -38, 184, 96, 30);           // carrocería
+    cg.fillStyle(0xd90429, 1); cg.fillRoundedRect(-92, 22, 184, 36, 16);            // paragolpes
+    cg.fillStyle(0x14213d, 1); cg.fillRoundedRect(-62, -86, 124, 58, 22);           // cabina/cristal
+    cg.fillStyle(0x90e0ef, .85); cg.fillRoundedRect(-52, -78, 104, 30, 14);         // luna trasera
+    cg.fillStyle(0x111111, 1); cg.fillRoundedRect(-108, -102, 216, 20, 9);          // alerón
+    cg.fillRect(-70, -86, 14, 26); cg.fillRect(56, -86, 14, 26);
+    cg.fillStyle(0xffd166, 1); cg.fillRoundedRect(-84, -8, 52, 18, 8); cg.fillRoundedRect(32, -8, 52, 18, 8); // faros traseros
+    cg.fillStyle(0xffffff, 1); cg.fillRoundedRect(-34, 26, 68, 24, 6);              // matrícula
+    cg.fillStyle(0x6c757d, 1); cg.fillCircle(-48, 52, 11); cg.fillCircle(48, 52, 11); // escapes
+    carEmoji.add(cg);
+    carEmoji.add(this.add.text(0, 38, 'HERO', { fontFamily: 'system-ui', fontSize: '17px', fontStyle: '900', color: '#14213d' }).setOrigin(.5));
+    this.tweens.add({ targets: carEmoji, y: 474, duration: 130, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     const items = this.physics.add.group();
     const laneX = (l, y) => 450 + (l - 1) * (92 + Math.max(0, y) * .44);
-    controls.innerHTML = '<button id="left" style="font-size:2rem;min-width:110px">⬅️</button><button id="right" style="font-size:2rem;min-width:110px">➡️</button>';
+    controls.innerHTML = '<button id="left" style="pointer-events:auto;font-size:2.4rem;min-width:96px;min-height:96px;border-radius:50%;background:rgba(255,255,255,.28);backdrop-filter:blur(4px);border:3px solid rgba(255,255,255,.7)">⬅️</button><button id="right" style="pointer-events:auto;font-size:2.4rem;min-width:96px;min-height:96px;border-radius:50%;background:rgba(255,255,255,.28);backdrop-filter:blur(4px);border:3px solid rgba(255,255,255,.7)">➡️</button>';
     controls.querySelector('#left').onclick = () => lane = Math.max(0, lane - 1);
     controls.querySelector('#right').onclick = () => lane = Math.min(2, lane + 1);
     this.input.on('pointerdown', p => lane = p.x < 450 ? Math.max(0, lane - 1) : Math.min(2, lane + 1));
@@ -329,7 +386,7 @@ export const motoJump = (el, back) => launch(el, back, 'Saltos de moto', '🏍�
     const moto = this.physics.add.sprite(50, 408).setVisible(false);
     const motoEmoji = this.emoji('🏍️', 50, 408, 100);
     motoEmoji.setShadow(0, 12, 'rgba(0,0,0,.35)', 12, true, true);
-    controls.innerHTML = '<button id="jump" style="font-size:1.5rem;width:min(420px,90%)">🚀 SALTAR</button>';
+    controls.style.justifyContent='flex-end'; controls.innerHTML = '<button id="jump" style="pointer-events:auto;font-size:1.6rem;min-width:150px;min-height:96px;border-radius:999px;background:rgba(255,209,102,.92);border:3px solid #fff">🚀 SALTAR</button>';
     const setup = text => {
       msg.textContent = text; hud.textContent = `${jumps}/5 saltos · ${score} puntos`;
       motoEmoji.setPosition(50, 408).setAngle(0); state = 'ride';
