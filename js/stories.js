@@ -14,6 +14,15 @@ export const STORIES = [
   { id: 'life-processes', icon: '🌱', title: 'The Three Life Processes', level: '2.º · Science',
     pages: ['Living things need nutrition. We eat and drink for energy.', 'We use our senses to interact with the world.', 'I see with my eyes and hear with my ears.', 'A mother bird lays eggs. A flower makes seeds. This is reproduction.'],
     question: 'Which life process gives us energy?', options: ['🍽️ Nutrition', '🤝 Interaction', '🐣 Reproduction'], correct: 0 },
+  { id: 'rainy-day', icon: '🌧️', title: 'A Rainy Day', level: '7-8 años',
+    pages: ['It is rainy today. Leo cannot play in the garden.', 'He puts on his coat and boots.', 'Splash! He jumps in a puddle.', 'Then the sun comes out and he sees a rainbow.'],
+    question: 'What does Leo see at the end?', options: ['🌈 A rainbow', '❄️ Snow', '⛈️ A storm'], correct: 0 },
+  { id: 'doctor-visit', icon: '👩‍⚕️', title: 'At the Doctor', level: '9-10 años',
+    pages: ['Ana has a sore throat and a fever.', 'The doctor listens to her heart.', 'Drink water and rest, says the doctor.', 'Two days later, Ana feels much better.'],
+    question: 'What does the doctor tell Ana?', options: ['🏃 Run fast', '💧 Drink water and rest', '🍦 Eat ice cream'], correct: 1 },
+  { id: 'train-trip', icon: '🚆', title: 'The Train Trip', level: '11-12 años',
+    pages: ['The family arrives at the station early.', 'Their train crosses a long bridge over the river.', 'From the window they count fields, villages and mountains.', 'At the end of the journey, grandma is waiting with a smile.'],
+    question: 'Who is waiting at the end?', options: ['👩‍🏫 The teacher', '👵 Grandma', '👮 A police officer'], correct: 1 },
 ];
 
 export const PHONICS = [

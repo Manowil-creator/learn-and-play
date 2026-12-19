@@ -18,6 +18,10 @@ const THEMES = [
   { id: 'colors', icon: '🌈', color: 'purple', mission: 'Colores y números' },
   { id: 'body', icon: '💪', color: 'orange', mission: 'El cuerpo' },
   { id: 'weather', icon: '🌈', color: 'blue', mission: 'El tiempo' },
+  { id: 'house', icon: '🏠', color: 'green', mission: 'La casa' },
+  { id: 'transport', icon: '🚆', color: 'blue', mission: 'Transportes' },
+  { id: 'clothes', icon: '👕', color: 'purple', mission: 'La ropa' },
+  { id: 'jobs', icon: '👩‍🏫', color: 'orange', mission: 'Profesiones' },
   { id: 'life', icon: '🌱', color: 'green', mission: 'The Three Life Processes' },
 ];
 const AGES = [
