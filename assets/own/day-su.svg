@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<rect x="10" y="12" width="44" height="42" rx="6" fill="#fff" stroke="#17324f" stroke-width="3"/>
+<path d="M10 18a6 6 0 0 1 6-6h32a6 6 0 0 1 6 6v8H10z" fill="#4361ee"/>
+<rect x="19" y="6" width="5" height="12" rx="2.5" fill="#17324f"/><rect x="40" y="6" width="5" height="12" rx="2.5" fill="#17324f"/>
+<text x="32" y="47" text-anchor="middle" font-family="system-ui,sans-serif" font-size="19" font-weight="800" fill="#17324f">Su</text></svg>

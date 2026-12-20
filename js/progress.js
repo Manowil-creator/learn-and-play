@@ -65,15 +65,15 @@ export function completeSession(score, total) {
   p.stars += score;
   const earned = [];
   const award = (id, label, condition) => { if (condition && !p.badges.includes(id)) { p.badges.push(id); earned.push(label); } };
-  award('first-mission', '🚀 Primera misión', p.sessions >= 1);
-  award('perfect', '🏆 Sesión perfecta', score === total);
-  award('hero-50', '🦸 Héroe de 50 estrellas', p.stars >= 50);
-  award('streak-3', '🔥 Racha de 3 días', p.streak >= 3);
-  award('explorer', '🗺️ Explorador de temas', p.sessions >= 3);
+  award('first-mission', 'Primera misión', p.sessions >= 1);
+  award('perfect', 'Sesión perfecta', score === total);
+  award('hero-50', 'Héroe de 50 estrellas', p.stars >= 50);
+  award('streak-3', 'Racha de 3 días', p.streak >= 3);
+  award('explorer', 'Explorador de temas', p.sessions >= 3);
   // Objetivo fusionado: las estrellas de inglés se convierten en monedas de Friends Stars (1 estrella = 2 monedas)
   let coins = 0; const minutes = Math.min(12, score); p.playMinutes = (p.playMinutes || 0) + minutes;
   try { const fs = JSON.parse(localStorage.getItem(fsSaveKey()) || 'null'); if (fs) { coins = score * 2; fs.coins = (fs.coins || 0) + coins; localStorage.setItem(fsSaveKey(), JSON.stringify(fs)); } } catch {}
-  if (p.lastFsDay === today && p.lastComboDay !== today) { p.comboDays += 1; p.lastComboDay = today; p.stars += 10; earned.push('🌈 Día completo: inglés + Friends Stars (+10 ⭐)'); }
+  if (p.lastFsDay === today && p.lastComboDay !== today) { p.comboDays += 1; p.lastComboDay = today; p.stars += 10; earned.push('Día completo: inglés + Friends Stars (+10 estrellas)'); }
   save(p);
   p.creditsEarned = (p.creditsEarned || 0) + coins; save(p); return { progress: p, earned, coins, minutes };
 }

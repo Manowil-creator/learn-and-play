@@ -1,1 +1,13 @@
-{"theme": "music", "title_es": "Instrumentos", "level": 2, "words": [{"en": "guitar", "es": "guitarra", "emoji": "🎸", "example": "Play the guitar."}, {"en": "piano", "es": "piano", "emoji": "🎹", "example": "She plays the piano."}, {"en": "drum", "es": "tambor", "emoji": "🥁", "example": "Hit the drum."}, {"en": "violin", "es": "violín", "emoji": "🎻", "example": "A violin sings."}, {"en": "trumpet", "es": "trompeta", "emoji": "🎺", "example": "The trumpet is loud."}, {"en": "flute", "es": "flauta", "emoji": "🪈", "example": "Play the flute softly."}, {"en": "song", "es": "canción", "emoji": "🎵", "example": "Sing a song."}, {"en": "dance", "es": "baile", "emoji": "💃", "example": "Dance with me."}, {"en": "concert", "es": "concierto", "emoji": "🎤", "example": "A concert tonight."}, {"en": "band", "es": "banda", "emoji": "🎸", "example": "Our band is great."}, {"en": "rhythm", "es": "ritmo", "emoji": "👏", "example": "Clap the rhythm."}, {"en": "melody", "es": "melodía", "emoji": "🎶", "example": "A pretty melody."}]}
+{"theme": "music", "title_es": "Instrumentos", "level": 2,"words":[
+{"en":"guitar","es":"guitarra","emoji":"🎸","art":"guitar","example":"Play the guitar."},
+{"en":"piano","es":"piano","emoji":"🎹","art":"musical-keyboard","example":"She plays the piano."},
+{"en":"drum","es":"tambor","emoji":"🥁","art":"drum","example":"Hit the drum."},
+{"en":"violin","es":"violín","emoji":"🎻","art":"violin","example":"A violin sings."},
+{"en":"trumpet","es":"trompeta","emoji":"🎺","art":"trumpet","example":"The trumpet is loud."},
+{"en":"flute","es":"flauta","emoji":"🪈","art":"flute","example":"Play the flute softly."},
+{"en":"song","es":"canción","emoji":"🎵","art":"musical-note","example":"Sing a song."},
+{"en":"dance","es":"baile","emoji":"💃","art":"woman-dancing","example":"Dance with me."},
+{"en":"concert","es":"concierto","emoji":"🎤","art":"studio-microphone","example":"A concert tonight."},
+{"en":"band","es":"banda","emoji":"🎸","art":"performing-arts","example":"Our band is great."},
+{"en":"rhythm","es":"ritmo","emoji":"👏","art":"clapping-hands","example":"Clap the rhythm."},
+{"en":"melody","es":"melodía","emoji":"🎶","art":"musical-notes","example":"A pretty melody."}]}

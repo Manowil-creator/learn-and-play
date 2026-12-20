@@ -1,1 +1,13 @@
-{"theme": "sea", "title_es": "El mar", "level": 2, "words": [{"en": "fish", "es": "pez", "emoji": "🐠", "example": "A fish swims."}, {"en": "shark", "es": "tiburón", "emoji": "🦈", "example": "The shark is big."}, {"en": "whale", "es": "ballena", "emoji": "🐳", "example": "The whale is huge."}, {"en": "octopus", "es": "pulpo", "emoji": "🐙", "example": "An octopus has eight arms."}, {"en": "turtle", "es": "tortuga", "emoji": "🐢", "example": "The turtle is slow."}, {"en": "crab", "es": "cangrejo", "emoji": "🦀", "example": "The crab walks sideways."}, {"en": "shell", "es": "concha", "emoji": "🐚", "example": "A shell on the beach."}, {"en": "wave", "es": "ola", "emoji": "🌊", "example": "A big wave."}, {"en": "sand", "es": "arena", "emoji": "🏖️", "example": "Sand in my shoes."}, {"en": "boat", "es": "barco", "emoji": "⛵", "example": "A boat on the sea."}, {"en": "lighthouse", "es": "faro", "emoji": "🗼", "example": "The lighthouse shines."}, {"en": "dolphin", "es": "delfín", "emoji": "🐬", "example": "The dolphin jumps."}]}
+{"theme": "sea", "title_es": "El mar", "level": 2,"words":[
+{"en":"fish","es":"pez","emoji":"🐠","art":"tropical-fish","example":"A fish swims."},
+{"en":"shark","es":"tiburón","emoji":"🦈","art":"shark","example":"The shark is big."},
+{"en":"whale","es":"ballena","emoji":"🐳","art":"spouting-whale","example":"The whale is huge."},
+{"en":"octopus","es":"pulpo","emoji":"🐙","art":"octopus","example":"An octopus has eight arms."},
+{"en":"turtle","es":"tortuga","emoji":"🐢","art":"turtle","example":"The turtle is slow."},
+{"en":"crab","es":"cangrejo","emoji":"🦀","art":"crab","example":"The crab walks sideways."},
+{"en":"shell","es":"concha","emoji":"🐚","art":"spiral-shell","example":"A shell on the beach."},
+{"en":"wave","es":"ola","emoji":"🌊","art":"water-wave","example":"A big wave."},
+{"en":"sand","es":"arena","emoji":"🏖️","art":"own:sand","example":"Sand in my shoes."},
+{"en":"boat","es":"barco","emoji":"⛵","art":"sailboat","example":"A boat on the sea."},
+{"en":"lighthouse","es":"faro","emoji":"🗼","art":"own:lighthouse","example":"The lighthouse shines."},
+{"en":"dolphin","es":"delfín","emoji":"🐬","art":"dolphin","example":"The dolphin jumps."}]}

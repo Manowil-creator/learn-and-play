@@ -1,4 +1,4 @@
-# Learn and Play ⭐
+# Learn and Play ★
 
 Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años: inglés, Matemáticas, Lengua castellana y Conocimiento del medio. Aprender da créditos y tiempo para **Friends Stars**, el juego de recompensa.
 
@@ -13,9 +13,18 @@ Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años
 Web: https://manowil-creator.github.io/learn-and-play/
 Privacidad: https://manowil-creator.github.io/learn-and-play/privacidad.html
 
-## Arte (piloto v3.7.0)
+## Arte (v3.8.0)
 
-Inicio, Animales, Comida y rivales de la Copa usan Fluent Emoji Flat de Microsoft (MIT),
-empaquetado en `assets/fluent/`; el juego Memoria usa sprites del Animal Pack Remastered
-de Kenney (CC0), embebidos en `js/kenney-animals.js`. La capa `js/art.js` (`icon()` /
-`wordArt()`) cae al emoji en lo aún no migrado. Créditos y licencias: `creditos.html`.
+Todo Learn and Play usa arte local, sin emoji del dispositivo: las 300 palabras de los
+25 temas, la interfaz, las historias, las materias y los 11 juegos. Vocabulario e iconos
+son Fluent Emoji Flat de Microsoft (MIT), empaquetados en `assets/fluent/`; cada palabra
+de `data/*.json` lleva su campo `art` con el dibujo que representa el concepto en inglés.
+Los conceptos que Fluent no tiene (espalda, rodilla, pijama, falda, jersey, familia,
+granero, capa, mesa, pupitre, arena, faro y días de la semana) son dibujos propios en
+`assets/own/`. Los juegos usan además sprites de Kenney (CC0): Animal Pack Remastered en
+Memoria de animales, Racing Pack en Esquiva el tráfico y Carrera de puentes, y Toon
+Characters en Penaltis, embebidos como data URI en `js/kenney-animals.js` y
+`js/kenney-games.js` porque la publicación por snapshot solo admite texto. La rana, los
+corredores de puentes y los personajes del Camino de héroes son arte propio. Friends Stars
+queda fuera de este sistema: es el premio, no una lección. Créditos y licencias:
+`creditos.html`.

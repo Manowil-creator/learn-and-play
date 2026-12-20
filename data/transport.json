@@ -1,1 +1,13 @@
-{"theme":"transport","title_es":"Transportes","level":1,"words":[{"en":"car","es":"coche","emoji":"🚗","example":"We go by car."},{"en":"bus","es":"autobús","emoji":"🚌","example":"The bus is yellow."},{"en":"train","es":"tren","emoji":"🚆","example":"The train is fast."},{"en":"plane","es":"avión","emoji":"✈️","example":"The plane can fly."},{"en":"bike","es":"bicicleta","emoji":"🚲","example":"I ride my bike."},{"en":"boat","es":"barco","emoji":"⛵","example":"The boat is on the sea."},{"en":"helicopter","es":"helicóptero","emoji":"🚁","example":"A helicopter flies up."},{"en":"truck","es":"camión","emoji":"🚚","example":"The truck is big."},{"en":"road","es":"carretera","emoji":"🛣️","example":"Cross the road carefully."},{"en":"bridge","es":"puente","emoji":"🌉","example":"Walk over the bridge."},{"en":"station","es":"estación","emoji":"🚉","example":"Meet at the station."},{"en":"wheel","es":"rueda","emoji":"🛞","example":"The wheel goes round."}]}
+{"theme": "transport", "title_es": "Transportes", "level": 1,"words":[
+{"en":"car","es":"coche","emoji":"🚗","art":"automobile","example":"We go by car."},
+{"en":"bus","es":"autobús","emoji":"🚌","art":"bus","example":"The bus is yellow."},
+{"en":"train","es":"tren","emoji":"🚆","art":"train","example":"The train is fast."},
+{"en":"plane","es":"avión","emoji":"✈️","art":"airplane","example":"The plane can fly."},
+{"en":"bike","es":"bicicleta","emoji":"🚲","art":"bicycle","example":"I ride my bike."},
+{"en":"boat","es":"barco","emoji":"⛵","art":"sailboat","example":"The boat is on the sea."},
+{"en":"helicopter","es":"helicóptero","emoji":"🚁","art":"helicopter","example":"A helicopter flies up."},
+{"en":"truck","es":"camión","emoji":"🚚","art":"delivery-truck","example":"The truck is big."},
+{"en":"road","es":"carretera","emoji":"🛣️","art":"motorway","example":"Cross the road carefully."},
+{"en":"bridge","es":"puente","emoji":"🌉","art":"bridge-at-night","example":"Walk over the bridge."},
+{"en":"station","es":"estación","emoji":"🚉","art":"station","example":"Meet at the station."},
+{"en":"wheel","es":"rueda","emoji":"🛞","art":"wheel","example":"The wheel goes round."}]}

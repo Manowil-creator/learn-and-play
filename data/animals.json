@@ -1,13 +1,13 @@
-{"theme":"animals","title_es":"Animales","level":1,"words":[
-{"en":"dog","es":"perro","emoji":"🐶","example":"The dog is happy."},
-{"en":"cat","es":"gato","emoji":"🐱","example":"The cat is small."},
-{"en":"bird","es":"pájaro","emoji":"🐦","example":"The bird can fly."},
-{"en":"fish","es":"pez","emoji":"🐟","example":"The fish can swim."},
-{"en":"horse","es":"caballo","emoji":"🐴","example":"The horse is big."},
-{"en":"frog","es":"rana","emoji":"🐸","example":"The frog is green."},
-{"en":"bear","es":"oso","emoji":"🐻","example":"The bear is strong."},
-{"en":"duck","es":"pato","emoji":"🦆","example":"The duck is yellow."},
-{"en":"lion","es":"león","emoji":"🦁","example":"The lion is brave."},
-{"en":"monkey","es":"mono","emoji":"🐵","example":"The monkey is funny."},
-{"en":"elephant","es":"elefante","emoji":"🐘","example":"The elephant is grey."},
-{"en":"rabbit","es":"conejo","emoji":"🐰","example":"The rabbit is fast."}]}
+{"theme": "animals", "title_es": "Animales", "level": 1,"words":[
+{"en":"dog","es":"perro","emoji":"🐶","art":"dog-face","example":"The dog is happy."},
+{"en":"cat","es":"gato","emoji":"🐱","art":"cat-face","example":"The cat is small."},
+{"en":"bird","es":"pájaro","emoji":"🐦","art":"bird","example":"The bird can fly."},
+{"en":"fish","es":"pez","emoji":"🐟","art":"fish","example":"The fish can swim."},
+{"en":"horse","es":"caballo","emoji":"🐴","art":"horse-face","example":"The horse is big."},
+{"en":"frog","es":"rana","emoji":"🐸","art":"frog","example":"The frog is green."},
+{"en":"bear","es":"oso","emoji":"🐻","art":"bear","example":"The bear is strong."},
+{"en":"duck","es":"pato","emoji":"🦆","art":"duck","example":"The duck is yellow."},
+{"en":"lion","es":"león","emoji":"🦁","art":"lion","example":"The lion is brave."},
+{"en":"monkey","es":"mono","emoji":"🐵","art":"monkey-face","example":"The monkey is funny."},
+{"en":"elephant","es":"elefante","emoji":"🐘","art":"elephant","example":"The elephant is grey."},
+{"en":"rabbit","es":"conejo","emoji":"🐰","art":"rabbit-face","example":"The rabbit is fast."}]}

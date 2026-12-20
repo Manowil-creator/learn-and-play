@@ -1,1 +1,13 @@
-{"theme":"school","title_es":"Colegio","level":2,"words":[{"en":"book","es":"libro","emoji":"📚","example":"I read a book."},{"en":"pencil","es":"lápiz","emoji":"✏️","example":"I write with a pencil."},{"en":"school","es":"colegio","emoji":"🏫","example":"I go to school."},{"en":"teacher","es":"profesor","emoji":"🧑‍🏫","example":"My teacher is kind."},{"en":"desk","es":"mesa","emoji":"🪑","example":"The book is on the desk."},{"en":"bag","es":"mochila","emoji":"🎒","example":"My bag is blue."},{"en":"read","es":"leer","emoji":"📖","example":"I can read."},{"en":"write","es":"escribir","emoji":"✍️","example":"I can write."},{"en":"listen","es":"escuchar","emoji":"👂","example":"Listen to the teacher."},{"en":"speak","es":"hablar","emoji":"🗣️","example":"I speak English."},{"en":"question","es":"pregunta","emoji":"❓","example":"I have a question."},{"en":"answer","es":"respuesta","emoji":"💡","example":"This is my answer."}]}
+{"theme": "school", "title_es": "Colegio", "level": 2,"words":[
+{"en":"book","es":"libro","emoji":"📚","art":"closed-book","example":"I read a book."},
+{"en":"pencil","es":"lápiz","emoji":"✏️","art":"pencil","example":"I write with a pencil."},
+{"en":"school","es":"colegio","emoji":"🏫","art":"school","example":"I go to school."},
+{"en":"teacher","es":"profesor","emoji":"🧑‍🏫","art":"teacher","example":"My teacher is kind."},
+{"en":"desk","es":"mesa","emoji":"🪑","art":"own:desk","example":"The book is on the desk."},
+{"en":"bag","es":"mochila","emoji":"🎒","art":"backpack","example":"My bag is blue."},
+{"en":"read","es":"leer","emoji":"📖","art":"open-book","example":"I can read."},
+{"en":"write","es":"escribir","emoji":"✍️","art":"writing-hand","example":"I can write."},
+{"en":"listen","es":"escuchar","emoji":"👂","art":"ear","example":"Listen to the teacher."},
+{"en":"speak","es":"hablar","emoji":"🗣️","art":"speaking-head","example":"I speak English."},
+{"en":"question","es":"pregunta","emoji":"❓","art":"red-question-mark","example":"I have a question."},
+{"en":"answer","es":"respuesta","emoji":"💡","art":"light-bulb","example":"This is my answer."}]}

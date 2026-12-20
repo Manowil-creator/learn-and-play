@@ -1,9 +1,9 @@
 export const LEVELS = [
-  { name: 'Start!', icon: '🌱', stars: 0 },
-  { name: 'Word Explorer', icon: '🧭', stars: 20 },
-  { name: 'Hero in Training', icon: '💪', stars: 50 },
-  { name: 'Super Speaker', icon: '🎤', stars: 100 },
-  { name: 'English Champion', icon: '🏆', stars: 180 },
+  { name: 'Start!', icon: 'seedling', stars: 0 },
+  { name: 'Word Explorer', icon: 'compass', stars: 20 },
+  { name: 'Hero in Training', icon: 'muscle', stars: 50 },
+  { name: 'Super Speaker', icon: 'microphone', stars: 100 },
+  { name: 'English Champion', icon: 'trophy', stars: 180 },
 ];
 export const CHARACTERS = [
   { id: 'captain', name: 'Captain Word', stars: 0 },

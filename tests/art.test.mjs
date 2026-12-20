@@ -1,49 +1,89 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { icon, wordArt, hasArt, artSlug } from '../js/art.js';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { icon, wordArt, hasArt, artSlug, artPath } from '../js/art.js';
 import { KENNEY_ANIMALS } from '../js/kenney-animals.js';
+import { KENNEY_GAMES } from '../js/kenney-games.js';
+import { STORIES, PHONICS } from '../js/stories.js';
+import { RONDAS } from '../js/copa.js';
+import { LEVELS } from '../js/characters.js';
 
 const root = new URL('..', import.meta.url).pathname;
+const read = f => readFileSync(`${root}${f}`, 'utf8');
+const themes = readdirSync(`${root}data`).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5));
 
-test('piloto: Animales y Comida tienen arte Fluent local', () => {
-  for (const theme of ['animals', 'food']) {
-    const data = JSON.parse(readFileSync(`${root}data/${theme}.json`, 'utf8'));
+test('vocabulario: 25 temas / 300 palabras, cada una con su dibujo local', () => {
+  assert.equal(themes.length, 25);
+  let total = 0;
+  for (const theme of themes) {
+    const data = JSON.parse(read(`data/${theme}.json`));
+    assert.equal(data.words.length, 12, theme);
+    const seen = new Set();
     for (const w of data.words) {
-      assert.ok(hasArt(w.emoji), `${theme}/${w.en} sin arte`);
-      assert.ok(existsSync(`${root}assets/fluent/${artSlug(w.emoji)}.svg`), `${w.en} sin SVG`);
-      assert.match(wordArt(w), /<img[^>]+assets\/fluent\//);
-      assert.match(wordArt(w), new RegExp(`alt="${w.en}`));
+      total++;
+      assert.ok(w.art, `${theme}/${w.en} sin campo art`);
+      assert.ok(existsSync(`${root}${artPath(w.art)}`), `${theme}/${w.en} sin SVG (${w.art})`);
+      assert.match(wordArt(w), /<img[^>]+assets\/(fluent|own)\//, `${theme}/${w.en} cae a emoji`);
+      assert.ok(!seen.has(w.art), `${theme}: dibujo repetido ${w.art} (${w.en})`);
+      seen.add(w.art);
+    }
+  }
+  assert.equal(total, 300);
+});
+
+test('icon(): claves semánticas de interfaz, Copa, niveles, historias y phonics', () => {
+  assert.match(icon('star'), /assets\/fluent\/star\.svg/);
+  assert.match(icon('family'), /assets\/own\/family\.svg/);
+  assert.match(icon('raccoon'), /assets\/fluent\/raccoon\.svg/);
+  for (const r of RONDAS) assert.ok(hasArt(r.i), `rival ${r.n} sin arte (${r.i})`);
+  for (const l of LEVELS) assert.ok(hasArt(l.icon), `nivel ${l.name} sin arte`);
+  for (const s of STORIES) {
+    assert.ok(hasArt(s.icon), `historia ${s.id} sin arte`);
+    for (const o of s.options) assert.ok(hasArt(o.art), `opción de ${s.id} sin arte (${o.art})`);
+  }
+  for (const p of PHONICS) assert.ok(hasArt(p.art), `phonics ${p.sound} sin arte`);
+  // Toda clave semántica apunta a un SVG que existe
+  for (const key of ['star', 'family', 'hero', 'printer', 'trash', 'share', 'import', 'export']) {
+    assert.ok(existsSync(`${root}${artPath(artSlug(key))}`), key);
+  }
+});
+
+test('sin emoji del dispositivo en la UI de Learn and Play (Friends Stars fuera)', () => {
+  const pictographic = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/u;
+  const allowed = new Set(['✕', '★', '▶', '↻', '○', '➜', '↶']); // símbolos tipográficos
+  const files = ['js/app.js', 'js/art.js', 'js/characters.js', 'js/copa.js', 'js/fun.js',
+    'js/progress.js', 'js/session.js', 'js/stories.js', 'js/subjects.js',
+    'js/games/arcade.js', 'js/games/listen.js', 'js/games/memory.js', 'js/games/sentence.js',
+    'index.html', 'privacidad.html', 'terminos.html', 'creditos.html'];
+  for (const f of files) {
+    for (const ch of read(f)) {
+      if (pictographic.test(ch) && !allowed.has(ch)) assert.fail(`${f}: emoji ${ch} en la UI`);
     }
   }
 });
 
-test('icon(): clave semántica, rival de Copa y fallback a emoji', () => {
-  assert.match(icon('star'), /assets\/fluent\/star\.svg/);
-  assert.match(icon('🦝'), /assets\/fluent\/raccoon\.svg/);
-  assert.match(icon('🐿️'), /assets\/fluent\/chipmunk\.svg/); // con selector de variación
-  assert.equal(hasArt('🦸'), false); // tema no migrado: fallback
-  assert.match(icon('🦸'), /🦸/);
-});
-
-test('Kenney: 6 sprites PNG embebidos como data URI', () => {
+test('Kenney: sprites PNG embebidos como data URI (animales y juegos)', () => {
   assert.equal(KENNEY_ANIMALS.length, 6);
-  for (const a of KENNEY_ANIMALS) {
-    assert.match(a.src, /^data:image\/png;base64,iVBORw0KGgo/);
-    assert.ok(a.label.length > 0);
+  for (const a of KENNEY_ANIMALS) assert.match(a.src, /^data:image\/png;base64,iVBORw0KGgo/);
+  for (const k of ['carRed', 'carBlue', 'carGreen', 'carYellow', 'carBlack', 'cone',
+    'treeLarge', 'treeSmall', 'rock', 'keeper']) {
+    assert.match(KENNEY_GAMES[k], /^data:image\/png;base64,iVBORw0KGgo/, k);
   }
 });
 
-test('versión y precarga PWA coherentes con el piloto', () => {
-  const app = readFileSync(`${root}js/app.js`, 'utf8');
-  const copa = readFileSync(`${root}js/copa.js`, 'utf8');
-  const sw = readFileSync(`${root}sw.js`, 'utf8');
-  assert.match(app, /APP_VERSION = '3\.7\.0'/);
-  assert.match(app, /fun\.js\?v=3\.7\.0/);
-  assert.match(copa, /fun\.js\?v=3\.7\.0/);
-  assert.match(sw, /learn-and-play-v3\.7\.0/);
-  for (const f of ['./js/art.js', './js/kenney-animals.js', './creditos.html', './assets/fluent/dog-face.svg', './assets/fluent/pizza.svg', './assets/fluent/raccoon.svg']) {
+test('versión v3.8.0 y precarga PWA completa', () => {
+  assert.match(read('js/app.js'), /APP_VERSION = '3\.8\.0'/);
+  assert.match(read('js/app.js'), /fun\.js\?v=3\.8\.0/);
+  assert.match(read('js/copa.js'), /fun\.js\?v=3\.8\.0/);
+  const sw = read('sw.js');
+  assert.match(sw, /learn-and-play-v3\.8\.0/);
+  for (const f of ['./js/art.js', './js/kenney-animals.js', './js/kenney-games.js', './creditos.html']) {
     assert.ok(sw.includes(`"${f}"`), `sw.js no precarga ${f}`);
   }
-  assert.ok(existsSync(`${root}creditos.html`));
+  for (const dir of ['assets/fluent', 'assets/own']) {
+    for (const f of readdirSync(`${root}${dir}`)) {
+      assert.ok(sw.includes(`"./${dir}/${f}"`), `sw.js no precarga ${dir}/${f}`);
+    }
+  }
+  for (const theme of themes) assert.ok(sw.includes(`"./data/${theme}.json"`), theme);
 });

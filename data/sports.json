@@ -1,1 +1,13 @@
-{"theme":"sports","title_es":"Deportes","level":1,"words":[{"en":"football","es":"fútbol","emoji":"⚽","example":"I play football."},{"en":"basketball","es":"baloncesto","emoji":"🏀","example":"She plays basketball."},{"en":"swimming","es":"natación","emoji":"🏊","example":"Swimming is fun."},{"en":"running","es":"correr","emoji":"🏃","example":"Running makes me strong."},{"en":"tennis","es":"tenis","emoji":"🎾","example":"We play tennis."},{"en":"cycling","es":"ciclismo","emoji":"🚴","example":"Cycling in the park."},{"en":"boxing","es":"boxeo","emoji":"🥊","example":"Boxing is a sport."},{"en":"dancing","es":"bailar","emoji":"💃","example":"Dancing to music."},{"en":"climbing","es":"escalar","emoji":"🧗","example":"Climbing a mountain."},{"en":"skating","es":"patinar","emoji":"🛼","example":"Skating with friends."},{"en":"team","es":"equipo","emoji":"👥","example":"Our team wins."},{"en":"ball","es":"pelota","emoji":"🏐","example":"Throw the ball."}]}
+{"theme": "sports", "title_es": "Deportes", "level": 1,"words":[
+{"en":"football","es":"fútbol","emoji":"⚽","art":"soccer-ball","example":"I play football."},
+{"en":"basketball","es":"baloncesto","emoji":"🏀","art":"basketball","example":"She plays basketball."},
+{"en":"swimming","es":"natación","emoji":"🏊","art":"person-swimming","example":"Swimming is fun."},
+{"en":"running","es":"correr","emoji":"🏃","art":"person-running","example":"Running makes me strong."},
+{"en":"tennis","es":"tenis","emoji":"🎾","art":"tennis","example":"We play tennis."},
+{"en":"cycling","es":"ciclismo","emoji":"🚴","art":"person-biking","example":"Cycling in the park."},
+{"en":"boxing","es":"boxeo","emoji":"🥊","art":"boxing-glove","example":"Boxing is a sport."},
+{"en":"dancing","es":"bailar","emoji":"💃","art":"woman-dancing","example":"Dancing to music."},
+{"en":"climbing","es":"escalar","emoji":"🧗","art":"person-climbing","example":"Climbing a mountain."},
+{"en":"skating","es":"patinar","emoji":"🛼","art":"roller-skate","example":"Skating with friends."},
+{"en":"team","es":"equipo","emoji":"👥","art":"busts-in-silhouette","example":"Our team wins."},
+{"en":"ball","es":"pelota","emoji":"🏐","art":"volleyball","example":"Throw the ball."}]}

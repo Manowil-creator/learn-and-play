@@ -1,1 +1,13 @@
-{"level":1,"theme":"heroes","title_es":"Superhéroes","words":[{"emoji":"🦸","en":"hero","es":"héroe","example":"The hero is brave."},{"emoji":"🧥","en":"cape","es":"capa","example":"The cape is red."},{"emoji":"🎭","en":"mask","es":"máscara","example":"The mask is blue."},{"emoji":"⚡","en":"power","es":"poder","example":"I have a super power."},{"emoji":"🪽","en":"fly","es":"volar","example":"The hero can fly."},{"emoji":"💪","en":"strong","es":"fuerte","example":"The hero is strong."},{"emoji":"💨","en":"fast","es":"rápido","example":"The hero is fast."},{"emoji":"🦁","en":"brave","es":"valiente","example":"Be brave!"},{"emoji":"🛡️","en":"shield","es":"escudo","example":"The shield is round."},{"emoji":"⭐","en":"star","es":"estrella","example":"The star is bright."},{"emoji":"🤝","en":"team","es":"equipo","example":"We are a team."},{"emoji":"🛟","en":"save","es":"salvar","example":"The hero can save the city."}]}
+{"level": 1, "theme": "heroes", "title_es": "Superhéroes","words":[
+{"en":"hero","es":"héroe","emoji":"🦸","art":"person-superhero","example":"The hero is brave."},
+{"en":"cape","es":"capa","emoji":"🧥","art":"own:cape","example":"The cape is red."},
+{"en":"mask","es":"máscara","emoji":"🎭","art":"performing-arts","example":"The mask is blue."},
+{"en":"power","es":"poder","emoji":"⚡","art":"high-voltage","example":"I have a super power."},
+{"en":"fly","es":"volar","emoji":"🪽","art":"wing","example":"The hero can fly."},
+{"en":"strong","es":"fuerte","emoji":"💪","art":"flexed-biceps","example":"The hero is strong."},
+{"en":"fast","es":"rápido","emoji":"💨","art":"dashing-away","example":"The hero is fast."},
+{"en":"brave","es":"valiente","emoji":"🦁","art":"lion","example":"Be brave!"},
+{"en":"shield","es":"escudo","emoji":"🛡️","art":"shield","example":"The shield is round."},
+{"en":"star","es":"estrella","emoji":"⭐","art":"star","example":"The star is bright."},
+{"en":"team","es":"equipo","emoji":"🤝","art":"busts-in-silhouette","example":"We are a team."},
+{"en":"save","es":"salvar","emoji":"🛟","art":"ring-buoy","example":"The hero can save the city."}]}

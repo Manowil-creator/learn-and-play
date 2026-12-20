@@ -1,1 +1,13 @@
-{"theme":"farm","title_es":"La granja","level":1,"words":[{"en":"cow","es":"vaca","emoji":"🐄","example":"The cow gives milk."},{"en":"pig","es":"cerdo","emoji":"🐷","example":"The pig is pink."},{"en":"horse","es":"caballo","emoji":"🐴","example":"The horse runs fast."},{"en":"sheep","es":"oveja","emoji":"🐑","example":"The sheep is white."},{"en":"duck","es":"pato","emoji":"🦆","example":"The duck swims."},{"en":"goat","es":"cabra","emoji":"🐐","example":"The goat climbs."},{"en":"rabbit","es":"conejo","emoji":"🐰","example":"The rabbit jumps."},{"en":"mouse","es":"ratón","emoji":"🐭","example":"A tiny mouse."},{"en":"egg","es":"huevo","emoji":"🥚","example":"The hen lays an egg."},{"en":"milk","es":"leche","emoji":"🥛","example":"Drink your milk."},{"en":"barn","es":"granero","emoji":"🏚️","example":"Animals sleep in the barn."},{"en":"tractor","es":"tractor","emoji":"🚜","example":"The tractor works the field."}]}
+{"theme": "farm", "title_es": "La granja", "level": 1,"words":[
+{"en":"cow","es":"vaca","emoji":"🐄","art":"cow","example":"The cow gives milk."},
+{"en":"pig","es":"cerdo","emoji":"🐷","art":"pig","example":"The pig is pink."},
+{"en":"horse","es":"caballo","emoji":"🐴","art":"horse-face","example":"The horse runs fast."},
+{"en":"sheep","es":"oveja","emoji":"🐑","art":"ewe","example":"The sheep is white."},
+{"en":"duck","es":"pato","emoji":"🦆","art":"duck","example":"The duck swims."},
+{"en":"goat","es":"cabra","emoji":"🐐","art":"goat","example":"The goat climbs."},
+{"en":"rabbit","es":"conejo","emoji":"🐰","art":"rabbit-face","example":"The rabbit jumps."},
+{"en":"mouse","es":"ratón","emoji":"🐭","art":"mouse-face","example":"A tiny mouse."},
+{"en":"egg","es":"huevo","emoji":"🥚","art":"egg","example":"The hen lays an egg."},
+{"en":"milk","es":"leche","emoji":"🥛","art":"glass-of-milk","example":"Drink your milk."},
+{"en":"barn","es":"granero","emoji":"🏚️","art":"own:barn","example":"Animals sleep in the barn."},
+{"en":"tractor","es":"tractor","emoji":"🚜","art":"tractor","example":"The tractor works the field."}]}

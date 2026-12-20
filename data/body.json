@@ -1,1 +1,13 @@
-{"theme":"body","title_es":"El cuerpo","level":1,"words":[{"en":"head","es":"cabeza","emoji":"🗣️","example":"I have a head."},{"en":"arm","es":"brazo","emoji":"💪","example":"My arm is strong."},{"en":"leg","es":"pierna","emoji":"🦵","example":"I run with my legs."},{"en":"hand","es":"mano","emoji":"✋","example":"Wash your hands."},{"en":"foot","es":"pie","emoji":"🦶","example":"My foot is small."},{"en":"hair","es":"pelo","emoji":"💇","example":"She has long hair."},{"en":"mouth","es":"boca","emoji":"👄","example":"Open your mouth."},{"en":"teeth","es":"dientes","emoji":"🦷","example":"Brush your teeth."},{"en":"heart","es":"corazón","emoji":"❤️","example":"My heart beats fast."},{"en":"back","es":"espalda","emoji":"🎒","example":"My bag is on my back."},{"en":"knee","es":"rodilla","emoji":"🦵","example":"I hurt my knee."},{"en":"finger","es":"dedo","emoji":"☝️","example":"Count with your fingers."}]}
+{"theme": "body", "title_es": "El cuerpo", "level": 1,"words":[
+{"en":"head","es":"cabeza","emoji":"🗣️","art":"speaking-head","example":"I have a head."},
+{"en":"arm","es":"brazo","emoji":"💪","art":"flexed-biceps","example":"My arm is strong."},
+{"en":"leg","es":"pierna","emoji":"🦵","art":"leg","example":"I run with my legs."},
+{"en":"hand","es":"mano","emoji":"✋","art":"raised-hand","example":"Wash your hands."},
+{"en":"foot","es":"pie","emoji":"🦶","art":"foot","example":"My foot is small."},
+{"en":"hair","es":"pelo","emoji":"💇","art":"person-getting-haircut","example":"She has long hair."},
+{"en":"mouth","es":"boca","emoji":"👄","art":"mouth","example":"Open your mouth."},
+{"en":"teeth","es":"dientes","emoji":"🦷","art":"tooth","example":"Brush your teeth."},
+{"en":"heart","es":"corazón","emoji":"❤️","art":"red-heart","example":"My heart beats fast."},
+{"en":"back","es":"espalda","emoji":"🎒","art":"own:back","example":"My bag is on my back."},
+{"en":"knee","es":"rodilla","emoji":"🦵","art":"own:knee","example":"I hurt my knee."},
+{"en":"finger","es":"dedo","emoji":"☝️","art":"index-pointing-up","example":"Count with your fingers."}]}

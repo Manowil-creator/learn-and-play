@@ -1,1 +1,13 @@
-{"theme":"jobs","title_es":"Profesiones","level":2,"words":[{"en":"teacher","es":"profesor","emoji":"👩‍🏫","example":"My teacher is kind."},{"en":"doctor","es":"médico","emoji":"👩‍⚕️","example":"The doctor helps us."},{"en":"firefighter","es":"bombero","emoji":"👨‍🚒","example":"A firefighter is brave."},{"en":"police officer","es":"policía","emoji":"👮","example":"The police officer helps."},{"en":"farmer","es":"agricultor","emoji":"👨‍🌾","example":"The farmer grows food."},{"en":"cook","es":"cocinero","emoji":"👨‍🍳","example":"The cook makes soup."},{"en":"driver","es":"conductor","emoji":"🚖","example":"The bus driver stops."},{"en":"singer","es":"cantante","emoji":"🎤","example":"She is a singer."},{"en":"pilot","es":"piloto","emoji":"👨‍✈️","example":"The pilot flies the plane."},{"en":"nurse","es":"enfermero","emoji":"🏥","example":"The nurse is gentle."},{"en":"artist","es":"artista","emoji":"🎨","example":"The artist paints."},{"en":"builder","es":"constructor","emoji":"👷","example":"The builder builds houses."}]}
+{"theme": "jobs", "title_es": "Profesiones", "level": 2,"words":[
+{"en":"teacher","es":"profesor","emoji":"👩‍🏫","art":"teacher","example":"My teacher is kind."},
+{"en":"doctor","es":"médico","emoji":"👩‍⚕️","art":"stethoscope","example":"The doctor helps us."},
+{"en":"firefighter","es":"bombero","emoji":"👨‍🚒","art":"firefighter","example":"A firefighter is brave."},
+{"en":"police officer","es":"policía","emoji":"👮","art":"police-officer","example":"The police officer helps."},
+{"en":"farmer","es":"agricultor","emoji":"👨‍🌾","art":"farmer","example":"The farmer grows food."},
+{"en":"cook","es":"cocinero","emoji":"👨‍🍳","art":"cook","example":"The cook makes soup."},
+{"en":"driver","es":"conductor","emoji":"🚖","art":"taxi","example":"The bus driver stops."},
+{"en":"singer","es":"cantante","emoji":"🎤","art":"singer","example":"She is a singer."},
+{"en":"pilot","es":"piloto","emoji":"👨‍✈️","art":"pilot","example":"The pilot flies the plane."},
+{"en":"nurse","es":"enfermero","emoji":"🏥","art":"health-worker","example":"The nurse is gentle."},
+{"en":"artist","es":"artista","emoji":"🎨","art":"artist","example":"The artist paints."},
+{"en":"builder","es":"constructor","emoji":"👷","art":"construction-worker","example":"The builder builds houses."}]}

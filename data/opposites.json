@@ -1,1 +1,13 @@
-{"theme": "opposites", "title_es": "Opuestos", "level": 3, "words": [{"en": "big", "es": "grande", "emoji": "🐘", "example": "An elephant is big."}, {"en": "small", "es": "pequeño", "emoji": "🐜", "example": "An ant is small."}, {"en": "fast", "es": "rápido", "emoji": "🐆", "example": "A cheetah is fast."}, {"en": "slow", "es": "lento", "emoji": "🐢", "example": "A turtle is slow."}, {"en": "hot", "es": "caliente", "emoji": "🔥", "example": "The soup is hot."}, {"en": "cold", "es": "frío", "emoji": "🧊", "example": "Ice is cold."}, {"en": "up", "es": "arriba", "emoji": "⬆️", "example": "Look up."}, {"en": "down", "es": "abajo", "emoji": "⬇️", "example": "Sit down."}, {"en": "open", "es": "abierto", "emoji": "📖", "example": "Open the book."}, {"en": "closed", "es": "cerrado", "emoji": "🚪", "example": "The door is closed."}, {"en": "day", "es": "día", "emoji": "🌞", "example": "Day is bright."}, {"en": "night", "es": "noche", "emoji": "🌙", "example": "Night is dark."}]}
+{"theme": "opposites", "title_es": "Opuestos", "level": 3,"words":[
+{"en":"big","es":"grande","emoji":"🐘","art":"elephant","example":"An elephant is big."},
+{"en":"small","es":"pequeño","emoji":"🐜","art":"ant","example":"An ant is small."},
+{"en":"fast","es":"rápido","emoji":"🐆","art":"leopard","example":"A cheetah is fast."},
+{"en":"slow","es":"lento","emoji":"🐢","art":"turtle","example":"A turtle is slow."},
+{"en":"hot","es":"caliente","emoji":"🔥","art":"fire","example":"The soup is hot."},
+{"en":"cold","es":"frío","emoji":"🧊","art":"ice","example":"Ice is cold."},
+{"en":"up","es":"arriba","emoji":"⬆️","art":"up-arrow","example":"Look up."},
+{"en":"down","es":"abajo","emoji":"⬇️","art":"down-arrow","example":"Sit down."},
+{"en":"open","es":"abierto","emoji":"📖","art":"open-book","example":"Open the book."},
+{"en":"closed","es":"cerrado","emoji":"🚪","art":"door","example":"The door is closed."},
+{"en":"day","es":"día","emoji":"🌞","art":"sun-with-face","example":"Day is bright."},
+{"en":"night","es":"noche","emoji":"🌙","art":"crescent-moon","example":"Night is dark."}]}

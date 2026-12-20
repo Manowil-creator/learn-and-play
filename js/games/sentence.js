@@ -1,5 +1,6 @@
 import { speak } from '../speech.js';
 import { addStars } from '../progress.js';
+import { icon } from '../art.js';
 const shuffle = a => [...a].sort(() => Math.random() - 0.5);
 const SENTENCES = [
   { es: 'Me gustan las manzanas', en: 'I like apples' },
@@ -12,9 +13,9 @@ const SENTENCES = [
 export function sentenceGame(el, theme, back) {
   let round = 0, score = 0; const items = shuffle(SENTENCES);
   function render() {
-    if (round >= items.length) { addStars(score, 'sentence'); el.innerHTML = `<h2>¡Frases completadas! ⭐ ${score} de ${items.length}</h2><button id="b">Volver</button>`; el.querySelector('#b').onclick = back; return; }
+    if (round >= items.length) { addStars(score, 'sentence'); el.innerHTML = `<h2>¡Frases completadas! ${icon('star')} ${score} de ${items.length}</h2><button id="b">Volver</button>`; el.querySelector('#b').onclick = back; return; }
     const item = items[round], target = item.en.split(' '); let picked = [];
-    el.innerHTML = `<h2>Construye la frase ✏️</h2><p>«${item.es}» en inglés:</p><p id="built" class="built"></p>
+    el.innerHTML = `<h2>Construye la frase ${icon('pencil')}</h2><p>«${item.es}» en inglés:</p><p id="built" class="built"></p>
       <div class="row">${shuffle(target).map(w => `<button class="chip">${w}</button>`).join('')}</div><p id="msg"></p>`;
     el.querySelectorAll('.chip').forEach(ch => ch.onclick = () => {
       picked.push(ch.textContent); ch.disabled = true;

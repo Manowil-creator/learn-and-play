@@ -1,1 +1,13 @@
-{"theme":"weather","title_es":"El tiempo","level":2,"words":[{"en":"sunny","es":"soleado","emoji":"☀️","example":"It is sunny today."},{"en":"rainy","es":"lluvioso","emoji":"🌧️","example":"It is rainy today."},{"en":"cloudy","es":"nublado","emoji":"☁️","example":"It is cloudy."},{"en":"windy","es":"ventoso","emoji":"💨","example":"It is windy."},{"en":"snowy","es":"nevado","emoji":"❄️","example":"It is snowy in winter."},{"en":"storm","es":"tormenta","emoji":"⛈️","example":"There is a storm."},{"en":"rainbow","es":"arcoíris","emoji":"🌈","example":"I see a rainbow."},{"en":"hot","es":"caliente","emoji":"🥵","example":"Summer is hot."},{"en":"cold","es":"frío","emoji":"🥶","example":"Winter is cold."},{"en":"spring","es":"primavera","emoji":"🌸","example":"Flowers grow in spring."},{"en":"summer","es":"verano","emoji":"🏖️","example":"We swim in summer."},{"en":"winter","es":"invierno","emoji":"🧣","example":"We wear coats in winter."}]}
+{"theme": "weather", "title_es": "El tiempo", "level": 2,"words":[
+{"en":"sunny","es":"soleado","emoji":"☀️","art":"sun","example":"It is sunny today."},
+{"en":"rainy","es":"lluvioso","emoji":"🌧️","art":"cloud-with-rain","example":"It is rainy today."},
+{"en":"cloudy","es":"nublado","emoji":"☁️","art":"cloud","example":"It is cloudy."},
+{"en":"windy","es":"ventoso","emoji":"💨","art":"wind-face","example":"It is windy."},
+{"en":"snowy","es":"nevado","emoji":"❄️","art":"snowflake","example":"It is snowy in winter."},
+{"en":"storm","es":"tormenta","emoji":"⛈️","art":"cloud-with-lightning-and-rain","example":"There is a storm."},
+{"en":"rainbow","es":"arcoíris","emoji":"🌈","art":"rainbow","example":"I see a rainbow."},
+{"en":"hot","es":"caliente","emoji":"🥵","art":"hot-face","example":"Summer is hot."},
+{"en":"cold","es":"frío","emoji":"🥶","art":"cold-face","example":"Winter is cold."},
+{"en":"spring","es":"primavera","emoji":"🌸","art":"cherry-blossom","example":"Flowers grow in spring."},
+{"en":"summer","es":"verano","emoji":"🏖️","art":"beach-with-umbrella","example":"We swim in summer."},
+{"en":"winter","es":"invierno","emoji":"🧣","art":"snowman","example":"We wear coats in winter."}]}

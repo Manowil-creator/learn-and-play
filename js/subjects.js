@@ -1,4 +1,5 @@
 import { addStars, load, save, fsSaveKey, localDay } from './progress.js';
+import { icon as artIcon } from './art.js';
 
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const shuffle = a => [...a].sort(() => Math.random() - 0.5);
@@ -28,7 +29,7 @@ function learnState(p) {
   return { lvl, miss, day: typeof o.day === 'string' ? o.day : '', n: Number.isFinite(o.n) ? Math.max(0, o.n) : 0 };
 }
 
-function quiz(el, back, title, icon, source, subject) {
+function quiz(el, back, title, iconKey, source, subject) {
   const gen = !Array.isArray(source) && source.gen;
   const L = learnState(load());
   const startLvl = gen ? (L.lvl[subject] || source.start || 1) : 0;
@@ -48,7 +49,7 @@ function quiz(el, back, title, icon, source, subject) {
     const q = nextQ();
     if (!q) return finish();
     const opts = shuffle(q.options);
-    el.innerHTML = `<section class="game-screen lesson"><div class="hud"><span>${icon} ${title}${gen ? ' · Nivel ' + lvl : ''}</span><span>${run >= 3 ? '🔥 x' + run + ' · ' : ''}⭐ ${firstTry}</span></div><div class="lbar"><i style="width:${Math.round(solved / TOTAL * 100)}%"></i></div>${q.retry ? '<p class="hint">🔁 Vamos a repetir esta, ¡tú puedes!</p>' : ''}<h2>${q.prompt}</h2>${q.hint ? `<p class="hint">${q.hint}</p>` : ''}<div class="answers">${opts.map((o, k) => `<button class="answer" data-i="${k}">${o}</button>`).join('')}</div><div id="feedback" class="fb" role="status" aria-live="polite"></div></section>`;
+    el.innerHTML = `<section class="game-screen lesson"><div class="hud"><span>${artIcon(iconKey)} ${title}${gen ? ' · Nivel ' + lvl : ''}</span><span>${run >= 3 ? artIcon('fire') + ' x' + run + ' · ' : ''}${artIcon('star')} ${firstTry}</span></div><div class="lbar"><i style="width:${Math.round(solved / TOTAL * 100)}%"></i></div>${q.retry ? `<p class="hint">${artIcon('repeat')} Vamos a repetir esta, ¡tú puedes!</p>` : ''}<h2>${q.prompt}</h2>${q.hint ? `<p class="hint">${q.hint}</p>` : ''}<div class="answers">${opts.map((o, k) => `<button class="answer" data-i="${k}">${o}</button>`).join('')}</div><div id="feedback" class="fb" role="status" aria-live="polite"></div></section>`;
     el.querySelectorAll('.answer').forEach(b => b.onclick = () => {
       const ok = String(opts[+b.dataset.i]) === String(q.correct);
       el.querySelectorAll('.answer').forEach(x => { x.disabled = true; if (String(opts[+x.dataset.i]) === String(q.correct)) x.classList.add('ok'); });
@@ -73,9 +74,9 @@ function quiz(el, back, title, icon, source, subject) {
     else S.miss[subject] = [...new Set([...(S.miss[subject] || []).filter(x => !okFirst.has(x)), ...wrong])].slice(-20);
     if (S.day !== today) { S.day = today; S.n = 0; }
     S.n++; p.learn = S; save(p);
-    const lvlLine = gen ? `<p>🔢 Nivel: ${lvl}${lvl > startLvl ? ' ⬆ ¡Subes de nivel!' : lvl < startLvl ? ' ⬇ Practicamos un poco más' : ''}</p>` : '';
+    const lvlLine = gen ? `<p>${artIcon('numbers')} Nivel: ${lvl}${lvl > startLvl ? ' · ¡Subes de nivel!' : lvl < startLvl ? ' · Practicamos un poco más' : ''}</p>` : '';
     const review = !gen && wrong.length ? `<p class="hint">Repasaremos: ${[...new Set(wrong)].slice(0, 3).join(' · ')}</p>` : '';
-    el.innerHTML = `<section class="game-screen celebration"><div class="burst">${icon}</div><h2>¡${title} completado!</h2><p class="big-score">${firstTry} de ${TOTAL} a la primera</p><p>⭐ +${firstTry} · 🪙 +${firstTry * 2} créditos · ⏱️ +${Math.min(10, firstTry)} min de Friends Stars</p>${lvlLine}<p>🎯 Meta diaria: ${Math.min(S.n, GOAL)}/${GOAL} lecciones${S.n >= GOAL ? ' · ¡conseguida!' : ''}</p>${review}<button id="back">Volver</button></section>`;
+    el.innerHTML = `<section class="game-screen celebration"><div class="burst">${artIcon(iconKey)}</div><h2>¡${title} completado!</h2><p class="big-score">${firstTry} de ${TOTAL} a la primera</p><p>${artIcon('star')} +${firstTry} · ${artIcon('coin')} +${firstTry * 2} créditos · ${artIcon('stopwatch')} +${Math.min(10, firstTry)} min de Friends Stars</p>${lvlLine}<p>${artIcon('target')} Meta diaria: ${Math.min(S.n, GOAL)}/${GOAL} lecciones${S.n >= GOAL ? ' · ¡conseguida!' : ''}</p>${review}<button id="back">Volver</button></section>`;
     el.querySelector('#back').onclick = back;
   }
   render();
@@ -93,10 +94,10 @@ const MQ = {
   frac: () => { const den = pick([2, 3, 4]), c = rnd(2, 10), n = den * c; return mq(`¿Cuánto es ${den === 2 ? 'la mitad' : den === 3 ? 'un tercio' : 'un cuarto'} de ${n}?`, c, [c + 1, c - 1, n - c, c * 2], `Reparte ${n} en ${den} partes iguales: ${n} ÷ ${den} = ${c}.`); },
   word: () => { const nm = pick(NAMES), a = rnd(6, 20), b = rnd(2, 5), k = a % 9 + 2;
     return pick([
-      () => mq(`🍎 ${nm} tiene ${a} manzanas y regala ${b}. ¿Cuántas le quedan?`, a - b, [a + b, a - b + 1, a - b - 1], `Regalar es restar: ${a} − ${b} = ${a - b}.`),
-      () => mq(`🎈 ${nm} tiene ${a} globos y compra ${b} más. ¿Cuántos tiene ahora?`, a + b, [a - b, a + b + 1, a + b - 1], `Comprar más es sumar: ${a} + ${b} = ${a + b}.`),
-      () => mq(`✏️ Hay ${b} cajas con ${k} lápices cada una. ¿Cuántos lápices hay?`, b * k, [b + k, b * k + k, b * k - b], `${b} grupos de ${k}: ${b} × ${k} = ${b * k}.`),
-      () => mq(`🍬 Repartimos ${b * k} caramelos entre ${b} niños a partes iguales. ¿Cuántos toca a cada uno?`, k, [k + 1, k - 1, b * k - b], `${b * k} ÷ ${b} = ${k}, porque ${b} × ${k} = ${b * k}.`),
+      () => mq(`${artIcon('apple')} ${nm} tiene ${a} manzanas y regala ${b}. ¿Cuántas le quedan?`, a - b, [a + b, a - b + 1, a - b - 1], `Regalar es restar: ${a} − ${b} = ${a - b}.`),
+      () => mq(`${artIcon('balloon')} ${nm} tiene ${a} globos y compra ${b} más. ¿Cuántos tiene ahora?`, a + b, [a - b, a + b + 1, a + b - 1], `Comprar más es sumar: ${a} + ${b} = ${a + b}.`),
+      () => mq(`${artIcon('pencil')} Hay ${b} cajas con ${k} lápices cada una. ¿Cuántos lápices hay?`, b * k, [b + k, b * k + k, b * k - b], `${b} grupos de ${k}: ${b} × ${k} = ${b * k}.`),
+      () => mq(`${artIcon('candy')} Repartimos ${b * k} caramelos entre ${b} niños a partes iguales. ¿Cuántos toca a cada uno?`, k, [k + 1, k - 1, b * k - b], `${b * k} ÷ ${b} = ${k}, porque ${b} × ${k} = ${b * k}.`),
     ])(); },
 };
 const LV = [null, [['add', 10], ['sub', 10]], [['add', 20], ['sub', 20]], [['add', 100], ['sub', 50], ['mul', 2, 5]], [['add', 200], ['sub', 100], ['mul', 2, 6]],
@@ -107,7 +108,7 @@ export const mathQ = lvl => { const e = pick(LV[Math.max(1, Math.min(8, lvl))]);
 const cursoN = c => /^[1-6]$/.test(c) ? +c : 4;
 const START_TEXT = c => [1, 1, 2, 3, 4, 5][cursoN(c) - 1];
 export function mathsGame(el, back, curso = '4') {
-  quiz(el, back, 'Matemáticas', '🔢', { gen: mathQ, start: cursoN(curso) }, 'maths');
+  quiz(el, back, 'Matemáticas', 'numbers', { gen: mathQ, start: cursoN(curso) }, 'maths');
 }
 
 const LENGUA = [
@@ -152,7 +153,7 @@ const LEN_CATS = [
 ];
 export const lenQ = byLvl(LEN_CATS, LENGUA);
 export function lenguaGame(el, back, curso = '4') {
-  quiz(el, back, 'Lengua castellana', '📚', { gen: lenQ, start: START_TEXT(curso) }, 'lengua');
+  quiz(el, back, 'Lengua castellana', 'books', { gen: lenQ, start: START_TEXT(curso) }, 'lengua');
 }
 
 const MEDIO = [
@@ -187,5 +188,5 @@ const MED_CATS = [
 ];
 export const medioQ = byLvl(MED_CATS, MEDIO);
 export function medioGame(el, back, curso = '4') {
-  quiz(el, back, 'Conocimiento del medio', '🌍', { gen: medioQ, start: START_TEXT(curso) }, 'medio');
+  quiz(el, back, 'Conocimiento del medio', 'globe', { gen: medioQ, start: START_TEXT(curso) }, 'medio');
 }

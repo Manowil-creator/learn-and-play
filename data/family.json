@@ -1,1 +1,13 @@
-{"theme":"family","title_es":"Familia","level":1,"words":[{"en":"mother","es":"madre","emoji":"👩","example":"My mother is kind."},{"en":"father","es":"padre","emoji":"👨","example":"My father is funny."},{"en":"sister","es":"hermana","emoji":"👧","example":"My sister is happy."},{"en":"brother","es":"hermano","emoji":"👦","example":"My brother is tall."},{"en":"baby","es":"bebé","emoji":"👶","example":"The baby is small."},{"en":"grandmother","es":"abuela","emoji":"👵","example":"My grandmother is kind."},{"en":"grandfather","es":"abuelo","emoji":"👴","example":"My grandfather is happy."},{"en":"friend","es":"amigo","emoji":"🧑‍🤝‍🧑","example":"My friend is brave."},{"en":"family","es":"familia","emoji":"👨‍👩‍👧‍👦","example":"I love my family."},{"en":"house","es":"casa","emoji":"🏠","example":"My house is big."},{"en":"garden","es":"jardín","emoji":"🌻","example":"The garden is green."},{"en":"love","es":"querer","emoji":"❤️","example":"I love my family."}]}
+{"theme": "family", "title_es": "Familia", "level": 1,"words":[
+{"en":"mother","es":"madre","emoji":"👩","art":"woman","example":"My mother is kind."},
+{"en":"father","es":"padre","emoji":"👨","art":"man","example":"My father is funny."},
+{"en":"sister","es":"hermana","emoji":"👧","art":"girl","example":"My sister is happy."},
+{"en":"brother","es":"hermano","emoji":"👦","art":"boy","example":"My brother is tall."},
+{"en":"baby","es":"bebé","emoji":"👶","art":"baby","example":"The baby is small."},
+{"en":"grandmother","es":"abuela","emoji":"👵","art":"old-woman","example":"My grandmother is kind."},
+{"en":"grandfather","es":"abuelo","emoji":"👴","art":"old-man","example":"My grandfather is happy."},
+{"en":"friend","es":"amigo","emoji":"🧑‍🤝‍🧑","art":"people-hugging","example":"My friend is brave."},
+{"en":"family","es":"familia","emoji":"👨‍👩‍👧‍👦","art":"own:family","example":"I love my family."},
+{"en":"house","es":"casa","emoji":"🏠","art":"house","example":"My house is big."},
+{"en":"garden","es":"jardín","emoji":"🌻","art":"sunflower","example":"The garden is green."},
+{"en":"love","es":"querer","emoji":"❤️","art":"red-heart","example":"I love my family."}]}

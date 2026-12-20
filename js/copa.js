@@ -1,21 +1,21 @@
 // Copa Estrella del Valle: modo competición con historia que reutiliza los juegos de fun.js.
 // Cada ronda enfrenta al niño con un rival que "puntúa" un objetivo de estrellas; con >= objetivo gana y desbloquea la siguiente.
 import { load, save } from './progress.js';
-import { copaHook } from './fun.js?v=3.7.0';
+import { copaHook } from './fun.js?v=3.8.0';
 import { icon } from './art.js';
 
 export const RONDAS = [
-  { g: 'fruit', n: 'Pipo el Mapache', i: '🦝', t: 3, en: 'Ready, steady, slice!', intro: 'La Estrella Dorada del Valle se ha apagado y solo la Copa Estrella puede encenderla de nuevo. Pipo presume de cortar fruta más rápido que nadie.', win: '¡Pipo te regala su cuchillo de madera! La primera luz del Valle vuelve.' },
-  { g: 'bubbles', n: 'Lola la Lince', i: '🐱', t: 3, en: 'Pop the bubbles!', intro: 'Lola vigila el cielo y dice que ninguna burbuja se le escapa.', win: 'Lola admite que tienes muy buena puntería.' },
-  { g: 'memory', n: 'Búho Memorión', i: '🦉', t: 4, en: 'Find the pairs!', intro: 'El Búho recuerda cada carta del bosque. ¿Y tú?', win: 'El Búho aprende que practicar vence a presumir.' },
-  { g: 'simon', n: 'DJ Grillo', i: '🦗', t: 4, en: 'Listen and repeat!', intro: 'DJ Grillo toca melodías que crecen y crecen. Repítelas sin fallar.', win: '¡Sigues el ritmo! El Valle empieza a brillar.' },
-  { g: 'rope', n: 'Pulpo Nudos', i: '🐙', t: 2, en: 'Cut the rope!', intro: 'Pulpo Nudos guarda los caramelos de la Copa colgados de una cuerda.', win: 'Cortas justo a tiempo. ¡Caramelos para todos!' },
-  { g: 'sort', n: 'Ardilla Orden', i: '🐿️', t: 5, en: 'Sort the colours!', intro: 'La Ardilla Orden clasifica bolas de colores a la velocidad del rayo.', win: 'Todo en su sitio. La Ardilla te pide el secreto.' },
-  { g: 'g2048', n: 'Profesor Tortuga', i: '🐢', t: 2, en: 'Two plus two is four!', intro: 'El Profesor Tortuga suma despacio pero seguro. Dobla los números antes que él.', win: 'La Tortuga sonríe: ¡sumas como un campeón!' },
-  { g: 'penalties', n: 'Capitán Zorro', i: '🦊', t: 4, en: 'Goal! What a shot!', intro: '¡Semifinal! El Capitán Zorro defiende la portería y aún no ha encajado ningún gol.', win: '¡Goles! El estadio entero grita tu nombre.' },
-  { g: 'moto', n: 'Rayo Conejo', i: '🐰', t: 3, en: 'Fast and safe!', intro: 'Rayo Conejo salta rampas sin pestañear. Aterriza mejor que él.', win: 'Aterrizaje perfecto. Rayo te choca los cinco.' },
-  { g: 'traffic', n: 'Lobo Bocina', i: '🐺', t: 3, en: 'Watch the road!', intro: 'Lobo Bocina cree que la carretera es suya. Esquiva los conos y demuéstrale lo contrario.', win: 'Lobo se aparta. ¡Carretera libre hacia la final!' },
-  { g: 'bridge', n: 'Rey Águila', i: '🦅', t: 6, en: 'You are the champion!', intro: '¡GRAN FINAL! El Rey Águila robó la Estrella Dorada. Cruza el puente el primero y recupérala.', win: '¡Campeón de la Copa Estrella! La Estrella Dorada brilla otra vez sobre el Valle.' },
+  { g: 'fruit', n: 'Pipo el Mapache', i: 'raccoon', t: 3, en: 'Ready, steady, slice!', intro: 'La Estrella Dorada del Valle se ha apagado y solo la Copa Estrella puede encenderla de nuevo. Pipo presume de cortar fruta más rápido que nadie.', win: '¡Pipo te regala su cuchillo de madera! La primera luz del Valle vuelve.' },
+  { g: 'bubbles', n: 'Lola la Lince', i: 'cat', t: 3, en: 'Pop the bubbles!', intro: 'Lola vigila el cielo y dice que ninguna burbuja se le escapa.', win: 'Lola admite que tienes muy buena puntería.' },
+  { g: 'memory', n: 'Búho Memorión', i: 'owl', t: 4, en: 'Find the pairs!', intro: 'El Búho recuerda cada carta del bosque. ¿Y tú?', win: 'El Búho aprende que practicar vence a presumir.' },
+  { g: 'simon', n: 'DJ Grillo', i: 'cricket', t: 4, en: 'Listen and repeat!', intro: 'DJ Grillo toca melodías que crecen y crecen. Repítelas sin fallar.', win: '¡Sigues el ritmo! El Valle empieza a brillar.' },
+  { g: 'rope', n: 'Pulpo Nudos', i: 'octopus', t: 2, en: 'Cut the rope!', intro: 'Pulpo Nudos guarda los caramelos de la Copa colgados de una cuerda.', win: 'Cortas justo a tiempo. ¡Caramelos para todos!' },
+  { g: 'sort', n: 'Ardilla Orden', i: 'chipmunk', t: 5, en: 'Sort the colours!', intro: 'La Ardilla Orden clasifica bolas de colores a la velocidad del rayo.', win: 'Todo en su sitio. La Ardilla te pide el secreto.' },
+  { g: 'g2048', n: 'Profesor Tortuga', i: 'turtle', t: 2, en: 'Two plus two is four!', intro: 'El Profesor Tortuga suma despacio pero seguro. Dobla los números antes que él.', win: 'La Tortuga sonríe: ¡sumas como un campeón!' },
+  { g: 'penalties', n: 'Capitán Zorro', i: 'fox', t: 4, en: 'Goal! What a shot!', intro: '¡Semifinal! El Capitán Zorro defiende la portería y aún no ha encajado ningún gol.', win: '¡Goles! El estadio entero grita tu nombre.' },
+  { g: 'moto', n: 'Rayo Conejo', i: 'rabbit', t: 3, en: 'Fast and safe!', intro: 'Rayo Conejo salta rampas sin pestañear. Aterriza mejor que él.', win: 'Aterrizaje perfecto. Rayo te choca los cinco.' },
+  { g: 'traffic', n: 'Lobo Bocina', i: 'wolf', t: 3, en: 'Watch the road!', intro: 'Lobo Bocina cree que la carretera es suya. Esquiva los conos y demuéstrale lo contrario.', win: 'Lobo se aparta. ¡Carretera libre hacia la final!' },
+  { g: 'bridge', n: 'Rey Águila', i: 'eagle', t: 6, en: 'You are the champion!', intro: '¡GRAN FINAL! El Rey Águila robó la Estrella Dorada. Cruza el puente el primero y recupérala.', win: '¡Campeón de la Copa Estrella! La Estrella Dorada brilla otra vez sobre el Valle.' },
 ];
 
 const wins = p => RONDAS.map((_, i) => { const v = Array.isArray(p.copa && p.copa.w) ? p.copa.w[i] : 0; return Number.isFinite(v) ? v : 0; });

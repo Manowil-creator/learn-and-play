@@ -1,1 +1,13 @@
-{"theme":"city","title_es":"La ciudad","level":2,"words":[{"en":"park","es":"parque","emoji":"🌳","example":"Play in the park."},{"en":"shop","es":"tienda","emoji":"🏪","example":"Buy bread at the shop."},{"en":"hospital","es":"hospital","emoji":"🏥","example":"The hospital helps people."},{"en":"library","es":"biblioteca","emoji":"📚","example":"Read in the library."},{"en":"museum","es":"museo","emoji":"🏛️","example":"Visit the museum."},{"en":"street","es":"calle","emoji":"🛣️","example":"Our street is quiet."},{"en":"market","es":"mercado","emoji":"🧺","example":"Fruit at the market."},{"en":"bakery","es":"panadería","emoji":"🥖","example":"Fresh bread at the bakery."},{"en":"cinema","es":"cine","emoji":"🎬","example":"A film at the cinema."},{"en":"zoo","es":"zoo","emoji":"🦁","example":"Lions at the zoo."},{"en":"swimming pool","es":"piscina","emoji":"🏊","example":"Swim in the pool."},{"en":"post office","es":"oficina de correos","emoji":"📮","example":"Send a letter at the post office."}]}
+{"theme": "city", "title_es": "La ciudad", "level": 2,"words":[
+{"en":"park","es":"parque","emoji":"🌳","art":"deciduous-tree","example":"Play in the park."},
+{"en":"shop","es":"tienda","emoji":"🏪","art":"convenience-store","example":"Buy bread at the shop."},
+{"en":"hospital","es":"hospital","emoji":"🏥","art":"hospital","example":"The hospital helps people."},
+{"en":"library","es":"biblioteca","emoji":"📚","art":"books","example":"Read in the library."},
+{"en":"museum","es":"museo","emoji":"🏛️","art":"classical-building","example":"Visit the museum."},
+{"en":"street","es":"calle","emoji":"🛣️","art":"motorway","example":"Our street is quiet."},
+{"en":"market","es":"mercado","emoji":"🧺","art":"basket","example":"Fruit at the market."},
+{"en":"bakery","es":"panadería","emoji":"🥖","art":"baguette-bread","example":"Fresh bread at the bakery."},
+{"en":"cinema","es":"cine","emoji":"🎬","art":"clapper-board","example":"A film at the cinema."},
+{"en":"zoo","es":"zoo","emoji":"🦁","art":"giraffe","example":"Lions at the zoo."},
+{"en":"swimming pool","es":"piscina","emoji":"🏊","art":"person-swimming","example":"Swim in the pool."},
+{"en":"post office","es":"oficina de correos","emoji":"📮","art":"post-office","example":"Send a letter at the post office."}]}

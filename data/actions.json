@@ -1,1 +1,13 @@
-{"theme": "actions", "title_es": "Verbos de acción", "level": 2, "words": [{"en": "run", "es": "correr", "emoji": "🏃", "example": "Run fast!"}, {"en": "jump", "es": "saltar", "emoji": "🦘", "example": "Jump high."}, {"en": "swim", "es": "nadar", "emoji": "🏊", "example": "Swim in the pool."}, {"en": "read", "es": "leer", "emoji": "📖", "example": "Read a book."}, {"en": "write", "es": "escribir", "emoji": "✏️", "example": "Write your name."}, {"en": "draw", "es": "dibujar", "emoji": "🎨", "example": "Draw a cat."}, {"en": "sing", "es": "cantar", "emoji": "🎤", "example": "Sing a song."}, {"en": "dance", "es": "bailar", "emoji": "💃", "example": "Dance together."}, {"en": "eat", "es": "comer", "emoji": "🍎", "example": "Eat an apple."}, {"en": "drink", "es": "beber", "emoji": "🥛", "example": "Drink water."}, {"en": "sleep", "es": "dormir", "emoji": "😴", "example": "Sleep well."}, {"en": "play", "es": "jugar", "emoji": "⚽", "example": "Play with friends."}]}
+{"theme": "actions", "title_es": "Verbos de acción", "level": 2,"words":[
+{"en":"run","es":"correr","emoji":"🏃","art":"person-running","example":"Run fast!"},
+{"en":"jump","es":"saltar","emoji":"🦘","art":"kangaroo","example":"Jump high."},
+{"en":"swim","es":"nadar","emoji":"🏊","art":"person-swimming","example":"Swim in the pool."},
+{"en":"read","es":"leer","emoji":"📖","art":"open-book","example":"Read a book."},
+{"en":"write","es":"escribir","emoji":"✏️","art":"writing-hand","example":"Write your name."},
+{"en":"draw","es":"dibujar","emoji":"🎨","art":"artist-palette","example":"Draw a cat."},
+{"en":"sing","es":"cantar","emoji":"🎤","art":"singer","example":"Sing a song."},
+{"en":"dance","es":"bailar","emoji":"💃","art":"woman-dancing","example":"Dance together."},
+{"en":"eat","es":"comer","emoji":"🍎","art":"fork-and-knife-with-plate","example":"Eat an apple."},
+{"en":"drink","es":"beber","emoji":"🥛","art":"cup-with-straw","example":"Drink water."},
+{"en":"sleep","es":"dormir","emoji":"😴","art":"sleepy-face","example":"Sleep well."},
+{"en":"play","es":"jugar","emoji":"⚽","art":"soccer-ball","example":"Play with friends."}]}

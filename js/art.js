@@ -1,50 +1,66 @@
-// Capa de arte del piloto v3.7.0: Fluent Emoji Flat (Microsoft, MIT) empaquetado en assets/fluent/.
-// Uso: icon('star') para interfaz, icon(word.emoji) / wordArt(word) para vocabulario migrado.
-// Lo no migrado cae al emoji del dispositivo, así extenderlo a los 25 temas es añadir entradas aquí
-// y copiar el SVG correspondiente (y sumarlo a la precarga de sw.js). Créditos: creditos.html
+// Capa de arte v3.8.0: Fluent Emoji Flat (Microsoft, MIT) en assets/fluent/ para todo
+// Learn and Play, más arte propio en assets/own/ para los conceptos que Fluent no tiene
+// (espalda, rodilla, pijama, falda, jersey, familia, granero, capa, mesa, pupitre, arena,
+// faro y días de la semana). Créditos y licencias: creditos.html
+// Uso: icon('star') para interfaz (clave semántica), wordArt(word) para vocabulario
+// (cada palabra de data/*.json lleva su campo art: slug Fluent u 'own:<slug>').
 const ART = {
-  // Interfaz / Inicio / Copa (claves semánticas)
+  // Interfaz / navegación / premios
   star: 'star', fire: 'fire', stopwatch: 'stopwatch', profile: 'bust-in-silhouette',
-  family: 'busts-in-silhouette', target: 'direct-hit', rocket: 'rocket', check: 'check-mark-button',
-  rainbow: 'rainbow', lock: 'locked', coin: 'coin', trophy: 'trophy', mobile: 'mobile-phone',
-  map: 'world-map', headphone: 'headphone', brain: 'brain', pencil: 'pencil', balloon: 'balloon',
-  joystick: 'joystick', medal: 'sports-medal', book: 'open-book', letters: 'input-latin-letters',
-  backpack: 'backpack', numbers: 'input-numbers', books: 'books', globe: 'globe-with-meridians',
-  game: 'video-game', watermelon: 'watermelon', music: 'musical-note', candy: 'candy',
-  tube: 'test-tube', soccer: 'soccer-ball', moto: 'motorcycle', car: 'automobile',
-  bubbles: 'bubbles', home: 'house', seedling: 'seedling', compass: 'compass',
-  muscle: 'flexed-biceps', microphone: 'studio-microphone', speaker: 'speaker-high-volume',
-  heart: 'red-heart', heartWhite: 'white-heart', cross: 'cross-mark', bridge: 'bridge-at-night',
+  family: 'own:family', busts: 'busts-in-silhouette', target: 'direct-hit', rocket: 'rocket',
+  check: 'check-mark-button', rainbow: 'rainbow', lock: 'locked', coin: 'coin', trophy: 'trophy',
+  mobile: 'mobile-phone', map: 'world-map', headphone: 'headphone', brain: 'brain', pencil: 'pencil',
+  balloon: 'balloon', joystick: 'joystick', medal: 'sports-medal', book: 'open-book',
+  letters: 'input-latin-letters', backpack: 'backpack', numbers: 'input-numbers', books: 'books',
+  globe: 'globe-with-meridians', game: 'video-game', home: 'house', seedling: 'seedling',
+  compass: 'compass', muscle: 'flexed-biceps', microphone: 'studio-microphone',
+  speaker: 'speaker-high-volume', heart: 'red-heart', heartWhite: 'white-heart', cross: 'cross-mark',
   hero: 'person-superhero', gold: '1st-place-medal', silver: '2nd-place-medal',
-  question: 'question-mark', child: 'child',
-  // Vocabulario migrado en el piloto: Animales y Comida (clave = emoji de data/*.json)
-  '🐶': 'dog-face', '🐱': 'cat-face', '🐦': 'bird', '🐟': 'fish', '🐴': 'horse-face',
-  '🐸': 'frog', '🐻': 'bear', '🦆': 'duck', '🦁': 'lion', '🐵': 'monkey-face',
-  '🐘': 'elephant', '🐰': 'rabbit-face',
-  '🍎': 'red-apple', '🍌': 'banana', '🍞': 'bread', '🧀': 'cheese-wedge', '🥚': 'egg',
-  '🥛': 'glass-of-milk', '🍊': 'tangerine', '🍰': 'shortcake', '🍕': 'pizza',
-  '🥕': 'carrot', '🍓': 'strawberry', '💧': 'droplet',
+  question: 'question-mark', child: 'child', printer: 'printer', trash: 'wastebasket',
+  share: 'outbox-tray', export: 'outbox-tray', import: 'inbox-tray', repeat: 'repeat-button',
+  flag: 'chequered-flag', fuel: 'fuel-pump',
+  // Temas y materias
+  lion: 'lion', pizza: 'pizza', school: 'school', sun: 'sun', train: 'train', shirt: 't-shirt',
+  teacher: 'teacher', soccer: 'soccer-ball', tree: 'deciduous-tree', city: 'cityscape',
+  calendar: 'calendar', cow: 'cow', happy: 'smiling-face-with-smiling-eyes', guitar: 'guitar',
+  dolphin: 'dolphin', christmas: 'christmas-tree', run: 'person-running', opposites: 'left-right-arrow',
+  // Juegos
+  bridge: 'bridge-at-night', watermelon: 'watermelon', music: 'musical-note', candy: 'candy',
+  tube: 'test-tube', moto: 'motorcycle', car: 'automobile', bubbles: 'bubbles', bomb: 'bomb',
+  // Historias y phonics
+  fox: 'fox', cat: 'cat-face', dog: 'dog-face', rain: 'cloud-with-rain', doctor: 'health-worker',
+  moon: 'crescent-moon', turtle: 'turtle', cheese: 'cheese-wedge', closedBook: 'closed-book',
+  snow: 'snowflake', storm: 'cloud-with-lightning-and-rain', droplet: 'droplet', icecream: 'ice-cream',
+  grandma: 'old-woman', police: 'police-officer', red: 'red-circle', blue: 'blue-circle',
+  green: 'green-circle', bell: 'bell', gift: 'wrapped-gift', wave: 'water-wave',
+  beach: 'beach-with-umbrella', party: 'party-popper', fish: 'fish', bird: 'bird', apple: 'red-apple',
+  banana: 'banana', palette: 'artist-palette', plate: 'fork-and-knife-with-plate',
+  handshake: 'handshake', chick: 'hatching-chick',
   // Rivales de la Copa Estrella
-  '🦝': 'raccoon', '🦉': 'owl', '🦗': 'cricket', '🐙': 'octopus', '🐿': 'chipmunk',
-  '🐢': 'turtle', '🦊': 'fox', '🐺': 'wolf', '🦅': 'eagle',
-  // Camino de héroes (iconos de js/characters.js)
-  '🌱': 'seedling', '🧭': 'compass', '💪': 'flexed-biceps', '🎤': 'studio-microphone', '🏆': 'trophy',
+  raccoon: 'raccoon', owl: 'owl', cricket: 'cricket', octopus: 'octopus', chipmunk: 'chipmunk',
+  rabbit: 'rabbit-face', wolf: 'wolf', eagle: 'eagle',
 };
 
-const norm = key => String(key ?? '').replace(/\uFE0F/g, '');
-export const hasArt = key => Object.prototype.hasOwnProperty.call(ART, norm(key));
-export const artSlug = key => ART[norm(key)] || null;
+// Ruta local de un slug Fluent ('star') o propio ('own:family').
+export const artPath = slug => String(slug).startsWith('own:')
+  ? `assets/own/${String(slug).slice(4)}.svg`
+  : `assets/fluent/${slug}.svg`;
+
+export const hasArt = key => Object.prototype.hasOwnProperty.call(ART, key);
+export const artSlug = key => ART[key] || null;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// Devuelve un <img> local si hay arte migrado; si no, el emoji original como fallback.
-// label vacío = decorativo (alt=""); con label, el dibujo lleva nombre accesible.
+// <img> local para una clave semántica. label vacío = decorativo (alt="").
+// Sin clave conocida devuelve el texto tal cual: red de seguridad, los tests
+// comprueban que ninguna clave usada en la UI cae aquí.
 export function icon(key, cls = 'art-icon', label = '') {
   const slug = artSlug(key);
   if (!slug) return `<span class="${esc(cls)} art-emoji" aria-hidden="true">${esc(key)}</span>`;
-  return `<img class="${esc(cls)}" src="assets/fluent/${slug}.svg" alt="${esc(label)}" draggable="false">`;
+  return `<img class="${esc(cls)}" src="${artPath(slug)}" alt="${esc(label)}" draggable="false">`;
 }
 
-// Dibujo de una palabra de vocabulario: Fluent si el tema está migrado, emoji si no.
+// Dibujo de una palabra de vocabulario según su campo art (las 300 lo llevan).
 export function wordArt(word, cls = 'art-icon') {
-  return icon(word?.emoji ?? '', cls, word ? `${word.en} (${word.es})` : '');
+  if (!word?.art) return `<span class="${esc(cls)} art-emoji" aria-hidden="true">${esc(word?.emoji ?? '')}</span>`;
+  return `<img class="${esc(cls)}" src="${artPath(word.art)}" alt="${esc(`${word.en} (${word.es})`)}" draggable="false">`;
 }

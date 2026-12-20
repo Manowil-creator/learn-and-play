@@ -1,1 +1,13 @@
-{"theme": "christmas", "title_es": "Navidad", "level": 1, "words": [{"en": "Christmas", "es": "Navidad", "emoji": "🎄", "example": "Merry Christmas!"}, {"en": "Santa", "es": "Papá Noel", "emoji": "🎅", "example": "Santa brings presents."}, {"en": "reindeer", "es": "reno", "emoji": "🦌", "example": "A reindeer flies."}, {"en": "present", "es": "regalo", "emoji": "🎁", "example": "A present for you."}, {"en": "snowman", "es": "muñeco de nieve", "emoji": "⛄", "example": "Build a snowman."}, {"en": "bell", "es": "campana", "emoji": "🔔", "example": "Ring the bell."}, {"en": "star", "es": "estrella", "emoji": "⭐", "example": "A star on the tree."}, {"en": "candle", "es": "vela", "emoji": "🕯️", "example": "Light the candle."}, {"en": "sleigh", "es": "trineo", "emoji": "🛷", "example": "Santa's sleigh."}, {"en": "elf", "es": "elfo", "emoji": "🧝", "example": "The elf helps Santa."}, {"en": "snow", "es": "nieve", "emoji": "❄️", "example": "Snow is falling."}, {"en": "family dinner", "es": "cena en familia", "emoji": "🍽️", "example": "Christmas family dinner."}]}
+{"theme": "christmas", "title_es": "Navidad", "level": 1,"words":[
+{"en":"Christmas","es":"Navidad","emoji":"🎄","art":"christmas-tree","example":"Merry Christmas!"},
+{"en":"Santa","es":"Papá Noel","emoji":"🎅","art":"santa-claus","example":"Santa brings presents."},
+{"en":"reindeer","es":"reno","emoji":"🦌","art":"deer","example":"A reindeer flies."},
+{"en":"present","es":"regalo","emoji":"🎁","art":"wrapped-gift","example":"A present for you."},
+{"en":"snowman","es":"muñeco de nieve","emoji":"⛄","art":"snowman","example":"Build a snowman."},
+{"en":"bell","es":"campana","emoji":"🔔","art":"bell","example":"Ring the bell."},
+{"en":"star","es":"estrella","emoji":"⭐","art":"star","example":"A star on the tree."},
+{"en":"candle","es":"vela","emoji":"🕯️","art":"candle","example":"Light the candle."},
+{"en":"sleigh","es":"trineo","emoji":"🛷","art":"sled","example":"Santa's sleigh."},
+{"en":"elf","es":"elfo","emoji":"🧝","art":"person-elf","example":"The elf helps Santa."},
+{"en":"snow","es":"nieve","emoji":"❄️","art":"snowflake","example":"Snow is falling."},
+{"en":"family dinner","es":"cena en familia","emoji":"🍽️","art":"fork-and-knife-with-plate","example":"Christmas family dinner."}]}

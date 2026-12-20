@@ -1,1 +1,13 @@
-{"theme": "feelings", "title_es": "Emociones", "level": 1, "words": [{"en": "happy", "es": "feliz", "emoji": "😊", "example": "I am happy today."}, {"en": "sad", "es": "triste", "emoji": "😢", "example": "He feels sad."}, {"en": "angry", "es": "enfadado", "emoji": "😠", "example": "She is angry."}, {"en": "scared", "es": "asustado", "emoji": "😨", "example": "I am scared of the dark."}, {"en": "tired", "es": "cansado", "emoji": "😴", "example": "I am tired."}, {"en": "hungry", "es": "hambriento", "emoji": "🍽️", "example": "I am hungry."}, {"en": "thirsty", "es": "sediento", "emoji": "💧", "example": "I am thirsty."}, {"en": "excited", "es": "emocionado", "emoji": "🤩", "example": "We are excited!"}, {"en": "surprised", "es": "sorprendido", "emoji": "😲", "example": "What a surprise!"}, {"en": "proud", "es": "orgulloso", "emoji": "🏆", "example": "I am proud of you."}, {"en": "shy", "es": "tímido", "emoji": "🙈", "example": "He is shy."}, {"en": "brave", "es": "valiente", "emoji": "🦁", "example": "Be brave!"}]}
+{"theme": "feelings", "title_es": "Emociones", "level": 1,"words":[
+{"en":"happy","es":"feliz","emoji":"😊","art":"smiling-face-with-smiling-eyes","example":"I am happy today."},
+{"en":"sad","es":"triste","emoji":"😢","art":"crying-face","example":"He feels sad."},
+{"en":"angry","es":"enfadado","emoji":"😠","art":"angry-face","example":"She is angry."},
+{"en":"scared","es":"asustado","emoji":"😨","art":"fearful-face","example":"I am scared of the dark."},
+{"en":"tired","es":"cansado","emoji":"😴","art":"tired-face","example":"I am tired."},
+{"en":"hungry","es":"hambriento","emoji":"🍽️","art":"face-savoring-food","example":"I am hungry."},
+{"en":"thirsty","es":"sediento","emoji":"💧","art":"cup-with-straw","example":"I am thirsty."},
+{"en":"excited","es":"emocionado","emoji":"🤩","art":"star-struck","example":"We are excited!"},
+{"en":"surprised","es":"sorprendido","emoji":"😲","art":"astonished-face","example":"What a surprise!"},
+{"en":"proud","es":"orgulloso","emoji":"🏆","art":"trophy","example":"I am proud of you."},
+{"en":"shy","es":"tímido","emoji":"🙈","art":"see-no-evil-monkey","example":"He is shy."},
+{"en":"brave","es":"valiente","emoji":"🦁","art":"lion","example":"Be brave!"}]}

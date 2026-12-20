@@ -1,1 +1,13 @@
-{"theme":"nature","title_es":"Naturaleza","level":2,"words":[{"en":"tree","es":"árbol","emoji":"🌳","example":"The tree is tall."},{"en":"flower","es":"flor","emoji":"🌼","example":"A yellow flower."},{"en":"river","es":"río","emoji":"🏞️","example":"The river is long."},{"en":"mountain","es":"montaña","emoji":"⛰️","example":"Climb the mountain."},{"en":"sea","es":"mar","emoji":"🌊","example":"The sea is blue."},{"en":"beach","es":"playa","emoji":"🏖️","example":"We play on the beach."},{"en":"forest","es":"bosque","emoji":"🌲","example":"Animals live in the forest."},{"en":"lake","es":"lago","emoji":"🦢","example":"Ducks swim in the lake."},{"en":"island","es":"isla","emoji":"🏝️","example":"An island in the sea."},{"en":"stone","es":"piedra","emoji":"🪨","example":"A small stone."},{"en":"leaf","es":"hoja","emoji":"🍃","example":"The leaf is green."},{"en":"earth","es":"Tierra","emoji":"🌍","example":"We live on Earth."}]}
+{"theme": "nature", "title_es": "Naturaleza", "level": 2,"words":[
+{"en":"tree","es":"árbol","emoji":"🌳","art":"deciduous-tree","example":"The tree is tall."},
+{"en":"flower","es":"flor","emoji":"🌼","art":"tulip","example":"A yellow flower."},
+{"en":"river","es":"río","emoji":"🏞️","art":"national-park","example":"The river is long."},
+{"en":"mountain","es":"montaña","emoji":"⛰️","art":"mountain","example":"Climb the mountain."},
+{"en":"sea","es":"mar","emoji":"🌊","art":"water-wave","example":"The sea is blue."},
+{"en":"beach","es":"playa","emoji":"🏖️","art":"beach-with-umbrella","example":"We play on the beach."},
+{"en":"forest","es":"bosque","emoji":"🌲","art":"evergreen-tree","example":"Animals live in the forest."},
+{"en":"lake","es":"lago","emoji":"🦢","art":"swan","example":"Ducks swim in the lake."},
+{"en":"island","es":"isla","emoji":"🏝️","art":"desert-island","example":"An island in the sea."},
+{"en":"stone","es":"piedra","emoji":"🪨","art":"rock","example":"A small stone."},
+{"en":"leaf","es":"hoja","emoji":"🍃","art":"leaf-fluttering-in-wind","example":"The leaf is green."},
+{"en":"earth","es":"Tierra","emoji":"🌍","art":"globe-showing-europe-africa","example":"We live on Earth."}]}
