@@ -60,7 +60,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:.7rem;background:rgba(255,250,240,.92);backdrop-filter:blur(10px);border:2px solid #ffe5ec;border-radius:999px;padding:.55rem 1rem;margin-bottom:1rem;font-weight:900}
 .topbar strong{margin-right:auto;font-family:'Lilita One',sans-serif;font-size:1.25rem;color:#3b2a8f}
 .topbar span{background:#fff;border-radius:999px;padding:.35rem .7rem;box-shadow:0 2px 8px rgba(23,50,79,.1)}
-.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;display:grid;grid-template-columns:repeat(5,1fr);gap:.3rem;width:min(680px,calc(100vw - 20px));background:rgba(23,32,79,.96);border-radius:1.4rem;padding:.45rem;box-shadow:0 16px 38px rgba(23,32,79,.35)}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem;width:min(680px,calc(100vw - 20px));background:rgba(23,32,79,.96);border-radius:1.4rem;padding:.45rem;box-shadow:0 16px 38px rgba(23,32,79,.35)}
 .bottom-nav button{background:transparent;box-shadow:none;color:#cdb4ff;padding:.55rem .2rem;border-radius:1rem;font-size:.92rem;min-height:58px}
 .bottom-nav button span{display:block;font-size:1.45rem}.bottom-nav button.active{background:#ffd166;color:#17324f}
 button{min-height:48px}button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #2f9bff;outline-offset:2px}
@@ -71,3 +71,21 @@ section{scroll-margin-top:90px}
 #profile{font:inherit;font-weight:900;border:2px solid #ffe5ec;border-radius:999px;padding:.35rem .6rem;background:#fff;color:var(--ink)}
 .import-label{display:inline-flex;align-items:center;min-height:48px;padding:.6rem 1rem;border-radius:999px;background:#4361ee;color:#fff;font-weight:900;cursor:pointer}
 .version{font-weight:900;color:#4361ee;background:#e0fbfc;display:inline-block;padding:.35rem .8rem;border-radius:999px}
+
+/* Menú de 6 botones en una sola fila (con 5 columnas "Familia" caía a una segunda fila y tapaba el contenido) */
+@media(max-width:480px){.bottom-nav button{font-size:.74rem;padding:.45rem 0}.bottom-nav button span{font-size:1.3rem}}
+
+/* Horizontal (móvil, tablet o ventana baja): el menú pasa a un carril lateral y el contenido usa todo el alto */
+@media(orientation:landscape) and (max-height:700px){
+  body{padding-bottom:0;padding-left:calc(84px + env(safe-area-inset-left))}
+  .bottom-nav{left:env(safe-area-inset-left,0px);right:auto;top:0;bottom:0;transform:none;width:84px;display:flex;flex-direction:column;justify-content:center;gap:.25rem;border-radius:0 1.4rem 1.4rem 0;padding:.4rem;overflow-y:auto}
+  .bottom-nav button{min-height:0;flex:1 1 0;max-height:74px;padding:.3rem .1rem;font-size:.72rem;line-height:1.1}
+  .bottom-nav button span{font-size:1.35rem}
+  main{padding:.6rem calc(.8rem + env(safe-area-inset-right)) .8rem .8rem}
+  .topbar{position:static;margin-bottom:.6rem;padding:.3rem .7rem}
+  .hero{padding:1rem 1.4rem;border-radius:1.4rem}.hero h1{font-size:clamp(1.8rem,7vh,2.6rem)}
+  .hero-scene{min-height:0}.hero-art{width:min(100%,240px)}
+  .mission-grid{grid-template-columns:repeat(3,1fr);gap:.7rem}
+  .game-screen{min-height:0;padding:.9rem}
+  section{scroll-margin-top:12px}
+}
