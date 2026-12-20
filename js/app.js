@@ -8,9 +8,9 @@ import { LEVELS, CHARACTERS, characterArt } from './characters.js';
 import { storyGame, phonicsGame } from './stories.js';
 import { mathsGame, lenguaGame, medioGame } from './subjects.js';
 import { copaScreen } from './copa.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.6.4';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.6.5';
 
-const APP_VERSION = '3.6.4';
+const APP_VERSION = '3.6.5';
 const app = document.getElementById('app');
 const THEMES = [
   { id: 'animals', icon: '🦁', color: 'green', mission: 'Safari de palabras' },
@@ -119,8 +119,8 @@ async function home() {
   app.querySelectorAll('[data-view]').forEach(el=>{el.style.display = el.dataset.view===view ? '' : 'none';});
   app.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{view=b.dataset.nav;home();window.scrollTo({top:0});});
   app.querySelector('#maths').onclick=()=>mathsGame(app,home,age);
-  app.querySelector('#lengua').onclick=()=>lenguaGame(app,home);
-  app.querySelector('#medio').onclick=()=>medioGame(app,home);
+  app.querySelector('#lengua').onclick=()=>lenguaGame(app,home,age);
+  app.querySelector('#medio').onclick=()=>medioGame(app,home,age);
   const backGames=()=>{view='games';home();};
   const LAUNCH={fruit:fruitSlice,bubbles,memory:emojiMemory,simon,rope:cutRope,sort:ballSort,g2048:game2048,penalties,moto:hillMoto,traffic,bridge:bridgeRace};
   app.querySelector('#copa-open').onclick=()=>copaScreen(app,LAUNCH,backGames);

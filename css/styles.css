@@ -98,3 +98,8 @@ section{scroll-margin-top:90px}
 .copa-list .ci{font-size:2rem}.copa-list div{flex:1}.copa-list strong,.copa-list small{display:block}.copa-champ{font-weight:900;color:#7209b7}
 .copa-vs{display:flex;justify-content:center;align-items:center;gap:1.5rem;margin:1rem 0}.copa-vs div{text-align:center}.copa-vs span{display:block;font-size:4rem}.copa-vs em{font-size:2rem;font-weight:900;color:#ff4d6d}
 .copa-res{position:absolute;inset:0;z-index:20;display:grid;place-content:center;gap:.6rem;background:rgba(29,20,64,.93);color:#fff;text-align:center;padding:1rem;font-family:'Lilita One',system-ui}.copa-res h3{font-size:2.2rem;margin:0;color:#ffd23f}.copa-res p{margin:0;font-size:1.2rem}.copa-res .copa-en{color:#ffd23f}
+
+/* Lecciones: barra de progreso y panel de respuesta */
+.lesson .lbar{height:12px;border-radius:99px;background:#e9ecef;overflow:hidden;margin:.4rem 0 1rem}.lesson .lbar i{display:block;height:100%;background:linear-gradient(90deg,#4ee06b,#ffd23f);transition:width .4s}
+.answer.ok{background:#b7f5c4!important;border-color:#37b24d!important}.answer.bad{background:#ffd0d6!important;border-color:#ff4d5e!important}
+.fb{margin-top:1rem;padding:.8rem 1rem;border-radius:1.2rem;text-align:left;font-weight:700}.fb:empty{display:none}.fb.good{background:#d3f9d8;color:#1e7a34}.fb.bad{background:#ffe3e3;color:#c22536}.fb button{display:block;margin:.7rem 0 0 auto}
