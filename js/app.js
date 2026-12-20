@@ -7,9 +7,9 @@ import { sessionGame } from './session.js';
 import { LEVELS, CHARACTERS, characterArt } from './characters.js';
 import { storyGame, phonicsGame } from './stories.js';
 import { mathsGame, lenguaGame, medioGame } from './subjects.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic } from './fun.js?v=3.5.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.6.0';
 
-const APP_VERSION = '3.5.0';
+const APP_VERSION = '3.6.0';
 const app = document.getElementById('app');
 const THEMES = [
   { id: 'animals', icon: '🦁', color: 'green', mission: 'Safari de palabras' },
@@ -94,6 +94,7 @@ async function home() {
       <article class="mission-card orange"><div class="mission-icon">📚</div><h3>Lengua</h3><p>Ortografía y vocabulario</p><button id="lengua">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">🌍</div><h3>Medio</h3><p>Naturaleza y nuestro planeta</p><button id="medio">Jugar</button></article></div></section>
     <section data-view="games" class="subjects"><h2>🎮 Zona de juegos <span class="version">v${APP_VERSION} </span></h2><p>Juegos sencillos y bonitos para un rato. Dan estrellas de héroe.</p><div class="mission-grid">
+      <article class="mission-card orange"><div class="mission-icon">🌉</div><h3>Carrera de puentes</h3><p>Recoge fichas azules y cruza el río</p><button id="fun-bridge">Jugar</button></article>
       <article class="mission-card blue"><div class="mission-icon">🍉</div><h3>Corta la fruta</h3><p>Desliza y corta. ¡Cuidado con las bombas!</p><button id="fun-fruit">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">🧠</div><h3>Memoria de emojis</h3><p>Encuentra las 6 parejas</p><button id="fun-memory">Jugar</button></article>
       <article class="mission-card orange"><div class="mission-icon">🎵</div><h3>Simón dice</h3><p>Repite la secuencia de colores</p><button id="fun-simon">Jugar</button></article>
@@ -130,6 +131,7 @@ async function home() {
   app.querySelector('#fun-penalties').onclick=()=>penalties(app,backGames);
   app.querySelector('#fun-moto').onclick=()=>hillMoto(app,backGames);
   app.querySelector('#fun-traffic').onclick=()=>traffic(app,backGames);
+  app.querySelector('#fun-bridge').onclick=()=>bridgeRace(app,backGames);
     app.querySelector('#stories').onclick=()=>storyGame(app,home);
   app.querySelector('#phonics').onclick=()=>phonicsGame(app,home);
   app.querySelector('#toggle-motion').onclick=()=>document.body.classList.toggle('reduce-motion');
