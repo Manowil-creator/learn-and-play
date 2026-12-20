@@ -12,3 +12,10 @@ Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años
 
 Web: https://manowil-creator.github.io/learn-and-play/
 Privacidad: https://manowil-creator.github.io/learn-and-play/privacidad.html
+
+## Arte (piloto v3.7.0)
+
+Inicio, Animales, Comida y rivales de la Copa usan Fluent Emoji Flat de Microsoft (MIT),
+empaquetado en `assets/fluent/`; el juego Memoria usa sprites del Animal Pack Remastered
+de Kenney (CC0), embebidos en `js/kenney-animals.js`. La capa `js/art.js` (`icon()` /
+`wordArt()`) cae al emoji en lo aún no migrado. Créditos y licencias: `creditos.html`.

@@ -1,5 +1,6 @@
 import { speak } from './speech.js';
 import { completeSession, recordAnswer, load } from './progress.js';
+import { icon, wordArt } from './art.js';
 
 const shuffle = a => [...a].sort(() => Math.random() - 0.5);
 const TYPES = ['listen', 'translate', 'picture', 'sentence', 'truefalse', 'spelling', 'speaking'];
@@ -20,8 +21,8 @@ export function sessionGame(el, themes, back, age = '9-10') {
   function shell(content) {
     const pct = Math.round(Math.min(index, total) / total * 100);
     el.innerHTML = `<section class="session-screen">
-      <div class="session-top"><button class="ghost" id="exit">✕</button><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><span>${'❤️'.repeat(hearts)}${'🤍'.repeat(3 - hearts)}</span><strong>⭐ ${score}</strong></div>
-      <p class="objective">🎯 Objetivo: ${objective}</p>${content}</section>`;
+      <div class="session-top"><button class="ghost" id="exit">✕</button><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><span aria-label="${hearts} corazones">${icon('heart').repeat(hearts)}${icon('heartWhite').repeat(3 - hearts)}</span><strong>${icon('star')} ${score}</strong></div>
+      <p class="objective">${icon('target')} Objetivo: ${objective}</p>${content}</section>`;
     el.querySelector('#exit').onclick = back;
   }
   function options(word, key) {
@@ -32,7 +33,7 @@ export function sessionGame(el, themes, back, age = '9-10') {
     if (answered) return; answered = true;
     const msg = el.querySelector('#feedback');
     if (word) recordAnswer(word.en, ok);
-    if (ok) { score++; msg.className = 'feedback good'; msg.textContent = '¡Correcto! ⭐ +1' + (word ? ' · ' + word.example : ''); if (word) speak(word.example); }
+    if (ok) { score++; msg.className = 'feedback good'; msg.textContent = '¡Correcto! +1 estrella' + (word ? ' · ' + word.example : ''); if (word) speak(word.example); }
     else { hearts = Math.max(0, hearts - 1); msg.className = 'feedback bad'; msg.textContent = `Casi… La respuesta es ${correctText}. La repasaremos otra vez en esta misión.`; if (word && exercises.length < total + 4) exercises.push({ word, type: 'translate' }); }
     el.querySelectorAll('.answer').forEach(b => b.disabled = true);
     setTimeout(() => { index++; index >= exercises.length ? finish() : render(); }, 1600);
@@ -46,28 +47,28 @@ export function sessionGame(el, themes, back, age = '9-10') {
     if (index >= exercises.length) return finish();
     const { word, type } = exercises[index];
     if (type === 'listen') {
-      choiceExercise(word, '🎧 Escucha y elige la palabra', o => `<span class="answer-emoji">${o.emoji}</span>${o.en}`, word.en);
-      const btn = document.createElement('button'); btn.className = 'hear'; btn.textContent = '🔊 Escuchar otra vez'; btn.onclick = () => speak(word.en);
+      choiceExercise(word, icon('headphone') + ' Escucha y elige la palabra', o => `<span class="answer-emoji">${wordArt(o)}</span>${o.en}`, word.en);
+      const btn = document.createElement('button'); btn.className = 'hear'; btn.innerHTML = icon('speaker') + ' Escuchar otra vez'; btn.onclick = () => speak(word.en);
       el.querySelector('h2').after(btn); speak(word.en);
     } else if (type === 'translate') {
       choiceExercise(word, `¿Cómo se dice «${word.es}» en inglés?`, o => o.en, word.en);
     } else if (type === 'picture') {
-      choiceExercise(word, `Toca el dibujo de <em>${word.en}</em>`, o => `<span class="answer-emoji big">${o.emoji}</span>${age === '7-8' ? o.es : ''}`, word.en);
+      choiceExercise(word, `Toca el dibujo de <em>${word.en}</em>`, o => `<span class="answer-emoji big">${wordArt(o)}</span>${age === '7-8' ? o.es : ''}`, word.en);
       speak(word.en);
     } else if (type === 'truefalse') {
       const shown = Math.random() < 0.5 ? word : shuffle(all.filter(w => w.en !== word.en))[0];
-      shell(`<p class="exercise-kind">${word.themeTitle}</p><h2>¿Es verdad?</h2><div class="truth-card"><span>${shown.emoji}</span><strong>${word.en}</strong><p>significa «${shown.es}»</p></div><div class="answers two"><button class="answer" data-ok="${shown.en === word.en}">✅ Sí</button><button class="answer" data-ok="${shown.en !== word.en}">❌ No</button></div><p id="feedback" aria-live="polite"></p>`);
+      shell(`<p class="exercise-kind">${word.themeTitle}</p><h2>¿Es verdad?</h2><div class="truth-card"><span>${wordArt(shown)}</span><strong>${word.en}</strong><p>significa «${shown.es}»</p></div><div class="answers two"><button class="answer" data-ok="${shown.en === word.en}">${icon('check')} Sí</button><button class="answer" data-ok="${shown.en !== word.en}">${icon('cross')} No</button></div><p id="feedback" aria-live="polite"></p>`);
       el.querySelectorAll('.answer').forEach(b => b.onclick = () => answer(b.dataset.ok === 'true', `${word.en} = ${word.es}`, word));
     } else if (type === 'spelling') {
       const hint = word.en[0] + ' _'.repeat(Math.max(0, word.en.length - 1));
-      shell(`<p class="exercise-kind">${word.themeTitle}</p><h2>Escribe en inglés: ${word.emoji} ${word.es}</h2><p class="hint">Pista: ${hint}</p><div class="row"><input id="spell" class="spell-input" autocomplete="off" autocapitalize="none" placeholder="Escribe aquí"><button id="check-spell">Comprobar</button><button id="hear-spell">🔊</button></div><p id="feedback" aria-live="polite"></p>`);
+      shell(`<p class="exercise-kind">${word.themeTitle}</p><h2>Escribe en inglés: ${wordArt(word)} ${word.es}</h2><p class="hint">Pista: ${hint}</p><div class="row"><input id="spell" class="spell-input" autocomplete="off" autocapitalize="none" placeholder="Escribe aquí"><button id="check-spell">Comprobar</button><button id="hear-spell" aria-label="Escuchar la palabra">${icon('speaker')}</button></div><p id="feedback" aria-live="polite"></p>`);
       el.querySelector('#hear-spell').onclick = () => speak(word.en);
       const check = () => answer(el.querySelector('#spell').value.trim().toLowerCase() === word.en, word.en, word);
       el.querySelector('#check-spell').onclick = check;
       el.querySelector('#spell').onkeydown = e => { if (e.key === 'Enter') check(); };
       el.querySelector('#spell').focus();
     } else if (type === 'speaking') {
-      shell(`<p class="exercise-kind">${word.themeTitle}</p><h2>🎤 Di en voz alta: ${word.emoji} ${word.en}</h2><p class="hint">${word.example}</p><div class="row"><button id="hear-say">🔊 Escuchar</button><button id="mic">🎤 Hablar</button><button id="said">Lo he dicho ✅</button></div><p id="feedback" aria-live="polite">Escucha, repite y toca el micrófono si tu navegador lo permite.</p>`);
+      shell(`<p class="exercise-kind">${word.themeTitle}</p><h2>${icon('microphone')} Di en voz alta: ${wordArt(word)} ${word.en}</h2><p class="hint">${word.example}</p><div class="row"><button id="hear-say">${icon('speaker')} Escuchar</button><button id="mic">${icon('microphone')} Hablar</button><button id="said">Lo he dicho ${icon('check')}</button></div><p id="feedback" aria-live="polite">Escucha, repite y toca el micrófono si tu navegador lo permite.</p>`);
       el.querySelector('#hear-say').onclick = () => speak(word.example);
       el.querySelector('#said').onclick = () => answer(true, word.en, word);
       el.querySelector('#mic').onclick = () => {
@@ -83,7 +84,7 @@ export function sessionGame(el, themes, back, age = '9-10') {
     } else {
       const target = word.example.replace('.', '').split(' ');
       let picked = [];
-      shell(`<p class="exercise-kind">${word.themeTitle}</p><h2>Ordena la frase</h2><p class="hint">${word.emoji} ${word.es}: ${word.en}</p><p id="built" class="built"></p><div class="answers words">${shuffle(target).map(w => `<button class="answer word-chip">${w}</button>`).join('')}</div><p id="feedback" aria-live="polite"></p>`);
+      shell(`<p class="exercise-kind">${word.themeTitle}</p><h2>Ordena la frase</h2><p class="hint">${wordArt(word)} ${word.es}: ${word.en}</p><p id="built" class="built"></p><div class="answers words">${shuffle(target).map(w => `<button class="answer word-chip">${w}</button>`).join('')}</div><p id="feedback" aria-live="polite"></p>`);
       el.querySelectorAll('.word-chip').forEach(ch => ch.onclick = () => {
         if (answered) return; picked.push(ch.textContent); ch.disabled = true;
         el.querySelector('#built').textContent = picked.join(' ');
@@ -93,8 +94,8 @@ export function sessionGame(el, themes, back, age = '9-10') {
   }
   function finish() {
     const { progress, earned, coins, minutes } = completeSession(score, total);
-    const medal = score === total ? '🏆' : score >= total * 0.7 ? '🥇' : score >= total * 0.4 ? '🥈' : '🌱';
-    el.innerHTML = `<section class="session-screen celebration"><div class="burst">${medal}</div><h2>¡Misión completada!</h2><p class="big-score">${score} de ${total} aciertos</p><p>Has ganado ⭐ ${score} estrellas · Racha 🔥 ${progress.streak} día${progress.streak === 1 ? '' : 's'} · Sesiones 🚀 ${progress.sessions}${coins ? ` · 🪙 +${coins} créditos y ⏱️ +${minutes} min de Friends Stars` : ''}</p>${earned.length ? `<div class="new-badges"><h3>¡Premios nuevos!</h3>${earned.map(b => `<span>${b}</span>`).join('')}</div>` : ''}<div class="row"><button id="again">Otra misión</button><button id="back">Volver al mapa</button></div></section>`;
+    const medal = icon(score === total ? 'trophy' : score >= total * 0.7 ? 'gold' : score >= total * 0.4 ? 'silver' : 'seedling','art-icon','Medalla');
+    el.innerHTML = `<section class="session-screen celebration"><div class="burst">${medal}</div><h2>¡Misión completada!</h2><p class="big-score">${score} de ${total} aciertos</p><p>Has ganado ${icon('star')} ${score} estrellas · Racha ${icon('fire')} ${progress.streak} día${progress.streak === 1 ? '' : 's'} · Sesiones ${icon('rocket')} ${progress.sessions}${coins ? ` · ${icon('coin')} +${coins} créditos y ${icon('stopwatch')} +${minutes} min de Friends Stars` : ''}</p>${earned.length ? `<div class="new-badges"><h3>¡Premios nuevos!</h3>${earned.map(b => `<span>${b}</span>`).join('')}</div>` : ''}<div class="row"><button id="again">Otra misión</button><button id="back">Volver al mapa</button></div></section>`;
     el.querySelector('#back').onclick = back;
     el.querySelector('#again').onclick = () => sessionGame(el, themes, back, age);
   }

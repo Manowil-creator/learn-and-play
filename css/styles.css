@@ -103,3 +103,22 @@ section{scroll-margin-top:90px}
 .lesson .lbar{height:12px;border-radius:99px;background:#e9ecef;overflow:hidden;margin:.4rem 0 1rem}.lesson .lbar i{display:block;height:100%;background:linear-gradient(90deg,#4ee06b,#ffd23f);transition:width .4s}
 .answer.ok{background:#b7f5c4!important;border-color:#37b24d!important}.answer.bad{background:#ffd0d6!important;border-color:#ff4d5e!important}
 .fb{margin-top:1rem;padding:.8rem 1rem;border-radius:1.2rem;text-align:left;font-weight:700}.fb:empty{display:none}.fb.good{background:#d3f9d8;color:#1e7a34}.fb.bad{background:#ffe3e3;color:#c22536}.fb button{display:block;margin:.7rem 0 0 auto}
+
+/* Piloto de arte v3.7.0: Fluent Flat (SVG local) + Kenney en Memoria */
+.art-icon{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.18em}
+.art-emoji{font-style:normal}
+.mission-icon .art-icon{width:4.2rem;height:4.2rem;vertical-align:middle;filter:drop-shadow(0 6px 8px rgba(23,50,79,.35))}
+.objective span .art-icon{width:2.6rem;height:2.6rem}
+.path-nodes span .art-icon{width:2.5rem;height:2.5rem}
+.character .lock .art-icon{width:4rem;height:4rem}
+.bottom-nav button span .art-icon{width:1.55rem;height:1.55rem;vertical-align:middle}
+.answer-emoji .art-icon{width:3.4rem;height:3.4rem}
+.answer-emoji.big .art-icon{width:4.8rem;height:4.8rem}
+.card .art-icon{width:4rem;height:4rem}
+.truth-card span .art-icon{width:5rem;height:5rem}
+.burst .art-icon{width:6rem;height:6rem}
+.copa-list .ci .art-icon{width:2.7rem;height:2.7rem;vertical-align:middle}
+.copa-vs span .art-icon{width:5rem;height:5rem}
+.copa-banner .art-icon{width:1.8rem;height:1.8rem}
+.mission .art-icon,.hint .art-icon{width:2rem;height:2rem}
+h2 .art-icon{width:1.1em;height:1.1em}

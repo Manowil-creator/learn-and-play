@@ -1,4 +1,6 @@
 import { addStars as _addStars } from './progress.js';
+import { icon } from './art.js';
+import { KENNEY_ANIMALS } from './kenney-animals.js';
 // Gancho de la Copa Estrella: copa.js lo rellena para enterarse del resultado de cada partida.
 export const copaHook={fn:null};let _game='';
 function addStars(n,g){const r=_addStars(n,g||_game);if(copaHook.fn)copaHook.fn(n);return r}
@@ -7,7 +9,7 @@ function shell(app,title,icon,back){
   _game=title;
   app.innerHTML=`<section class="mission"><div class="mission-head"><h2>${icon} ${title}</h2><div class="game-tools"><button id="exit-game">✕ Salir</button></div></div>
   <div style="position:relative;width:100%;height:min(74vh,660px);border-radius:1.5rem;overflow:hidden;box-shadow:0 18px 40px rgba(20,33,61,.25);background:#1d1440;touch-action:none;user-select:none;-webkit-user-select:none">
-  <canvas id="cv" style="width:100%;height:100%;display:block"></canvas>
+  <canvas id="cv" role="img" aria-label="${title}" style="width:100%;height:100%;display:block"></canvas>
   <div id="hud" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#1d1440;color:#ffd23f;font-family:'Lilita One',system-ui;font-size:1.25rem;padding:.4rem 1.1rem;border-radius:999px;border:3px solid #ffd23f;white-space:nowrap"></div>
   <button id="start" style="position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);background:#4ee06b;color:#1d1440;border:4px solid #1d1440;border-radius:999px;font-family:'Lilita One',system-ui;font-size:1.8rem;padding:.7rem 2.4rem;box-shadow:0 6px 0 #1d1440;cursor:pointer">▶ START</button>
   <button id="exit-fs" aria-label="Salir del juego" style="position:absolute;top:12px;left:12px;z-index:6;min-width:52px;min-height:52px;border-radius:50%;background:rgba(29,20,64,.85);color:#ffd23f;border:3px solid #ffd23f;font-size:1.3rem;font-family:'Lilita One',system-ui;cursor:pointer">✕</button>
@@ -267,13 +269,15 @@ export function bubbles(app,back){
     if(!hit)combo=0};
 }
 
-// 🧠 Memoria sencilla
+// Memoria de animales: cartas con sprites Kenney Animal Pack Remastered (CC0, ver creditos.html)
 export function emojiMemory(app,back){
-  const{cv,ctx,hud,start}=shell(app,'Memoria','🧠',back);
-  const emojis=['sandia','manzana','naranja','fresa','pina','kiwi'];let cards=[],open=[],matched=0,moves=0,running=false,lock=false;
-  hud.textContent='Encuentra las parejas';
+  const{cv,ctx,hud,start}=shell(app,'Memoria de animales',icon('brain'),back);
+  const animals=KENNEY_ANIMALS.map(a=>{const img=new Image();img.src=a.src;return{...a,img}});
+  let cards=[],open=[],matched=0,moves=0,running=false,lock=false;
+  hud.textContent='Encuentra las parejas de animales';
   const fx=fxMake();let lt=0;function loop(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;draw();fx.draw(ctx,dt);if(running)requestAnimationFrame(loop)}
-  function deal(){cards=[...emojis,...emojis].sort(()=>Math.random()-.5).map(e=>({e,up:false,done:false}));open=[];matched=0;moves=0}
+  function deal(){cards=[...animals,...animals].sort(()=>Math.random()-.5).map(a=>({a,up:false,done:false}));open=[];matched=0;moves=0}
+  function drawAnimal(a,x,y,s){if(a.img.complete&&a.img.naturalWidth){const k=Math.min(s/a.img.naturalWidth,s/a.img.naturalHeight),w=a.img.naturalWidth*k,h=a.img.naturalHeight*k;ctx.drawImage(a.img,x-w/2,y-h/2,w,h)}else drawStarShape(ctx,x,y,s*.32)}
   function draw(){
     const w=cv.width,h=cv.height,d=devicePixelRatio;bg(ctx,w,h,'#3a0ca3','#7209b7');
     const cols=4,rows=3,gap=14*d,cw=Math.min((w-gap*5)/cols,(h-gap*4)/rows*.82),ch=cw*1.18;
@@ -281,17 +285,19 @@ export function emojiMemory(app,back){
     cards.forEach((c,i)=>{const x=x0+(i%cols)*(cw+gap),y=y0+Math.floor(i/cols)*(ch+gap);c.x=x;c.y=y;c.w=cw;c.h=ch;
       ctx.fillStyle=c.done?'#4ee06b':c.up?'#fff':'#ffd23f';ctx.beginPath();ctx.roundRect(x,y,cw,ch,18*d);ctx.fill();
       ctx.lineWidth=4*d;ctx.strokeStyle='#1d1440';ctx.stroke();
-      if(c.up||c.done)drawFruitShape(ctx,c.e,x+cw/2,y+ch/2,cw*.30);else drawStarShape(ctx,x+cw/2,y+ch/2,cw*.26)});
-    if(!running){drawFruitShape(ctx,'fresa',w/2,h*.34,52*d);text(ctx,'Encuentra las 6 parejas',w/2,h*.52,24*d)}
+      if(c.up||c.done)drawAnimal(c.a,x+cw/2,y+ch/2,cw*.86);else drawStarShape(ctx,x+cw/2,y+ch/2,cw*.26)});
+    if(!running){drawAnimal(animals[0],w/2,h*.32,120*d);text(ctx,'Encuentra las 6 parejas de animales',w/2,h*.55,24*d)}
   }
+  animals.forEach(a=>{a.img.onload=()=>draw()});
   start.onclick=()=>{deal();fx.clear();running=true;start.style.display='none';hud.textContent='0 movimientos';lt=performance.now();requestAnimationFrame(loop)};
   deal();draw();
+  cv.addEventListener('lp-resize',()=>{if(!running)draw()});
   cv.onpointerdown=e=>{if(!running||lock)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*devicePixelRatio,y=(e.clientY-r.top)*devicePixelRatio;
     const c=cards.find(c=>!c.up&&!c.done&&x>c.x&&x<c.x+c.w&&y>c.y&&y<c.y+c.h);if(!c)return;
     c.up=true;open.push(c);draw();
     if(open.length===2){moves++;hud.textContent=moves+' movimientos';
-      if(open[0].e===open[1].e){open.forEach(o=>{o.done=true;fx.burst(o.x+o.w/2,o.y+o.h/2,'#ffd23f',14,420)});fx.pop(cv.width/2,cv.height*.12,'¡Pareja!','#4ee06b');matched++;open=[];draw();
-        if(matched===6){running=false;const stars=moves<=10?5:moves<=14?4:3;addStars(stars);hud.textContent=`🏁 ${moves} movimientos · +${stars} ⭐`;start.textContent='▶ Otra vez';start.style.display='block'}}
+      if(open[0].a.id===open[1].a.id){open.forEach(o=>{o.done=true;fx.burst(o.x+o.w/2,o.y+o.h/2,'#ffd23f',14,420)});fx.pop(cv.width/2,cv.height*.12,'¡Pareja de '+open[0].a.label+'!','#4ee06b');matched++;open=[];draw();
+        if(matched===animals.length){running=false;const stars=moves<=10?5:moves<=14?4:3;addStars(stars);hud.textContent=`🏁 ${moves} movimientos · +${stars} ⭐`;start.textContent='▶ Otra vez';start.style.display='block'}}
       else{lock=true;open.forEach(o=>fx.burst(o.x+o.w/2,o.y+o.h/2,'#ff4d5e',6,220));setTimeout(()=>{open.forEach(o=>o.up=false);open=[];lock=false;draw()},750)}}};
 }
 

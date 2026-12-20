@@ -1,12 +1,13 @@
 import { speak } from '../speech.js';
 import { addStars } from '../progress.js';
+import { icon, wordArt } from '../art.js';
 
 const shuffle = a => [...a].sort(() => Math.random() - 0.5);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 function finish(el, title, score, back) {
   const stars = Math.floor(score / 10); addStars(stars, 'arcade');
-  el.innerHTML = `<section class="game-screen celebration"><div class="burst">⭐</div><h2>${title}</h2><p class="big-score">${score} puntos de héroe</p><p>⭐ +${stars} estrellas para tu Camino de héroes</p><p>Great job! You are a super learner.</p><button id="back">Volver al mapa</button></section>`;
+  el.innerHTML = `<section class="game-screen celebration"><div class="burst">${icon('star','art-icon','Estrella')}</div><h2>${title}</h2><p class="big-score">${score} puntos de héroe</p><p>${icon('star')} +${stars} estrellas para tu Camino de héroes</p><p>Great job! You are a super learner.</p><button id="back">Volver al mapa</button></section>`;
   el.querySelector('#back').onclick = back;
 }
 
@@ -21,7 +22,7 @@ export function balloonsGame(el, theme, back, age = '9-10') {
     if (round >= total) return finish(el, '¡Globos completados!', score, back);
     const word = words[round];
     const options = shuffle([word, ...shuffle(theme.words.filter(w => w !== word)).slice(0, age === '7-8' ? 2 : 3)]);
-    el.innerHTML = `<section class="game-screen sky"><div class="hud"><span>🎈 ${round + 1}/${total}</span><span>⭐ ${score}</span></div><h2>Explota el globo correcto</h2><p class="mission">Busca <strong>${word.es}</strong> ${word.emoji}</p><div class="balloons">${options.map((o, i) => `<button class="balloon b${i}" data-en="${o.en}"><span>${o.en}</span></button>`).join('')}</div><p id="msg" aria-live="polite"></p></section>`;
+    el.innerHTML = `<section class="game-screen sky"><div class="hud"><span>${icon('balloon')} ${round + 1}/${total}</span><span>${icon('star')} ${score}</span></div><h2>Explota el globo correcto</h2><p class="mission">Busca <strong>${word.es}</strong> ${wordArt(word)}</p><div class="balloons">${options.map((o, i) => `<button class="balloon b${i}" data-en="${o.en}"><span>${o.en}</span></button>`).join('')}</div><p id="msg" aria-live="polite"></p></section>`;
     speak(word.en);
     el.querySelectorAll('.balloon').forEach(b => b.onclick = () => {
       if (b.dataset.en === word.en) { score += 10; b.classList.add('pop'); speak(word.en); el.querySelector('#msg').textContent = '¡POP! ¡Correcto!'; clearTimeout(timer); setTimeout(() => { round++; render(); }, 650); }
@@ -37,9 +38,9 @@ export function catcherGame(el, theme, back, age = '9-10') {
   const seconds = age === '7-8' ? 45 : 35;
   const spawnMs = age === '7-8' ? 1500 : age === '11-12' ? 950 : 1200;
   let score = 0, lives = 3, time = seconds, target = pick(theme.words), spawner, ticker;
-  el.innerHTML = `<section class="game-screen arcade"><div class="hud"><span>⏱️ <b id="time">${time}</b></span><span>❤️ <b id="lives">${lives}</b></span><span>⭐ <b id="score">0</b></span></div><h2>Atrapa la palabra</h2><p class="mission">Atrapa <strong id="target"></strong></p><div class="arena" id="arena" aria-label="Zona de juego"></div><p id="msg" aria-live="polite">Toca solo la palabra correcta.</p></section>`;
+  el.innerHTML = `<section class="game-screen arcade"><div class="hud"><span>${icon('stopwatch')} <b id="time">${time}</b></span><span>${icon('heart')} <b id="lives">${lives}</b></span><span>${icon('star')} <b id="score">0</b></span></div><h2>Atrapa la palabra</h2><p class="mission">Atrapa <strong id="target"></strong></p><div class="arena" id="arena" aria-label="Zona de juego"></div><p id="msg" aria-live="polite">Toca solo la palabra correcta.</p></section>`;
   const arena = el.querySelector('#arena');
-  const setTarget = () => { target = pick(theme.words); el.querySelector('#target').textContent = `${target.emoji} ${target.en} (${target.es})`; speak(target.en); };
+  const setTarget = () => { target = pick(theme.words); el.querySelector('#target').innerHTML = `${wordArt(target)} ${target.en} (${target.es})`; speak(target.en); };
   setTarget();
   function spawn() {
     if (!document.body.contains(arena)) return cleanup();
