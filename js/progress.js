@@ -1,15 +1,63 @@
 const KEY = () => 'learn-and-play-progress' + (localStorage.getItem('learn-and-play-profile') ? '-' + localStorage.getItem('learn-and-play-profile') : '');
 const defaults = () => ({ stars: 0, played: {}, sessions: 0, badges: [], bestSession: 0, lastSessionDay: '', streak: 0, fsGames: 0, lastFsDay: '', comboDays: 0, lastComboDay: '', mastery: {}, minutesToday: 0, playDay: '', playMinutes: 5, creditsEarned: 0 });
+// Cartera de Friends Stars por perfil. Niño 1 (perfil '') conserva la clave de siempre, 'fs_save',
+// así que no hace falta migrar nada; Niño 2 y 3 usan 'fs_save-perfil-2' y 'fs_save-perfil-3'.
+export function fsSaveKey() {
+  const p = localStorage.getItem('learn-and-play-profile');
+  return 'fs_save' + (p ? '-' + p : '');
+}
+
+// Día local (AAAA-MM-DD). toISOString() devuelve UTC y en España el día cambiaba a la 1:00/2:00.
+export function localDay(offsetDays = 0, now = new Date()) {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offsetDays);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// Validación del progreso: se aplica al cargar y al importar. Conserva claves desconocidas (otros módulos
+// pueden guardar las suyas) pero fuerza tipos y rangos de las conocidas.
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const num = (v, fallback = 0, max = 1e12) => (typeof v === 'number' && Number.isFinite(v)) ? Math.min(max, Math.max(0, v)) : fallback;
+const day = v => (typeof v === 'string' && DAY_RE.test(v)) ? v : '';
+export function sanitize(raw) {
+  const d = defaults();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return d;
+  const p = { ...d };
+  for (const [k, v] of Object.entries(raw)) if (!(k in d) && !BAD_KEYS.has(k)) p[k] = v;
+  for (const k of ['stars', 'sessions', 'bestSession', 'streak', 'fsGames', 'comboDays', 'minutesToday', 'creditsEarned', 'playMinutes']) p[k] = num(raw[k], d[k]);
+  for (const k of ['lastSessionDay', 'lastFsDay', 'lastComboDay', 'playDay']) p[k] = day(raw[k]);
+  p.badges = Array.isArray(raw.badges) ? raw.badges.filter(b => typeof b === 'string' && /^[\w-]{1,40}$/.test(b)).slice(0, 100) : [];
+  p.played = {};
+  if (raw.played && typeof raw.played === 'object') {
+    for (const [k, v] of Object.entries(raw.played)) if (!BAD_KEYS.has(k) && k.length <= 40) p.played[k] = num(v);
+  }
+  p.mastery = {};
+  if (raw.mastery && typeof raw.mastery === 'object') {
+    for (const [k, m] of Object.entries(raw.mastery)) {
+      if (BAD_KEYS.has(k) || k.length > 60 || !m || typeof m !== 'object') continue;
+      p.mastery[k] = { level: Math.min(5, Math.floor(num(m.level))), ok: num(m.ok), ko: num(m.ko), due: num(m.due, 0, 1e14) };
+    }
+  }
+  return p;
+}
+// Para importar un archivo: lanza error si no es JSON, es demasiado grande o no es un objeto.
+export function parseProgress(text) {
+  if (typeof text !== 'string' || text.length > 200000) throw new Error('Archivo demasiado grande');
+  const raw = JSON.parse(text);
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Formato no válido');
+  return sanitize(raw);
+}
+
 export function load() {
-  try { return { ...defaults(), ...(JSON.parse(localStorage.getItem(KEY())) || {}) }; }
+  try { return sanitize(JSON.parse(localStorage.getItem(KEY()))); }
   catch { return defaults(); }
 }
 export function save(p) { localStorage.setItem(KEY(), JSON.stringify(p)); }
 export function addStars(n, game) { const p = load(); p.stars += n; p.played[game] = (p.played[game] || 0) + 1; save(p); return p; }
 export function completeSession(score, total) {
   const p = load();
-  const today = new Date().toISOString().slice(0, 10);
-  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const today = localDay();
+  const yesterday = localDay(-1);
   p.streak = p.lastSessionDay === today ? p.streak : p.lastSessionDay === yesterday ? p.streak + 1 : 1;
   p.lastSessionDay = today;
   p.sessions += 1;
@@ -24,7 +72,7 @@ export function completeSession(score, total) {
   award('explorer', '🗺️ Explorador de temas', p.sessions >= 3);
   // Objetivo fusionado: las estrellas de inglés se convierten en monedas de Friends Stars (1 estrella = 2 monedas)
   let coins = 0; const minutes = Math.min(12, score); p.playMinutes = (p.playMinutes || 0) + minutes;
-  try { const fs = JSON.parse(localStorage.getItem('fs_save') || 'null'); if (fs) { coins = score * 2; fs.coins = (fs.coins || 0) + coins; localStorage.setItem('fs_save', JSON.stringify(fs)); } } catch {}
+  try { const fs = JSON.parse(localStorage.getItem(fsSaveKey()) || 'null'); if (fs) { coins = score * 2; fs.coins = (fs.coins || 0) + coins; localStorage.setItem(fsSaveKey(), JSON.stringify(fs)); } } catch {}
   if (p.lastFsDay === today && p.lastComboDay !== today) { p.comboDays += 1; p.lastComboDay = today; p.stars += 10; earned.push('🌈 Día completo: inglés + Friends Stars (+10 ⭐)'); }
   save(p);
   p.creditsEarned = (p.creditsEarned || 0) + coins; save(p); return { progress: p, earned, coins, minutes };

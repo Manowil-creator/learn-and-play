@@ -1,4 +1,4 @@
-import { addStars, load, save } from './progress.js';
+import { addStars, load, save, fsSaveKey } from './progress.js';
 
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const shuffle = a => [...a].sort(() => Math.random() - 0.5);
@@ -9,7 +9,7 @@ function reward(score, subject) {
   p.playMinutes = (p.playMinutes || 0) + Math.min(10, score);
   p.played[subject] = (p.played[subject] || 0) + 1;
   save(p);
-  try { const fs = JSON.parse(localStorage.getItem('fs_save') || 'null'); if (fs) { fs.coins = (fs.coins || 0) + score * 2; localStorage.setItem('fs_save', JSON.stringify(fs)); } } catch {}
+  try { const fs = JSON.parse(localStorage.getItem(fsSaveKey()) || 'null'); if (fs) { fs.coins = (fs.coins || 0) + score * 2; localStorage.setItem(fsSaveKey(), JSON.stringify(fs)); } } catch {}
   return p;
 }
 

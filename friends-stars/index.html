@@ -720,9 +720,11 @@ try{o=o&&typeof o==='object'?o:{};const st=playerState,ok=id=>window.FS_CHARS.LI
     const u=o.up||{},MX={dmg:25,rate:25,spd:25,cap:20,reg:20,inv:20};for(const k in MX)playerState.up[k]=Math.max(1,Math.min(MX[k],Number.isFinite(u[k])?Math.floor(u[k]):1));}catch(e){}
 playerState.sel.av=window.FS_CHARS.byId(playerState.sel.ch).av;
 return playerState;}
-let playerState=(()=>{try{return sanitizeSave(JSON.parse(localStorage.getItem('fs_save')||'null'));}catch(e){return sanitizeSave(null);}})();
+// Cartera por perfil de Learn and Play (Niño 1 conserva 'fs_save'). Debe coincidir con fsSaveKey() de js/progress.js.
+const FS_KEY=(()=>{try{const p=localStorage.getItem('learn-and-play-profile');return 'fs_save'+(p?'-'+p:'');}catch(e){return 'fs_save';}})();
+let playerState=(()=>{try{return sanitizeSave(JSON.parse(localStorage.getItem(FS_KEY)||'null'));}catch(e){return sanitizeSave(null);}})();
 function earn(n){n=Math.max(0,Math.round(n));playerState.coins+=n;playerState.rec.ce+=n;return n;}
-function persist(){playerState.updated=Date.now()+(playerState.timeOff||0);try{localStorage.setItem('fs_save',JSON.stringify(playerState));}catch(e){}}
+function persist(){playerState.updated=Date.now()+(playerState.timeOff||0);try{localStorage.setItem(FS_KEY,JSON.stringify(playerState));}catch(e){}}
 let playerName=playerState.name;
 if(!playerName){try{playerName=localStorage.getItem('fs_name')||'';}catch(e){}}
 if(!playerName)playerName=funName();
@@ -2459,7 +2461,7 @@ function endLocal(win){
     const bs=playerState.boost;if(bs&&bs.games>0){rw.c*=bs.mult;rw.t*=bs.mult;bs.games--;rw.bon=(rw.bon?rw.bon+' · ':'')+`Regalo x${bs.mult}`+(bs.games?` (quedan ${bs.games})`:'');if(!bs.games)playerState.boost=null;}}
   earn(rw.c);playerState.trophies+=rw.t;playerState.games++;playerState.rec.lvl=Math.max(playerState.rec.lvl,Lm);if(res===0)playerState.wins++;
   {const r=playerState.rec,kk=player?player.kills|0:0;r.kills=Math.max(r.kills,kk);r.tk+=kk;r.row=res===0?r.row+1:0;r.best=Math.max(r.best,r.row);}
-  {try{const lp=JSON.parse(localStorage.getItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''))||'{}');const award=res===0?5:res===-1?3:2;lp.stars=(lp.stars||0)+award;lp.fsGames=(lp.fsGames||0)+1;const today=new Date().toISOString().slice(0,10);lp.lastFsDay=today;let combo='';if(lp.lastSessionDay===today&&lp.lastComboDay!==today){lp.comboDays=(lp.comboDays||0)+1;lp.lastComboDay=today;lp.stars+=10;combo=' · 🌈 Día completo +10 ⭐';}localStorage.setItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''),JSON.stringify(lp));rw.bon=(rw.bon?rw.bon+' · ':'')+'⭐ +'+award+' para tu Camino de héroes'+combo;const el=document.getElementById('lp-stars');if(el)el.textContent='· ⭐ '+lp.stars;}catch(e){}}
+  {try{const lp=JSON.parse(localStorage.getItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''))||'{}');const award=res===0?5:res===-1?3:2;lp.stars=(lp.stars||0)+award;lp.fsGames=(lp.fsGames||0)+1;const _ld=new Date(),today=_ld.getFullYear()+'-'+String(_ld.getMonth()+1).padStart(2,'0')+'-'+String(_ld.getDate()).padStart(2,'0');lp.lastFsDay=today;let combo='';if(lp.lastSessionDay===today&&lp.lastComboDay!==today){lp.comboDays=(lp.comboDays||0)+1;lp.lastComboDay=today;lp.stars+=10;combo=' · 🌈 Día completo +10 ⭐';}localStorage.setItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''),JSON.stringify(lp));rw.bon=(rw.bon?rw.bon+' · ':'')+'⭐ +'+award+' para tu Camino de héroes'+combo;const el=document.getElementById('lp-stars');if(el)el.textContent='· ⭐ '+lp.stars;}catch(e){}}
   persist();lastReward=rw;setTimeout(()=>progressSaved('partida',true),1700);
   setTimeout(showEnd,1500,win);
 }
@@ -3331,7 +3333,7 @@ function progressSaved(why,force){const n=checkAch();if(force||n)cloudSave(why);
 const CLOUD={sb:null,user:null,on:false,dirty:false,t:null,last:0,err:'',busy:false,pulled:false};
 try{CLOUD.dirty=localStorage.getItem('fs_dirty')==='1';CLOUD.last=+localStorage.getItem('fs_clast')||0;}catch(e){}
 const setDirty=v=>{CLOUD.dirty=v;try{localStorage.setItem('fs_dirty',v?'1':'0');}catch(e){}};
-const cloudOff=()=>!CLOUD_CFG.enabled||!SUPA.url||!SUPA.key||(/localnet/.test(location.hash)&&!/cloud/.test(location.hash));
+const cloudOff=()=>FS_KEY!=='fs_save'||!CLOUD_CFG.enabled||!SUPA.url||!SUPA.key||(/localnet/.test(location.hash)&&!/cloud/.test(location.hash));
 const isAnon=u=>!u||!!u.is_anonymous;
 const UErr=m=>Object.assign(new Error(m),{user:true});
 function cloudSave(why){

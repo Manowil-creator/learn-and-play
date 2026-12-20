@@ -2,14 +2,14 @@ import { listenGame } from './games/listen.js';
 import { memoryGame } from './games/memory.js';
 import { sentenceGame } from './games/sentence.js';
 import { balloonsGame, catcherGame } from './games/arcade.js';
-import { load, masteryStats } from './progress.js';
+import { load, save, masteryStats, parseProgress, localDay, fsSaveKey } from './progress.js';
 import { sessionGame } from './session.js';
 import { LEVELS, CHARACTERS, characterArt } from './characters.js';
 import { storyGame, phonicsGame } from './stories.js';
 import { mathsGame, lenguaGame, medioGame } from './subjects.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.6.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.6.1';
 
-const APP_VERSION = '3.6.0';
+const APP_VERSION = '3.6.1';
 const app = document.getElementById('app');
 const THEMES = [
   { id: 'animals', icon: '🦁', color: 'green', mission: 'Safari de palabras' },
@@ -64,7 +64,7 @@ async function home() {
       <div class="hero-scene"><span class="cloud c1"></span><span class="cloud c2"></span>${heroSvg()}<span class="speech">Let's play!</span></div>
     </header>
     <section data-view="home" class="unified"><h2>🎯 Objetivos de hoy</h2><div class="objective-grid">
-      ${(() => { const today=new Date().toISOString().slice(0,10); let fs={}; try{fs=JSON.parse(localStorage.getItem('fs_save')||'{}')}catch{}; const sDone=p.lastSessionDay===today, fDone=p.lastFsDay===today; return `
+      ${(() => { const today=localDay(); let fs={}; try{fs=JSON.parse(localStorage.getItem(fsSaveKey())||'{}')}catch{}; const sDone=p.lastSessionDay===today, fDone=p.lastFsDay===today; return `
       <div class="objective ${sDone?'done':''}"><span>${sDone?'✅':'🚀'}</span><strong>Sesión de inglés</strong><small>${sDone?'Hecha hoy':'Gana créditos y minutos de premio'}</small></div>
       <div class="objective ${fDone?'done':''}"><span>${fDone?'✅':'⭐'}</span><strong>Premio Friends Stars</strong><small>${Math.ceil(p.playMinutes||0)} min ganados</small></div>
       <div class="objective ${sDone&&fDone?'done':''}"><span>${sDone&&fDone?'🌈':'🔒'}</span><strong>Día completo</strong><small>Inglés + arena = +10 ⭐</small></div>
@@ -139,7 +139,7 @@ async function home() {
   app.querySelector('#print-sheet').onclick=async()=>{const all=(await Promise.all(themes.map(t=>loadWords(t.id)))).flat();const w=window.open('','_blank');w.document.write(`<title>Ficha Learn and Play</title><h1>⭐ Learn and Play — Repaso de inglés</h1><p>Nombre: ____________ Fecha: ____________</p>${all.slice(0,24).map(x=>`<p style="font-size:20px">${x.emoji} <b>${x.en}</b> = ${x.es} · <i>${x.example}</i></p>`).join('')}<script>print()<\/script>`);w.document.close();};
   app.querySelector('#share-app').onclick=async()=>{const data={title:'Learn and Play',text:'Inglés, Matemáticas, Lengua y Medio para niños, sin cuentas ni publicidad. El juego es el premio por aprender.',url:location.href.split('#')[0]};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(data.url);alert('Enlace copiado');}}catch{}};
   app.querySelector('#export-progress').onclick=()=>{const key='learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):'');const blob=new Blob([localStorage.getItem(key)||'{}'],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='learn-and-play-progreso.json';a.click();};
-  app.querySelector('#import-progress').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{JSON.parse(t);const key='learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):'');localStorage.setItem(key,t);home();}).catch(()=>alert('Archivo no válido'));};
+  app.querySelector('#import-progress').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{save(parseProgress(t));home();}).catch(()=>alert('Archivo no válido'));};
   app.querySelector('#delete-progress').onclick=()=>{if(confirm('¿Borrar todo el progreso de este perfil? No se puede deshacer.')){const key='learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):'');localStorage.removeItem(key);home();}};
   app.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{character=b.dataset.character;localStorage.setItem('learn-and-play-character',character);home();});
   app.querySelector('#start-session').onclick = () => { sessionGame(app, themes, home, age); window.scrollTo({top:0,behavior:'smooth'}); };
