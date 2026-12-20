@@ -173,6 +173,10 @@ function fxMake(){const ps=[];return{
   draw(ctx,dt){const d=devicePixelRatio;for(let i=ps.length-1;i>=0;i--){const p=ps[i];p.t+=dt;if(p.t>.8){ps.splice(i,1);continue}
     ctx.globalAlpha=1-p.t/.8;if(p.s!==undefined)text(ctx,p.s,p.x,p.y-p.t*80*d,28*d,p.c);else{p.vy+=700*d*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}}ctx.globalAlpha=1}}}
 
+// Para juegos por turnos: kick() redibuja ~0.85 s con partículas tras cada jugada.
+function kickMake(ctx,fx,draw){let raf=0,until=0,lt=0;const tick=now=>{const dt=Math.min(.05,(now-lt)/1000);lt=now;draw();fx.draw(ctx,dt);raf=now<until?requestAnimationFrame(tick):0};
+  return()=>{until=performance.now()+850;lt=performance.now();if(!raf)raf=requestAnimationFrame(tick)}}
+
 // 🍉 Corta la fruta: un solo gesto, deslizar
 export function fruitSlice(app,back){
   const{cv,ctx,hud,start}=shell(app,'Corta la fruta','🍉',back);
@@ -322,7 +326,7 @@ export function simon(app,back){
 // 🍬 Alimenta a la rana: corta la cuerda (estilo Cut the Rope)
 export function cutRope(app,back){
   const{cv,ctx,hud,start}=shell(app,'Alimenta a la rana','🍬',back);
-  let candy,ropes,stars,level=1,running=false,trail=[],won=false,eatT=0,hearts=[];
+  let candy,ropes,stars,level=1,running=false,trail=[],won=false,eatT=0,hearts=[];const fx=fxMake();let frogX=0;
   hud.textContent='Corta la cuerda y dale el caramelo a la rana';
   function setup(){
     const w=cv.width,h=cv.height;
@@ -330,15 +334,18 @@ export function cutRope(app,back){
     ropes=[{ax:w*.28,ay:h*.12,cut:false},{ax:w*.72,ay:h*.12,cut:false}];
     if(level>=3)ropes.push({ax:w*.5,ay:h*.08,cut:false});
     stars=[{x:w*.5,y:h*.52,got:false},{x:w*.36,y:h*.66,got:false},{x:w*.64,y:h*.66,got:false}];
+    // Desde el nivel 2 la rana cambia de sitio y las estrellas marcan el camino
+    frogX=w*(.5+(level>1?Math.sin(level*2.3)*.28:0));
+    stars=[{x:w*.5,y:h*.5,got:false},{x:(w*.5+frogX)/2,y:h*.66,got:false},{x:frogX,y:h*.74,got:false}];
     won=false;
   }
   function draw(){
     const w=cv.width,h=cv.height,d=devicePixelRatio;
     bg(ctx,w,h,'#fefae0','#faedcd');
     // Rana que abre la boca cuando el caramelo se acerca
-    const nearFrog=running&&Math.hypot(w*.5-candy.x,h*.88-candy.y)<h*.34;
+    const nearFrog=running&&Math.hypot(frogX-candy.x,h*.88-candy.y)<h*.34;
     const frogState=eatT>0?'eat':(nearFrog?'open':'idle');
-    drawFrogShape(ctx,w*.5,h*.90,d*(nearFrog&&eatT<=0?1.12:1),frogState,performance.now()/1000);
+    drawFrogShape(ctx,frogX,h*.90,d*(nearFrog&&eatT<=0?1.12:1),frogState,performance.now()/1000);
     hearts=hearts.filter(ht=>{ht.y-=1.6*d;ht.life-=0.016;drawHeartShape(ctx,ht.x,ht.y,15*d,'#37b24d');return ht.life>0});
     stars.forEach(s=>{if(!s.got)drawStarShape(ctx,s.x,s.y,22*d)});
     ropes.forEach(r=>{if(r.cut)return;ctx.strokeStyle='#8a5a2b';ctx.lineWidth=4*d;ctx.beginPath();ctx.moveTo(r.ax,r.ay);ctx.lineTo(candy.x,candy.y);ctx.stroke();
@@ -362,17 +369,17 @@ export function cutRope(app,back){
     }else{
       candy.vy+=h*1.6*dt;candy.x+=candy.vx*dt*8;candy.y+=candy.vy*dt;
     }
-    stars.forEach(s=>{if(!s.got&&Math.hypot(s.x-candy.x,s.y-candy.y)<52*d){s.got=true;hud.textContent='¡Estrella! Nivel '+level}});
+    stars.forEach(s=>{if(!s.got&&Math.hypot(s.x-candy.x,s.y-candy.y)<52*d){s.got=true;fx.burst(s.x,s.y,'#ffd23f',10,360);fx.pop(s.x,s.y,'+1');hud.textContent='¡Estrella! Nivel '+level}});
     if(eatT>0)eatT-=dt;
-    if(!won&&Math.hypot(w*.5-candy.x,h*.88-candy.y)<84*d){
-      won=true;eatT=1.1;candy.x=w*.5;candy.y=h*.86;
-      for(let k=0;k<8;k++)hearts.push({x:w*.5+(Math.random()-.5)*160*d,y:h*.82,life:1+Math.random()});
+    if(!won&&Math.hypot(frogX-candy.x,h*.88-candy.y)<84*d){
+      won=true;eatT=1.1;candy.x=frogX;candy.y=h*.86;fx.burst(frogX,h*.82,'#37b24d',18,420);
+      for(let k=0;k<8;k++)hearts.push({x:frogX+(Math.random()-.5)*160*d,y:h*.82,life:1+Math.random()});
       const got=stars.filter(s=>s.got).length;const pts=got+2;addStars(pts);
       hud.textContent=`¡Ñam! Nivel ${level} · ${got} estrellas · +${pts}`;
       level++;setTimeout(()=>{setup();hud.textContent='Nivel '+level+' · corta la cuerda'},1400);
     }
     if(candy.y>h+70&&!won){hud.textContent='Se cayó. Otra vez…';setTimeout(setup,900);candy.y=-9999}
-    draw();requestAnimationFrame(loop);
+    draw();fx.draw(ctx,dt);requestAnimationFrame(loop);
   }
   start.onclick=()=>{level=1;setup();running=true;last=performance.now();start.style.display='none';hud.textContent='Nivel 1 · corta la cuerda';requestAnimationFrame(loop)};
   setup();draw();
@@ -389,13 +396,13 @@ export function cutRope(app,back){
 export function ballSort(app,back){
   const{cv,ctx,hud,start}=shell(app,'Ordena las bolas','🧪',back);
   const cols=['#ff4d5e','#2f9bff','#4ee06b','#ffd23f'];
-  let tubes=[],sel=-1,moves=0,running=false;
+  let tubes=[],sel=-1,moves=0,running=false;const hist=[],fx=fxMake(),kick=kickMake(ctx,fx,draw);
   hud.textContent='Cada tubo, un solo color';
   function deal(){
     let balls=[];cols.forEach((c,i)=>{for(let k=0;k<4;k++)balls.push(i)});
     balls.sort(()=>Math.random()-.5);
     tubes=[];for(let t=0;t<4;t++)tubes.push(balls.slice(t*4,t*4+4));
-    tubes.push([]);tubes.push([]);sel=-1;moves=0;
+    tubes.push([]);tubes.push([]);sel=-1;moves=0;hist.length=0;fx.clear();
   }
   function geom(){const w=cv.width,h=cv.height,d=devicePixelRatio,tw=Math.min(w/7.2,86*d),th=tw*3.1,gap=tw*.32;
     return{tw,th,gap,x0:(w-(tw*6+gap*5))/2,y0:h*.30}}
@@ -417,6 +424,8 @@ export function ballSort(app,back){
   function wonGame(){return tubes.slice(0,4).every(t=>t.length===4&&t.every(b=>b===t[0]))}
   start.onclick=()=>{deal();running=true;start.style.display='none';hud.textContent='0 movimientos';draw()};
   deal();draw();
+  const ub=document.createElement('button');ub.textContent='↶ Deshacer';ub.style.cssText="position:absolute;left:18px;bottom:18px;z-index:6;padding:.7rem 1rem;border-radius:1.2rem;background:#ffd23f;border:3px solid #fff;font-family:'Lilita One',system-ui;color:#1d1440";
+  cv.parentElement.appendChild(ub);ub.onclick=()=>{const m=hist.pop();if(!m||!running)return;for(let k=0;k<m.n;k++)tubes[m.f].push(tubes[m.t].pop());sel=-1;kick()};
   cv.onpointerdown=e=>{if(!running)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*devicePixelRatio;
     const{tw,gap,x0}=geom();let idx=-1;
     tubes.forEach((t,i)=>{const tx=x0+i*(tw+gap);if(x>tx-gap/2&&x<tx+tw+gap/2)idx=i});
@@ -427,7 +436,9 @@ export function ballSort(app,back){
     if(to.length<4&&(!to.length||to[to.length-1]===ball)){
       // Mover todas las iguales de arriba que quepan
       let n=0;while(from.length&&from[from.length-1]===ball&&to.length<4){to.push(from.pop());n++}
-      moves++;hud.textContent=moves+' movimientos';sel=-1;draw();
+      moves++;hud.textContent=moves+' movimientos';hist.push({f:sel,t:idx,n});sel=-1;
+      if(to.length===4&&to.every(b=>b===to[0])){const g=geom(),cx=g.x0+idx*(g.tw+g.gap)+g.tw/2;fx.burst(cx,g.y0+g.th/2,cols[to[0]],16,420);fx.pop(cx,g.y0,'¡Tubo!','#4ee06b')}
+      kick();
       if(wonGame()){running=false;const stars=moves<=14?6:moves<=20?5:4;addStars(stars);
         hud.textContent=`🏁 ¡Ordenado en ${moves}! +${stars} ⭐`;start.textContent='▶ Otra vez';start.style.display='block'}
     }else{sel=idx;draw()}
@@ -437,7 +448,7 @@ export function ballSort(app,back){
 // 🔢 2048 sencillo
 export function game2048(app,back){
   const{cv,ctx,hud,start}=shell(app,'2048','🔢',back);
-  let grid=[],score=0,running=false;
+  let grid=[],score=0,running=false,won=false;const fx=fxMake(),kick=kickMake(ctx,fx,draw);
   hud.textContent='Desliza y suma iguales';
   const palette={2:'#eee4da',4:'#ede0c8',8:'#f2b179',16:'#f59563',32:'#f67c5f',64:'#f65e3b',128:'#edcf72',256:'#edcc61',512:'#edc850',1024:'#edc53f',2048:'#edc22e'};
   function add(){const empty=[];grid.forEach((v,i)=>{if(!v)empty.push(i)});if(empty.length)grid[empty[Math.floor(Math.random()*empty.length)]]=Math.random()<.9?2:4}
@@ -452,18 +463,20 @@ export function game2048(app,back){
     if(!running){drawStarShape(ctx,w/2,h*.30,44*d);text(ctx,'Desliza para sumar hasta 2048',w/2,h*.48,24*d,'#776e65')}
   }
   function slide(row){let a=row.filter(Boolean);for(let i=0;i<3;i++)if(a[i]&&a[i]===a[i+1]){a[i]*=2;score+=a[i];a.splice(i+1,1)}while(a.length<4)a.push(0);return a}
+  // Fin de partida solo si no quedan huecos NI fusiones posibles (antes terminaba al llenarse el tablero)
+  function canMove(){if(grid.includes(0))return true;for(let i=0;i<16;i++){if(i%4<3&&grid[i]===grid[i+1])return true;if(i<12&&grid[i]===grid[i+4])return true}return false}
   function move(dir){
-    const before=grid.join(',');
+    const before=grid.join(','),s0=score;
     for(let i=0;i<4;i++){
       let idx=dir==='left'?[0,1,2,3].map(c=>i*4+c):dir==='right'?[3,2,1,0].map(c=>i*4+c):dir==='up'?[0,1,2,3].map(r=>r*4+i):[3,2,1,0].map(r=>r*4+i);
       const out=slide(idx.map(j=>grid[j]));idx.forEach((j,k)=>grid[j]=out[k]);
     }
-    if(grid.join(',')!==before){add();hud.textContent=score+' pts';draw();
-      if(grid.includes(2048)){hud.textContent='¡2048! '+score+' pts';addStars(8)}
-      else if(!grid.includes(0)){running=false;const stars=Math.max(1,Math.floor(score/300));addStars(stars);
+    if(grid.join(',')!==before){add();hud.textContent=score+' pts';if(score>s0){fx.pop(cv.width/2,cv.height*.1,'+'+(score-s0),'#f67c5f');fx.burst(cv.width/2,cv.height/2,'#f2b179',10,380)}kick();
+      if(grid.includes(2048)&&!won){won=true;fx.burst(cv.width/2,cv.height/2,'#edc22e',30,700);hud.textContent='¡2048! '+score+' pts';addStars(8)}
+      else if(!canMove()){running=false;const stars=Math.max(1,Math.floor(score/300));addStars(stars);
         hud.textContent=`🏁 ${score} pts · +${stars} ⭐`;start.textContent='▶ Otra vez';start.style.display='block'}}
   }
-  start.onclick=()=>{grid=Array(16).fill(0);score=0;add();add();running=true;start.style.display='none';hud.textContent='0 pts';draw()};
+  start.onclick=()=>{won=false;fx.clear();grid=Array(16).fill(0);score=0;add();add();running=true;start.style.display='none';hud.textContent='0 pts';draw()};
   grid=Array(16).fill(0);draw();
   let sx=0,sy=0;
   cv.onpointerdown=e=>{sx=e.clientX;sy=e.clientY};
@@ -571,11 +584,12 @@ function drawCarSideShape(ctx,x,y,s,col='#ff4d5e'){
 // ⚽ Penaltis: desliza para disparar (estilo Penalty Shooters)
 export function penalties(app,back){
   const{cv,ctx,hud,start}=shell(app,'Penaltis','⚽',back);
-  let shots=0,goals=0,running=false,ball=null,keeper={dive:0,x:0},msg='',trail=[];
+  let shk=0,aim=null,shots=0,goals=0,running=false,ball=null,keeper={dive:0,x:0},msg='',trail=[],res=[];const fx=fxMake();
   hud.textContent='Desliza hacia la portería para disparar';
   function reset(){ball=null;keeper.dive=0;msg=''}
   function draw(){
     const w=cv.width,h=cv.height,d=devicePixelRatio;
+    ctx.save();if(shk>0){shk=Math.max(0,shk-.016);const s=14*d*shk*3;ctx.translate((Math.random()-.5)*s,(Math.random()-.5)*s)}
     bg(ctx,w,h,'#74c69d','#2d6a4f');
     // Franjas de césped
     ctx.fillStyle='rgba(255,255,255,.07)';
@@ -604,8 +618,12 @@ export function penalties(app,back){
     else drawBallShape(ctx,w/2,h*.86,30*d);
     ctx.strokeStyle='#ffd23f';ctx.lineWidth=5*d;ctx.lineCap='round';ctx.beginPath();
     trail.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
+    for(let i=0;i<5;i++){ctx.fillStyle=i<res.length?(res[i]?'#4ee06b':'#ff4d5e'):'rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(w-(5-i)*26*d,h*.07,9*d,0,7);ctx.fill();ctx.lineWidth=2*d;ctx.strokeStyle='#1d1440';ctx.stroke()}
     if(msg)text(ctx,msg,w/2,h*.72,52*d,'#ffd23f');
+    if(aim&&!ball&&running){ctx.setLineDash([12*d,10*d]);ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=4*d;ctx.beginPath();ctx.moveTo(w/2,h*.86);
+      const ex=w/2+aim.dx*d*2.6*.3,ey=h*.86+aim.dy*d*3.4*.3;ctx.lineTo(ex,ey);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(ex,ey,9*d,0,7);ctx.fill()}
     if(!running){drawBallShape(ctx,w/2,h*.32,52*d);text(ctx,'Desliza hacia la portería',w/2,h*.48,24*d)}
+    ctx.restore();
   }
   let last=0;
   function loop(now){
@@ -620,9 +638,10 @@ export function penalties(app,back){
         ball.done=true;shots++;
         const inside=ball.x>gx+16*d&&ball.x<gx+gw-16*d&&ball.y>gy+10*d;
         const saved=Math.abs(ball.x-(w/2+keeper.x))<86*d&&ball.y>gy+gh-150*d;
-        if(inside&&!saved){goals++;msg='¡GOOOL!'}
-        else if(saved)msg='¡Parada del portero!';
+        if(inside&&!saved){goals++;shk=.4;msg='¡GOOOL!';['#ffd23f','#ff8fc7','#90e0ef','#4ee06b'].forEach(c=>fx.burst(ball.x,ball.y,c,14,640))}
+        else if(saved){msg='¡Parada del portero!';fx.burst(ball.x,ball.y,'#fff',10,300)}
         else msg='¡Fuera!';
+        res.push(inside&&!saved);
         hud.textContent=`Penalti ${Math.min(shots+1,5)}/5 · Goles ${goals}`;
         setTimeout(()=>{
           if(shots>=5){running=false;const stars=Math.max(1,goals*2);addStars(stars);
@@ -632,23 +651,23 @@ export function penalties(app,back){
         },1250);
       }
     }
-    draw();requestAnimationFrame(loop);
+    draw();fx.draw(ctx,dt);requestAnimationFrame(loop);
   }
-  start.onclick=()=>{shots=0;goals=0;reset();running=true;last=performance.now();start.style.display='none';
+  start.onclick=()=>{shots=0;goals=0;res=[];fx.clear();reset();running=true;last=performance.now();start.style.display='none';
     hud.textContent='Penalti 1/5 · Goles 0';requestAnimationFrame(loop)};
   draw();
   let sx=0,sy=0;
   cv.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;trail=[]};
-  cv.onpointermove=e=>{if(!running||ball)return;const r=cv.getBoundingClientRect();
+  cv.onpointermove=e=>{if(!running||ball)return;aim={dx:e.clientX-sx,dy:e.clientY-sy};const r=cv.getBoundingClientRect();
     trail.push({x:(e.clientX-r.left)*devicePixelRatio,y:(e.clientY-r.top)*devicePixelRatio});
     if(trail.length>16)trail.shift();draw()};
   cv.onpointerup=e=>{
-    trail=[];
+    trail=[];aim=null;
     if(!running||ball)return;
     const dx=e.clientX-sx,dy=e.clientY-sy;
     if(dy>-36)return; // hay que deslizar hacia arriba
     const w=cv.width,h=cv.height,d=devicePixelRatio;
-    keeper.dive=[-1,0,1][Math.floor(Math.random()*3)];
+    const side=dx<-30?-1:dx>30?1:0;keeper.dive=Math.random()<Math.min(.7,.2+shots*.12)?side:[-1,0,1][Math.floor(Math.random()*3)];
     ball={x:w/2,y:h*.86,r:30*d,vx:dx*d*2.6,vy:dy*d*3.4,rot:0,done:false};
     msg='';
   };
@@ -657,9 +676,9 @@ export function penalties(app,back){
 // 🏍️ Moto de colinas: gas y freno (estilo Hill Climb)
 export function hillMoto(app,back){
   const{cv,ctx,hud,start}=shell(app,'Moto de colinas','🏍️',back);
-  let x=0,v=0,ang=0,va=0,air=false,coins=0,running=false,gas=false,brake=false,dist=0,over=false;
+  let x=0,v=0,ang=0,va=0,air=false,coins=0,running=false,gas=false,brake=false,dist=0,over=false,fuel=100;const fx=fxMake();
   const coinAt=[];for(let i=1;i<40;i++)coinAt.push({x:i*620+Math.sin(i*7)*180,got:false});
-  hud.textContent='Mantén GAS para subir las colinas';
+  hud.textContent='Mantén GAS · recoge monedas para repostar';
   function groundY(wx){return Math.sin(wx/520)*130+Math.sin(wx/230)*46+Math.sin(wx/1100)*70}
   function draw(){
     const w=cv.width,h=cv.height,d=devicePixelRatio;
@@ -719,12 +738,16 @@ export function hillMoto(app,back){
           start.textContent='▶ Otra vez';start.style.display='block';draw();return;
         }
         if(Math.abs(diff)>2.6){coins+=3;hud.textContent='¡Voltereta! +3 monedas'}
-        ang=land;va=0;
+        fx.burst(cv.width*.34,cv.height*.62+groundY(x)*d,'#d4a373',10,260);ang=land;va=0;
       }
     }
-    coinAt.forEach(c=>{if(!c.got&&Math.abs(c.x-x)<56){c.got=true;coins++}});
-    hud.textContent=`${Math.floor(dist/50)} m · ${coins} monedas · ${Math.round(Math.abs(v)*.36)} km/h`;
-    draw();requestAnimationFrame(loop);
+    const mi=Math.floor(dist/5000);if(mi>(loop.mi||0)){loop.mi=mi;fx.pop(cv.width/2,cv.height*.3,'¡'+mi*100+' m!','#ffd23f')}
+    if(gas)fuel=Math.max(0,fuel-dt*2.6);
+    if(fuel<=0&&!air&&v<25&&!over){over=true;running=false;const stars=Math.max(1,Math.floor(dist/700)+coins);addStars(stars);
+      hud.textContent=`⛽ Sin gasolina · ${Math.floor(dist/50)} m · ${coins} monedas · +${stars} estrellas`;start.textContent='▶ Otra vez';start.style.display='block';draw();return}
+    coinAt.forEach(c=>{if(!c.got&&Math.abs(c.x-x)<56){c.got=true;coins++;fuel=Math.min(100,fuel+15);fx.burst(cv.width*.34+(c.x-x)*d,cv.height*.62+groundY(c.x)*d-64*d,'#ffd23f',10,360);fx.pop(cv.width*.34,cv.height*.45,'⛽ +15%','#4ee06b')}});
+    hud.textContent=`${Math.floor(dist/50)} m · ${coins} monedas · ${Math.round(Math.abs(v)*.36)} km/h · ⛽ ${Math.round(fuel)}%`;
+    draw();fx.draw(ctx,dt);requestAnimationFrame(loop);
   }
   // Mandos superpuestos
   const box=cv.parentElement;
@@ -734,8 +757,8 @@ export function hillMoto(app,back){
   const bGas=mk('GAS','right','rgba(78,224,107,.92)'),bBrake=mk('FRENO','left','rgba(255,77,94,.92)');
   const hold=(b,set)=>{b.onpointerdown=e=>{e.preventDefault();set(true)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>set(false)};
   hold(bGas,v=>gas=v);hold(bBrake,v=>brake=v);
-  start.onclick=()=>{x=0;v=0;ang=0;va=0;air=false;airH=0;coins=0;dist=0;over=false;
-    coinAt.forEach(c=>c.got=false);running=true;last=performance.now();start.style.display='none';
+  start.onclick=()=>{loop.mi=0;x=0;v=0;ang=0;va=0;air=false;airH=0;coins=0;dist=0;over=false;
+    coinAt.forEach(c=>c.got=false);fuel=100;fx.clear();running=true;last=performance.now();start.style.display='none';
     hud.textContent='0 m · 0 monedas';requestAnimationFrame(loop)};
   draw();
 }
@@ -743,9 +766,9 @@ export function hillMoto(app,back){
 // 🚗 Esquiva el tráfico: desliza para cambiar de carril
 export function traffic(app,back){
   const{cv,ctx,hud,start}=shell(app,'Esquiva el tráfico','🚗',back);
-  let lane=1,carX=1,score=0,time=45,running=false,cars=[],spawn=0,last=0,crashes=0;
+  let lane=1,carX=1,score=0,time=45,running=false,cars=[],spawn=0,last=0,crashes=0,flash=0;const fx=fxMake();
   const cols=['#2f9bff','#ff8fc7','#4ee06b','#b04dff','#ff9f1c'];
-  hud.textContent='Desliza para cambiar de carril';
+  hud.textContent='Desliza o toca a los lados';
   function draw(){
     const w=cv.width,h=cv.height,d=devicePixelRatio;
     bg(ctx,w,h,'#386641','#2d6a4f');
@@ -755,38 +778,42 @@ export function traffic(app,back){
     ctx.fillStyle='#ffd23f';
     const off=(performance.now()/6)%90*d;
     [1,2].forEach(i=>{for(let y=-90*d+off;y<h;y+=90*d)ctx.fillRect(rx+laneW*i-4*d,y,8*d,52*d)});
-    cars.forEach(c=>{drawCarSideShape(ctx,rx+laneW*(c.lane+.5),c.y,d*.92,c.col)});
+    cars.forEach(c=>{if(c.star)drawStarShape(ctx,rx+laneW*(c.lane+.5),c.y,26*d,'#ffd23f');else drawCarSideShape(ctx,rx+laneW*(c.lane+.5),c.y,d*.92,c.col)});
     drawCarSideShape(ctx,rx+laneW*(carX+.5),h*.84,d*1.05,'#ff4d5e');
     if(!running){drawCarSideShape(ctx,w/2,h*.34,d*1.3,'#ff4d5e');
-      text(ctx,'Desliza y esquiva los coches',w/2,h*.50,24*d)}
+      text(ctx,'Desliza o toca a los lados',w/2,h*.50,24*d)}
   }
   function loop(now){
     if(!running)return;
     const dt=Math.min(.04,(now-last)/1000);last=now;
-    const h=cv.height,d=devicePixelRatio;
+    const w=cv.width,h=cv.height,d=devicePixelRatio,roadW=Math.min(w*.72,560*d),rx=(w-roadW)/2,laneW=roadW/3;
     time-=dt;spawn-=dt;
     carX+=(lane-carX)*Math.min(1,dt*9);
     if(spawn<=0){spawn=Math.max(.55,1.05-score*.012);
-      cars.push({lane:Math.floor(Math.random()*3),y:-90*d,col:cols[Math.floor(Math.random()*cols.length)],counted:false})}
+      cars.push({lane:Math.floor(Math.random()*3),y:-90*d,col:cols[Math.floor(Math.random()*cols.length)],counted:false,star:score>6&&Math.random()<.14})}
     cars=cars.filter(c=>{
       c.y+=(330+score*7)*d*dt;
       if(!c.counted&&c.y>h*.84){c.counted=true;
-        if(Math.abs(c.lane-carX)<.55){crashes++;score=Math.max(0,score-4);hud.textContent='¡Choque! '+score+' pts'}
-        else score+=2}
+        const hit=Math.abs(c.lane-carX)<.55;
+        if(c.star){if(hit){score+=3;time=Math.min(60,time+2);fx.burst(rx+laneW*(carX+.5),h*.84,'#ffd23f',14,420);fx.pop(rx+laneW*(carX+.5),h*.78,'+3 ⭐ +2s','#ffd23f')}}
+        else if(hit){crashes++;score=Math.max(0,score-4);flash=.6;fx.burst(rx+laneW*(carX+.5),h*.84,'#ff4d5e',18,480);fx.pop(rx+laneW*(carX+.5),h*.78,'-4','#ff4d5e')}
+        else{const near=Math.abs(c.lane-carX)<1.2;score+=near?3:2;fx.pop(rx+laneW*(c.lane+.5),h*.78,near?'¡Casi! +3':'+2',near?'#ffd23f':'#4ee06b')}}
       return c.y<h+110*d});
     hud.textContent=`${score} pts · ${Math.ceil(Math.max(0,time))}s · choques ${crashes}`;
     if(time<=0){running=false;const stars=Math.max(1,Math.floor(score/8));addStars(stars);
       hud.textContent=`Final: ${score} pts · +${stars} estrellas`;
       start.textContent='▶ Otra vez';start.style.display='block'}
-    draw();if(running)requestAnimationFrame(loop);
+    draw();fx.draw(ctx,dt);if(flash>0){flash-=dt;ctx.fillStyle=`rgba(255,77,94,${Math.max(0,flash)*.6})`;ctx.fillRect(0,0,w,h)}
+    if(running)requestAnimationFrame(loop);
   }
-  start.onclick=()=>{lane=1;carX=1;score=0;time=45;cars=[];crashes=0;running=true;last=performance.now();
+  start.onclick=()=>{fx.clear();flash=0;lane=1;carX=1;score=0;time=45;cars=[];crashes=0;running=true;last=performance.now();
     start.style.display='none';hud.textContent='0 pts · 45s';requestAnimationFrame(loop)};
   draw();
   let sx=0;
   cv.onpointerdown=e=>{sx=e.clientX};
   cv.onpointerup=e=>{if(!running)return;const dx=e.clientX-sx;
-    if(Math.abs(dx)<24)return;lane=Math.max(0,Math.min(2,lane+(dx>0?1:-1)))};
+    const r=cv.getBoundingClientRect(),dir=Math.abs(dx)<24?(e.clientX-r.left<r.width/2?-1:1):(dx>0?1:-1);
+    lane=Math.max(0,Math.min(2,lane+dir))};
 }
 
 // 🌉 Carrera de puentes: recoge fichas de tu color y construye tu puente
@@ -848,13 +875,14 @@ export function bridgeRace(app,back){
   const LANES=[168,300,432];
   const DEFS=[
     {col:'#2f9bff',dark:'#1663b8',name:'Tú',player:true,speed:232},
-    {col:'#ff4d5e',dark:'#c22536',name:'Rojo',speed:94,lane:0},
-    {col:'#37b24d',dark:'#1e7a34',name:'Verde',speed:100,lane:1},
-    {col:'#b04dff',dark:'#7b2cbf',name:'Morado',speed:90,lane:2},
+    {col:'#ff4d5e',dark:'#c22536',name:'Rojo',speed:138,lane:0},
+    {col:'#37b24d',dark:'#1e7a34',name:'Verde',speed:146,lane:1},
+    {col:'#b04dff',dark:'#7b2cbf',name:'Morado',speed:132,lane:2},
   ];
   let actors=[],tokens=[],bridges=[],parts=[],confetti=[];
-  let running=false,finished=false,last=0,elapsed=0,joy=null,keys={},finishOrder=[],msg='',msgT=0,audio=null;
+  let cd=0,running=false,finished=false,last=0,elapsed=0,joy=null,keys={},finishOrder=[],msg='',msgT=0,audio=null;
   hud.textContent='Recoge fichas azules y cruza el río';
+  const ac=new AbortController();
 
   function beep(freq,dur=.09,vol=.07){
     try{
@@ -957,7 +985,7 @@ export function bridgeRace(app,back){
     if(a.pause>0){a.pause-=dt;return{x:0,y:0}}
     if(Math.random()<dt*.12)a.pause=.6+Math.random()*.9; // despistes ganables
     const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy)||1;
-    const sp=a.speed*(a.state==='collect'?.75:1);
+    const gap=Math.max(-.15,Math.min(.3,(progress(actors[0])-progress(a))*.5)),sp=a.speed*(a.state==='collect'?.85:1)*(1+gap); // los rivales aprietan si vas por delante
     return{x:dx/d*sp,y:dy/d*sp};
   }
   function endRace(place,timeout=false){
@@ -1070,6 +1098,8 @@ export function bridgeRace(app,back){
     // Personajes ordenados por Y
     [...actors].sort((a,b)=>a.y-b.y).forEach(a=>
       drawRunnerShape(ctx,a.x,a.y,1,a.col,a.carry,a.walk,a.dir,a.player));
+    ctx.fillStyle='rgba(29,20,64,.55)';ctx.beginPath();ctx.roundRect(240,12,520,26,13);ctx.fill();
+    actors.forEach(a=>{const px=252+Math.min(1,a.x/(FINISH_X+18))*496;ctx.fillStyle=a.col;ctx.beginPath();ctx.arc(px,25,a.player?10:7,0,7);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke()});
     // Joystick flotante
     if(joy&&running){
       ctx.fillStyle='rgba(29,20,64,.35)';ctx.beginPath();ctx.arc(joy.bx,joy.by,62,0,7);ctx.fill();
@@ -1107,12 +1137,14 @@ export function bridgeRace(app,back){
   let raf=0;
   function loop(now){
     if(!running)return;
+    if(!cv.isConnected){running=false;ac.abort();return} // se salió del juego sin pulsar Salir
     const dt=Math.min(.04,(now-last)/1000||.016);last=now;
+    if(cd>0){cd-=dt;msg=cd>1.6?'3':cd>.8?'2':'1';msgT=.2;if(cd<=0){msg='¡YA!';msgT=.7;beep(880,.2,.09)}else if(Math.abs(cd%.8)<dt)beep(440,.08,.06);draw();raf=requestAnimationFrame(loop);return}
     update(dt);draw();
     if(running)raf=requestAnimationFrame(loop);
   }
   function confettiLoop(){
-    if(!finished)return;
+    if(!finished||!cv.isConnected)return;
     confetti=confetti.filter(c=>{c.life-=.016;c.x+=c.vx*.016;c.y+=c.vy*.016;c.rot+=.12;return c.life>0&&c.y<H+30});
     draw();
     if(confetti.length)requestAnimationFrame(confettiLoop);
@@ -1121,7 +1153,7 @@ export function bridgeRace(app,back){
   app.querySelector('#exit-game').addEventListener('click',stop);
   app.querySelector('#exit-fs').addEventListener('click',stop);
   start.onclick=()=>{
-    setup();running=true;last=performance.now();start.style.display='none';
+    setup();cd=2.4;running=true;last=performance.now();start.style.display='none';
     hud.textContent='Fichas 0 · Puesto 1º · 0s';
     beep(660,.1,.07);
     cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
@@ -1153,6 +1185,6 @@ export function bridgeRace(app,back){
   };
   const endJoy=e=>{if(joy&&e.pointerId===joy.id)joy=null};
   cv.onpointerup=endJoy;cv.onpointercancel=endJoy;cv.onpointerleave=endJoy;
-  addEventListener('keydown',e=>{keys[e.key]=true});
-  addEventListener('keyup',e=>{keys[e.key]=false});
+  addEventListener('keydown',e=>{keys[e.key]=true},{signal:ac.signal});
+  addEventListener('keyup',e=>{keys[e.key]=false},{signal:ac.signal});
 }

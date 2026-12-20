@@ -1,7 +1,7 @@
 // Copa Estrella del Valle: modo competición con historia que reutiliza los juegos de fun.js.
 // Cada ronda enfrenta al niño con un rival que "puntúa" un objetivo de estrellas; con >= objetivo gana y desbloquea la siguiente.
 import { load, save } from './progress.js';
-import { copaHook } from './fun.js?v=3.6.3';
+import { copaHook } from './fun.js?v=3.6.4';
 
 export const RONDAS = [
   { g: 'fruit', n: 'Pipo el Mapache', i: '🦝', t: 3, en: 'Ready, steady, slice!', intro: 'La Estrella Dorada del Valle se ha apagado y solo la Copa Estrella puede encenderla de nuevo. Pipo presume de cortar fruta más rápido que nadie.', win: '¡Pipo te regala su cuchillo de madera! La primera luz del Valle vuelve.' },
