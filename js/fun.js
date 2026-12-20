@@ -1,6 +1,10 @@
-import { addStars } from './progress.js';
+import { addStars as _addStars } from './progress.js';
+// Gancho de la Copa Estrella: copa.js lo rellena para enterarse del resultado de cada partida.
+export const copaHook={fn:null};let _game='';
+function addStars(n,g){const r=_addStars(n,g||_game);if(copaHook.fn)copaHook.fn(n);return r}
 
 function shell(app,title,icon,back){
+  _game=title;
   app.innerHTML=`<section class="mission"><div class="mission-head"><h2>${icon} ${title}</h2><div class="game-tools"><button id="exit-game">✕ Salir</button></div></div>
   <div style="position:relative;width:100%;height:min(74vh,660px);border-radius:1.5rem;overflow:hidden;box-shadow:0 18px 40px rgba(20,33,61,.25);background:#1d1440;touch-action:none;user-select:none;-webkit-user-select:none">
   <canvas id="cv" style="width:100%;height:100%;display:block"></canvas>
@@ -161,6 +165,14 @@ function bg(ctx,w,h,c1,c2){
 function text(ctx,t,x,y,size,col='#fff'){ctx.font=`${size}px 'Lilita One',system-ui`;ctx.textAlign='center';ctx.lineJoin='round';
   ctx.lineWidth=Math.max(2,size*.16);ctx.strokeStyle='#1d1440';ctx.strokeText(t,x,y);ctx.fillStyle=col;ctx.fillText(t,x,y)}
 
+// Efectos compartidos: partículas (burst) y textos flotantes (pop). draw() se llama cada fotograma.
+function fxMake(){const ps=[];return{
+  burst(x,y,c,n=14,v=420){const d=devicePixelRatio;for(let k=0;k<n;k++){const a=Math.random()*6.28,s=(.3+Math.random())*v*d;ps.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:(2+Math.random()*4)*d,c,t:0})}},
+  pop(x,y,s,c='#ffd23f'){ps.push({x,y,s,c,t:0})},
+  clear(){ps.length=0},
+  draw(ctx,dt){const d=devicePixelRatio;for(let i=ps.length-1;i>=0;i--){const p=ps[i];p.t+=dt;if(p.t>.8){ps.splice(i,1);continue}
+    ctx.globalAlpha=1-p.t/.8;if(p.s!==undefined)text(ctx,p.s,p.x,p.y-p.t*80*d,28*d,p.c);else{p.vy+=700*d*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}}ctx.globalAlpha=1}}}
+
 // 🍉 Corta la fruta: un solo gesto, deslizar
 export function fruitSlice(app,back){
   const{cv,ctx,hud,start}=shell(app,'Corta la fruta','🍉',back);
@@ -218,29 +230,37 @@ export function fruitSlice(app,back){
 // 🫧 Burbujas: tocar la burbuja con la estrella
 export function bubbles(app,back){
   const{cv,ctx,hud,start}=shell(app,'Burbujas','🫧',back);
-  let items=[],score=0,time=30,running=false,last=0,spawn=0;
+  const fx=fxMake();let items=[],score=0,time=30,running=false,last=0,spawn=0,combo=0,flash=0;
   hud.textContent='Toca las burbujas con estrella';
+  const bubble=(it,d)=>{ctx.fillStyle=it.gold?'rgba(255,210,63,.45)':'rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(it.x,it.y,it.r,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=3*d;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(it.x-it.r*.35,it.y-it.r*.35,it.r*.16,0,7);ctx.fill();
+    if(it.star)drawStarShape(ctx,it.x,it.y,it.r*.55,it.gold?'#fff3b0':'#ffd23f');else drawBombShape(ctx,it.x,it.y,it.r*.5)};
+  function end(){running=false;const stars=Math.max(1,Math.floor(score/5));addStars(stars);hud.textContent=`🏁 ${score} pts · +${stars} ⭐`;start.textContent='▶ Otra vez';start.style.display='block'}
   function draw(now){
-    const w=cv.width,h=cv.height,d=devicePixelRatio;
+    const w=cv.width,h=cv.height,d=devicePixelRatio,dt=Math.min(.04,(now-last)/1000);
     bg(ctx,w,h,'#00b4d8','#90e0ef');
-    ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(w/2,h*.34,52*d,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=4*d;ctx.stroke();drawStarShape(ctx,w/2,h*.34,30*d);text(ctx,'Toca las burbujas con estrella',w/2,h*.52,24*d);
-    if(running){
-      const dt=Math.min(.04,(now-last)/1000);last=now;time-=dt;spawn-=dt;
-      if(time<=0){running=false;const stars=Math.max(1,Math.floor(score/5));addStars(stars);hud.textContent=`🏁 ${score} pts · +${stars} ⭐`;start.textContent='▶ Otra vez';start.style.display='block'}
-      if(spawn<=0){spawn=.55;items.push({x:w*(.1+Math.random()*.8),y:h+50,r:(26+Math.random()*22)*d,v:(120+Math.random()*120)*d,star:Math.random()<.75})}
-      items=items.filter(it=>{it.y-=it.v*dt;
-        ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(it.x,it.y,it.r,0,7);ctx.fill();
-        ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=3*d;ctx.stroke();
-        if(it.star)drawStarShape(ctx,it.x,it.y,it.r*.55);else drawBombShape(ctx,it.x,it.y,it.r*.5);
-        return it.y>-70});
-      hud.textContent=`${score} pts · ${Math.ceil(time)}s`;
+    if(!running){bubble({x:w/2,y:h*.34,r:52*d,star:true},d);text(ctx,'Toca las burbujas con estrella',w/2,h*.52,24*d)}
+    else{
+      last=now;time-=dt;spawn-=dt;const lvl=Math.min(1,1-time/30);
+      if(time<=0)end();
+      if(spawn<=0){spawn=.6-.3*lvl;const gold=Math.random()<.07;items.push({x:w*(.1+Math.random()*.8),y:h+50,r:(26+Math.random()*22)*d,v:(120+Math.random()*120+lvl*110)*d,ph:Math.random()*6,star:gold||Math.random()<.75,gold})}
+      items=items.filter(it=>{it.y-=it.v*dt;it.ph+=dt*3;it.x+=Math.sin(it.ph)*30*d*dt*10;bubble(it,d);return it.y>-70});
+      fx.draw(ctx,dt);
+      if(flash>0){flash-=dt;ctx.fillStyle=`rgba(255,77,94,${Math.max(0,flash)})`;ctx.fillRect(0,0,w,h)}
+      if(running)hud.textContent=`${score} pts · ${Math.ceil(time)}s${combo>=3?' · 🔥x'+combo:''}`;
     }
     if(running)requestAnimationFrame(draw);
   }
-  start.onclick=()=>{items=[];score=0;time=30;running=true;last=performance.now();start.style.display='none';requestAnimationFrame(draw)};
+  start.onclick=()=>{items=[];fx.clear();score=0;time=30;combo=0;flash=0;running=true;last=performance.now();start.style.display='none';requestAnimationFrame(draw)};
   requestAnimationFrame(draw);
-  cv.onpointerdown=e=>{if(!running)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*devicePixelRatio,y=(e.clientY-r.top)*devicePixelRatio;
-    items=items.filter(it=>{if(Math.hypot(it.x-x,it.y-y)<it.r+14*devicePixelRatio){score+=it.star?1:-3;score=Math.max(0,score);return false}return true})};
+  cv.addEventListener('lp-resize',()=>{if(!running)draw(performance.now())});
+  // Una burbuja por toque; estrella dorada = 3 pts; 3 seguidas = bonus +1; la bomba resta y reinicia el combo
+  cv.onpointerdown=e=>{if(!running)return;const r=cv.getBoundingClientRect(),d=devicePixelRatio,x=(e.clientX-r.left)*d,y=(e.clientY-r.top)*d;let hit=false;
+    items=items.filter(it=>{if(hit||Math.hypot(it.x-x,it.y-y)>=it.r+14*d)return true;hit=true;
+      if(it.star){combo++;const pts=(it.gold?3:1)+(combo>=3?1:0);score+=pts;fx.burst(it.x,it.y,it.gold?'#ffd23f':'#fff',14,420);fx.pop(it.x,it.y,'+'+pts,it.gold?'#ffd23f':'#fff')}
+      else{combo=0;score=Math.max(0,score-3);flash=.5;fx.burst(it.x,it.y,'#ff4d5e',16,520);fx.pop(it.x,it.y,'-3','#ff4d5e')}
+      return false});
+    if(!hit)combo=0};
 }
 
 // 🧠 Memoria sencilla
@@ -248,6 +268,7 @@ export function emojiMemory(app,back){
   const{cv,ctx,hud,start}=shell(app,'Memoria','🧠',back);
   const emojis=['sandia','manzana','naranja','fresa','pina','kiwi'];let cards=[],open=[],matched=0,moves=0,running=false,lock=false;
   hud.textContent='Encuentra las parejas';
+  const fx=fxMake();let lt=0;function loop(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;draw();fx.draw(ctx,dt);if(running)requestAnimationFrame(loop)}
   function deal(){cards=[...emojis,...emojis].sort(()=>Math.random()-.5).map(e=>({e,up:false,done:false}));open=[];matched=0;moves=0}
   function draw(){
     const w=cv.width,h=cv.height,d=devicePixelRatio;bg(ctx,w,h,'#3a0ca3','#7209b7');
@@ -259,15 +280,15 @@ export function emojiMemory(app,back){
       if(c.up||c.done)drawFruitShape(ctx,c.e,x+cw/2,y+ch/2,cw*.30);else drawStarShape(ctx,x+cw/2,y+ch/2,cw*.26)});
     if(!running){drawFruitShape(ctx,'fresa',w/2,h*.34,52*d);text(ctx,'Encuentra las 6 parejas',w/2,h*.52,24*d)}
   }
-  start.onclick=()=>{deal();running=true;start.style.display='none';hud.textContent='0 movimientos';draw()};
+  start.onclick=()=>{deal();fx.clear();running=true;start.style.display='none';hud.textContent='0 movimientos';lt=performance.now();requestAnimationFrame(loop)};
   deal();draw();
   cv.onpointerdown=e=>{if(!running||lock)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*devicePixelRatio,y=(e.clientY-r.top)*devicePixelRatio;
     const c=cards.find(c=>!c.up&&!c.done&&x>c.x&&x<c.x+c.w&&y>c.y&&y<c.y+c.h);if(!c)return;
     c.up=true;open.push(c);draw();
     if(open.length===2){moves++;hud.textContent=moves+' movimientos';
-      if(open[0].e===open[1].e){open.forEach(o=>o.done=true);matched++;open=[];draw();
+      if(open[0].e===open[1].e){open.forEach(o=>{o.done=true;fx.burst(o.x+o.w/2,o.y+o.h/2,'#ffd23f',14,420)});fx.pop(cv.width/2,cv.height*.12,'¡Pareja!','#4ee06b');matched++;open=[];draw();
         if(matched===6){running=false;const stars=moves<=10?5:moves<=14?4:3;addStars(stars);hud.textContent=`🏁 ${moves} movimientos · +${stars} ⭐`;start.textContent='▶ Otra vez';start.style.display='block'}}
-      else{lock=true;setTimeout(()=>{open.forEach(o=>o.up=false);open=[];lock=false;draw()},750)}}};
+      else{lock=true;open.forEach(o=>fx.burst(o.x+o.w/2,o.y+o.h/2,'#ff4d5e',6,220));setTimeout(()=>{open.forEach(o=>o.up=false);open=[];lock=false;draw()},750)}}};
 }
 
 // 🎵 Simón dice sencillo
@@ -283,18 +304,19 @@ export function simon(app,back){
       ctx.lineWidth=lit===i?7*d:4*d;ctx.strokeStyle='#fff';ctx.stroke()});
     if(!running){drawStarShape(ctx,w/2,h*.30,44*d);text(ctx,'Mira y repite los colores',w/2,h*.48,24*d)}
   }
+  const fx=fxMake();let lt=0;function loop(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;draw();fx.draw(ctx,dt);if(running)requestAnimationFrame(loop)}
   function beep(i){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=[392,494,587,784][i];o.connect(g);g.connect(a.destination);g.gain.value=.12;o.start();o.stop(a.currentTime+.22)}catch(e){}}
   function show(){showing=true;let i=0;hud.textContent='Mira…';
     const iv=setInterval(()=>{if(i>=seq.length){clearInterval(iv);lit=-1;showing=false;step=0;hud.textContent='Tu turno · nivel '+seq.length;draw();return}
-      lit=seq[i];beep(lit);draw();setTimeout(()=>{lit=-1;draw()},330);i++},560)}
-  start.onclick=()=>{seq=[Math.floor(Math.random()*4)];running=true;start.style.display='none';draw();setTimeout(show,450)};
+      lit=seq[i];beep(lit);draw();setTimeout(()=>{lit=-1;draw()},Math.max(180,330-seq.length*12));i++},Math.max(300,560-seq.length*22))}
+  start.onclick=()=>{seq=[Math.floor(Math.random()*4)];fx.clear();running=true;start.style.display='none';lt=performance.now();requestAnimationFrame(loop);setTimeout(show,450)};
   draw();
   cv.onpointerdown=e=>{if(!running||showing)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*devicePixelRatio,y=(e.clientY-r.top)*devicePixelRatio;
     const w=cv.width,h=cv.height,d=devicePixelRatio,s=Math.min(w,h)*.30,gap=16*d,x0=w/2-s-gap/2,y0=h/2-s-gap/2+16*d;
     let idx=-1;cols.forEach((c,i)=>{const cx=x0+(i%2)*(s+gap),cy=y0+Math.floor(i/2)*(s+gap);if(x>cx&&x<cx+s&&y>cy&&y<cy+s)idx=i});
-    if(idx<0)return;lit=idx;beep(idx);draw();setTimeout(()=>{lit=-1;draw()},220);
-    if(idx===seq[step]){step++;if(step===seq.length){seq.push(Math.floor(Math.random()*4));hud.textContent='Nivel '+seq.length;setTimeout(show,700)}}
-    else{running=false;const stars=Math.max(1,seq.length-1);addStars(stars);hud.textContent=`🏁 Nivel ${seq.length} · +${stars} ⭐`;start.textContent='▶ Otra vez';start.style.display='block'}};
+    if(idx<0)return;fx.burst(x0+(idx%2)*(s+gap)+s/2,y0+Math.floor(idx/2)*(s+gap)+s/2,cols[idx],12,380);lit=idx;beep(idx);draw();setTimeout(()=>{lit=-1;draw()},220);
+    if(idx===seq[step]){step++;if(step===seq.length){seq.push(Math.floor(Math.random()*4));fx.pop(w/2,h*.12,'¡Nivel '+seq.length+'!');hud.textContent='Nivel '+seq.length;setTimeout(show,700)}}
+    else{fx.burst(w/2,h/2,'#ff4d5e',30,600);running=false;const stars=Math.max(1,seq.length-1);addStars(stars);hud.textContent=`🏁 Nivel ${seq.length} · +${stars} ⭐`;start.textContent='▶ Otra vez';start.style.display='block'}};
 }
 
 // 🍬 Alimenta a la rana: corta la cuerda (estilo Cut the Rope)

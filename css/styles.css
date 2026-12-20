@@ -89,3 +89,12 @@ section{scroll-margin-top:90px}
   .game-screen{min-height:0;padding:.9rem}
   section{scroll-margin-top:12px}
 }
+
+/* Copa Estrella: modo competición */
+.copa{max-width:820px;margin:auto;text-align:left}.copa-story{font-size:1.1rem}.copa-en{font-family:'Lilita One',system-ui;color:#7209b7;font-size:1.2rem}
+.copa-banner{display:flex;align-items:center;gap:.6rem;width:100%;margin:0 0 1rem;padding:.9rem 1.2rem;background:linear-gradient(135deg,#ffd166,#ff9f1c);color:#17324f;font-size:1.2rem;text-align:left}.copa-banner small{margin-left:auto;font-weight:700}
+.copa-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.6rem}
+.copa-list li{display:flex;align-items:center;gap:.7rem;background:#fff;border:3px solid #caf0f8;border-radius:1.2rem;padding:.6rem .8rem}.copa-list li.now{border-color:#ffd166;box-shadow:0 0 0 3px #ffd16655}.copa-list li.lock{opacity:.55}.copa-list li.won{border-color:#80b918}
+.copa-list .ci{font-size:2rem}.copa-list div{flex:1}.copa-list strong,.copa-list small{display:block}.copa-champ{font-weight:900;color:#7209b7}
+.copa-vs{display:flex;justify-content:center;align-items:center;gap:1.5rem;margin:1rem 0}.copa-vs div{text-align:center}.copa-vs span{display:block;font-size:4rem}.copa-vs em{font-size:2rem;font-weight:900;color:#ff4d6d}
+.copa-res{position:absolute;inset:0;z-index:20;display:grid;place-content:center;gap:.6rem;background:rgba(29,20,64,.93);color:#fff;text-align:center;padding:1rem;font-family:'Lilita One',system-ui}.copa-res h3{font-size:2.2rem;margin:0;color:#ffd23f}.copa-res p{margin:0;font-size:1.2rem}.copa-res .copa-en{color:#ffd23f}

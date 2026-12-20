@@ -7,9 +7,10 @@ import { sessionGame } from './session.js';
 import { LEVELS, CHARACTERS, characterArt } from './characters.js';
 import { storyGame, phonicsGame } from './stories.js';
 import { mathsGame, lenguaGame, medioGame } from './subjects.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.6.2';
+import { copaScreen } from './copa.js';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.6.3';
 
-const APP_VERSION = '3.6.2';
+const APP_VERSION = '3.6.3';
 const app = document.getElementById('app');
 const THEMES = [
   { id: 'animals', icon: '🦁', color: 'green', mission: 'Safari de palabras' },
@@ -93,7 +94,7 @@ async function home() {
       <article class="mission-card green"><div class="mission-icon">🔢</div><h3>Matemáticas</h3><p>Cálculo mental por edad</p><button id="maths">Jugar</button></article>
       <article class="mission-card orange"><div class="mission-icon">📚</div><h3>Lengua</h3><p>Ortografía y vocabulario</p><button id="lengua">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">🌍</div><h3>Medio</h3><p>Naturaleza y nuestro planeta</p><button id="medio">Jugar</button></article></div></section>
-    <section data-view="games" class="subjects"><h2>🎮 Zona de juegos <span class="version">v${APP_VERSION} </span></h2><p>Juegos sencillos y bonitos para un rato. Dan estrellas de héroe.</p><div class="mission-grid">
+    <section data-view="games" class="subjects"><button id="copa-open" class="copa-banner">🏆 <b>Copa Estrella del Valle</b><small>11 rivales · recupera la Estrella Dorada</small></button><h2>🎮 Zona de juegos <span class="version">v${APP_VERSION} </span></h2><p>Juegos sencillos y bonitos para un rato. Dan estrellas de héroe.</p><div class="mission-grid">
       <article class="mission-card orange"><div class="mission-icon">🌉</div><h3>Carrera de puentes</h3><p>Recoge fichas azules y cruza el río</p><button id="fun-bridge">Jugar</button></article>
       <article class="mission-card blue"><div class="mission-icon">🍉</div><h3>Corta la fruta</h3><p>Desliza y corta. ¡Cuidado con las bombas!</p><button id="fun-fruit">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">🧠</div><h3>Memoria de emojis</h3><p>Encuentra las 6 parejas</p><button id="fun-memory">Jugar</button></article>
@@ -121,6 +122,8 @@ async function home() {
   app.querySelector('#lengua').onclick=()=>lenguaGame(app,home);
   app.querySelector('#medio').onclick=()=>medioGame(app,home);
   const backGames=()=>{view='games';home();};
+  const LAUNCH={fruit:fruitSlice,bubbles,memory:emojiMemory,simon,rope:cutRope,sort:ballSort,g2048:game2048,penalties,moto:hillMoto,traffic,bridge:bridgeRace};
+  app.querySelector('#copa-open').onclick=()=>copaScreen(app,LAUNCH,backGames);
     app.querySelector('#fun-fruit').onclick=()=>fruitSlice(app,backGames);
   app.querySelector('#fun-bubbles').onclick=()=>bubbles(app,backGames);
   app.querySelector('#fun-memory').onclick=()=>emojiMemory(app,backGames);
