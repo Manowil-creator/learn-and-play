@@ -8,9 +8,9 @@ import { LEVELS, CHARACTERS, characterArt } from './characters.js';
 import { storyGame, phonicsGame } from './stories.js';
 import { mathsGame, lenguaGame, medioGame } from './subjects.js';
 import { copaScreen } from './copa.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.6.5';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.6.6';
 
-const APP_VERSION = '3.6.5';
+const APP_VERSION = '3.6.6';
 const app = document.getElementById('app');
 const THEMES = [
   { id: 'animals', icon: '🦁', color: 'green', mission: 'Safari de palabras' },
@@ -39,12 +39,14 @@ const THEMES = [
   { id: 'opposites', icon: '↔️', color: 'purple', mission: 'Opuestos' },
   { id: 'life', icon: '🌱', color: 'green', mission: 'The Three Life Processes' },
 ];
-const AGES = [
-  { id: '7-8', label: '7-8 años', note: 'Letras grandes y ritmo tranquilo' },
-  { id: '9-10', label: '9-10 años', note: 'Misiones y arcade' },
-  { id: '11-12', label: '11-12 años', note: 'Más velocidad y reto' },
+const CURSOS = [
+  { id: '1', label: '1º', note: '6-7 años · primer ciclo' }, { id: '2', label: '2º', note: '7-8 años · primer ciclo' },
+  { id: '3', label: '3º', note: '8-9 años · segundo ciclo' }, { id: '4', label: '4º', note: '9-10 años · segundo ciclo' },
+  { id: '5', label: '5º', note: '10-11 años · tercer ciclo' }, { id: '6', label: '6º', note: '11-12 años · tercer ciclo' },
 ];
-let age = localStorage.getItem('learn-and-play-age') || '9-10';
+const ageOf = c => +c <= 2 ? '7-8' : +c <= 4 ? '9-10' : '11-12'; // los juegos y las sesiones de inglés usan 3 tramos
+let curso = localStorage.getItem('learn-and-play-curso') || ({ '7-8': '2', '9-10': '4', '11-12': '6' }[localStorage.getItem('learn-and-play-age')] || '4');
+let age = ageOf(curso);
 let character = localStorage.getItem('learn-and-play-character') || 'captain';
 let view = 'home';
 
@@ -73,7 +75,7 @@ async function home() {
     </div><p class="exchange">Aprender da créditos y tiempo: 1 acierto = 2 créditos + 1 minuto de Friends Stars</p></section>
     <section data-view="home" class="daily-mission"><div><p class="eyebrow dark">Misión de hoy</p><h2>🚀 Sesión completa</h2><p>Ejercicios mezclados de Animales, Comida y Superhéroes: escuchar, traducir, dibujos, verdadero o falso y frases. Objetivo, corazones, estrellas y premios.</p></div><button id="start-session">▶ Empezar misión</button></section>
     <p class="rotate-hint">📱 Gira el móvil o la tablet: Learn and Play se juega mejor en horizontal.</p>
-    <section data-view="learn" class="age-picker" aria-label="Elige tu edad"><h2>¿Cuántos años tienes?</h2><div class="row">${AGES.map(a => `<button class="age ${age === a.id ? 'selected' : ''}" data-age="${a.id}"><strong>${a.label}</strong><span>${a.note}</span></button>`).join('')}</div></section>
+    <section data-view="learn" class="age-picker" aria-label="Elige tu curso"><h2>¿En qué curso estás?</h2><div class="row">${CURSOS.map(a => `<button class="age ${curso === a.id ? 'selected' : ''}" data-curso="${a.id}"><strong>${a.label}</strong><span>${a.note}</span></button>`).join('')}</div></section>
     <section data-view="learn"><h2 class="section-title">🗺️ Mapa de misiones</h2><div class="mission-grid">
       ${themes.map((t, i) => `<article class="mission-card ${THEMES[i].color}"><div class="mission-icon">${THEMES[i].icon}</div><h3>${t.title_es}</h3><p>${THEMES[i].mission}</p><div class="game-buttons">
         <button data-game="listen" data-theme="${t.theme}">🎧 Escucha</button>
@@ -118,9 +120,9 @@ async function home() {
   app.querySelector('#profile').onchange=e=>{localStorage.setItem('learn-and-play-profile',e.target.value);home();};
   app.querySelectorAll('[data-view]').forEach(el=>{el.style.display = el.dataset.view===view ? '' : 'none';});
   app.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{view=b.dataset.nav;home();window.scrollTo({top:0});});
-  app.querySelector('#maths').onclick=()=>mathsGame(app,home,age);
-  app.querySelector('#lengua').onclick=()=>lenguaGame(app,home,age);
-  app.querySelector('#medio').onclick=()=>medioGame(app,home,age);
+  app.querySelector('#maths').onclick=()=>mathsGame(app,home,curso);
+  app.querySelector('#lengua').onclick=()=>lenguaGame(app,home,curso);
+  app.querySelector('#medio').onclick=()=>medioGame(app,home,curso);
   const backGames=()=>{view='games';home();};
   const LAUNCH={fruit:fruitSlice,bubbles,memory:emojiMemory,simon,rope:cutRope,sort:ballSort,g2048:game2048,penalties,moto:hillMoto,traffic,bridge:bridgeRace};
   app.querySelector('#copa-open').onclick=()=>copaScreen(app,LAUNCH,backGames);
@@ -146,7 +148,7 @@ async function home() {
   app.querySelector('#delete-progress').onclick=()=>{if(confirm('¿Borrar todo el progreso de este perfil? No se puede deshacer.')){const key='learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):'');localStorage.removeItem(key);home();}};
   app.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{character=b.dataset.character;localStorage.setItem('learn-and-play-character',character);home();});
   app.querySelector('#start-session').onclick = () => { sessionGame(app, themes, home, age); window.scrollTo({top:0,behavior:'smooth'}); };
-  app.querySelectorAll('[data-age]').forEach(b => b.onclick = () => { age = b.dataset.age; localStorage.setItem('learn-and-play-age', age); home(); });
+  app.querySelectorAll('[data-curso]').forEach(b => b.onclick = () => { curso = b.dataset.curso; age = ageOf(curso); localStorage.setItem('learn-and-play-curso', curso); localStorage.setItem('learn-and-play-age', age); home(); });
   app.querySelectorAll('button[data-game]').forEach(b => b.onclick = () => {
     const theme = themes.find(t => t.theme === b.dataset.theme);
     const games = { listen: listenGame, memory: memoryGame, sentence: sentenceGame, balloons: balloonsGame, catcher: catcherGame };

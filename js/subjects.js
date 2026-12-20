@@ -103,8 +103,11 @@ const LV = [null, [['add', 10], ['sub', 10]], [['add', 20], ['sub', 20]], [['add
   [['mul', 2, 10], ['div', 5], ['sub', 200]], [['div', 10], ['mul', 2, 10], ['word'], ['sub', 500]], [['frac'], ['mul', 2, 10], ['word'], ['add', 1000]], [['word'], ['frac'], ['div', 10], ['sub', 1000]]];
 export const mathQ = lvl => { const e = pick(LV[Math.max(1, Math.min(8, lvl))]); return MQ[e[0]](...e.slice(1)); };
 
-export function mathsGame(el, back, age = '9-10') {
-  quiz(el, back, 'Matemáticas', '🔢', { gen: mathQ, start: age === '7-8' ? 1 : age === '11-12' ? 5 : 3 }, 'maths');
+// El curso (1-6) fija el nivel de partida; después el nivel se adapta y se guarda por perfil
+const cursoN = c => /^[1-6]$/.test(c) ? +c : 4;
+const START_TEXT = c => [1, 1, 2, 3, 4, 5][cursoN(c) - 1];
+export function mathsGame(el, back, curso = '4') {
+  quiz(el, back, 'Matemáticas', '🔢', { gen: mathQ, start: cursoN(curso) }, 'maths');
 }
 
 const LENGUA = [
@@ -148,8 +151,8 @@ const LEN_CATS = [
   [4, () => { const [ok, bad] = pick(ORT); return mc('¿Cuál está bien escrita?', ok, [bad, ...shuffle(ORT.map(x => x[1])).slice(0, 4)], `Se escribe «${ok}».`); }],
 ];
 export const lenQ = byLvl(LEN_CATS, LENGUA);
-export function lenguaGame(el, back, age = '9-10') {
-  quiz(el, back, 'Lengua castellana', '📚', { gen: lenQ, start: age === '7-8' ? 1 : age === '11-12' ? 5 : 3 }, 'lengua');
+export function lenguaGame(el, back, curso = '4') {
+  quiz(el, back, 'Lengua castellana', '📚', { gen: lenQ, start: START_TEXT(curso) }, 'lengua');
 }
 
 const MEDIO = [
@@ -183,6 +186,6 @@ const MED_CATS = [
   [4, () => { const [c, k] = pick(CAP); return Math.random() < .5 ? mc(`¿Cuál es la capital de ${c}?`, k, CAP.map(x => x[1]), `La capital de ${c} es ${k}.`) : mc(`¿De qué comunidad autónoma es capital ${k}?`, c, CAP.map(x => x[0]), `${k} es la capital de ${c}.`); }],
 ];
 export const medioQ = byLvl(MED_CATS, MEDIO);
-export function medioGame(el, back, age = '9-10') {
-  quiz(el, back, 'Conocimiento del medio', '🌍', { gen: medioQ, start: age === '7-8' ? 1 : age === '11-12' ? 5 : 3 }, 'medio');
+export function medioGame(el, back, curso = '4') {
+  quiz(el, back, 'Conocimiento del medio', '🌍', { gen: medioQ, start: START_TEXT(curso) }, 'medio');
 }
