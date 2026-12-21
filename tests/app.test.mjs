@@ -1,0 +1,34 @@
+// Comprobaciones de integridad de la app estática (sin navegador)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+const { parseProgress, SCHEMA } = await import('../js/progress.js');
+
+test('sw.js: todos los archivos de CORE existen (si falta uno, cache.addAll() falla entero)', () => {
+  const sw = fs.readFileSync('sw.js', 'utf8');
+  const core = [...sw.match(/const CORE = \[([\s\S]*?)\];/)[1].matchAll(/"([^"]+)"/g)].map(m => m[1]);
+  assert.ok(core.length > 10);
+  for (const f of core) if (f !== './') assert.ok(fs.existsSync(f.replace('./', '')), `falta ${f}`);
+});
+
+test('manifest: los iconos declarados existen y hay uno maskable', () => {
+  const m = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+  for (const i of m.icons) assert.ok(i.src.startsWith('data:image/png;base64,') || fs.existsSync(i.src), i.src.slice(0, 60)); // PNG incrustados: el conector de GitHub solo sube texto UTF-8
+  assert.ok(m.icons.some(i => i.purpose === 'maskable'));
+});
+
+test('index.html: sin scripts en línea (la CSP los bloquearía) y con CSP', () => {
+  const h = fs.readFileSync('index.html', 'utf8');
+  assert.ok(h.includes('Content-Security-Policy'));
+  assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(h), 'hay un <script> en línea');
+});
+
+test('css: sin recursos remotos (fuentes locales)', () => {
+  assert.ok(!/@import|https?:\/\//.test(fs.readFileSync('css/styles.css', 'utf8')));
+});
+
+test('progreso: rechaza archivos de una versión más nueva', () => {
+  assert.throws(() => parseProgress(JSON.stringify({ v: SCHEMA + 1 })));
+  assert.equal(parseProgress(JSON.stringify({ v: SCHEMA, stars: 3 })).v, SCHEMA);
+});

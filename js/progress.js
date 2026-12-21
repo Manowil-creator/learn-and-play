@@ -1,5 +1,6 @@
 const KEY = () => 'learn-and-play-progress' + (localStorage.getItem('learn-and-play-profile') ? '-' + localStorage.getItem('learn-and-play-profile') : '');
-const defaults = () => ({ stars: 0, played: {}, sessions: 0, badges: [], bestSession: 0, lastSessionDay: '', streak: 0, fsGames: 0, lastFsDay: '', comboDays: 0, lastComboDay: '', mastery: {}, minutesToday: 0, playDay: '', playMinutes: 5, creditsEarned: 0 });
+export const SCHEMA = 1; // sube este número y añade una migración en sanitize() si cambia la forma de los datos
+const defaults = () => ({ v: SCHEMA, stars: 0, played: {}, sessions: 0, badges: [], bestSession: 0, lastSessionDay: '', streak: 0, fsGames: 0, lastFsDay: '', comboDays: 0, lastComboDay: '', mastery: {}, minutesToday: 0, playDay: '', playMinutes: 5, creditsEarned: 0 });
 // Cartera de Friends Stars por perfil. Niño 1 (perfil '') conserva la clave de siempre, 'fs_save',
 // así que no hace falta migrar nada; Niño 2 y 3 usan 'fs_save-perfil-2' y 'fs_save-perfil-3'.
 export function fsSaveKey() {
@@ -45,6 +46,7 @@ export function parseProgress(text) {
   if (typeof text !== 'string' || text.length > 200000) throw new Error('Archivo demasiado grande');
   const raw = JSON.parse(text);
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Formato no válido');
+  if (Number.isFinite(raw.v) && raw.v > SCHEMA) throw new Error('Archivo de una versión más nueva de la app');
   return sanitize(raw);
 }
 

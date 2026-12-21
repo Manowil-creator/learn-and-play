@@ -19,7 +19,7 @@ function shell(app,title,icon,back){
   const box=app.querySelector('#cv').parentElement;box.classList.add('lp-fs');
   const mb=document.createElement('button');mb.id='mute-btn';mb.setAttribute('aria-label','Sonido');
   const paintMute=()=>{mb.innerHTML=`<img src="${artPath('speaker-high-volume')}" alt="" draggable="false" style="width:28px;height:28px;display:block;margin:auto;${isMuted()?'filter:grayscale(1);opacity:.45':''}">${isMuted()?'<span aria-hidden="true" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ff4d5e;font-size:1.6rem;font-weight:900">✕</span>':''}`;mb.setAttribute('aria-pressed',isMuted()?'true':'false')};
-  mb.style.cssText='position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));z-index:7;width:46px;height:46px;border-radius:50%;border:3px solid #fff;background:rgba(29,20,64,.6);padding:0;cursor:pointer';
+  mb.style.cssText='position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));z-index:7;width:46px;height:46px;border-radius:50%;border:3px solid #fff;background:rgba(29,20,64,.6);color:#fff;padding:0;cursor:pointer';
   paintMute();
   mb.onclick=e=>{e.stopPropagation();setMuted(!isMuted());paintMute();sfx('click')};box.appendChild(mb);
   box.addEventListener('click',unlock,{once:true}); // iOS exige un gesto para activar el audio
