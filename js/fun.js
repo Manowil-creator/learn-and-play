@@ -1,10 +1,11 @@
 import { addStars as _addStars } from './progress.js';
+import { sfx, haptic, isMuted, setMuted, unlock } from './audio.js';
 import { icon, artPath } from './art.js';
 import { KENNEY_ANIMALS } from './kenney-animals.js';
 import { KENNEY_GAMES } from './kenney-games.js';
 // Gancho de la Copa Estrella: copa.js lo rellena para enterarse del resultado de cada partida.
 export const copaHook={fn:null};let _game='';
-function addStars(n,g){const r=_addStars(n,g||_game);if(copaHook.fn)copaHook.fn(n);return r}
+function addStars(n,g){const r=_addStars(n,g||_game);sfx('win');haptic(40);if(copaHook.fn)copaHook.fn(n);return r}
 
 function shell(app,title,icon,back){
   _game=title;
@@ -16,6 +17,12 @@ function shell(app,title,icon,back){
   <button id="exit-fs" aria-label="Salir del juego" style="position:absolute;top:12px;left:12px;z-index:6;min-width:52px;min-height:52px;border-radius:50%;background:rgba(29,20,64,.85);color:#ffd23f;border:3px solid #ffd23f;font-size:1.3rem;font-family:'Lilita One',system-ui;cursor:pointer">✕</button>
   </div></section>`;
   const box=app.querySelector('#cv').parentElement;box.classList.add('lp-fs');
+  const mb=document.createElement('button');mb.id='mute-btn';mb.setAttribute('aria-label','Sonido');
+  const paintMute=()=>{mb.innerHTML=`<img src="${artPath('speaker-high-volume')}" alt="" draggable="false" style="width:28px;height:28px;display:block;margin:auto;${isMuted()?'filter:grayscale(1);opacity:.45':''}">${isMuted()?'<span aria-hidden="true" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ff4d5e;font-size:1.6rem;font-weight:900">✕</span>':''}`;mb.setAttribute('aria-pressed',isMuted()?'true':'false')};
+  mb.style.cssText='position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));z-index:7;width:46px;height:46px;border-radius:50%;border:3px solid #fff;background:rgba(29,20,64,.6);padding:0;cursor:pointer';
+  paintMute();
+  mb.onclick=e=>{e.stopPropagation();setMuted(!isMuted());paintMute();sfx('click')};box.appendChild(mb);
+  box.addEventListener('click',unlock,{once:true}); // iOS exige un gesto para activar el audio
   if(!document.getElementById('lp-fs-css')){const s=document.createElement('style');s.id='lp-fs-css';
     s.textContent='.lp-fs{position:fixed!important;inset:0;width:100vw!important;height:100vh!important;height:100dvh!important;border-radius:0!important;box-shadow:none!important;z-index:99990}.lp-fs #exit-fs{display:flex!important;align-items:center;justify-content:center;top:calc(12px + env(safe-area-inset-top))!important;left:calc(12px + env(safe-area-inset-left))!important}.lp-fs #hud{top:calc(12px + env(safe-area-inset-top))!important}';document.head.append(s)}
   const goBack=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});back()};
@@ -141,7 +148,7 @@ function text(ctx,t,x,y,size,col='#fff'){ctx.font=`${size}px 'Lilita One',system
 // Efectos compartidos: partículas (burst) y textos flotantes (pop). draw() se llama cada fotograma.
 function fxMake(){const ps=[];return{
   burst(x,y,c,n=14,v=420){const d=devicePixelRatio;for(let k=0;k<n;k++){const a=Math.random()*6.28,s=(.3+Math.random())*v*d;ps.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:(2+Math.random()*4)*d,c,t:0})}},
-  pop(x,y,s,c='#ffd23f'){ps.push({x,y,s,c,t:0})},
+  pop(x,y,s,c='#ffd23f'){ps.push({x,y,s,c,t:0});sfx(String(s)[0]==='-'?'bad':'good')},
   clear(){ps.length=0},
   draw(ctx,dt){const d=devicePixelRatio;for(let i=ps.length-1;i>=0;i--){const p=ps[i];p.t+=dt;if(p.t>.8){ps.splice(i,1);continue}
     ctx.globalAlpha=1-p.t/.8;if(p.s!==undefined)text(ctx,p.s,p.x,p.y-p.t*80*d,28*d,p.c);else{p.vy+=700*d*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}}ctx.globalAlpha=1}}}
@@ -191,10 +198,11 @@ export function fruitSlice(app,back){
   function cut(ax,ay,bx,by){const d=D();let n=0;
     items=items.filter(it=>{const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1,k=Math.max(0,Math.min(1,((it.x-ax)*dx+(it.y-ay)*dy)/l2));
       if(Math.hypot(it.x-(ax+k*dx),it.y-(ay+k*dy))>=58*d)return true;
-      if(it.bomb){lives--;score=Math.max(0,score-5);shake=.35;splash(it.x,it.y,'#ff4d5e',18,520);pops.push({x:it.x,y:it.y,t:0,s:'-5'});if(lives<=0)end();return false}
+      if(it.bomb){sfx('bad');haptic(60);lives--;score=Math.max(0,score-5);shake=.35;splash(it.x,it.y,'#ff4d5e',18,520);pops.push({x:it.x,y:it.y,t:0,s:'-5'});if(lives<=0)end();return false}
       score++;n++;
       halves.push({x:it.x-8*d,y:it.y,vx:-190*d,vy:it.vy*.55,rot:it.rot,vr:-3.2,e:it.e,side:-1},{x:it.x+8*d,y:it.y,vx:190*d,vy:it.vy*.55,rot:it.rot,vr:3.2,e:it.e,side:1});
       splash(it.x,it.y,juiceCol[it.e]||'#ffd23f',16,560);return false});
+    if(n>0){sfx('pop');haptic(10)}
     if(n>=2){score+=n;pops.push({x:bx,y:by,t:0,s:`¡Combo x${n}!`})}
     if(running)showHud()}
   cv.onpointermove=e=>{if(!running)return;const r=cv.getBoundingClientRect(),d=D(),x=(e.clientX-r.left)*d,y=(e.clientY-r.top)*d;

@@ -1,0 +1,24 @@
+// Efectos de sonido sintetizados con WebAudio (sin archivos) y vibración. El silencio se recuerda entre partidas.
+let ctx = null;
+const KEY = 'learn-and-play-mute';
+export const isMuted = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
+export function setMuted(m) { try { localStorage.setItem(KEY, m ? '1' : '0'); } catch {} }
+// Crea/reanuda el contexto; debe llamarse dentro de un gesto del usuario (clic) la primera vez, sobre todo en iOS
+export function unlock() { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; } catch { return null; } }
+function tone(f, t0, dur, type = 'sine', vol = .12, slide = 0) {
+  const a = unlock(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + .02);
+}
+const SFX = {
+  pop: () => tone(520, 0, .09, 'sine', .12, 500),
+  good: () => { tone(660, 0, .09, 'triangle'); tone(880, .08, .12, 'triangle'); },
+  bad: () => tone(220, 0, .22, 'sawtooth', .09, -120),
+  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .11, .2, 'triangle', .13)),
+  click: () => tone(700, 0, .04, 'square', .05),
+};
+export function sfx(name) { if (!isMuted() && SFX[name]) SFX[name](); }
+export function haptic(ms = 20) { if (!isMuted() && navigator.vibrate) { try { navigator.vibrate(ms); } catch {} } }

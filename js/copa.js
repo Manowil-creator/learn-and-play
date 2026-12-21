@@ -1,7 +1,7 @@
 // Copa Estrella del Valle: modo competición con historia que reutiliza los juegos de fun.js.
 // Cada ronda enfrenta al niño con un rival que "puntúa" un objetivo de estrellas; con >= objetivo gana y desbloquea la siguiente.
 import { load, save } from './progress.js';
-import { copaHook } from './fun.js?v=3.8.0';
+import { copaHook } from './fun.js?v=3.8.1';
 import { icon } from './art.js';
 
 export const RONDAS = [
