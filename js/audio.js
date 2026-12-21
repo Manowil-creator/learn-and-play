@@ -21,4 +21,8 @@ const SFX = {
   click: () => tone(700, 0, .04, 'square', .05),
 };
 export function sfx(name) { if (!isMuted() && SFX[name]) SFX[name](); }
-export function haptic(ms = 20) { if (!isMuted() && navigator.vibrate) { try { navigator.vibrate(ms); } catch {} } }
+// La vibración tiene su propio ajuste (independiente del sonido)
+const HKEY = 'learn-and-play-nohaptic';
+export const isHapticOn = () => { try { return localStorage.getItem(HKEY) !== '1'; } catch { return true; } };
+export function setHaptic(on) { try { localStorage.setItem(HKEY, on ? '0' : '1'); } catch {} }
+export function haptic(ms = 20) { if (isHapticOn() && navigator.vibrate) { try { navigator.vibrate(ms); } catch {} } }

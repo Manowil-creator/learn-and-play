@@ -134,3 +134,11 @@ h2 .art-icon{width:1.1em;height:1.1em}
 .fam-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.6rem 0}.fam-grid div{background:#fff;border-radius:1.2rem;padding:.6rem}.fam-grid b{display:block;font-size:1.8rem}.fam-grid small{color:#5c6b7a}
 .fam-bars{display:flex;align-items:flex-end;justify-content:center;gap:8px;height:56px}.fam-bars i{width:22px;border-radius:6px 6px 2px 2px;background:#4361ee}
 .lesson.big h2{font-size:2.4rem}.lesson.big .answer{font-size:1.7rem;min-height:72px}.say{margin:.3rem 0 1rem;background:#4361ee;color:#fff}
+
+/* Juegos: menú de pausa y tutorial */
+.lp-pause,.lp-tut{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;background:rgba(29,20,64,.93);color:#fff;text-align:center;padding:1rem;font-family:'Lilita One',system-ui}
+.lp-pause[hidden]{display:none!important}.lp-pause h3{font-size:2.2rem;margin:0;color:#ffd23f}.lp-pause button{min-width:260px;display:flex;align-items:center;justify-content:center;gap:.5rem}.lp-pause button img{width:26px;height:26px}.lp-tut p{font-size:1.5rem;max-width:520px;margin:0}
+.lp-hand{width:84px;height:84px;animation:lptap 1.2s ease-in-out infinite}.lp-hand.swipe{animation:lpswipe 1.4s ease-in-out infinite}
+.lp-pause-bars{display:flex;gap:5px;align-items:center;justify-content:center;height:100%}.lp-pause-bars i{display:block;width:6px;height:20px;border-radius:3px;background:#fff}
+@keyframes lptap{50%{transform:scale(.8) translateY(8px)}}@keyframes lpswipe{0%{transform:translateX(-60px) rotate(-10deg)}100%{transform:translateX(60px) rotate(10deg)}}
+@media(prefers-reduced-motion:reduce){.lp-hand,.lp-hand.swipe{animation:none}}

@@ -1,8 +1,10 @@
 import { addStars as _addStars } from './progress.js';
-import { sfx, haptic, isMuted, setMuted, unlock } from './audio.js';
+import { sfx, haptic, isMuted, setMuted, unlock, isHapticOn, setHaptic } from './audio.js';
 import { icon, artPath } from './art.js';
 import { KENNEY_ANIMALS } from './kenney-animals.js';
 import { KENNEY_GAMES } from './kenney-games.js';
+const RAF=typeof window!=='undefined'?window.requestAnimationFrame.bind(window):cb=>setTimeout(cb,16); // el original: la pausa lo envuelve
+let _autoPause=null;if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden&&_autoPause)_autoPause()});
 // Gancho de la Copa Estrella: copa.js lo rellena para enterarse del resultado de cada partida.
 export const copaHook={fn:null};let _game='';
 function addStars(n,g){const r=_addStars(n,g||_game);sfx('win');haptic(40);if(copaHook.fn)copaHook.fn(n);return r}
@@ -23,6 +25,24 @@ function shell(app,title,icon,back){
   paintMute();
   mb.onclick=e=>{e.stopPropagation();setMuted(!isMuted());paintMute();sfx('click')};box.appendChild(mb);
   box.addEventListener('click',unlock,{once:true}); // iOS exige un gesto para activar el audio
+  // Pausa: congela los fotogramas mientras el menú o el tutorial están abiertos (los juegos limitan dt, así que al seguir no dan saltos)
+  let paused=false;const queue=[];
+  window.requestAnimationFrame=cb=>(paused&&box.isConnected)?(queue.push(cb),0):RAF(cb);
+  const hold=v=>{paused=v;if(!v)queue.splice(0).forEach(cb=>RAF(cb))};
+  const pauseMenu=document.createElement('div');pauseMenu.className='lp-pause';pauseMenu.hidden=true;box.appendChild(pauseMenu);
+  const mi=slug=>`<img src="${artPath(slug)}" alt="" draggable="false">`;
+  function setPaused(v){hold(v);pauseMenu.hidden=!v;if(v)drawMenu()}
+  function drawMenu(){pauseMenu.innerHTML=`<h3>Pausa</h3><button id="pz-go">▶ Seguir jugando</button><button id="pz-how">${mi('red-question-mark')} Cómo se juega</button><button id="pz-snd">${mi('speaker-high-volume')} Sonido: ${isMuted()?'no':'sí'}</button><button id="pz-vib">${mi('mobile-phone')} Vibración: ${isHapticOn()?'sí':'no'}</button><button id="pz-out">${mi('door')} Salir</button>`;
+    const q=s=>pauseMenu.querySelector(s);q('#pz-go').onclick=()=>setPaused(false);q('#pz-how').onclick=()=>{pauseMenu.hidden=true;tutorial(true)};
+    q('#pz-snd').onclick=()=>{setMuted(!isMuted());paintMute();drawMenu()};q('#pz-vib').onclick=()=>{setHaptic(!isHapticOn());drawMenu()};q('#pz-out').onclick=()=>{hold(false);goBack()}}
+  const pb=document.createElement('button');pb.id='pause-btn';pb.setAttribute('aria-label','Pausa');pb.innerHTML='<span class="lp-pause-bars" aria-hidden="true"><i></i><i></i></span>';pb.style.cssText=mb.style.cssText.replace(/right:calc\(12px/,'right:calc(70px');pb.onclick=e=>{e.stopPropagation();setPaused(true)};box.appendChild(pb);
+  _autoPause=()=>{if(box.isConnected&&!paused)setPaused(true)};
+  const TUT={"Corta la fruta": ["swipe", "Desliza el dedo para cortar la fruta. ¡Cuidado con las bombas!"], "Burbujas": ["tap", "Toca las burbujas con estrella. Las bombas restan puntos."], "Memoria": ["tap", "Toca las cartas y encuentra las parejas iguales con pocos movimientos."], "Simón dice": ["tap", "Mira la secuencia de colores y repítela en el mismo orden."], "Alimenta a la rana": ["swipe", "Desliza el dedo sobre la cuerda para cortarla y que el caramelo llegue a la rana."], "Ordena las bolas": ["tap", "Toca un tubo y luego otro para mover las bolas. Cada tubo, de un solo color."], "2048": ["swipe", "Desliza para mover los números. Junta los iguales hasta llegar a 2048."], "Penaltis": ["swipe", "Desliza hacia la portería para chutar. ¡Apunta lejos del portero!"], "Moto de colinas": ["tap", "Mantén pulsados los botones para acelerar y frenar. ¡Cuida el combustible!"], "Esquiva el tráfico": ["tap", "Cambia de carril para esquivar los coches y coge las estrellas."], "Carrera de puentes": ["tap", "Mueve el joystick, recoge fichas azules y cruza el río antes que tus rivales."]};
+  function tutorial(force){const tt=TUT[title];if(!tt)return;let seen={};try{seen=JSON.parse(localStorage.getItem('learn-and-play-tut')||'{}')}catch{}
+    if(!force&&seen[title])return;
+    const d=document.createElement('div');d.className='lp-tut';d.innerHTML=`<img class="lp-hand ${tt[0]}" src="${artPath('index-pointing-up')}" alt="" draggable="false"><p>${tt[1]}</p><button>¡Entendido!</button>`;box.appendChild(d);hold(true);
+    d.querySelector('button').onclick=()=>{d.remove();hold(false);seen[title]=1;try{localStorage.setItem('learn-and-play-tut',JSON.stringify(seen))}catch{}}}
+  tutorial(false);
   if(!document.getElementById('lp-fs-css')){const s=document.createElement('style');s.id='lp-fs-css';
     s.textContent='.lp-fs{position:fixed!important;inset:0;width:100vw!important;height:100vh!important;height:100dvh!important;border-radius:0!important;box-shadow:none!important;z-index:99990}.lp-fs #exit-fs{display:flex!important;align-items:center;justify-content:center;top:calc(12px + env(safe-area-inset-top))!important;left:calc(12px + env(safe-area-inset-left))!important}.lp-fs #hud{top:calc(12px + env(safe-area-inset-top))!important}';document.head.append(s)}
   const goBack=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});back()};

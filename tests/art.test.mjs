@@ -71,12 +71,12 @@ test('Kenney: sprites PNG embebidos como data URI (animales y juegos)', () => {
   }
 });
 
-test('versión v3.8.3 y precarga PWA completa', () => {
-  assert.match(read('js/app.js'), /APP_VERSION = '3\.8\.3'/);
-  assert.match(read('js/app.js'), /fun\.js\?v=3\.8\.3/);
-  assert.match(read('js/copa.js'), /fun\.js\?v=3\.8\.3/);
+test('versión v3.8.4 y precarga PWA completa', () => {
+  assert.match(read('js/app.js'), /APP_VERSION = '3\.8\.4'/);
+  assert.match(read('js/app.js'), /fun\.js\?v=3\.8\.4/);
+  assert.match(read('js/copa.js'), /fun\.js\?v=3\.8\.4/);
   const sw = read('sw.js');
-  assert.match(sw, /learn-and-play-v3\.8\.3/);
+  assert.match(sw, /learn-and-play-v3\.8\.4/);
   for (const f of ['./js/art.js', './js/kenney-animals.js', './js/kenney-games.js', './creditos.html']) {
     assert.ok(sw.includes(`"${f}"`), `sw.js no precarga ${f}`);
   }
