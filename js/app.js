@@ -8,10 +8,11 @@ import { LEVELS, CHARACTERS, characterArt } from './characters.js';
 import { storyGame, phonicsGame } from './stories.js';
 import { mathsGame, lenguaGame, medioGame } from './subjects.js';
 import { copaScreen } from './copa.js';
+import { caminoScreen, familyReport } from './camino.js';
 import { icon, wordArt } from './art.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.8.2';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.8.3';
 
-const APP_VERSION = '3.8.2';
+const APP_VERSION = '3.8.3';
 const app = document.getElementById('app');
 const THEMES = [
   { id: 'animals', icon: 'lion', color: 'green', mission: 'Safari de palabras' },
@@ -93,7 +94,8 @@ async function home() {
     <section data-view="home" class="rewards"><h2>${icon('medal')} Tus premios</h2><div class="badge-shelf">${(p.badges && p.badges.length) ? p.badges.map(b => `<span>${({ 'first-mission':icon('rocket')+' Primera misión','perfect':icon('trophy')+' Sesión perfecta','hero-50':icon('hero')+' Héroe de 50 estrellas','streak-3':icon('fire')+' Racha de 3 días','explorer':icon('map')+' Explorador de temas','day-complete':icon('rainbow')+' Día completo' })[b] || b}</span>`).join('') : `<span>${icon('seedling')} Completa tu primera misión para ganar un premio</span>`}</div></section>
     <section data-view="stories" class="reading-zone"><div><h2>${icon('book')} Historias y sonidos</h2><p>Lee cuentos cortos tocando cada palabra para escucharla, responde la pregunta final y practica sonidos del inglés como sh, ch y ee.</p></div><div class="row"><button id="stories">${icon('book')} Leer historias</button><button id="phonics">${icon('letters')} Sonidos</button></div></section>
     <section data-view="reward" class="friends-stars"><div><p class="eyebrow">Tu premio por aprender</p><h2>${icon('star')} Friends Stars</h2><p>Friends Stars no es una lección: es tu premio. Gana créditos y minutos completando misiones de inglés y úsalos en la arena.</p><p class="time-bank">${icon('stopwatch')} Te quedan ${Math.ceil(p.playMinutes||0)} minutos de premio</p></div><a class="play-big" href="friends-stars/">▶ Jugar a Friends Stars</a></section>
-    <section data-view="learn" class="subjects"><h2>${icon('backpack')} Más materias</h2><p>El mismo trato que el inglés: aciertos que dan créditos y minutos de Friends Stars.</p><div class="mission-grid">
+    <section data-view="learn" class="subjects"><h2>${icon('backpack')} Más materias</h2><p>El mismo trato que el inglés: aciertos que dan créditos y minutos de Friends Stars.</p><button id="path-open" class="copa-banner">${icon('map')} <b>Mi camino</b><small>Tus niveles en mates, lengua y medio</small></button>
+    <div class="mission-grid">
       <article class="mission-card green"><div class="mission-icon">${icon('numbers','art-icon','Matemáticas')}</div><h3>Matemáticas</h3><p>Cálculo mental por edad</p><button id="maths">Jugar</button></article>
       <article class="mission-card orange"><div class="mission-icon">${icon('books','art-icon','Lengua')}</div><h3>Lengua</h3><p>Ortografía y vocabulario</p><button id="lengua">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">${icon('globe','art-icon','Medio')}</div><h3>Medio</h3><p>Naturaleza y nuestro planeta</p><button id="medio">Jugar</button></article></div></section>
@@ -111,6 +113,7 @@ async function home() {
       <article class="mission-card green"><div class="mission-icon">${icon('bubbles','art-icon','Burbujas')}</div><h3>Burbujas</h3><p>Toca las burbujas con estrella</p><button id="fun-bubbles">Jugar</button></article></div></section>
     <section data-view="learn" class="arcade-banner"><div><h2>${icon('joystick')} Zona Arcade</h2><p>Explota globos, atrapa palabras y gana puntos de héroe. Cada partida dura menos de un minuto.</p></div><div class="arcade-icons">${icon('balloon')} ${icon('star')} ${icon('hero')}</div></section>
     <section data-view="family" class="parents"><h2>${icon('family')} Para familias</h2>
+      ${familyReport(p)}
       ${(() => { const m = masteryStats(); return `<p>Palabras vistas: <strong>${m.seen}</strong> · Dominadas: <strong>${m.mastered}</strong> · Para repasar hoy: <strong>${m.due}</strong> · Sesiones: <strong>${p.sessions || 0}</strong></p>`; })()}
       ${(() => { const weak = Object.entries(p.mastery || {}).filter(([,m]) => m.level < 3).sort((a,b) => a[1].level - b[1].level).slice(0,6).map(([en]) => en); return weak.length ? `<p>Palabras a reforzar: <strong>${weak.join(', ')}</strong>. Siguiente objetivo: completar una sesión y repasarlas en voz alta.</p>` : '<p>Siguiente objetivo: completar la primera sesión para ver aquí las palabras a reforzar.</p>'; })()}
       <p>Materias jugadas: ${icon('numbers')} Matemáticas <strong>${p.played?.maths || 0}</strong> · ${icon('books')} Lengua <strong>${p.played?.lengua || 0}</strong> · ${icon('globe')} Medio <strong>${p.played?.medio || 0}</strong> · Tiempo de premio: <strong>${Math.ceil(p.playMinutes || 0)} min</strong></p>
@@ -124,6 +127,8 @@ async function home() {
   app.querySelector('#maths').onclick=()=>mathsGame(app,home,curso);
   app.querySelector('#lengua').onclick=()=>lenguaGame(app,home,curso);
   app.querySelector('#medio').onclick=()=>medioGame(app,home,curso);
+  const openPath=(s='maths')=>caminoScreen(app,home,curso,s,(s2,l)=>({maths:mathsGame,lengua:lenguaGame,medio:medioGame}[s2])(app,()=>openPath(s2),curso,l));
+  app.querySelector('#path-open').onclick=()=>openPath();
   const backGames=()=>{view='games';home();};
   const LAUNCH={fruit:fruitSlice,bubbles,memory:emojiMemory,simon,rope:cutRope,sort:ballSort,g2048:game2048,penalties,moto:hillMoto,traffic,bridge:bridgeRace};
   app.querySelector('#copa-open').onclick=()=>copaScreen(app,LAUNCH,backGames);

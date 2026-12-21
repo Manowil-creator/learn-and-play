@@ -1,5 +1,6 @@
 import { addStars, load, save, fsSaveKey, localDay } from './progress.js';
 import { icon as artIcon } from './art.js';
+import { speak } from './speech.js';
 
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const shuffle = a => [...a].sort(() => Math.random() - 0.5);
@@ -21,18 +22,20 @@ const TOTAL = 10, GOAL = 3;
 const pick = a => a[rnd(0, a.length - 1)];
 
 // Estado de aprendizaje guardado en el progreso (se valida: puede venir de un archivo importado)
-function learnState(p) {
+export function learnState(p) {
   const o = p.learn && typeof p.learn === 'object' && !Array.isArray(p.learn) ? p.learn : {};
-  const lvl = {}, miss = {};
+  const lvl = {}, miss = {}, hist = {};
+  if (o.hist && typeof o.hist === 'object') for (const k of Object.keys(o.hist)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isFinite(o.hist[k])) hist[k] = Math.max(0, Math.min(99, Math.round(o.hist[k])));
   if (o.lvl && typeof o.lvl === 'object') for (const k of Object.keys(o.lvl)) if (/^[a-z]{3,12}$/.test(k) && Number.isFinite(o.lvl[k])) lvl[k] = Math.max(1, Math.min(8, Math.round(o.lvl[k])));
   if (o.miss && typeof o.miss === 'object') for (const k of Object.keys(o.miss)) if (/^[a-z]{3,12}$/.test(k) && Array.isArray(o.miss[k])) miss[k] = o.miss[k].filter(x => typeof x === 'string' && x.length <= 160).slice(-20);
-  return { lvl, miss, day: typeof o.day === 'string' ? o.day : '', n: Number.isFinite(o.n) ? Math.max(0, o.n) : 0 };
+  return { lvl, miss, hist, day: typeof o.day === 'string' ? o.day : '', n: Number.isFinite(o.n) ? Math.max(0, o.n) : 0 };
 }
 
 function quiz(el, back, title, iconKey, source, subject) {
   const gen = !Array.isArray(source) && source.gen;
   const L = learnState(load());
-  const startLvl = gen ? (L.lvl[subject] || source.start || 1) : 0;
+  const startLvl = gen ? (source.level || L.lvl[subject] || source.start || 1) : 0;
+  const fixed = !!(gen && source.level); // practicar un nivel concreto: sin adaptación y sin cambiar el nivel guardado
   let lvl = startLvl, bank = [];
   if (!gen) { // primero hasta 3 preguntas falladas en lecciones anteriores
     const m = L.miss[subject] || [], missed = source.filter(q => m.includes(q.prompt)).slice(0, 3);
@@ -49,16 +52,17 @@ function quiz(el, back, title, iconKey, source, subject) {
     const q = nextQ();
     if (!q) return finish();
     const opts = shuffle(q.options);
-    el.innerHTML = `<section class="game-screen lesson"><div class="hud"><span>${artIcon(iconKey)} ${title}${gen ? ' · Nivel ' + lvl : ''}</span><span>${run >= 3 ? artIcon('fire') + ' x' + run + ' · ' : ''}${artIcon('star')} ${firstTry}</span></div><div class="lbar"><i style="width:${Math.round(solved / TOTAL * 100)}%"></i></div>${q.retry ? `<p class="hint">${artIcon('repeat')} Vamos a repetir esta, ¡tú puedes!</p>` : ''}<h2>${q.prompt}</h2>${q.hint ? `<p class="hint">${q.hint}</p>` : ''}<div class="answers">${opts.map((o, k) => `<button class="answer" data-i="${k}">${o}</button>`).join('')}</div><div id="feedback" class="fb" role="status" aria-live="polite"></div></section>`;
+    el.innerHTML = `<section class="game-screen lesson${source.big ? ' big' : ''}"><div class="hud"><span>${artIcon(iconKey)} ${title}${gen ? ' · Nivel ' + lvl : ''}</span><span>${run >= 3 ? artIcon('fire') + ' x' + run + ' · ' : ''}${artIcon('star')} ${firstTry}</span></div><div class="lbar"><i style="width:${Math.round(solved / TOTAL * 100)}%"></i></div>${q.retry ? `<p class="hint">${artIcon('repeat')} Vamos a repetir esta, ¡tú puedes!</p>` : ''}<h2>${q.prompt}</h2>${source.big ? `<button id="say" class="say" aria-label="Escuchar la pregunta">${artIcon('speaker')} Escuchar</button>` : ''}${q.hint ? `<p class="hint">${q.hint}</p>` : ''}<div class="answers">${opts.map((o, k) => `<button class="answer" data-i="${k}">${o}</button>`).join('')}</div><div id="feedback" class="fb" role="status" aria-live="polite"></div></section>`;
+    const sy = el.querySelector('#say'); if (sy) sy.onclick = () => speak(q.prompt.replace(/[^\p{L}\p{N}\s¿?¡!.,+−×÷=«»-]/gu, ''), 'es-ES');
     el.querySelectorAll('.answer').forEach(b => b.onclick = () => {
       const ok = String(opts[+b.dataset.i]) === String(q.correct);
       el.querySelectorAll('.answer').forEach(x => { x.disabled = true; if (String(opts[+x.dataset.i]) === String(q.correct)) x.classList.add('ok'); });
       if (ok) {
         solved++; badRow = 0;
-        if (!q.retry) { firstTry++; run++; okFirst.add(q.prompt); if (gen && run >= 3 && lvl < 8) { lvl++; run = 0; } }
+        if (!q.retry) { firstTry++; run++; okFirst.add(q.prompt); if (gen && !fixed && run >= 3 && lvl < 8) { lvl++; run = 0; } }
       } else {
         b.classList.add('bad'); run = 0; wrong.push(q.prompt);
-        if (gen && ++badRow >= 2 && lvl > 1) { lvl--; badRow = 0; }
+        if (gen && !fixed && ++badRow >= 2 && lvl > 1) { lvl--; badRow = 0; }
         if ((q.tries || 0) >= 2) solved++; else retries.push({ q: { ...q, retry: true, tries: (q.tries || 0) + 1 }, at: asked + 2 });
       }
       const fb = el.querySelector('#feedback');
@@ -70,10 +74,11 @@ function quiz(el, back, title, iconKey, source, subject) {
   }
   function finish() {
     const p = reward(firstTry, subject), S = learnState(p), today = localDay();
-    if (gen) S.lvl[subject] = lvl;
-    else S.miss[subject] = [...new Set([...(S.miss[subject] || []).filter(x => !okFirst.has(x)), ...wrong])].slice(-20);
+    if (gen && !fixed) S.lvl[subject] = lvl;
+    S.miss[subject] = [...new Set([...(S.miss[subject] || []).filter(x => !okFirst.has(x)), ...wrong])].slice(-20);
     if (S.day !== today) { S.day = today; S.n = 0; }
-    S.n++; p.learn = S; save(p);
+    S.n++; S.hist[today] = (S.hist[today] || 0) + 1; Object.keys(S.hist).sort().slice(0, -14).forEach(k => delete S.hist[k]);
+    p.learn = S; save(p);
     const lvlLine = gen ? `<p>${artIcon('numbers')} Nivel: ${lvl}${lvl > startLvl ? ' · ¡Subes de nivel!' : lvl < startLvl ? ' · Practicamos un poco más' : ''}</p>` : '';
     const review = !gen && wrong.length ? `<p class="hint">Repasaremos: ${[...new Set(wrong)].slice(0, 3).join(' · ')}</p>` : '';
     el.innerHTML = `<section class="game-screen celebration"><div class="burst">${artIcon(iconKey)}</div><h2>¡${title} completado!</h2><p class="big-score">${firstTry} de ${TOTAL} a la primera</p><p>${artIcon('star')} +${firstTry} · ${artIcon('coin')} +${firstTry * 2} créditos · ${artIcon('stopwatch')} +${Math.min(10, firstTry)} min de Friends Stars</p>${lvlLine}<p>${artIcon('target')} Meta diaria: ${Math.min(S.n, GOAL)}/${GOAL} lecciones${S.n >= GOAL ? ' · ¡conseguida!' : ''}</p>${review}<button id="back">Volver</button></section>`;
@@ -107,8 +112,9 @@ export const mathQ = lvl => { const e = pick(LV[Math.max(1, Math.min(8, lvl))]);
 // El curso (1-6) fija el nivel de partida; después el nivel se adapta y se guarda por perfil
 const cursoN = c => /^[1-6]$/.test(c) ? +c : 4;
 const START_TEXT = c => [1, 1, 2, 3, 4, 5][cursoN(c) - 1];
-export function mathsGame(el, back, curso = '4') {
-  quiz(el, back, 'Matemáticas', 'numbers', { gen: mathQ, start: cursoN(curso) }, 'maths');
+export const startLevel = (s, c) => s === 'maths' ? cursoN(c) : START_TEXT(c);
+export function mathsGame(el, back, curso = '4', level) {
+  quiz(el, back, 'Matemáticas', 'numbers', { gen: mathQ, start: cursoN(curso), level, big: cursoN(curso) <= 2 }, 'maths');
 }
 
 const LENGUA = [
@@ -152,8 +158,8 @@ const LEN_CATS = [
   [4, () => { const [ok, bad] = pick(ORT); return mc('¿Cuál está bien escrita?', ok, [bad, ...shuffle(ORT.map(x => x[1])).slice(0, 4)], `Se escribe «${ok}».`); }],
 ];
 export const lenQ = byLvl(LEN_CATS, LENGUA);
-export function lenguaGame(el, back, curso = '4') {
-  quiz(el, back, 'Lengua castellana', 'books', { gen: lenQ, start: START_TEXT(curso) }, 'lengua');
+export function lenguaGame(el, back, curso = '4', level) {
+  quiz(el, back, 'Lengua castellana', 'books', { gen: lenQ, start: START_TEXT(curso), level, big: cursoN(curso) <= 2 }, 'lengua');
 }
 
 const MEDIO = [
@@ -187,6 +193,6 @@ const MED_CATS = [
   [4, () => { const [c, k] = pick(CAP); return Math.random() < .5 ? mc(`¿Cuál es la capital de ${c}?`, k, CAP.map(x => x[1]), `La capital de ${c} es ${k}.`) : mc(`¿De qué comunidad autónoma es capital ${k}?`, c, CAP.map(x => x[0]), `${k} es la capital de ${c}.`); }],
 ];
 export const medioQ = byLvl(MED_CATS, MEDIO);
-export function medioGame(el, back, curso = '4') {
-  quiz(el, back, 'Conocimiento del medio', 'globe', { gen: medioQ, start: START_TEXT(curso) }, 'medio');
+export function medioGame(el, back, curso = '4', level) {
+  quiz(el, back, 'Conocimiento del medio', 'globe', { gen: medioQ, start: START_TEXT(curso), level, big: cursoN(curso) <= 2 }, 'medio');
 }

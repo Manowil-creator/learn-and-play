@@ -125,3 +125,12 @@ section{scroll-margin-top:90px}
 h2 .art-icon{width:1.1em;height:1.1em}
 .arcade-icons .art-icon{width:3rem;height:3rem;vertical-align:middle}
 .parents h2 .art-icon,.friends-stars h2 .art-icon{width:1.2em;height:1.2em}
+
+/* Mi camino, informe familiar y lecciones grandes (1º-2º) */
+.cm-path{list-style:none;padding:0;margin:1rem auto;max-width:520px}.cm-path li{display:flex;align-items:center;gap:.9rem;margin:.9rem 0 .9rem calc(var(--o)*34px);text-align:left}
+.cm-path li>button{flex:none;width:68px;height:68px;border-radius:50%;font-size:1.6rem;padding:0;background:#ffd166;color:#17324f;border:4px solid #fff;box-shadow:0 6px 0 rgba(23,50,79,.18)}.cm-path li.now>button{background:#06d6a0;animation:cmpulse 1.6s ease-in-out infinite}.cm-path li.lock>button{background:#dee2e6}.cm-path small{display:block;color:#5c6b7a}
+@keyframes cmpulse{50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.cm-path li.now>button{animation:none}}
+.cm-tab.selected{background:#4361ee;color:#fff}
+.fam-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.6rem 0}.fam-grid div{background:#fff;border-radius:1.2rem;padding:.6rem}.fam-grid b{display:block;font-size:1.8rem}.fam-grid small{color:#5c6b7a}
+.fam-bars{display:flex;align-items:flex-end;justify-content:center;gap:8px;height:56px}.fam-bars i{width:22px;border-radius:6px 6px 2px 2px;background:#4361ee}
+.lesson.big h2{font-size:2.4rem}.lesson.big .answer{font-size:1.7rem;min-height:72px}.say{margin:.3rem 0 1rem;background:#4361ee;color:#fff}

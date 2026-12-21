@@ -32,3 +32,10 @@ test('progreso: rechaza archivos de una versión más nueva', () => {
   assert.throws(() => parseProgress(JSON.stringify({ v: SCHEMA + 1 })));
   assert.equal(parseProgress(JSON.stringify({ v: SCHEMA, stars: 3 })).v, SCHEMA);
 });
+
+test('informe familiar: escapa HTML de datos importados', async () => {
+  const { familyReport } = await import('../js/camino.js');
+  const html = familyReport({ streak: 2, stars: 5, learn: { miss: { lengua: ['<img src=x onerror=alert(1)>'] }, hist: {} } });
+  assert.ok(!html.includes('<img src=x')); // los <img> de iconos Fluent sí son legítimos
+  assert.ok(html.includes('&#60;img'));
+});
