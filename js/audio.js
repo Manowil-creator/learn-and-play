@@ -19,6 +19,10 @@ const SFX = {
   bad: () => tone(220, 0, .22, 'sawtooth', .09, -120),
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .11, .2, 'triangle', .13)),
   click: () => tone(700, 0, .04, 'square', .05),
+  coin: () => { tone(988, 0, .07, 'square', .07); tone(1319, .06, .14, 'square', .07); },
+  turbo: () => tone(300, 0, .45, 'sawtooth', .08, 900),
+  crash: () => { tone(160, 0, .35, 'sawtooth', .14, -110); tone(90, .05, .4, 'triangle', .14, -50); },
+  splash: () => tone(700, 0, .18, 'sine', .1, -450),
 };
 export function sfx(name) { if (!isMuted() && SFX[name]) SFX[name](); }
 // La vibración tiene su propio ajuste (independiente del sonido)

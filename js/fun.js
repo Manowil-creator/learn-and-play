@@ -4,6 +4,7 @@ import { icon, artPath } from './art.js';
 import { KENNEY_ANIMALS } from './kenney-animals.js';
 import { KENNEY_GAMES } from './kenney-games.js';
 import { buildShot, routePos, classify, keeperSaves } from './trayectoria.js';
+import { newMoto, stepMoto, groundH, obstaclesNear, pickupsNear } from './moto.js';
 const RAF=typeof window!=='undefined'?window.requestAnimationFrame.bind(window):cb=>setTimeout(cb,16); // el original: la pausa lo envuelve
 let _autoPause=null;if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden&&_autoPause)_autoPause()});
 // Gancho de la Copa Estrella: copa.js lo rellena para enterarse del resultado de cada partida.
@@ -38,7 +39,7 @@ function shell(app,title,icon,back){
     q('#pz-snd').onclick=()=>{setMuted(!isMuted());paintMute();drawMenu()};q('#pz-vib').onclick=()=>{setHaptic(!isHapticOn());drawMenu()};q('#pz-out').onclick=()=>{hold(false);goBack()}}
   const pb=document.createElement('button');pb.id='pause-btn';pb.setAttribute('aria-label','Pausa');pb.innerHTML='<span class="lp-pause-bars" aria-hidden="true"><i></i><i></i></span>';pb.style.cssText=mb.style.cssText.replace(/right:calc\(12px/,'right:calc(70px');pb.onclick=e=>{e.stopPropagation();setPaused(true)};box.appendChild(pb);
   _autoPause=()=>{if(box.isConnected&&!paused)setPaused(true)};
-  const TUT={"Corta la fruta": ["swipe", "Desliza el dedo para cortar la fruta. ¡Cuidado con las bombas!"], "Burbujas": ["tap", "Toca las burbujas con estrella. Las bombas restan puntos."], "Memoria": ["tap", "Toca las cartas y encuentra las parejas iguales con pocos movimientos."], "Simón dice": ["tap", "Mira la secuencia de colores y repítela en el mismo orden."], "Alimenta a la rana": ["swipe", "Desliza el dedo sobre la cuerda para cortarla y que el caramelo llegue a la rana."], "Ordena las bolas": ["tap", "Toca un tubo y luego otro para mover las bolas. Cada tubo, de un solo color."], "2048": ["swipe", "Desliza para mover los números. Junta los iguales hasta llegar a 2048."], "Penaltis": ["swipe", "Desliza y levanta el dedo donde quieras que vaya el balón: abajo, raso; arriba, alto. ¡Si trazas una curva, el balón curva!"], "Moto de colinas": ["tap", "Mantén pulsados los botones para acelerar y frenar. ¡Cuida el combustible!"], "Esquiva el tráfico": ["tap", "Cambia de carril para esquivar los coches y coge las estrellas."], "Carrera de puentes": ["tap", "Mueve el joystick, recoge fichas azules y cruza el río antes que tus rivales."]};
+  const TUT={"Corta la fruta": ["swipe", "Desliza el dedo para cortar la fruta. ¡Cuidado con las bombas!"], "Burbujas": ["tap", "Toca las burbujas con estrella. Las bombas restan puntos."], "Memoria": ["tap", "Toca las cartas y encuentra las parejas iguales con pocos movimientos."], "Simón dice": ["tap", "Mira la secuencia de colores y repítela en el mismo orden."], "Alimenta a la rana": ["swipe", "Desliza el dedo sobre la cuerda para cortarla y que el caramelo llegue a la rana."], "Ordena las bolas": ["tap", "Toca un tubo y luego otro para mover las bolas. Cada tubo, de un solo color."], "2048": ["swipe", "Desliza para mover los números. Junta los iguales hasta llegar a 2048."], "Penaltis": ["swipe", "Desliza y levanta el dedo donde quieras que vaya el balón: abajo, raso; arriba, alto. ¡Si trazas una curva, el balón curva!"], "Moto de colinas": ["tap", "GAS para correr, RUEDA para levantar la rueda (¡sin pasarte!), FRENO para parar y bajar la rueda, y TURBO cuando tengas rayos. Salta las rocas y coge monedas."], "Esquiva el tráfico": ["tap", "Cambia de carril para esquivar los coches y coge las estrellas."], "Carrera de puentes": ["tap", "Mueve el joystick, recoge fichas azules y cruza el río antes que tus rivales."]};
   function tutorial(force){const tt=TUT[title];if(!tt)return;let seen={};try{seen=JSON.parse(localStorage.getItem('learn-and-play-tut')||'{}')}catch{}
     if(!force&&seen[title])return;
     const d=document.createElement('div');d.className='lp-tut';d.innerHTML=`<img class="lp-hand ${tt[0]}" src="${artPath('index-pointing-up')}" alt="" draggable="false"><p>${tt[1]}</p><button>¡Entendido!</button>`;box.appendChild(d);hold(true);
@@ -673,93 +674,170 @@ export function penalties(app,back){
     shoot(p)};
 }
 
-// Moto de colinas: gas y freno (estilo Hill Climb)
+// Moto de colinas: gas, freno, caballito, saltos, obstáculos y turbo (física en moto.js)
+function drawRockShape(ctx,x,y,s){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  ctx.fillStyle='rgba(29,20,64,.25)';ctx.beginPath();ctx.ellipse(0,4,46,10,0,0,7);ctx.fill();
+  const g=ctx.createLinearGradient(0,-64,0,0);g.addColorStop(0,'#ced4da');g.addColorStop(1,'#6c757d');
+  ctx.fillStyle=g;ctx.beginPath();
+  ctx.moveTo(-44,0);ctx.lineTo(-34,-38);ctx.lineTo(-12,-60);ctx.lineTo(18,-52);ctx.lineTo(40,-26);ctx.lineTo(44,0);ctx.closePath();ctx.fill();
+  ctx.lineWidth=4;ctx.strokeStyle='rgba(29,20,64,.6)';ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-24,-34);ctx.lineTo(-8,-50);ctx.moveTo(8,-44);ctx.lineTo(26,-24);ctx.stroke();
+  ctx.restore();
+}
+function drawLogShape(ctx,x,y,s){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  ctx.fillStyle='rgba(29,20,64,.25)';ctx.beginPath();ctx.ellipse(0,4,58,10,0,0,7);ctx.fill();
+  ctx.fillStyle='#9c6644';ctx.beginPath();ctx.roundRect(-56,-42,112,42,18);ctx.fill();
+  ctx.lineWidth=4;ctx.strokeStyle='rgba(29,20,64,.6)';ctx.stroke();
+  ctx.strokeStyle='rgba(90,58,26,.8)';ctx.lineWidth=3.5;
+  [-30,0,30].forEach(lx=>{ctx.beginPath();ctx.moveTo(lx,-40);ctx.quadraticCurveTo(lx+6,-21,lx,-3);ctx.stroke()});
+  ctx.fillStyle='#e6ccb2';ctx.beginPath();ctx.ellipse(52,-21,13,20,0,0,7);ctx.fill();
+  ctx.strokeStyle='#9c6644';ctx.beginPath();ctx.ellipse(52,-21,7,12,0,0,7);ctx.stroke();
+  ctx.fillStyle='#40916c';ctx.beginPath();ctx.ellipse(-38,-46,16,8,-.5,0,7);ctx.ellipse(-18,-50,13,7,.4,0,7);ctx.fill();
+  ctx.restore();
+}
+function drawPuddleShape(ctx,x,y,s,t){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  const g=ctx.createRadialGradient(0,-4,6,0,0,62);g.addColorStop(0,'#90e0ef');g.addColorStop(1,'#2f9bff');
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,64,15,0,0,7);ctx.fill();
+  ctx.lineWidth=3.5;ctx.strokeStyle='rgba(29,20,64,.45)';ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3.5;ctx.lineCap='round';
+  const o=Math.sin(t*3)*8;
+  ctx.beginPath();ctx.moveTo(-38+o,-4);ctx.lineTo(-8+o,-4);ctx.moveTo(6-o,3);ctx.lineTo(34-o,3);ctx.stroke();
+  ctx.restore();
+}
+function drawBoltShape(ctx,x,y,s,rot=0){
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(s,s);
+  ctx.fillStyle='#ffd23f';ctx.beginPath();
+  ctx.moveTo(8,-34);ctx.lineTo(-16,6);ctx.lineTo(-2,6);ctx.lineTo(-10,34);ctx.lineTo(18,-8);ctx.lineTo(3,-8);ctx.closePath();ctx.fill();
+  ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='#1d1440';ctx.stroke();
+  ctx.restore();
+}
 export function hillMoto(app,back){
   const{cv,ctx,hud,start}=shell(app,'Moto de colinas',icon('moto'),back);
-  let x=0,v=0,ang=0,va=0,air=false,coins=0,running=false,gas=false,brake=false,dist=0,over=false,fuel=100;const fx=fxMake();
-  const coinAt=[];for(let i=1;i<40;i++)coinAt.push({x:i*620+Math.sin(i*7)*180,got:false});
-  hud.textContent='Mantén GAS · recoge monedas para repostar';
-  function groundY(wx){return Math.sin(wx/520)*130+Math.sin(wx/230)*46+Math.sin(wx/1100)*70}
+  let s=newMoto(),running=false,last=0,mi=0,warnT=0;const fx=fxMake();
+  const input={gas:false,brake:false,lean:false,turbo:false};
+  hud.textContent='GAS para correr · RUEDA para el caballito';
   function draw(){
-    const w=cv.width,h=cv.height,d=devicePixelRatio;
+    const w=cv.width,h=cv.height,d=devicePixelRatio,cssH=h/d;
+    const ys=d*Math.min(1,cssH/700);              // escala vertical: que las colinas quepan en pantallas bajas
+    ctx.save();
+    if(s.shake>0)ctx.translate((Math.random()-.5)*16*d*s.shake,(Math.random()-.5)*10*d*s.shake);
     bg(ctx,w,h,'#90e0ef','#fefae0');
     ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(w*.88,h*.14,38*d,0,7);ctx.fill();
     ctx.fillStyle='rgba(255,255,255,.92)';
-    [[.16,.14],[.42,.09],[.66,.17]].forEach(c=>{const cx=((c[0]*w-x*.12)%(w+220*d)+w+220*d)%(w+220*d)-110*d;
+    [[.16,.14],[.42,.09],[.66,.17]].forEach(c=>{const cx=((c[0]*w-s.x*.12*d)%(w+220*d)+w+220*d)%(w+220*d)-110*d;
       ctx.beginPath();ctx.ellipse(cx,h*c[1],62*d,22*d,0,0,7);ctx.ellipse(cx+42*d,h*c[1]+6*d,44*d,17*d,0,0,7);ctx.fill()});
-    const baseY=h*.62,px=w*.34;
+    const baseY=h*.66,px=w*.34,Y=wx=>baseY-groundH(wx)*ys;
     // Colinas lejanas
     ctx.fillStyle='rgba(116,198,157,.55)';ctx.beginPath();ctx.moveTo(0,h);
-    for(let sx=0;sx<=w;sx+=18){const wx=x+(sx-px)/d;ctx.lineTo(sx,baseY-120*d+groundY(wx*.55)*d*.7)}
+    for(let sx=0;sx<=w;sx+=18){const wx=s.x+(sx-px)/d;ctx.lineTo(sx,baseY-110*ys-groundH(wx*.55)*ys*.7)}
     ctx.lineTo(w,h);ctx.closePath();ctx.fill();
     // Suelo
     ctx.fillStyle='#7f5539';ctx.beginPath();ctx.moveTo(0,h);
-    for(let sx=0;sx<=w;sx+=10){const wx=x+(sx-px)/d;ctx.lineTo(sx,baseY+groundY(wx)*d)}
+    for(let sx=0;sx<=w;sx+=10){const wx=s.x+(sx-px)/d;ctx.lineTo(sx,Y(wx))}
     ctx.lineTo(w,h);ctx.closePath();ctx.fill();
     ctx.strokeStyle='#40916c';ctx.lineWidth=15*d;ctx.lineCap='round';ctx.beginPath();
-    for(let sx=0;sx<=w;sx+=10){const wx=x+(sx-px)/d;const y=baseY+groundY(wx)*d;sx===0?ctx.moveTo(sx,y):ctx.lineTo(sx,y)}
+    for(let sx=0;sx<=w;sx+=10){const wx=s.x+(sx-px)/d;sx===0?ctx.moveTo(sx,Y(wx)):ctx.lineTo(sx,Y(wx))}
     ctx.stroke();
-    // Monedas
-    coinAt.forEach(c=>{if(c.got)return;const sx=px+(c.x-x)*d;if(sx<-40||sx>w+40)return;
-      const sy=baseY+groundY(c.x)*d-64*d;
-      ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(sx,sy,17*d,0,7);ctx.fill();
-      ctx.lineWidth=3.5*d;ctx.strokeStyle='#b08900';ctx.stroke();
-      drawStarShape(ctx,sx,sy,10*d,'#fff3b0')});
-    // Moto
-    const my=baseY+groundY(x)*d-30*d-(air?airH:0);
-    if(!drawImg(ctx,artPath('motorcycle'),px,my-16*d,190*d,190*d,ang))drawMotoShape(ctx,px,my,d,ang);
-    if(!running){if(!drawImg(ctx,artPath('motorcycle'),w/2,h*.34,240*d,240*d,-.06))drawMotoShape(ctx,w/2,h*.36,d*1.25,-.06);
-      text(ctx,'Mantén GAS y no te caigas',w/2,h*.52,24*d,'#1d1440')}
+    // Obstáculos
+    const t=performance.now()/1000;
+    obstaclesNear(s.x).forEach(o=>{const sx=px+(o.x-s.x)*d;if(sx<-120*d||sx>w+120*d)return;
+      const sy=Y(o.x)+4*d;
+      if(o.type==='roca')drawRockShape(ctx,sx,sy,d);
+      else if(o.type==='tronco')drawLogShape(ctx,sx,sy,d);
+      else drawPuddleShape(ctx,sx,sy,d,t)});
+    // Monedas y rayos de turbo
+    pickupsNear(s.x).forEach(p=>{if(s.done[p.id])return;const sx=px+(p.x-s.x)*d;if(sx<-60*d||sx>w+60*d)return;
+      const sy=Y(p.x)-p.h*ys+Math.sin(t*4+p.x)*4*d;
+      if(p.type==='turbo'){ctx.fillStyle='rgba(255,210,63,.35)';ctx.beginPath();ctx.arc(sx,sy,30*d,0,7);ctx.fill();
+        drawBoltShape(ctx,sx,sy,d,Math.sin(t*5)*.18)}
+      else{ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(sx,sy,17*d,0,7);ctx.fill();
+        ctx.lineWidth=3.5*d;ctx.strokeStyle='#b08900';ctx.stroke();drawStarShape(ctx,sx,sy,10*d,'#fff3b0')}});
+    // Moto (con llama de turbo y líneas de velocidad)
+    const my=baseY-s.y*ys-30*d;
+    if(s.turboOn&&running){
+      ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=4*d;ctx.lineCap='round';
+      for(let i=0;i<5;i++){const ly=my-70*d+i*34*d,lx=px-(120+Math.random()*160)*d;
+        ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx+90*d,ly);ctx.stroke()}
+      const fl=(46+Math.random()*38)*d;
+      ctx.save();ctx.translate(px-72*d,my+8*d);ctx.rotate(-s.pitch);
+      const fg=ctx.createLinearGradient(0,0,-fl,0);fg.addColorStop(0,'#fff3b0');fg.addColorStop(.5,'#ff9f1c');fg.addColorStop(1,'rgba(255,77,94,0)');
+      ctx.fillStyle=fg;ctx.beginPath();ctx.moveTo(0,-15*d);ctx.lineTo(-fl,0);ctx.lineTo(0,15*d);ctx.closePath();ctx.fill();ctx.restore();
+    }
+    if(!drawImg(ctx,artPath('motorcycle'),px,my-16*d,190*d,190*d,-s.pitch))drawMotoShape(ctx,px,my,d,-s.pitch);
+    // Barras de gasolina y turbo bajo el HUD
+    if(running){
+      const bw=Math.min(w*.4,340*d),bx=w/2-bw/2,by=64*d;
+      const bar=(yy,val,col,label)=>{ctx.fillStyle='rgba(29,20,64,.75)';ctx.beginPath();ctx.roundRect(bx,yy,bw,17*d,9*d);ctx.fill();
+        ctx.fillStyle=col;if(val>1){ctx.beginPath();ctx.roundRect(bx+3*d,yy+3*d,(bw-6*d)*Math.min(1,val/100),11*d,6*d);ctx.fill()}
+        text(ctx,label,bx-8*d,yy+14*d,15*d,'#1d1440')};
+      ctx.textAlign='right';
+      bar(by,s.fuel,s.fuel<25?'#ff4d5e':'#4ee06b','Gasolina');
+      bar(by+23*d,s.turbo,'#ff9f1c','Turbo');
+      ctx.textAlign='center';
+      if(warnT>0)text(ctx,'¡Cuidado, te pasas!',w/2,h*.30,34*d,'#ff4d5e');
+    }
+    if(!running){if(!drawImg(ctx,artPath('motorcycle'),w/2,h*.32,240*d,240*d,-.28))drawMotoShape(ctx,w/2,h*.34,d*1.25,-.28);
+      text(ctx,'Saltos, caballitos y turbo',w/2,h*.50,26*d,'#1d1440')}
+    ctx.restore();
   }
-  let airH=0,vy=0,last=0;
+  function endGame(){
+    running=false;const stars=Math.max(1,Math.min(12,1+Math.floor(s.score/650)));
+    addStars(stars);
+    hud.textContent=`${s.reason} · ${Math.floor(s.dist/50)} m · ${Math.round(s.score)} pts · +${stars} estrellas`;
+    start.textContent='▶ Otra vez';start.style.display='block';draw();
+  }
   function loop(now){
     if(!running)return;
     const dt=Math.min(.04,(now-last)/1000);last=now;
-    const d=devicePixelRatio;
-    v+=((gas?300:0)-(brake?380:0))*dt;
-    v-=v*.32*dt;v=Math.max(-90,Math.min(560,v));
-    const slope=(groundY(x+24)-groundY(x-24))/48;
-    if(!air){
-      v-=slope*260*dt;
-      x+=v*dt;dist=Math.max(dist,x);
-      ang=Math.atan(slope);
-      if(v>330&&slope<-.55){air=true;vy=-v*.62;airH=0;va=0}
-    }else{
-      x+=v*dt;dist=Math.max(dist,x);
-      vy+=980*dt;airH-=vy*dt;
-      va+=(gas?-2.6:brake?2.6:0)*dt;ang+=va*dt;
-      if(airH<=0){
-        airH=0;air=false;
-        const land=Math.atan((groundY(x+24)-groundY(x-24))/48);
-        let diff=((ang-land+Math.PI*3)%(Math.PI*2))-Math.PI;
-        if(Math.abs(diff)>1.85&&!over){
-          over=true;running=false;const stars=Math.max(1,Math.floor(dist/700)+coins);
-          addStars(stars);hud.textContent=`¡Caída! ${Math.floor(dist/50)} m · ${coins} monedas · +${stars} estrellas`;
-          start.textContent='▶ Otra vez';start.style.display='block';draw();return;
-        }
-        if(Math.abs(diff)>2.6){coins+=3;hud.textContent='¡Voltereta! +3 monedas'}
-        fx.burst(cv.width*.34,cv.height*.62+groundY(x)*d,'#d4a373',10,260);ang=land;va=0;
-      }
+    const d=devicePixelRatio,px=cv.width*.34,py=cv.height*.66-s.y*d*Math.min(1,(cv.height/d)/700)-40*d;
+    warnT=Math.max(0,warnT-dt);
+    for(const e of stepMoto(s,input,dt)){
+      if(e==='moneda'){sfx('coin');fx.burst(px,py,'#ffd23f',8,300)}
+      else if(e==='turbo-carga'){sfx('turbo');fx.pop(px,py-40*d,'¡Turbo cargado!','#ff9f1c')}
+      else if(e==='salto'){sfx('pop');haptic(12)}
+      else if(e==='caballito')fx.pop(px,py-70*d,'¡Caballito!','#4ee06b');
+      else if(e==='caballito-fin')fx.pop(px,py-70*d,'¡Qué equilibrio!','#4ee06b');
+      else if(e==='peligro')warnT=.35;
+      else if(e==='voltereta'){sfx('win');haptic(50);fx.pop(px,py-80*d,'¡Voltereta! +120','#ffd23f');
+        ['#ffd23f','#ff8fc7','#90e0ef'].forEach(c=>fx.burst(px,py,c,14,560))}
+      else if(e==='salto-largo'){sfx('good');fx.pop(px,py-70*d,'¡Salto largo! +60','#90e0ef')}
+      else if(e==='aterrizaje'){sfx('good');fx.pop(px,py-60*d,'¡Aterrizaje perfecto! +30','#4ee06b')}
+      else if(e==='brusco'){sfx('bad');haptic(35);fx.burst(px,py+30*d,'#d4a373',12,300)}
+      else if(e.startsWith('choque-')){haptic(45);
+        if(e==='choque-charco'){sfx('splash');fx.burst(px,py+36*d,'#90e0ef',16,380);fx.pop(px,py-50*d,'¡Charco!','#90e0ef')}
+        else{sfx('crash');fx.burst(px,py,'#ced4da',14,420);fx.pop(px,py-60*d,e==='choque-roca'?'¡Roca!':'¡Tronco!','#ff4d5e')}}
+      else if(e==='caida'){sfx('crash');haptic(80);fx.burst(px,py,'#ff4d5e',22,560)}
     }
-    const mi=Math.floor(dist/5000);if(mi>(loop.mi||0)){loop.mi=mi;fx.pop(cv.width/2,cv.height*.3,'¡'+mi*100+' m!','#ffd23f')}
-    if(gas)fuel=Math.max(0,fuel-dt*2.6);
-    if(fuel<=0&&!air&&v<25&&!over){over=true;running=false;const stars=Math.max(1,Math.floor(dist/700)+coins);addStars(stars);
-      hud.textContent=`Sin gasolina · ${Math.floor(dist/50)} m · ${coins} monedas · +${stars} estrellas`;start.textContent='▶ Otra vez';start.style.display='block';draw();return}
-    coinAt.forEach(c=>{if(!c.got&&Math.abs(c.x-x)<56){c.got=true;coins++;fuel=Math.min(100,fuel+15);fx.burst(cv.width*.34+(c.x-x)*d,cv.height*.62+groundY(c.x)*d-64*d,'#ffd23f',10,360);fx.pop(cv.width*.34,cv.height*.45,'Gasolina +15%','#4ee06b')}});
-    hud.textContent=`${Math.floor(dist/50)} m · ${coins} monedas · ${Math.round(Math.abs(v)*.36)} km/h · Gasolina ${Math.round(fuel)}%`;
-    draw();fx.draw(ctx,dt);requestAnimationFrame(loop);
+    const m=Math.floor(s.dist/5000);
+    if(m>mi){mi=m;fx.pop(cv.width/2,cv.height*.24,'¡'+m*100+' m!','#ffd23f')}
+    hud.textContent=`${Math.floor(s.dist/50)} m · ${Math.round(s.score)} pts · ${s.coins} monedas · ${Math.round(Math.abs(s.v)*.36)} km/h`;
+    draw();fx.draw(ctx,dt);
+    if(s.over){endGame();return}
+    requestAnimationFrame(loop);
   }
-  // Mandos superpuestos
+  // Mandos grandes: FRENO y RUEDA a la izquierda, TURBO y GAS a la derecha
   const box=cv.parentElement;
-  const mk=(label,side,col)=>{const b=document.createElement('button');b.textContent=label;
-    b.style.cssText=`position:absolute;${side}:18px;bottom:18px;z-index:6;min-width:104px;min-height:104px;border-radius:50%;background:${col};border:4px solid #fff;font-family:'Lilita One',system-ui;font-size:1.15rem;color:#1d1440;touch-action:none`;
+  const mk=(label,side,bottom,col,size)=>{const b=document.createElement('button');b.textContent=label;
+    b.style.cssText=`position:absolute;${side}:calc(16px + env(safe-area-inset-${side}));bottom:${bottom}px;z-index:6;min-width:${size}px;min-height:${size}px;border-radius:50%;background:${col};border:4px solid #fff;font-family:'Lilita One',system-ui;font-size:1.05rem;color:#1d1440;touch-action:none;user-select:none;-webkit-user-select:none`;
     box.appendChild(b);return b};
-  const bGas=mk('GAS','right','rgba(78,224,107,.92)'),bBrake=mk('FRENO','left','rgba(255,77,94,.92)');
-  const hold=(b,set)=>{b.onpointerdown=e=>{e.preventDefault();set(true)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>set(false)};
-  hold(bGas,v=>gas=v);hold(bBrake,v=>brake=v);
-  start.onclick=()=>{loop.mi=0;x=0;v=0;ang=0;va=0;air=false;airH=0;coins=0;dist=0;over=false;
-    coinAt.forEach(c=>c.got=false);fuel=100;fx.clear();running=true;last=performance.now();start.style.display='none';
-    hud.textContent='0 m · 0 monedas';requestAnimationFrame(loop)};
+  const bGas=mk('GAS','right',16,'rgba(78,224,107,.94)',112),
+        bTurbo=mk('TURBO','right',142,'rgba(255,159,28,.94)',88),
+        bBrake=mk('FRENO','left',16,'rgba(255,77,94,.94)',104),
+        bLean=mk('RUEDA','left',134,'rgba(144,224,239,.94)',92);
+  const hold=(b,key)=>{const on=e=>{e.preventDefault();input[key]=true;b.style.transform='scale(.93)'};
+    const off=()=>{input[key]=false;b.style.transform=''};
+    b.onpointerdown=on;b.onpointerup=b.onpointerleave=b.onpointercancel=off};
+  hold(bGas,'gas');hold(bBrake,'brake');hold(bLean,'lean');hold(bTurbo,'turbo');
+  const KEYS={ArrowRight:'gas',d:'gas',ArrowLeft:'brake',a:'brake',ArrowUp:'lean',w:'lean',' ':'turbo'};
+  const kd=e=>{const k=KEYS[e.key];if(k&&box.isConnected){input[k]=true;e.preventDefault()}};
+  const ku=e=>{const k=KEYS[e.key];if(k)input[k]=false};
+  addEventListener('keydown',kd);addEventListener('keyup',ku);
+  start.onclick=()=>{s=newMoto();mi=0;warnT=0;fx.clear();running=true;last=performance.now();start.style.display='none';
+    hud.textContent='0 m · 0 pts';requestAnimationFrame(loop)};
   draw();
 }
 
