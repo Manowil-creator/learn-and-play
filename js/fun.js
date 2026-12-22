@@ -3,7 +3,7 @@ import { sfx, haptic, isMuted, setMuted, unlock, isHapticOn, setHaptic } from '.
 import { icon, artPath } from './art.js';
 import { KENNEY_ANIMALS } from './kenney-animals.js';
 import { KENNEY_GAMES } from './kenney-games.js';
-import { buildRoute, routePos, landingX } from './trayectoria.js';
+import { buildShot, routePos, classify, keeperSaves } from './trayectoria.js';
 const RAF=typeof window!=='undefined'?window.requestAnimationFrame.bind(window):cb=>setTimeout(cb,16); // el original: la pausa lo envuelve
 let _autoPause=null;if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden&&_autoPause)_autoPause()});
 // Gancho de la Copa Estrella: copa.js lo rellena para enterarse del resultado de cada partida.
@@ -38,7 +38,7 @@ function shell(app,title,icon,back){
     q('#pz-snd').onclick=()=>{setMuted(!isMuted());paintMute();drawMenu()};q('#pz-vib').onclick=()=>{setHaptic(!isHapticOn());drawMenu()};q('#pz-out').onclick=()=>{hold(false);goBack()}}
   const pb=document.createElement('button');pb.id='pause-btn';pb.setAttribute('aria-label','Pausa');pb.innerHTML='<span class="lp-pause-bars" aria-hidden="true"><i></i><i></i></span>';pb.style.cssText=mb.style.cssText.replace(/right:calc\(12px/,'right:calc(70px');pb.onclick=e=>{e.stopPropagation();setPaused(true)};box.appendChild(pb);
   _autoPause=()=>{if(box.isConnected&&!paused)setPaused(true)};
-  const TUT={"Corta la fruta": ["swipe", "Desliza el dedo para cortar la fruta. ¡Cuidado con las bombas!"], "Burbujas": ["tap", "Toca las burbujas con estrella. Las bombas restan puntos."], "Memoria": ["tap", "Toca las cartas y encuentra las parejas iguales con pocos movimientos."], "Simón dice": ["tap", "Mira la secuencia de colores y repítela en el mismo orden."], "Alimenta a la rana": ["swipe", "Desliza el dedo sobre la cuerda para cortarla y que el caramelo llegue a la rana."], "Ordena las bolas": ["tap", "Toca un tubo y luego otro para mover las bolas. Cada tubo, de un solo color."], "2048": ["swipe", "Desliza para mover los números. Junta los iguales hasta llegar a 2048."], "Penaltis": ["swipe", "Desliza hacia la portería para chutar. ¡Apunta lejos del portero!"], "Moto de colinas": ["tap", "Mantén pulsados los botones para acelerar y frenar. ¡Cuida el combustible!"], "Esquiva el tráfico": ["tap", "Cambia de carril para esquivar los coches y coge las estrellas."], "Carrera de puentes": ["tap", "Mueve el joystick, recoge fichas azules y cruza el río antes que tus rivales."]};
+  const TUT={"Corta la fruta": ["swipe", "Desliza el dedo para cortar la fruta. ¡Cuidado con las bombas!"], "Burbujas": ["tap", "Toca las burbujas con estrella. Las bombas restan puntos."], "Memoria": ["tap", "Toca las cartas y encuentra las parejas iguales con pocos movimientos."], "Simón dice": ["tap", "Mira la secuencia de colores y repítela en el mismo orden."], "Alimenta a la rana": ["swipe", "Desliza el dedo sobre la cuerda para cortarla y que el caramelo llegue a la rana."], "Ordena las bolas": ["tap", "Toca un tubo y luego otro para mover las bolas. Cada tubo, de un solo color."], "2048": ["swipe", "Desliza para mover los números. Junta los iguales hasta llegar a 2048."], "Penaltis": ["swipe", "Desliza y levanta el dedo donde quieras que vaya el balón: abajo, raso; arriba, alto. ¡Si trazas una curva, el balón curva!"], "Moto de colinas": ["tap", "Mantén pulsados los botones para acelerar y frenar. ¡Cuida el combustible!"], "Esquiva el tráfico": ["tap", "Cambia de carril para esquivar los coches y coge las estrellas."], "Carrera de puentes": ["tap", "Mueve el joystick, recoge fichas azules y cruza el río antes que tus rivales."]};
   function tutorial(force){const tt=TUT[title];if(!tt)return;let seen={};try{seen=JSON.parse(localStorage.getItem('learn-and-play-tut')||'{}')}catch{}
     if(!force&&seen[title])return;
     const d=document.createElement('div');d.className='lp-tut';d.innerHTML=`<img class="lp-hand ${tt[0]}" src="${artPath('index-pointing-up')}" alt="" draggable="false"><p>${tt[1]}</p><button>¡Entendido!</button>`;box.appendChild(d);hold(true);
@@ -585,7 +585,7 @@ function drawCarSideShape(ctx,x,y,s,col='#ff4d5e'){
 export function penalties(app,back){
   const{cv,ctx,hud,start}=shell(app,'Penaltis',icon('soccer'),back);
   let shk=0,down=false,shots=0,goals=0,running=false,ball=null,keeper={dive:0,x:0},msg='',path=[],res=[];const fx=fxMake();
-  hud.textContent='Desliza hacia la portería para disparar';
+  hud.textContent='Desliza y levanta el dedo donde quieras chutar';
   function reset(){ball=null;keeper.dive=0;keeper.x=0;msg=''} // el portero vuelve al centro (antes se quedaba donde se tiró)
   function draw(){
     const w=cv.width,h=cv.height,d=devicePixelRatio;
@@ -621,9 +621,9 @@ export function penalties(app,back){
     path.slice(-24).forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
     for(let i=0;i<5;i++){ctx.fillStyle=i<res.length?(res[i]?'#4ee06b':'#ff4d5e'):'rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(w-(5-i)*26*d,h*.07,9*d,0,7);ctx.fill();ctx.lineWidth=2*d;ctx.strokeStyle='#1d1440';ctx.stroke()}
     if(msg)text(ctx,msg,w/2,h*.72,52*d,'#ffd23f');
-    if(down&&path.length>1&&!ball&&running){const R=buildRoute(path,w/2,h*.86),e=R.r[R.r.length-1]; // guía: por dónde irá el balón (con su curva)
-      ctx.setLineDash([12*d,10*d]);ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=4*d;ctx.beginPath();R.r.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
-      ctx.lineTo(e.x+R.dx*h*.45,e.y+R.dy*h*.45);ctx.stroke();ctx.setLineDash([])}
+    if(down&&path.length>1&&!ball&&running){const R=buildShot(path,w/2,h*.86,gy+gh,gy-70*d,w); // guía: ruta del balón (con su curva) y punto de destino
+      ctx.setLineDash([12*d,10*d]);ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=4*d;ctx.beginPath();R.r.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.setLineDash([]);
+      ctx.strokeStyle='#ffd23f';ctx.lineWidth=5*d;ctx.beginPath();ctx.arc(R.T.x,R.T.y,16*d,0,7);ctx.moveTo(R.T.x-24*d,R.T.y);ctx.lineTo(R.T.x+24*d,R.T.y);ctx.moveTo(R.T.x,R.T.y-24*d);ctx.lineTo(R.T.x,R.T.y+24*d);ctx.stroke()}
     if(!running){drawBallShape(ctx,w/2,h*.32,52*d);text(ctx,'Desliza hacia la portería',w/2,h*.48,24*d)}
     ctx.restore();
   }
@@ -635,16 +635,15 @@ export function penalties(app,back){
     if(!ball)keeper.x=Math.sin(now/650)*w*.07; // el portero se mueve mientras espera
     if(ball&&!ball.done){
       const gx=w*.14,gy=h*.16,gw=w*.72,gh=h*.46;
-      ball.s+=ball.sp*dt;ball.t+=dt;const P=routePos(ball.R,ball.s);ball.x=P.x;ball.y=P.y;ball.r=Math.max(15*d,ball.r-26*d*dt);ball.rot+=dt*7;
-      keeper.x=Math.max(-gw*.44,Math.min(gw*.44,keeper.x+keeper.dive*w*.24*dt*2.4));
-      if(ball.y<gy+gh-24*d||ball.x<-60||ball.x>w+60||ball.t>3.5){
+      ball.s=Math.min(ball.R.len,ball.s+ball.sp*dt);ball.t+=dt;const P=routePos(ball.R,ball.s);ball.x=P.x;ball.y=P.y;ball.r=Math.max(15*d,ball.r-26*d*dt);ball.rot+=dt*7;
+      if(ball.t>.18){const vmax=w*.62,step=Math.max(-vmax*dt,Math.min(vmax*dt,ball.kt-keeper.x));keeper.x=Math.max(-gw*.44,Math.min(gw*.44,keeper.x+step))} // reacciona con retraso y a velocidad limitada
+      if(ball.s>=ball.R.len||ball.t>3.5){
         ball.done=true;shots++;
-        const inside=ball.x>gx+16*d&&ball.x<gx+gw-16*d&&ball.y>gy+10*d;
-        const saved=Math.abs(ball.x-(w/2+keeper.x))<86*d&&ball.y>gy+gh-150*d;
-        if(inside&&!saved){goals++;shk=.4;msg='¡GOOOL!';['#ffd23f','#ff8fc7','#90e0ef','#4ee06b'].forEach(c=>fx.burst(ball.x,ball.y,c,14,640))}
+        const kind=classify(ball.x,ball.y,gx,gy,gw,gh,d),saved=kind==='gol'&&keeperSaves(ball.x,ball.y,w/2+keeper.x,gy+gh,d,keeper.dive!==0);
+        if(kind==='gol'&&!saved){goals++;shk=.4;msg='¡GOOOL!';['#ffd23f','#ff8fc7','#90e0ef','#4ee06b'].forEach(c=>fx.burst(ball.x,ball.y,c,14,640))}
         else if(saved){msg='¡Parada del portero!';fx.burst(ball.x,ball.y,'#fff',10,300)}
-        else msg='¡Fuera!';
-        res.push(inside&&!saved);
+        else{msg=kind==='poste'?'¡Al poste!':kind==='alto'?'¡Por encima del larguero!':'¡Fuera!';if(kind==='poste')fx.burst(ball.x,ball.y,'#fff',8,260)}
+        res.push(kind==='gol'&&!saved);
         hud.textContent=`Penalti ${Math.min(shots+1,5)}/5 · Goles ${goals}`;
         setTimeout(()=>{
           if(shots>=5){running=false;const stars=Math.max(1,goals*2);addStars(stars);
@@ -659,11 +658,12 @@ export function penalties(app,back){
   start.onclick=()=>{shots=0;goals=0;res=[];fx.clear();reset();running=true;last=performance.now();start.style.display='none';
     hud.textContent='Penalti 1/5 · Goles 0';requestAnimationFrame(loop)};
   draw();
-  function shoot(p){const w=cv.width,h=cv.height,d=devicePixelRatio,R=buildRoute(p,w/2,h*.86),secs=Math.max(.05,(p[p.length-1].t-p[0].t)/1000);
-    const sp=Math.max(h*1.0,Math.min(h*2.2,R.len/secs*.9)); // la velocidad sale de lo rápido que deslizas
-    const gw=w*.72,off=(landingX(R,h*.16+h*.46-24*d)-w/2)/gw,side=off<-.18?-1:off>.18?1:0; // el portero adivina el lado según dónde acabará el balón
-    keeper.dive=Math.random()<Math.min(.7,.2+shots*.12)?side:[-1,0,1][Math.floor(Math.random()*3)];
-    ball={x:w/2,y:h*.86,r:30*d,R,s:0,sp,t:0,rot:0,done:false};msg='';sfx('pop');haptic(15)}
+  function shoot(p){const w=cv.width,h=cv.height,d=devicePixelRatio,gx=w*.14,gy=h*.16,gw=w*.72,gh=h*.46,R=buildShot(p,w/2,h*.86,gy+gh,gy-70*d,w),secs=Math.max(.05,(p[p.length-1].t-p[0].t)/1000);
+    const sp=Math.max(h*.95,Math.min(h*2.1,R.len/secs*.9)); // la velocidad sale de lo rápido que deslizas
+    // El portero adivina el lado con probabilidad creciente; si no, se tira a un sitio al azar. No llega a todo: su velocidad y su alcance son limitados.
+    const guess=Math.random()<Math.min(.75,.25+shots*.12),kt=Math.max(-gw*.44,Math.min(gw*.44,guess?R.T.x-w/2+(Math.random()-.5)*gw*.12:(Math.random()-.5)*gw*.8));
+    keeper.dive=Math.abs(kt)>gw*.08?Math.sign(kt):0;
+    ball={x:w/2,y:h*.86,r:30*d,R,s:0,sp,t:0,kt,rot:0,done:false};msg='';sfx('pop');haptic(15)}
   const pt=e=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio;return{x:(e.clientX-r.left)*d,y:(e.clientY-r.top)*d,t:performance.now()}};
   cv.onpointerdown=e=>{if(!running||ball)return;down=true;path=[pt(e)];try{cv.setPointerCapture(e.pointerId)}catch{}};
   cv.onpointermove=e=>{if(!down)return;path.push(pt(e));if(path.length>240)path.splice(1,1);draw()};
