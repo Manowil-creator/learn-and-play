@@ -3,6 +3,7 @@ import { sfx, haptic, isMuted, setMuted, unlock, isHapticOn, setHaptic } from '.
 import { icon, artPath } from './art.js';
 import { KENNEY_ANIMALS } from './kenney-animals.js';
 import { KENNEY_GAMES } from './kenney-games.js';
+import { buildRoute, routePos, landingX } from './trayectoria.js';
 const RAF=typeof window!=='undefined'?window.requestAnimationFrame.bind(window):cb=>setTimeout(cb,16); // el original: la pausa lo envuelve
 let _autoPause=null;if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden&&_autoPause)_autoPause()});
 // Gancho de la Copa Estrella: copa.js lo rellena para enterarse del resultado de cada partida.
@@ -583,9 +584,9 @@ function drawCarSideShape(ctx,x,y,s,col='#ff4d5e'){
 // Penaltis: desliza para disparar (estilo Penalty Shooters)
 export function penalties(app,back){
   const{cv,ctx,hud,start}=shell(app,'Penaltis',icon('soccer'),back);
-  let shk=0,aim=null,shots=0,goals=0,running=false,ball=null,keeper={dive:0,x:0},msg='',trail=[],res=[];const fx=fxMake();
+  let shk=0,down=false,shots=0,goals=0,running=false,ball=null,keeper={dive:0,x:0},msg='',path=[],res=[];const fx=fxMake();
   hud.textContent='Desliza hacia la portería para disparar';
-  function reset(){ball=null;keeper.dive=0;msg=''}
+  function reset(){ball=null;keeper.dive=0;keeper.x=0;msg=''} // el portero vuelve al centro (antes se quedaba donde se tiró)
   function draw(){
     const w=cv.width,h=cv.height,d=devicePixelRatio;
     ctx.save();if(shk>0){shk=Math.max(0,shk-.016);const s=14*d*shk*3;ctx.translate((Math.random()-.5)*s,(Math.random()-.5)*s)}
@@ -617,11 +618,12 @@ export function penalties(app,back){
     if(ball)drawBallShape(ctx,ball.x,ball.y,ball.r,ball.rot);
     else drawBallShape(ctx,w/2,h*.86,30*d);
     ctx.strokeStyle='#ffd23f';ctx.lineWidth=5*d;ctx.lineCap='round';ctx.beginPath();
-    trail.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
+    path.slice(-24).forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
     for(let i=0;i<5;i++){ctx.fillStyle=i<res.length?(res[i]?'#4ee06b':'#ff4d5e'):'rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(w-(5-i)*26*d,h*.07,9*d,0,7);ctx.fill();ctx.lineWidth=2*d;ctx.strokeStyle='#1d1440';ctx.stroke()}
     if(msg)text(ctx,msg,w/2,h*.72,52*d,'#ffd23f');
-    if(aim&&!ball&&running){ctx.setLineDash([12*d,10*d]);ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=4*d;ctx.beginPath();ctx.moveTo(w/2,h*.86);
-      const ex=w/2+aim.dx*d*2.6*.3,ey=h*.86+aim.dy*d*3.4*.3;ctx.lineTo(ex,ey);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(ex,ey,9*d,0,7);ctx.fill()}
+    if(down&&path.length>1&&!ball&&running){const R=buildRoute(path,w/2,h*.86),e=R.r[R.r.length-1]; // guía: por dónde irá el balón (con su curva)
+      ctx.setLineDash([12*d,10*d]);ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=4*d;ctx.beginPath();R.r.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+      ctx.lineTo(e.x+R.dx*h*.45,e.y+R.dy*h*.45);ctx.stroke();ctx.setLineDash([])}
     if(!running){drawBallShape(ctx,w/2,h*.32,52*d);text(ctx,'Desliza hacia la portería',w/2,h*.48,24*d)}
     ctx.restore();
   }
@@ -630,11 +632,12 @@ export function penalties(app,back){
     if(!running)return;
     const dt=Math.min(.04,(now-last)/1000);last=now;
     const w=cv.width,h=cv.height,d=devicePixelRatio;
+    if(!ball)keeper.x=Math.sin(now/650)*w*.07; // el portero se mueve mientras espera
     if(ball&&!ball.done){
-      ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.r=Math.max(15*d,ball.r-26*d*dt);ball.rot+=dt*7;
-      keeper.x+=keeper.dive*w*.24*dt*2.4;
       const gx=w*.14,gy=h*.16,gw=w*.72,gh=h*.46;
-      if(ball.y<gy+gh-24*d){
+      ball.s+=ball.sp*dt;ball.t+=dt;const P=routePos(ball.R,ball.s);ball.x=P.x;ball.y=P.y;ball.r=Math.max(15*d,ball.r-26*d*dt);ball.rot+=dt*7;
+      keeper.x=Math.max(-gw*.44,Math.min(gw*.44,keeper.x+keeper.dive*w*.24*dt*2.4));
+      if(ball.y<gy+gh-24*d||ball.x<-60||ball.x>w+60||ball.t>3.5){
         ball.done=true;shots++;
         const inside=ball.x>gx+16*d&&ball.x<gx+gw-16*d&&ball.y>gy+10*d;
         const saved=Math.abs(ball.x-(w/2+keeper.x))<86*d&&ball.y>gy+gh-150*d;
@@ -656,21 +659,18 @@ export function penalties(app,back){
   start.onclick=()=>{shots=0;goals=0;res=[];fx.clear();reset();running=true;last=performance.now();start.style.display='none';
     hud.textContent='Penalti 1/5 · Goles 0';requestAnimationFrame(loop)};
   draw();
-  let sx=0,sy=0;
-  cv.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;trail=[]};
-  cv.onpointermove=e=>{if(!running||ball)return;aim={dx:e.clientX-sx,dy:e.clientY-sy};const r=cv.getBoundingClientRect();
-    trail.push({x:(e.clientX-r.left)*devicePixelRatio,y:(e.clientY-r.top)*devicePixelRatio});
-    if(trail.length>16)trail.shift();draw()};
-  cv.onpointerup=e=>{
-    trail=[];aim=null;
-    if(!running||ball)return;
-    const dx=e.clientX-sx,dy=e.clientY-sy;
-    if(dy>-36)return; // hay que deslizar hacia arriba
-    const w=cv.width,h=cv.height,d=devicePixelRatio;
-    const side=dx<-30?-1:dx>30?1:0;keeper.dive=Math.random()<Math.min(.7,.2+shots*.12)?side:[-1,0,1][Math.floor(Math.random()*3)];
-    ball={x:w/2,y:h*.86,r:30*d,vx:dx*d*2.6,vy:dy*d*3.4,rot:0,done:false};
-    msg='';
-  };
+  function shoot(p){const w=cv.width,h=cv.height,d=devicePixelRatio,R=buildRoute(p,w/2,h*.86),secs=Math.max(.05,(p[p.length-1].t-p[0].t)/1000);
+    const sp=Math.max(h*1.0,Math.min(h*2.2,R.len/secs*.9)); // la velocidad sale de lo rápido que deslizas
+    const gw=w*.72,off=(landingX(R,h*.16+h*.46-24*d)-w/2)/gw,side=off<-.18?-1:off>.18?1:0; // el portero adivina el lado según dónde acabará el balón
+    keeper.dive=Math.random()<Math.min(.7,.2+shots*.12)?side:[-1,0,1][Math.floor(Math.random()*3)];
+    ball={x:w/2,y:h*.86,r:30*d,R,s:0,sp,t:0,rot:0,done:false};msg='';sfx('pop');haptic(15)}
+  const pt=e=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio;return{x:(e.clientX-r.left)*d,y:(e.clientY-r.top)*d,t:performance.now()}};
+  cv.onpointerdown=e=>{if(!running||ball)return;down=true;path=[pt(e)];try{cv.setPointerCapture(e.pointerId)}catch{}};
+  cv.onpointermove=e=>{if(!down)return;path.push(pt(e));if(path.length>240)path.splice(1,1);draw()};
+  cv.onpointercancel=()=>{down=false;path=[]};
+  cv.onpointerup=e=>{if(!down)return;down=false;path.push(pt(e));const p=path;path=[];if(!running||ball)return;
+    if((p[p.length-1].y-p[0].y)/devicePixelRatio>-36)return; // hay que deslizar hacia arriba
+    shoot(p)};
 }
 
 // Moto de colinas: gas y freno (estilo Hill Climb)
