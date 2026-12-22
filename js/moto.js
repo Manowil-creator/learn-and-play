@@ -1,17 +1,34 @@
 // Moto de colinas: física pura (sin DOM), como trayectoria.js en Penaltis.
 // Coordenadas del mundo: x avanza hacia la derecha, y es la altura sobre la base.
 // El terreno es una suma de senos: h(x) altura y h'(x) pendiente (subida positiva).
-export const groundH = x => Math.sin(x / 460) * 150 + Math.sin(x / 195) * 58 + Math.sin(x / 1000) * 80;
-export const groundSlope = x => Math.cos(x / 460) * 150 / 460 + Math.cos(x / 195) * 58 / 195 + Math.cos(x / 1000) * 80 / 1000;
+export const baseH = x => Math.sin(x / 460) * 150 + Math.sin(x / 195) * 58 + Math.sin(x / 1000) * 80;
+const baseSlope = x => Math.cos(x / 460) * 150 / 460 + Math.cos(x / 195) * 58 / 195 + Math.cos(x / 1000) * 80 / 1000;
+// Rampas naranjas (parche 0020): cuñas que suben sobre la colina y lanzan la moto al final.
+export function rampAt(i) {
+  if (i < 1) return null;
+  return { id: 'r' + i, x: i * 3400 + 1800 + hash(i * 31 + 7) * 600, L: 210, H: 95 + (i % 3) * 18 };
+}
+export function rampsNear(x) {
+  const i = Math.floor((x - 1800) / 3400), out = [];
+  for (let k = Math.max(1, i - 1); k <= i + 2; k++) { const r = rampAt(k); if (r) out.push(r); }
+  return out;
+}
+const rampHeight = x => { for (const r of rampsNear(x)) if (x >= r.x && x < r.x + r.L) return r.H * (x - r.x) / r.L; return 0; };
+const rampSlope = x => { for (const r of rampsNear(x)) if (x >= r.x && x < r.x + r.L) return r.H / r.L; return 0; };
+export const groundH = x => baseH(x) + rampHeight(x);
+export const groundSlope = x => baseSlope(x) + rampSlope(x);
 export const slopeAngle = x => Math.atan(groundSlope(x));
 
 // Generación determinista por tramos: el recorrido no se acaba y es el mismo para todos.
 const hash = n => { let h = Math.imul(n + 0x9e3779b9, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
-// Obstáculos: roca (frena mucho; muy rápido, caída), tronco (frena) y charco (frena un poco y salpica).
+// Obstáculos que se esquivan saltando: roca, tronco y barril cuentan como choque (3 = fin);
+// el charco solo frena un poco y salpica. Nunca caen sobre una rampa ni justo tras ella.
 export function obstacleAt(i) {
   if (i < 1) return null;
-  const x = i * 1650 + 500 + hash(i) * 700;
-  const type = ['roca', 'tronco', 'charco'][Math.floor(hash(i * 7919 + 13) * 3)];
+  let x = i * 1650 + 500 + hash(i) * 700;
+  for (const r of rampsNear(x)) if (x > r.x - 320 && x < r.x + r.L + 520) x = r.x + r.L + 620 + hash(i * 17) * 300;
+  if (i > 1) x = Math.max(x, obstacleAt(i - 1).x + 980); // hueco para aterrizar y volver a saltar
+  const type = ['roca', 'tronco', 'barril', 'charco'][Math.floor(hash(i * 7919 + 13) * 4)];
   return { id: 'o' + i, x, type };
 }
 export function obstaclesNear(x) {
@@ -36,7 +53,7 @@ export function newMoto() {
   return {
     x: 0, v: 0, y: groundH(0), vy: 0, air: false, airT: 0, airFrom: 0, rot: 0,
     pitch: slopeAngle(0), pitchV: 0, wheelie: 0, // segundos seguidos de caballito
-    fuel: 100, turbo: 35, turboOn: false, coins: 0, score: 0, dist: 0,
+    fuel: 100, turbo: 35, turboOn: false, coins: 0, score: 0, dist: 0, hits: 0, jumpCool: 0,
     over: false, reason: '', done: {}, shake: 0,
   };
 }
@@ -50,7 +67,7 @@ export function landingKind(pitch, x) {
   return diff < .65 ? 'limpio' : diff < 1.25 ? 'brusco' : 'caida';
 }
 
-// Un paso de física. input: {gas, brake, lean, turbo}. Devuelve eventos para efectos/sonido.
+// Un paso de física. input: {gas, brake, lean, turbo, jump}. Devuelve eventos para efectos/sonido.
 export function stepMoto(s, input, dt) {
   const ev = [];
   if (s.over) return ev;
@@ -71,16 +88,30 @@ export function stepMoto(s, input, dt) {
   s.v = clamp(s.v, input.brake ? -70 : -110, vmax);
   if (!s.air && !input.gas && Math.abs(s.v) < 34 && Math.abs(slope) < .34) s.v *= Math.max(0, 1 - 6 * dt);
   if (input.gas && s.fuel > 0 && !s.air) s.fuel = Math.max(0, s.fuel - (4 + Math.abs(s.v) / 580 * 4.5) * dt);
+  s.jumpCool = Math.max(0, s.jumpCool - dt);
+  // SALTO (parche 0020): brinco corto para esquivar obstáculos, con pausa entre saltos.
+  if (input.jump && !s._jumpHeld && !s.air && s.v > 70 && s.jumpCool <= 0) {
+    s.air = true; s.airT = 0; s.airFrom = s.x; s.rot = 0; s.vy = 470; s.jumpCool = .55; ev.push('brinco');
+  }
+  s._jumpHeld = !!input.jump;
 
   if (!s.air) {
-    const prevSlope = slope;
+    const prevSlope = slope, prevX = s.x;
     s.x += s.v * dt;
     s.y = groundH(s.x);
+    // Al salir de una rampa con velocidad, la moto despega siguiendo la cuña.
+    for (const r of rampsNear(s.x)) {
+      if (prevX < r.x + r.L && s.x >= r.x + r.L && s.v > 170) {
+        s.air = true; s.airT = 0; s.airFrom = s.x; s.rot = 0;
+        s.y = baseH(s.x) + r.H; s.vy = s.v * (r.H / r.L) * 1.35 + 170;
+        ev.push('rampa'); break;
+      }
+    }
     // Salto: al coronar una colina rápido, la moto sale despedida siguiendo la subida.
     if (s.x > 500 && s.v > 300 && prevSlope > .12 && groundSlope(s.x + 70) < prevSlope - .07) {
       s.air = true; s.airT = 0; s.airFrom = s.x; s.rot = 0;
       s.vy = s.v * prevSlope * 1.5 + 175;
-      ev.push('salto');
+      ev.push(rampHeight(s.x) > 10 ? 'rampa' : 'salto');
     }
     // Inclinación en el suelo: RUEDA levanta la rueda delantera (caballito).
     const rel = wrapPi(s.pitch - ang);                  // cuánto va levantada frente a la pendiente
@@ -129,9 +160,12 @@ export function stepMoto(s, input, dt) {
   for (const o of obstaclesNear(s.x)) {
     if (s.done[o.id] || Math.abs(o.x - s.x) > 42 || hAbove > 52) continue;
     s.done[o.id] = 1;
-    if (o.type === 'roca' && s.v > 640) { s.over = true; s.reason = '¡Choque con la roca!'; ev.push('caida'); return ev; }
-    s.v *= o.type === 'roca' ? .30 : o.type === 'tronco' ? .45 : .62;
+    s.v *= o.type === 'roca' ? .30 : o.type === 'tronco' ? .45 : o.type === 'barril' ? .38 : .62;
     s.shake = .55; ev.push('choque-' + o.type);
+    if (o.type !== 'charco') {           // 3 choques = fin (parche 0020)
+      s.hits++;
+      if (s.hits >= 3) { s.over = true; s.reason = '¡Tres choques!'; ev.push('caida'); return ev; }
+    }
   }
   // Recogibles: monedas (gasolina y puntos) y rayos (carga de turbo).
   for (const p of pickupsNear(s.x)) {

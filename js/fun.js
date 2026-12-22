@@ -4,7 +4,7 @@ import { icon, artPath } from './art.js';
 import { KENNEY_ANIMALS } from './kenney-animals.js';
 import { KENNEY_GAMES } from './kenney-games.js';
 import { buildShot, routePos, classify, keeperSaves } from './trayectoria.js';
-import { newMoto, stepMoto, groundH, obstaclesNear, pickupsNear } from './moto.js';
+import { newMoto, stepMoto, groundH, baseH, obstaclesNear, pickupsNear, rampsNear } from './moto.js';
 const RAF=typeof window!=='undefined'?window.requestAnimationFrame.bind(window):cb=>setTimeout(cb,16); // el original: la pausa lo envuelve
 let _autoPause=null;if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden&&_autoPause)_autoPause()});
 // Gancho de la Copa Estrella: copa.js lo rellena para enterarse del resultado de cada partida.
@@ -39,7 +39,7 @@ function shell(app,title,icon,back){
     q('#pz-snd').onclick=()=>{setMuted(!isMuted());paintMute();drawMenu()};q('#pz-vib').onclick=()=>{setHaptic(!isHapticOn());drawMenu()};q('#pz-out').onclick=()=>{hold(false);goBack()}}
   const pb=document.createElement('button');pb.id='pause-btn';pb.setAttribute('aria-label','Pausa');pb.innerHTML='<span class="lp-pause-bars" aria-hidden="true"><i></i><i></i></span>';pb.style.cssText=mb.style.cssText.replace(/right:calc\(12px/,'right:calc(70px');pb.onclick=e=>{e.stopPropagation();setPaused(true)};box.appendChild(pb);
   _autoPause=()=>{if(box.isConnected&&!paused)setPaused(true)};
-  const TUT={"Corta la fruta": ["swipe", "Desliza el dedo para cortar la fruta. ¡Cuidado con las bombas!"], "Burbujas": ["tap", "Toca las burbujas con estrella. Las bombas restan puntos."], "Memoria": ["tap", "Toca las cartas y encuentra las parejas iguales con pocos movimientos."], "Simón dice": ["tap", "Mira la secuencia de colores y repítela en el mismo orden."], "Alimenta a la rana": ["swipe", "Desliza el dedo sobre la cuerda para cortarla y que el caramelo llegue a la rana."], "Ordena las bolas": ["tap", "Toca un tubo y luego otro para mover las bolas. Cada tubo, de un solo color."], "2048": ["swipe", "Desliza para mover los números. Junta los iguales hasta llegar a 2048."], "Penaltis": ["swipe", "Desliza y levanta el dedo donde quieras que vaya el balón: abajo, raso; arriba, alto. ¡Si trazas una curva, el balón curva!"], "Moto de colinas": ["tap", "GAS para correr, RUEDA para levantar la rueda (¡sin pasarte!), FRENO para parar y bajar la rueda, y TURBO cuando tengas rayos. Salta las rocas y coge monedas."], "Esquiva el tráfico": ["tap", "Cambia de carril para esquivar los coches y coge las estrellas."], "Carrera de puentes": ["tap", "Mueve el joystick, recoge fichas azules y cruza el río antes que tus rivales."]};
+  const TUT={"Corta la fruta": ["swipe", "Desliza el dedo para cortar la fruta. ¡Cuidado con las bombas!"], "Burbujas": ["tap", "Toca las burbujas con estrella. Las bombas restan puntos."], "Memoria": ["tap", "Toca las cartas y encuentra las parejas iguales con pocos movimientos."], "Simón dice": ["tap", "Mira la secuencia de colores y repítela en el mismo orden."], "Alimenta a la rana": ["swipe", "Desliza el dedo sobre la cuerda para cortarla y que el caramelo llegue a la rana."], "Ordena las bolas": ["tap", "Toca un tubo y luego otro para mover las bolas. Cada tubo, de un solo color."], "2048": ["swipe", "Desliza para mover los números. Junta los iguales hasta llegar a 2048."], "Penaltis": ["swipe", "Desliza y levanta el dedo donde quieras que vaya el balón: abajo, raso; arriba, alto. ¡Si trazas una curva, el balón curva!"], "Moto de colinas": ["tap", "GAS para correr, SALTO para esquivar rocas, troncos y barriles (¡3 choques y se acabó!), RUEDA para levantar la rueda sin pasarte, FRENO para parar y TURBO cuando tengas rayos. Las rampas naranjas lanzan lejos."], "Esquiva el tráfico": ["tap", "Cambia de carril para esquivar los coches y coge las estrellas."], "Carrera de puentes": ["tap", "Mueve el joystick, recoge fichas azules y cruza el río antes que tus rivales."]};
   function tutorial(force){const tt=TUT[title];if(!tt)return;let seen={};try{seen=JSON.parse(localStorage.getItem('learn-and-play-tut')||'{}')}catch{}
     if(!force&&seen[title])return;
     const d=document.createElement('div');d.className='lp-tut';d.innerHTML=`<img class="lp-hand ${tt[0]}" src="${artPath('index-pointing-up')}" alt="" draggable="false"><p>${tt[1]}</p><button>¡Entendido!</button>`;box.appendChild(d);hold(true);
@@ -715,11 +715,21 @@ function drawBoltShape(ctx,x,y,s,rot=0){
   ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='#1d1440';ctx.stroke();
   ctx.restore();
 }
+function drawBarrelShape(ctx,x,y,s){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  ctx.fillStyle='rgba(29,20,64,.25)';ctx.beginPath();ctx.ellipse(0,4,40,9,0,0,7);ctx.fill();
+  const g=ctx.createLinearGradient(-30,0,30,0);g.addColorStop(0,'#d90429');g.addColorStop(.5,'#ef476f');g.addColorStop(1,'#b3001b');
+  ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-30,-66,60,66,10);ctx.fill();
+  ctx.lineWidth=4;ctx.strokeStyle='rgba(29,20,64,.6)';ctx.stroke();
+  ctx.fillStyle='#1d1440';ctx.fillRect(-30,-50,60,9);ctx.fillRect(-30,-24,60,9);
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.roundRect(-18,-62,10,54,5);ctx.fill();
+  ctx.restore();
+}
 export function hillMoto(app,back){
   const{cv,ctx,hud,start}=shell(app,'Moto de colinas',icon('moto'),back);
   let s=newMoto(),running=false,last=0,mi=0,warnT=0;const fx=fxMake();
-  const input={gas:false,brake:false,lean:false,turbo:false};
-  hud.textContent='GAS para correr · RUEDA para el caballito';
+  const input={gas:false,brake:false,lean:false,turbo:false,jump:false};
+  hud.textContent='GAS para correr · SALTO esquiva obstáculos';
   function draw(){
     const w=cv.width,h=cv.height,d=devicePixelRatio,cssH=h/d;
     const ys=d*Math.min(1,cssH/700);              // escala vertical: que las colinas quepan en pantallas bajas
@@ -742,12 +752,22 @@ export function hillMoto(app,back){
     ctx.strokeStyle='#40916c';ctx.lineWidth=15*d;ctx.lineCap='round';ctx.beginPath();
     for(let sx=0;sx<=w;sx+=10){const wx=s.x+(sx-px)/d;sx===0?ctx.moveTo(sx,Y(wx)):ctx.lineTo(sx,Y(wx))}
     ctx.stroke();
+    // Rampas naranjas: cuña sobre la colina con flechas de despegue
+    rampsNear(s.x).forEach(r=>{const x0=px+(r.x-s.x)*d,x1=px+(r.x+r.L-s.x)*d;if(x1<-60*d||x0>w+60*d)return;
+      ctx.fillStyle='#ff8a3d';ctx.beginPath();ctx.moveTo(x0,Y(r.x));
+      for(let k=0;k<=r.L;k+=14)ctx.lineTo(px+(r.x+k-s.x)*d,Y(r.x+k));
+      ctx.lineTo(x1,baseY-baseH(r.x+r.L)*ys);ctx.closePath();ctx.fill();
+      ctx.lineWidth=4*d;ctx.strokeStyle='rgba(29,20,64,.55)';ctx.stroke();
+      ctx.strokeStyle='#fff3b0';ctx.lineWidth=6*d;ctx.lineCap='round';
+      [.35,.6,.85].forEach(f=>{const cx=px+(r.x+r.L*f-s.x)*d,cy=Y(r.x+r.L*f)-4*d;
+        ctx.beginPath();ctx.moveTo(cx-13*d,cy+7*d);ctx.lineTo(cx+3*d,cy-8*d);ctx.lineTo(cx+15*d,cy+5*d);ctx.stroke()})});
     // Obstáculos
     const t=performance.now()/1000;
     obstaclesNear(s.x).forEach(o=>{const sx=px+(o.x-s.x)*d;if(sx<-120*d||sx>w+120*d)return;
       const sy=Y(o.x)+4*d;
       if(o.type==='roca')drawRockShape(ctx,sx,sy,d);
       else if(o.type==='tronco')drawLogShape(ctx,sx,sy,d);
+      else if(o.type==='barril')drawBarrelShape(ctx,sx,sy,d);
       else drawPuddleShape(ctx,sx,sy,d,t)});
     // Monedas y rayos de turbo
     pickupsNear(s.x).forEach(p=>{if(s.done[p.id])return;const sx=px+(p.x-s.x)*d;if(sx<-60*d||sx>w+60*d)return;
@@ -781,7 +801,7 @@ export function hillMoto(app,back){
       if(warnT>0)text(ctx,'¡Cuidado, te pasas!',w/2,h*.30,34*d,'#ff4d5e');
     }
     if(!running){if(!drawImg(ctx,artPath('motorcycle'),w/2,h*.32,240*d,240*d,-.28))drawMotoShape(ctx,w/2,h*.34,d*1.25,-.28);
-      text(ctx,'Saltos, caballitos y turbo',w/2,h*.50,26*d,'#1d1440')}
+      text(ctx,'Saltos, rampas, caballitos y turbo',w/2,h*.50,26*d,'#1d1440')}
     ctx.restore();
   }
   function endGame(){
@@ -799,6 +819,8 @@ export function hillMoto(app,back){
       if(e==='moneda'){sfx('coin');fx.burst(px,py,'#ffd23f',8,300)}
       else if(e==='turbo-carga'){sfx('turbo');fx.pop(px,py-40*d,'¡Turbo cargado!','#ff9f1c')}
       else if(e==='salto'){sfx('pop');haptic(12)}
+      else if(e==='brinco'){sfx('pop');haptic(10)}
+      else if(e==='rampa'){sfx('good');haptic(18);fx.pop(px,py-80*d,'¡Rampa!','#ff8a3d')}
       else if(e==='caballito')fx.pop(px,py-70*d,'¡Caballito!','#4ee06b');
       else if(e==='caballito-fin')fx.pop(px,py-70*d,'¡Qué equilibrio!','#4ee06b');
       else if(e==='peligro')warnT=.35;
@@ -809,12 +831,12 @@ export function hillMoto(app,back){
       else if(e==='brusco'){sfx('bad');haptic(35);fx.burst(px,py+30*d,'#d4a373',12,300)}
       else if(e.startsWith('choque-')){haptic(45);
         if(e==='choque-charco'){sfx('splash');fx.burst(px,py+36*d,'#90e0ef',16,380);fx.pop(px,py-50*d,'¡Charco!','#90e0ef')}
-        else{sfx('crash');fx.burst(px,py,'#ced4da',14,420);fx.pop(px,py-60*d,e==='choque-roca'?'¡Roca!':'¡Tronco!','#ff4d5e')}}
+        else{sfx('crash');fx.burst(px,py,'#ced4da',14,420);fx.pop(px,py-60*d,(e==='choque-roca'?'¡Roca!':e==='choque-barril'?'¡Barril!':'¡Tronco!')+' Choque '+s.hits+'/3','#ff4d5e')}}
       else if(e==='caida'){sfx('crash');haptic(80);fx.burst(px,py,'#ff4d5e',22,560)}
     }
     const m=Math.floor(s.dist/5000);
     if(m>mi){mi=m;fx.pop(cv.width/2,cv.height*.24,'¡'+m*100+' m!','#ffd23f')}
-    hud.textContent=`${Math.floor(s.dist/50)} m · ${Math.round(s.score)} pts · ${s.coins} monedas · ${Math.round(Math.abs(s.v)*.36)} km/h`;
+    hud.textContent=`${Math.floor(s.dist/50)} m · ${Math.round(s.score)} pts · ${s.coins} monedas · choques ${s.hits}/3 · ${Math.round(Math.abs(s.v)*.36)} km/h`;
     draw();fx.draw(ctx,dt);
     if(s.over){endGame();return}
     requestAnimationFrame(loop);
@@ -824,6 +846,10 @@ export function hillMoto(app,back){
   const mk=(label,side,bottom,col,size)=>{const b=document.createElement('button');b.textContent=label;
     b.style.cssText=`position:absolute;${side}:calc(16px + env(safe-area-inset-${side}));bottom:${bottom}px;z-index:6;min-width:${size}px;min-height:${size}px;border-radius:50%;background:${col};border:4px solid #fff;font-family:'Lilita One',system-ui;font-size:1.05rem;color:#1d1440;touch-action:none;user-select:none;-webkit-user-select:none`;
     box.appendChild(b);return b};
+  const mkAt=(label,css,col,size)=>{const b=document.createElement('button');b.textContent=label;
+    b.style.cssText=`position:absolute;${css};z-index:6;min-width:${size}px;min-height:${size}px;border-radius:50%;background:${col};border:4px solid #fff;font-family:'Lilita One',system-ui;font-size:1.05rem;color:#1d1440;touch-action:none;user-select:none;-webkit-user-select:none;padding:0`;
+    box.appendChild(b);return b};
+  const bJump=mkAt('SALTO','left:calc(134px + env(safe-area-inset-left));bottom:16px','rgba(255,209,102,.96)',92);
   const bGas=mk('GAS','right',16,'rgba(78,224,107,.94)',112),
         bTurbo=mk('TURBO','right',142,'rgba(255,159,28,.94)',88),
         bBrake=mk('FRENO','left',16,'rgba(255,77,94,.94)',104),
@@ -831,12 +857,12 @@ export function hillMoto(app,back){
   const hold=(b,key)=>{const on=e=>{e.preventDefault();input[key]=true;b.style.transform='scale(.93)'};
     const off=()=>{input[key]=false;b.style.transform=''};
     b.onpointerdown=on;b.onpointerup=b.onpointerleave=b.onpointercancel=off};
-  hold(bGas,'gas');hold(bBrake,'brake');hold(bLean,'lean');hold(bTurbo,'turbo');
-  const KEYS={ArrowRight:'gas',d:'gas',ArrowLeft:'brake',a:'brake',ArrowUp:'lean',w:'lean',' ':'turbo'};
+  hold(bGas,'gas');hold(bBrake,'brake');hold(bLean,'lean');hold(bTurbo,'turbo');hold(bJump,'jump');
+  const KEYS={ArrowRight:'gas',d:'gas',ArrowLeft:'brake',a:'brake',ArrowUp:'lean',w:'lean',ArrowDown:'jump',s:'jump',' ':'turbo'};
   const kd=e=>{const k=KEYS[e.key];if(k&&box.isConnected){input[k]=true;e.preventDefault()}};
   const ku=e=>{const k=KEYS[e.key];if(k)input[k]=false};
   addEventListener('keydown',kd);addEventListener('keyup',ku);
-  start.onclick=()=>{s=newMoto();mi=0;warnT=0;fx.clear();running=true;last=performance.now();start.style.display='none';
+  start.onclick=()=>{s=newMoto();mi=0;warnT=0;Object.keys(input).forEach(k=>input[k]=false);fx.clear();running=true;last=performance.now();start.style.display='none';
     hud.textContent='0 m · 0 pts';requestAnimationFrame(loop)};
   draw();
 }
