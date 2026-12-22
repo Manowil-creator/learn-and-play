@@ -39,3 +39,19 @@ test('informe familiar: escapa HTML de datos importados', async () => {
   assert.ok(!html.includes('<img src=x')); // los <img> de iconos Fluent sí son legítimos
   assert.ok(html.includes('&#60;img'));
 });
+
+test('rivales: 11 SVG bien formados (sin atributos repetidos) y uno por ronda', async () => {
+  const { rivalSVG, RIVALES } = await import('../js/rivales.js');
+  assert.equal(RIVALES.length, 11);
+  for (const id of RIVALES) for (const mood of ['mad', 'smirk', 'sad']) {
+    const svg = rivalSVG(id, 100, mood);
+    assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>'), id);
+    for (const tag of svg.match(/<[a-zA-Z][^>]*>/g)) {
+      const names = [...tag.matchAll(/\s([a-zA-Z:-]+)=/g)].map(m => m[1]);
+      assert.equal(new Set(names).size, names.length, `${id}: atributo repetido en ${tag.slice(0, 80)}`);
+    }
+  }
+  // copa.js depende del navegador (fun.js), así que se leen sus claves de ronda del código fuente
+  const rondas = [...fs.readFileSync('js/copa.js', 'utf8').matchAll(/\{ g: '(\w+)', n:/g)].map(m => m[1]);
+  assert.deepEqual(rondas.sort(), [...RIVALES].sort());
+});

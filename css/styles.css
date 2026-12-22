@@ -142,3 +142,7 @@ h2 .art-icon{width:1.1em;height:1.1em}
 .lp-pause-bars{display:flex;gap:5px;align-items:center;justify-content:center;height:100%}.lp-pause-bars i{display:block;width:6px;height:20px;border-radius:3px;background:#fff}
 @keyframes lptap{50%{transform:scale(.8) translateY(8px)}}@keyframes lpswipe{0%{transform:translateX(-60px) rotate(-10deg)}100%{transform:translateX(60px) rotate(10deg)}}
 @media(prefers-reduced-motion:reduce){.lp-hand,.lp-hand.swipe{animation:none}}
+
+/* Rivales de la Copa */
+.rv svg{display:block;margin:auto;animation:rvbob 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 0 rgba(29,20,64,.18))}.copa-list .ci svg{animation:none;filter:none}.copa-vs span img,.copa-vs span.rv svg{display:block;margin:auto}
+@keyframes rvbob{50%{transform:translateY(-6px) rotate(-2deg)}}@media(prefers-reduced-motion:reduce){.rv svg{animation:none}}

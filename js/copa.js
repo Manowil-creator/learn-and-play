@@ -1,8 +1,9 @@
 // Copa Estrella del Valle: modo competición con historia que reutiliza los juegos de fun.js.
 // Cada ronda enfrenta al niño con un rival que "puntúa" un objetivo de estrellas; con >= objetivo gana y desbloquea la siguiente.
 import { load, save } from './progress.js';
-import { copaHook } from './fun.js?v=3.8.4';
+import { copaHook } from './fun.js?v=3.8.5';
 import { icon } from './art.js';
+import { rivalSVG } from './rivales.js';
 
 export const RONDAS = [
   { g: 'fruit', n: 'Pipo el Mapache', i: 'raccoon', t: 3, en: 'Ready, steady, slice!', intro: 'La Estrella Dorada del Valle se ha apagado y solo la Copa Estrella puede encenderla de nuevo. Pipo presume de cortar fruta más rápido que nadie.', win: '¡Pipo te regala su cuchillo de madera! La primera luz del Valle vuelve.' },
@@ -25,14 +26,14 @@ export function copaScreen(app, L, back) {
   app.innerHTML = `<section class="copa"><div class="mission-head"><h2>${icon('trophy')} Copa Estrella del Valle</h2><div class="game-tools"><button id="copa-x">✕ Salir</button></div></div>
   <p class="copa-story">Recupera la Estrella Dorada: gana a los ${RONDAS.length} rivales de la Copa. Para ganar, consigue tantas ${icon('star')} como ellos en cada juego.</p>
   ${cur >= RONDAS.length ? `<p class="copa-champ">${icon('trophy')} ¡Eres el campeón! Repite rondas para mejorar tus estrellas.</p>` : ''}
-  <ol class="copa-list">${RONDAS.map((r, i) => `<li class="${i < cur ? 'won' : i === cur ? 'now' : 'lock'}"><span class="ci">${i <= cur ? icon(r.i,'art-icon',r.n) : icon('lock','art-icon','Ronda bloqueada')}</span><div><strong>${i === RONDAS.length - 1 ? 'FINAL' : 'Ronda ' + (i + 1)}: ${i <= cur ? r.n : '???'}</strong><small>${i <= cur ? 'Objetivo: ' + r.t + ' estrellas' : 'Bloqueada'}${i < cur ? ' · Tu mejor: ' + w[i] + ' estrellas' : ''}</small></div>${i <= cur ? `<button data-r="${i}">${i < cur ? 'Repetir' : '¡Jugar!'}</button>` : ''}</li>`).join('')}</ol></section>`;
+  <ol class="copa-list">${RONDAS.map((r, i) => `<li class="${i < cur ? 'won' : i === cur ? 'now' : 'lock'}"><span class="ci">${i <= cur ? rivalSVG(r.g, 52) : icon('lock','art-icon','Ronda bloqueada')}</span><div><strong>${i === RONDAS.length - 1 ? 'FINAL' : 'Ronda ' + (i + 1)}: ${i <= cur ? r.n : '???'}</strong><small>${i <= cur ? 'Objetivo: ' + r.t + ' estrellas' : 'Bloqueada'}${i < cur ? ' · Tu mejor: ' + w[i] + ' estrellas' : ''}</small></div>${i <= cur ? `<button data-r="${i}">${i < cur ? 'Repetir' : '¡Jugar!'}</button>` : ''}</li>`).join('')}</ol></section>`;
   app.querySelector('#copa-x').onclick = back;
   app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => intro(app, L, back, +b.dataset.r));
 }
 
 function intro(app, L, back, i) {
   const r = RONDAS[i];
-  app.innerHTML = `<section class="copa"><div class="copa-vs"><div><span>${icon('child','art-icon','Tú')}</span><b>Tú</b></div><em>VS</em><div><span>${icon(r.i,'art-icon',r.n)}</span><b>${r.n}</b></div></div>
+  app.innerHTML = `<section class="copa"><div class="copa-vs"><div><span><img src="icon.svg" alt="" width="104" height="104"></span><b>Tú</b></div><em>VS</em><div><span class="rv">${rivalSVG(r.g, 130)}</span><b>${r.n}</b></div></div>
   <p class="copa-story">${r.intro}</p><p class="copa-en">“${r.en}”</p><p>Objetivo: <b>${r.t} ${icon('star')}</b></p>
   <div><button id="copa-go">▶ ¡A jugar!</button> <button id="copa-menu">Menú de la Copa</button></div></section>`;
   app.querySelector('#copa-menu').onclick = () => { copaHook.fn = null; copaScreen(app, L, back); };
@@ -47,7 +48,7 @@ function play(app, L, back, i) {
     if (win) { const p = load(), w = wins(p); w[i] = Math.max(w[i], stars); p.copa = { w }; save(p); }
     box.querySelectorAll('.copa-res').forEach(e => e.remove());
     const d = document.createElement('div'); d.className = 'copa-res';
-    d.innerHTML = `<h3>${win ? (last ? icon('trophy')+' ¡CAMPEÓN!' : '¡Ganas!') : 'Casi…'}</h3><p>Tú ${stars} ${icon('star')} · ${r.n} ${r.t} ${icon('star')}</p><p>${win ? r.win : '¡Inténtalo otra vez, tú puedes!'}</p><p class="copa-en">“${r.en}”</p>
+    d.innerHTML = `<div class="rv">${rivalSVG(r.g, 110, win ? 'sad' : 'smirk')}</div><h3>${win ? (last ? icon('trophy')+' ¡CAMPEÓN!' : '¡Ganas!') : 'Casi…'}</h3><p>Tú ${stars} ${icon('star')} · ${r.n} ${r.t} ${icon('star')}</p><p>${win ? r.win : '¡Inténtalo otra vez, tú puedes!'}</p><p class="copa-en">“${r.en}”</p>
       <div>${win ? `<button id="cr-next">${last ? icon('trophy')+' Ver la Copa' : 'Siguiente ronda ▶'}</button>` : '<button id="cr-again">↻ Revancha</button>'} <button id="cr-menu">Menú de la Copa</button></div>`;
     box.append(d);
     const menu = () => { copaHook.fn = null; copaScreen(app, L, back); };
