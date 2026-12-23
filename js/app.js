@@ -10,9 +10,9 @@ import { mathsGame, lenguaGame, medioGame } from './subjects.js';
 import { copaScreen } from './copa.js';
 import { caminoScreen, familyReport } from './camino.js';
 import { icon, wordArt } from './art.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.8.9';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.9.0';
 
-const APP_VERSION = '3.8.9';
+const APP_VERSION = '3.9.0';
 const app = document.getElementById('app');
 const THEMES = [
   { id: 'animals', icon: 'lion', color: 'green', mission: 'Safari de palabras' },
@@ -108,7 +108,7 @@ async function home() {
       <article class="mission-card blue"><div class="mission-icon">${icon('tube','art-icon','Ordena las bolas')}</div><h3>Ordena las bolas</h3><p>Cada tubo, un solo color</p><button id="fun-sort">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">${icon('numbers','art-icon','2048')}</div><h3>2048</h3><p>Desliza y suma iguales</p><button id="fun-2048">Jugar</button></article>
       <article class="mission-card green"><div class="mission-icon">${icon('soccer','art-icon','Penaltis')}</div><h3>Penaltis</h3><p>Desliza y marca al portero</p><button id="fun-penalties">Jugar</button></article>
-      <article class="mission-card orange"><div class="mission-icon">${icon('moto','art-icon','Moto de colinas')}</div><h3>Moto de colinas</h3><p>Saltos, caballitos y turbo</p><button id="fun-moto">Jugar</button></article>
+      <article class="mission-card orange"><div class="mission-icon">${icon('moto','art-icon','Motocross')}</div><h3>Motocross</h3><p>Rampas, volteretas y turbo</p><button id="fun-moto">Jugar</button></article>
       <article class="mission-card blue"><div class="mission-icon">${icon('car','art-icon','Esquiva el tráfico')}</div><h3>Esquiva el tráfico</h3><p>Cambia de carril deslizando</p><button id="fun-traffic">Jugar</button></article>
       <article class="mission-card green"><div class="mission-icon">${icon('bubbles','art-icon','Burbujas')}</div><h3>Burbujas</h3><p>Toca las burbujas con estrella</p><button id="fun-bubbles">Jugar</button></article></div></section>
     <section data-view="learn" class="arcade-banner"><div><h2>${icon('joystick')} Zona Arcade</h2><p>Explota globos, atrapa palabras y gana puntos de héroe. Cada partida dura menos de un minuto.</p></div><div class="arcade-icons">${icon('balloon')} ${icon('star')} ${icon('hero')}</div></section>

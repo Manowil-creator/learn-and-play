@@ -1,104 +1,99 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newMoto, stepMoto, groundH, obstacleAt, landingKind, slopeAngle, rampAt, rampsNear, obstaclesNear } from '../js/moto.js';
+import { newMoto, stepMoto, groundH, slopeAngle, rideY, ruedas, landingKind, tramo, tramoEn, RAMPAS, OBSTACULOS, HB, PIT, MAX_CAIDAS } from '../js/moto.js';
 
-const run = (input, secs, s = newMoto()) => {
+const run = (input, secs, s = newMoto(), cada = () => {}) => {
   const evs = [];
-  for (let t = 0; t < secs; t += 1 / 60) {
-    evs.push(...stepMoto(s, typeof input === 'function' ? input(t, s) : input, 1 / 60));
-    if (s.over) break;
-  }
+  for (let t = 0; t < secs && !s.over; t += 1 / 60) { evs.push(...stepMoto(s, typeof input === 'function' ? input(t, s) : input, 1 / 60)); cada(s, t); }
   return { s, evs };
 };
+// Coloca la moto justo después de un tramo, como tras una caída.
+const antesDe = i => { const s = newMoto(); s.x = tramo(i - 1).end + HB + 15; s.y = rideY(s.x); s.v = 260; return s; };
+const turboCerca = s => { const k = tramoEn(s.x); return k.turbo && !s.air && k.r - s.x < 450; };
+const habil = (t, s) => ({ gas: true, turbo: turboCerca(s) });
 
-// Jugador con habilidad: salta cuando un obstáculo que cuenta se acerca.
-const listo = s => { const o = obstaclesNear(s.x).find(o => o.type !== 'charco' && !s.done[o.id] && o.x > s.x);
-  return { gas: true, jump: !!(o && !s.air && o.x - s.x < 150 + s.v * .18) }; };
-
-test('aceleración con inercia y desaceleración al soltar y frenar', () => {
-  const { s } = run({ gas: true }, 4);
-  assert.ok(s.v > 300, `debería coger velocidad (${s.v})`);
-  const vMax = s.v;
-  run({}, 1.5, s);
-  assert.ok(s.v < vMax * .75, `sin gas debería perder velocidad (${s.v} de ${vMax})`);
-  const antes = s.v;
-  run({ brake: true }, 1, s);
-  assert.ok(s.v < antes - 120, `el freno debería parar mucho más (${s.v} de ${antes})`);
+test('circuito: siempre rampa y después obstáculo, con variedad y al nivel del suelo', () => {
+  const rampas = new Set(), obst = new Set();
+  for (let i = 0; i < 80; i++) {
+    const s = tramo(i); rampas.add(s.tipo); obst.add(s.obst);
+    assert.ok(s.from < s.r && s.r < s.lip && s.lip < s.zoneEnd && s.zoneEnd < s.end, `tramo ${i} mal ordenado`);
+    assert.ok(s.pit || s.items.length, `tramo ${i} sin obstáculo`);
+    for (const o of s.items) {
+      assert.ok(o.x - o.w / 2 > s.lip && o.x + o.w / 2 <= s.zoneEnd, `tramo ${i}: obstáculo fuera de la zona de salto`);
+      for (const q of [-.5, 0, .5]) assert.equal(groundH(o.x + o.w * q), s.level, `tramo ${i}: obstáculo flotando o enterrado`);
+    }
+    if (s.pit) { assert.ok(s.pit.a > s.lip); assert.equal(groundH((s.pit.a + s.pit.b) / 2), s.level - PIT); }
+    assert.ok(groundH(s.lip - 1) > s.level + 80, 'la rampa debe levantar la moto');
+  }
+  assert.deepEqual([...rampas].sort(), Object.keys(RAMPAS).sort());
+  assert.deepEqual([...obst].sort(), Object.keys(OBSTACULOS).sort());
 });
 
-test('las colinas lanzan la moto al aire y aterriza sin caerse jugando con habilidad', () => {
-  const { s, evs } = run((t, st) => listo(st), 30);
-  assert.ok(evs.filter(e => e === 'salto' || e === 'rampa').length >= 3, 'debería saltar varias veces');
-  assert.equal(s.over, false);
-  assert.ok(s.dist > 6000, `debería avanzar mucho (${s.dist})`);
+test('en el suelo las dos ruedas pisan exactamente la pista', () => {
+  run({ gas: true }, 12, newMoto(), s => { if (s.air || s.crash || s.rel) return; const w = ruedas(s);
+    assert.ok(Math.abs(w.ry - groundH(s.x - HB)) < 1e-6);
+    assert.ok(Math.abs(w.fy - groundH(w.fx)) < 1, `rueda delantera a ${w.fy - groundH(w.fx)} del suelo en ${s.x}`); });
 });
 
-test('caballito: RUEDA a pulsos suma puntos y no te tira; mantenido te tira hacia atrás', () => {
-  const pulsos = run((t, s) => ({ ...listo(s), lean: !s.air && (t % 1.6) < .55 }), 25);
-  assert.ok(pulsos.evs.includes('caballito'), 'debería contar caballito');
-  assert.equal(pulsos.s.over, false);
-  const soloGas = run((t, s) => listo(s), 25);
-  assert.ok(pulsos.s.score > soloGas.s.score, 'el caballito debería dar más puntos que solo correr');
-  const mantenido = run(t => ({ gas: true, lean: t > 4 }), 15);
-  assert.equal(mantenido.s.over, true);
-  assert.match(mantenido.s.reason, /caballito/);
-  assert.ok(mantenido.evs.includes('peligro'), 'debería avisar antes de caerse');
+test('solo se despega en las rampas y no hay botón de salto', () => {
+  let antes = false;
+  const { evs } = run((t, s) => ({ ...habil(t, s), jump: true }), 40, newMoto(), s => {
+    if (s.air && !antes) assert.ok(Math.abs(s.airFrom + HB - s.sec.lip) < 1e-6, `despegó fuera de una rampa en ${s.airFrom}`);
+    antes = s.air; });
+  assert.ok(evs.filter(e => e === 'rampa').length > 8);
 });
 
-test('aterrizaje: limpio alineado con la pendiente, caída de cabeza', () => {
-  assert.equal(landingKind(slopeAngle(3000), 3000), 'limpio');
-  assert.equal(landingKind(slopeAngle(3000) + 1.6, 3000), 'caida');
-  const { s } = run((t, st) => ({ gas: true, lean: st.air }), 30);
-  assert.equal(s.over, true, 'girar sin parar en el aire debería acabar en caída');
+test('aceleración con inercia, freno y marcha', () => {
+  const s = newMoto(); run({ gas: true }, 1.6, s); const v = s.v;
+  assert.ok(v > 350); run({ brake: true }, .4, s); assert.ok(s.v < v - 120);
 });
 
-test('obstáculos deterministas de los cuatro tipos, lejos de las rampas, y choque que frena', () => {
-  const tipos = new Set();
-  for (let i = 1; i <= 80; i++) tipos.add(obstacleAt(i).type);
-  assert.deepEqual([...tipos].sort(), ['barril', 'charco', 'roca', 'tronco']);
-  assert.equal(obstacleAt(7).x, obstacleAt(7).x);
-  for (let i = 1; i <= 80; i++) { const o = obstacleAt(i);
-    for (const r of rampsNear(o.x)) assert.ok(!(o.x > r.x - 320 && o.x < r.x + r.L + 520), 'obstáculo pegado a una rampa'); }
-  const { evs } = run({ gas: true }, 30);
-  assert.ok(evs.some(e => e.startsWith('choque-')), 'corriendo debería chocar con algo');
+test('todos los saltos son posibles: con gas (y turbo donde lo pide), también justo después de una caída', () => {
+  for (let i = 1; i < 80; i++) { const s = antesDe(i), k = tramo(i);
+    while (s.x < k.end && !s.crash) { s.fuel = 100; stepMoto(s, habil(0, s), 1 / 60); } // con gasolina: aquí se mide el salto
+    assert.equal(s.crash, null, `tramo ${i} (${k.tipo}, ${k.obst}) imposible: ${s.reason}`); }
 });
 
-test('SALTO esquiva obstáculos, respeta la pausa y la habilidad compensa: 3 choques acaban la partida', () => {
-  const torpe = run({ gas: true }, 40);
-  assert.equal(torpe.s.over, true);
-  assert.equal(torpe.s.hits, 3);
-  assert.match(torpe.s.reason, /Tres choques/);
-  const listoRun = run((t, s) => listo(s), 40);
-  assert.equal(listoRun.s.over, false);
-  assert.equal(listoRun.s.hits, 0);
-  assert.ok(listoRun.evs.includes('brinco'), 'debería usar el salto');
-  assert.ok(listoRun.s.dist > torpe.s.dist * 1.5, 'la habilidad debe llegar mucho más lejos');
-  // Pausa entre saltos: mantener SALTO no encadena brincos al aterrizar al instante.
-  const s = newMoto(); s.x = 2000; s.y = groundH(2000); s.v = 330;
-  const ev1 = stepMoto(s, { gas: true, jump: true }, 1 / 60);
-  assert.ok(ev1.includes('brinco') && s.air && s.jumpCool > 0);
+test('ir despacio acaba contra el obstáculo; los saltos de turbo no salen solo con gas', () => {
+  for (let i = 1; i < 8; i++) { const s = antesDe(i), k = tramo(i);
+    while (s.x < k.end && !s.crash) stepMoto(s, k.turbo ? { gas: true } : { gas: s.v < 190 }, 1 / 60);
+    assert.equal(s.crash?.tipo, k.obst, `tramo ${i}`); }
 });
 
-test('una rampa a buena velocidad lanza la moto lejos', () => {
-  const r = rampAt(1), s = newMoto();
-  s.x = r.x - 160; s.y = groundH(s.x); s.v = 380;
-  const { evs } = run({ gas: true }, 1.5, s);
-  assert.ok(evs.includes('rampa'), 'debería despegar por la rampa');
-  assert.equal(s.over, false);
+test('caída: piloto y moto salen por separado, vuelve pasado el obstáculo y a la tercera se acaba', () => {
+  const s = newMoto(); let caidas = 0, separados = 0;
+  const { evs } = run((t, q) => ({ gas: q.v < 200 }), 90, s, q => { if (q.crash) separados = Math.max(separados, Math.abs(q.crash.piloto.x - q.crash.moto.x)); });
+  caidas = evs.filter(e => e === 'caida').length;
+  assert.equal(caidas, MAX_CAIDAS); assert.equal(s.hits, MAX_CAIDAS); assert.equal(s.over, true);
+  assert.equal(evs.filter(e => e === 'vuelve').length, MAX_CAIDAS - 1);
+  assert.ok(separados > 100); assert.ok(evs.includes('bote-piloto') && evs.includes('bote-moto'));
 });
 
-test('turbo: da un empujón por encima de la velocidad normal y gasta la carga', () => {
-  const sinTurbo = run({ gas: true }, 6);
-  const conTurbo = run(t => ({ gas: true, turbo: t > 3 }), 6);
-  assert.ok(conTurbo.s.x > sinTurbo.s.x + 150, 'con turbo debería ir más lejos');
-  let maxV = 0;
-  run((t, s) => { maxV = Math.max(maxV, s.v); return { gas: true, turbo: t > 3 }; }, 8);
-  assert.ok(maxV > 640, `el turbo debería superar la velocidad normal (${maxV})`);
+test('aterrizaje: limpio, brusco o caída según el ángulo; girar sin parar tira', () => {
+  assert.equal(landingKind(.1, 0), 'limpio'); assert.equal(landingKind(.8, 0), 'brusco'); assert.equal(landingKind(1.6, 0), 'caida');
+  assert.equal(landingKind(Math.PI * 2, 0), 'limpio');
+  const { evs } = run((t, s) => ({ gas: true, lean: s.air }), 30);
+  assert.ok(evs.includes('choque-aterrizaje'));
 });
 
-test('sin gasolina la partida termina cuando la moto se para', () => {
-  const s = newMoto(); s.fuel = 1;
-  run({ gas: true }, 20, s);
-  assert.equal(s.over, true);
-  assert.match(s.reason, /gasolina/);
+test('voltereta completa en la rampa gigante', () => {
+  const s = antesDe(4); assert.equal(tramo(4).tipo, 'gigante');
+  const { evs } = run((t, q) => ({ gas: true, lean: q.air && q.rot < 5.2 }), 5, s);
+  assert.ok(evs.includes('voltereta')); assert.equal(s.hits, 0);
+});
+
+test('caballito: a pulsos puntúa; mantenido avisa y tira hacia atrás', () => {
+  const s = newMoto(), { evs } = run((t) => ({ gas: true, lean: t > .8 }), 5, s);
+  assert.ok(evs.includes('caballito') && evs.includes('peligro') && evs.includes('choque-caballito'));
+});
+
+test('turbo: supera la velocidad normal y gasta carga', () => {
+  const s = newMoto(); s.v = 560; const carga = s.turbo; run({ gas: true, turbo: true }, .5, s);
+  assert.ok(s.v > 640 && s.turbo < carga);
+});
+
+test('la gasolina se acaba: ninguna partida es infinita', () => {
+  const seco = newMoto(); seco.fuel = 1; run({ gas: true }, 20, seco);
+  assert.equal(seco.over, true);
+  const { s } = run(habil, 240); assert.equal(s.over, true); assert.ok(s.dist > 40000, `la habilidad debe llegar lejos (${s.dist})`);
 });
