@@ -159,3 +159,26 @@ h2 .art-icon{width:1.1em;height:1.1em}
 /* Rivales de la Copa */
 .rv svg{display:block;margin:auto;animation:rvbob 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 0 rgba(29,20,64,.18))}.copa-list .ci svg{animation:none;filter:none}.copa-vs span img,.copa-vs span.rv svg{display:block;margin:auto}
 @keyframes rvbob{50%{transform:translateY(-6px) rotate(-2deg)}}@media(prefers-reduced-motion:reduce){.rv svg{animation:none}}
+.fam-temas{list-style:none;padding:0;margin:.3rem 0;display:flex;flex-wrap:wrap;gap:.5rem}.fam-temas li{background:#eef2ff;border-radius:999px;padding:.35rem .9rem;font-weight:700}
+
+.mission-card.blue{background:linear-gradient(160deg,#4cc9f0,#4361ee)}
+
+/* Damas */
+.damas-ui{position:absolute;inset:0;z-index:4;pointer-events:none;font-family:'Lilita One',system-ui;color:#1d1440;text-align:center}.damas-ui[hidden],.damas-menu[hidden]{display:none}
+.damas-rival,.damas-yo{position:absolute;top:0;bottom:0;width:calc((100% - var(--tab))/2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:72px .5rem .5rem}
+.damas-rival{left:0;padding-left:calc(.5rem + env(safe-area-inset-left))}.damas-yo{right:0;padding-right:calc(.5rem + env(safe-area-inset-right))}
+.damas-cara svg{width:clamp(70px,24vh,150px);height:auto;display:block}
+.damas-ui p{margin:0}.damas-globo,.damas-msg{background:#fff;border:3px solid #1d1440;border-radius:1.1rem;padding:.45rem .7rem;line-height:1.2;max-width:300px}
+.damas-globo b{display:block;font-weight:400;font-size:1.15rem;color:#4361ee}.damas-globo span{font-size:.95rem}.damas-msg{font-size:1.05rem}
+.damas-ui[data-modo=dos] .damas-globo{display:none}
+.damas-cuenta{font-size:1rem;background:rgba(255,255,255,.75);border-radius:999px;padding:.15rem .7rem}.damas-cuenta:empty{display:none}
+.damas-btns{display:flex;flex-direction:column;gap:.45rem;width:100%;max-width:190px}.damas-btns button{pointer-events:auto;min-height:46px;padding:.35rem .7rem;font-size:1.05rem;font-family:inherit;background:#ffd23f;color:#1d1440;border:3px solid #fff;border-radius:1.1rem;white-space:nowrap}.damas-btns button[hidden]{display:none}.damas-btns button:disabled{opacity:.5}.damas-btns .art-icon{width:1.4rem;height:1.4rem;vertical-align:middle}
+.damas-ui.vertical .damas-rival{width:100%;bottom:auto;height:var(--arriba);flex-direction:row;padding:68px 1rem 4px}.damas-ui.vertical .damas-cara svg{width:92px}
+.damas-ui.vertical .damas-yo{width:100%;top:calc(var(--arriba) + var(--tab));justify-content:flex-start;padding:.7rem 1rem}.damas-ui.vertical .damas-btns{flex-direction:row;max-width:440px}.damas-ui.vertical .damas-btns button{flex:1;padding:.35rem .3rem;font-size:.95rem}.damas-ui.vertical .damas-msg{max-width:440px}
+.damas-menu{position:absolute;inset:0;z-index:5;overflow:auto;touch-action:pan-y;display:flex;flex-direction:column;align-items:center;gap:.55rem;padding:calc(.7rem + env(safe-area-inset-top)) calc(.8rem + env(safe-area-inset-right)) calc(.7rem + env(safe-area-inset-bottom)) calc(.8rem + env(safe-area-inset-left));background:rgba(29,20,64,.45);font-family:'Lilita One',system-ui;color:#fff}
+.damas-menu::before,.damas-menu::after{content:'';margin:auto}.damas-menu h3{margin:0;font-size:2.1rem;color:#ffd23f;min-height:52px}.damas-menu>p{margin:0;font-size:1.2rem}.damas-menu h3 .art-icon{width:2.4rem;height:2.4rem;vertical-align:middle}
+.damas-menu button{font-family:inherit;background:#fff;color:#1d1440;border:3px solid #1d1440;border-radius:1.2rem;margin:0}.damas-menu small{display:block;font-size:.9rem;font-family:system-ui,sans-serif;font-weight:700}.damas-menu b{font-weight:400}
+.damas-modos{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;width:100%;max-width:760px}.damas-modos button{display:flex;align-items:center;gap:.7rem;text-align:left;padding:.55rem .8rem;font-size:1.2rem}.damas-modos .art-icon{width:2.4rem;height:2.4rem;flex:none}.damas-modos [data-lec]{background:#d3f9d8}
+.damas-rivales{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem;width:100%;max-width:760px}.damas-rivales button{position:relative;padding:.4rem .2rem;font-size:1rem;line-height:1.15}.damas-rivales svg{display:block;margin:0 auto}.damas-rivales .sig{background:#fff3bf;border-color:#ffd23f;box-shadow:0 0 0 3px #ffd23f}.damas-rivales em{position:absolute;top:4px;right:6px}.damas-rivales .art-icon{width:1rem;height:1rem;vertical-align:-2px}.damas-rivales em .art-icon{width:1.7rem;height:1.7rem}
+.damas-fin{justify-items:center}.damas-fin p{max-width:560px}.damas-fin .rv>.art-icon{width:90px;height:90px}
+@media(max-width:600px){.damas-modos{grid-template-columns:1fr}.damas-rivales{grid-template-columns:repeat(2,1fr)}.damas-rivales button:last-child{grid-column:span 2}}

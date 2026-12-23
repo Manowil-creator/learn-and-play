@@ -324,3 +324,20 @@ export function escenaIslas() {
     ctx.restore();
   };
 }
+
+// ---------- Damas: mesa de parque a la sombra ----------
+export function escenaParque() {
+  const fondo = capa();
+  return { fondo(ctx, w, h, t) {
+    const u = unidad(w, h);
+    fondo(ctx, w, h, c => {
+      c.fillStyle = vert(c, 0, h, '#8fd8ff', '#d8f4ff', '#e9fbe4'); c.fillRect(0, 0, w, h);
+      colina(c, w, h, h * .56, 16 * u, 3, .6, '#a9dfa0'); colina(c, w, h, h * .66, 12 * u, 4, 2, '#86cf86');
+      const r = azar(21), arbol = (x, y, s) => { oval(c, x, y, s * .8, s * .16, 'rgba(20,70,40,.22)'); c.fillStyle = '#8a5a34'; c.beginPath(); c.roundRect(x - s * .13, y - s * 1.1, s * .26, s * 1.1, s * .08); c.fill(); [[0, -1.75, .78], [-.55, -1.3, .58], [.55, -1.32, .58]].forEach(([a, b, q]) => disco(c, x + a * s, y + b * s, q * s, '#3fa565')); disco(c, x - s * .2, y - s * 1.95, s * .42, '#62c07f'); };
+      arbol(w * .06, h * .74, 62 * u); arbol(w * .95, h * .72, 68 * u); if (w > h) { arbol(w * .25, h * .66, 38 * u); arbol(w * .77, h * .65, 36 * u); }
+      c.fillStyle = '#6cbf72'; c.fillRect(0, h * .76, w, h * .24); colina(c, w, h, h * .77, 5 * u, 7, 0, '#6cbf72');
+      for (let i = 0; i < 46; i++) { const x = r() * w, y = h * (.8 + r() * .19), k = ['#fff', '#ffd23f', '#ff8fc7'][i % 3]; if (i % 2) { c.strokeStyle = 'rgba(30,110,60,.4)'; c.lineWidth = 2 * u; c.beginPath(); c.moveTo(x - 4 * u, y); c.lineTo(x - 5 * u, y - 7 * u); c.moveTo(x, y); c.lineTo(x, y - 9 * u); c.stroke(); } else { for (let p = 0; p < 5; p++) disco(c, x + Math.cos(p * 1.256) * 3 * u, y + Math.sin(p * 1.256) * 3 * u, 2 * u, k); disco(c, x, y, 1.8 * u, '#ff9f1c'); } }
+    });
+    [[.15, .14, 24, 4], [.7, .1, 28, 3]].forEach(([x, y, s, v]) => nube(ctx, (w * x + t * v * u) % (w + 120 * u), h * y, s * u, 'rgba(255,255,255,.85)'));
+  } };
+}

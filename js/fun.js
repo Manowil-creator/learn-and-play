@@ -14,9 +14,9 @@ const RAF=typeof window!=='undefined'?window.requestAnimationFrame.bind(window):
 let _autoPause=null;if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden&&_autoPause)_autoPause()});
 // Gancho de la Copa Estrella: copa.js lo rellena para enterarse del resultado de cada partida.
 export const copaHook={fn:null};let _game='';
-function addStars(n,g){const r=_addStars(n,g||_game);dejarEjercicio();sfx('win');haptic(40);if(copaHook.fn)copaHook.fn(n);return r}
+export function addStars(n,g){const r=_addStars(n,g||_game);dejarEjercicio();sfx('win');haptic(40);if(copaHook.fn)copaHook.fn(n);return r}
 
-function shell(app,title,icon,back){
+export function shell(app,title,icon,back){
   _game=title;
   app.innerHTML=`<section class="mission"><div class="mission-head"><h2>${icon} ${title}</h2><div class="game-tools"><button id="exit-game">✕ Salir</button></div></div>
   <div style="position:relative;width:100%;height:min(74vh,660px);border-radius:1.5rem;overflow:hidden;box-shadow:0 18px 40px rgba(20,33,61,.25);background:#1d1440;touch-action:none;user-select:none;-webkit-user-select:none">
@@ -44,7 +44,7 @@ function shell(app,title,icon,back){
     q('#pz-snd').onclick=()=>{setMuted(!isMuted());paintMute();drawMenu()};q('#pz-vib').onclick=()=>{setHaptic(!isHapticOn());drawMenu()};q('#pz-out').onclick=()=>{hold(false);goBack()}}
   const pb=document.createElement('button');pb.id='pause-btn';pb.setAttribute('aria-label','Pausa');pb.innerHTML='<span class="lp-pause-bars" aria-hidden="true"><i></i><i></i></span>';pb.style.cssText=mb.style.cssText.replace(/right:calc\(12px/,'right:calc(70px');pb.onclick=e=>{e.stopPropagation();setPaused(true)};box.appendChild(pb);
   _autoPause=()=>{if(box.isConnected&&!paused)setPaused(true)};
-  const TUT={"Corta la fruta": ["swipe", "Desliza el dedo para cortar la fruta. ¡Cuidado con las bombas!"], "Burbujas": ["tap", "Toca las burbujas con estrella. Las bombas restan puntos."], "Memoria de animales": ["tap", "Toca las cartas y encuentra las parejas iguales con pocos movimientos."], "Simón dice": ["tap", "Mira la secuencia de colores y repítela en el mismo orden."], "Alimenta a la rana": ["swipe", "Desliza el dedo sobre la cuerda para cortarla y que el caramelo llegue a la rana."], "Ordena las bolas": ["tap", "Toca un tubo y luego otro para mover las bolas. Cada tubo, de un solo color."], "2048": ["swipe", "Desliza para mover los números. Junta los iguales hasta llegar a 2048."], "Penaltis": ["swipe", "Desliza y levanta el dedo donde quieras que vaya el balón: abajo, raso; arriba, alto. ¡Si trazas una curva, el balón curva!"], "Motocross": ["tap", "Con mucho GAS se levanta la rueda. En el aire, con gas sube el morro y sin gas baja. ¡Pon la flecha en lo verde con ATRÁS y ADELANTE para caer bien! Haz caso a los carteles azules y llega a la META."], "Esquiva el tráfico": ["tap", "Cambia de carril para esquivar los coches y coge las estrellas."], "Carrera de puentes": ["tap", "Mueve el joystick, recoge fichas azules y cruza el río antes que tus rivales."]};
+  const TUT={"Damas": ["tap", "Toca una de tus fichas y luego el círculo donde quieres moverla. Salta sobre las moradas para comerlas."], "Corta la fruta": ["swipe", "Desliza el dedo para cortar la fruta. ¡Cuidado con las bombas!"], "Burbujas": ["tap", "Toca las burbujas con estrella. Las bombas restan puntos."], "Memoria de animales": ["tap", "Toca las cartas y encuentra las parejas iguales con pocos movimientos."], "Simón dice": ["tap", "Mira la secuencia de colores y repítela en el mismo orden."], "Alimenta a la rana": ["swipe", "Desliza el dedo sobre la cuerda para cortarla y que el caramelo llegue a la rana."], "Ordena las bolas": ["tap", "Toca un tubo y luego otro para mover las bolas. Cada tubo, de un solo color."], "2048": ["swipe", "Desliza para mover los números. Junta los iguales hasta llegar a 2048."], "Penaltis": ["swipe", "Desliza y levanta el dedo donde quieras que vaya el balón: abajo, raso; arriba, alto. ¡Si trazas una curva, el balón curva!"], "Motocross": ["tap", "Con mucho GAS se levanta la rueda. En el aire, con gas sube el morro y sin gas baja. ¡Pon la flecha en lo verde con ATRÁS y ADELANTE para caer bien! Haz caso a los carteles azules y llega a la META."], "Esquiva el tráfico": ["tap", "Cambia de carril para esquivar los coches y coge las estrellas."], "Carrera de puentes": ["tap", "Mueve el joystick, recoge fichas azules y cruza el río antes que tus rivales."]};
   function tutorial(force){const tt=TUT[title];if(!tt)return;let seen={};try{seen=JSON.parse(localStorage.getItem('learn-and-play-tut')||'{}')}catch{}
     if(!force&&seen[title])return;
     const d=document.createElement('div');d.className='lp-tut';d.innerHTML=`<img class="lp-hand ${tt[0]}" src="${artPath('index-pointing-up')}" alt="" draggable="false"><p>${tt[1]}</p><button>¡Entendido!</button>`;box.appendChild(d);hold(true);
@@ -154,11 +154,11 @@ function drawHeartShape(ctx,x,y,r,col='#ff4d6d'){
   ctx.fill();ctx.lineWidth=r*.14;ctx.strokeStyle='rgba(29,20,64,.5)';ctx.stroke();ctx.restore();
 }
 
-function text(ctx,t,x,y,size,col='#fff'){ctx.font=`${size}px 'Lilita One',system-ui`;ctx.textAlign='center';ctx.lineJoin='round';
+export function text(ctx,t,x,y,size,col='#fff'){ctx.font=`${size}px 'Lilita One',system-ui`;ctx.textAlign='center';ctx.lineJoin='round';
   ctx.lineWidth=Math.max(2,size*.16);ctx.strokeStyle='#1d1440';ctx.strokeText(t,x,y);ctx.fillStyle=col;ctx.fillText(t,x,y)}
 
 // Efectos compartidos: partículas (burst), anillos (aro), confeti (fiesta) y textos flotantes (pop). draw() se llama cada fotograma.
-function fxMake(){const ps=[],D=()=>devicePixelRatio;return{
+export function fxMake(){const ps=[],D=()=>devicePixelRatio;return{
   burst(x,y,c,n=14,v=420){const d=D();for(let k=0;k<n;k++){const a=Math.random()*6.28,s=(.3+Math.random())*v*d;ps.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:(2+Math.random()*4)*d,c,t:0})}},
   aro(x,y,r,c='#fff'){ps.push({x,y,aro:r,c,t:0})},
   fiesta(w,n=70){const d=D(),cols=['#ffd23f','#ff5d6c','#3fa7ff','#5fd068','#b67bff','#ff8fc7'];for(let k=0;k<n;k++)ps.push({x:Math.random()*w,y:-Math.random()*220*d,vx:(Math.random()-.5)*90*d,vy:(150+Math.random()*170)*d,papel:(5+Math.random()*5)*d,g:Math.random()*6,c:cols[k%6],t:0,fin:3})},
@@ -172,13 +172,13 @@ function fxMake(){const ps=[],D=()=>devicePixelRatio;return{
     else{p.vy+=700*d*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1-p.t/T*.5),0,7);ctx.fill()}}ctx.globalAlpha=1}}}
 
 // Un solo bucle por juego: también anima el escenario antes de empezar y al terminar. Se para solo al salir del juego.
-function bucle(cv,paso){let u=performance.now();const tick=now=>{if(!cv.isConnected)return;const dt=Math.min(.04,Math.max(0,(now-u)/1000));u=now;paso(dt,now);requestAnimationFrame(tick)};
+export function bucle(cv,paso){let u=performance.now();const tick=now=>{if(!cv.isConnected)return;const dt=Math.min(.04,Math.max(0,(now-u)/1000));u=now;paso(dt,now);requestAnimationFrame(tick)};
   paso(0,u);requestAnimationFrame(tick);cv.addEventListener('lp-resize',()=>paso(0,performance.now()))}
 // Cartel de inicio y de fin, encima del botón START (que está al 62 % de la altura)
 function cartel(ctx,w,h,titulo,sub,now){const u=unidad(w,h),y=h*.5-62*u;ctx.fillStyle='rgba(29,20,64,.38)';ctx.fillRect(0,0,w,h);let s=50*u;ctx.font=`${s}px 'Lilita One',system-ui`;s*=Math.min(1,w*.9/ctx.measureText(titulo).width);
   ctx.save();ctx.translate(w/2,y);ctx.scale(1+Math.sin(now/420)*.025,1+Math.sin(now/420)*.025);text(ctx,titulo,0,0,s,'#ffd23f');ctx.restore();
   let z=21*u;ctx.font=`${z}px 'Lilita One',system-ui`;z*=Math.min(1,w*.94/ctx.measureText(sub).width);text(ctx,sub,w/2,y+34*u,z)}
-const nota=(f,dur=.22,vol=.12)=>{if(isMuted())return;try{const a=unlock();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(vol,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.start();o.stop(a.currentTime+dur)}catch(e){}};
+export const nota=(f,dur=.22,vol=.12)=>{if(isMuted())return;try{const a=unlock();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(vol,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.start();o.stop(a.currentTime+dur)}catch(e){}};
 
 // Corta la fruta: un solo gesto, deslizar
 export function fruitSlice(app,back){

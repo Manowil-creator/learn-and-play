@@ -10,9 +10,10 @@ import { mathsGame, lenguaGame, medioGame } from './subjects.js';
 import { copaScreen } from './copa.js';
 import { caminoScreen, familyReport } from './camino.js';
 import { icon, wordArt } from './art.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.12.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.14.0';
+import { damas } from './damas-juego.js';
 
-const APP_VERSION = '3.12.0';
+const APP_VERSION = '3.14.0';
 const app = document.getElementById('app');
 const THEMES = [
   { id: 'animals', icon: 'lion', color: 'green', mission: 'Safari de palabras' },
@@ -75,7 +76,7 @@ async function home() {
       <div class="objective ${sDone&&fDone?'done':''}"><span>${icon(sDone&&fDone?'rainbow':'lock')}</span><strong>Día completo</strong><small>Inglés + arena = +10 ${icon('star')}</small></div>
       <div class="objective wallet"><span>${icon('coin')}</span><strong>${fs.coins||0} monedas · ${icon('trophy')} ${fs.trophies||0}</strong><small>${fs.wins||0} victorias en la arena</small></div>`; })()}
     </div><p class="exchange">Aprender da créditos y tiempo: 1 acierto = 2 créditos + 1 minuto de Friends Stars</p></section>
-    <section data-view="home" class="daily-mission"><div><p class="eyebrow dark">Misión de hoy</p><h2>${icon('rocket')} Sesión completa</h2><p>Ejercicios mezclados de Animales, Comida y Superhéroes: escuchar, traducir, dibujos, verdadero o falso y frases. Objetivo, corazones, estrellas y premios.</p></div><button id="start-session">▶ Empezar misión</button></section>
+    <section data-view="home" class="daily-mission"><div><p class="eyebrow dark">Misión de hoy</p><h2>${icon('rocket')} Sesión completa</h2><p>Ejercicios mezclados de todos los temas: escuchar, traducir, dibujos, verdadero o falso y frases. Objetivo, corazones, estrellas y premios.</p></div><button id="start-session">▶ Empezar misión</button></section>
     <p class="rotate-hint">${icon('mobile')} Gira el móvil o la tablet: Learn and Play se juega mejor en horizontal.</p>
     <section data-view="learn" class="age-picker" aria-label="Elige tu curso"><h2>¿En qué curso estás?</h2><div class="row">${CURSOS.map(a => `<button class="age ${curso === a.id ? 'selected' : ''}" data-curso="${a.id}"><strong>${a.label}</strong><span>${a.note}</span></button>`).join('')}</div></section>
     <section data-view="learn"><h2 class="section-title">${icon('map')} Mapa de misiones</h2><div class="mission-grid">
@@ -100,6 +101,7 @@ async function home() {
       <article class="mission-card orange"><div class="mission-icon">${icon('books','art-icon','Lengua')}</div><h3>Lengua</h3><p>Ortografía y vocabulario</p><button id="lengua">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">${icon('globe','art-icon','Medio')}</div><h3>Medio</h3><p>Naturaleza y nuestro planeta</p><button id="medio">Jugar</button></article></div></section>
     <section data-view="games" class="subjects"><button id="copa-open" class="copa-banner">${icon('trophy')} <b>Copa Estrella del Valle</b><small>11 rivales · recupera la Estrella Dorada</small></button><h2>${icon('game')} Zona de juegos <span class="version">v${APP_VERSION} </span></h2><p>Juegos sencillos y bonitos para un rato. Dan estrellas de héroe. Entre partida y partida, un ejercicio rápido.</p><div class="mission-grid">
+      <article class="mission-card purple"><div class="mission-icon">${icon('damas','art-icon','Damas')}</div><h3>Damas</h3><p>Piensa, salta y corona. 5 rivales, lecciones y 2 jugadores</p><button id="fun-damas">Jugar</button></article>
       <article class="mission-card orange"><div class="mission-icon">${icon('bridge','art-icon','Carrera de puentes')}</div><h3>Carrera de puentes</h3><p>Recoge fichas azules y cruza el río</p><button id="fun-bridge">Jugar</button></article>
       <article class="mission-card blue"><div class="mission-icon">${icon('watermelon','art-icon','Corta la fruta')}</div><h3>Corta la fruta</h3><p>Desliza y corta. ¡Cuidado con las bombas!</p><button id="fun-fruit">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">${icon('brain','art-icon','Memoria de animales')}</div><h3>Memoria de animales</h3><p>Encuentra las 6 parejas de animales</p><button id="fun-memory">Jugar</button></article>
@@ -117,10 +119,11 @@ async function home() {
       ${(() => { const m = masteryStats(); return `<p>Palabras vistas: <strong>${m.seen}</strong> · Dominadas: <strong>${m.mastered}</strong> · Para repasar hoy: <strong>${m.due}</strong> · Sesiones: <strong>${p.sessions || 0}</strong></p>`; })()}
       ${(() => { const weak = Object.entries(p.mastery || {}).filter(([,m]) => m.level < 3).sort((a,b) => a[1].level - b[1].level).slice(0,6).map(([en]) => en); return weak.length ? `<p>Palabras a reforzar: <strong>${weak.join(', ')}</strong>. Siguiente objetivo: completar una sesión y repasarlas en voz alta.</p>` : '<p>Siguiente objetivo: completar la primera sesión para ver aquí las palabras a reforzar.</p>'; })()}
       <p>Materias jugadas: ${icon('numbers')} Matemáticas <strong>${p.played?.maths || 0}</strong> · ${icon('books')} Lengua <strong>${p.played?.lengua || 0}</strong> · ${icon('globe')} Medio <strong>${p.played?.medio || 0}</strong> · Tiempo de premio: <strong>${Math.ceil(p.playMinutes || 0)} min</strong></p>
-      <p>Learn and Play no pide cuentas ni recoge datos: el progreso vive solo en este navegador. Friends Stars tiene modo online con login: úsalo solo con un adulto y sin compartir datos personales. Recomendamos sesiones de 10-15 minutos y una pausa activa entre partidas.</p>
+      <p>${icon('microphone')} <b>Micrófono: ${localStorage.getItem('lp-micro') === '1' ? 'activado' : 'apagado'}.</b> Sirve para comprobar la pronunciación en inglés. Al usarlo, algunos navegadores envían la voz a un servicio externo para reconocerla. <button id="toggle-mic">${localStorage.getItem('lp-micro') === '1' ? 'Apagar' : 'Activar (adultos)'}</button></p>
+      <p>Learn and Play no pide cuentas: el progreso vive solo en este navegador. El modo online y la cuenta de Friends Stars piden el código de adultos: úsalos con supervisión y sin compartir datos personales. Recomendamos sesiones de 10-15 minutos y una pausa activa entre partidas.</p>
       <div class="row"><button id="toggle-motion">Reducir movimiento</button><button id="toggle-text">Texto más grande</button><button id="print-sheet">${icon('printer')} Ficha imprimible</button><button id="export-progress">${icon('export')} Exportar progreso</button><label class="import-label">${icon('import')} Importar<input id="import-progress" type="file" accept="application/json" hidden></label><button id="delete-progress">${icon('trash')} Borrar datos</button></div><p><button id="share-app">${icon('share')} Compartir con otra familia</button></p><p><a href="privacidad.html">Privacidad y seguridad para familias</a> · <a href="terminos.html">Condiciones de uso</a></p></section>
     <nav class="bottom-nav" aria-label="Navegación principal">${[['home','home','Inicio'],['learn','rocket','Aprender'],['games','game','Juegos'],['stories','book','Historias'],['reward','star','Premio'],['family','family','Familia']].map(([id,ic,label])=>`<button data-nav="${id}" class="${view===id?'active':''}" aria-current="${view===id}"><span>${icon(ic)}</span>${label}</button>`).join('')}</nav>
-    <footer><p>Sin cuentas ni publicidad: tu progreso se guarda solo en este navegador.</p><p class="version">Learn and Play v${APP_VERSION} · Juegos con Phaser 3</p><p>Arte: Fluent Emoji de Microsoft (MIT), sprites de Kenney (CC0) y dibujos propios · <a href="creditos.html">Créditos y licencias</a></p></footer>`;
+    <footer><p>Sin cuentas ni publicidad: tu progreso se guarda solo en este navegador.</p><p class="version">Learn and Play v${APP_VERSION}</p><p>Arte: Fluent Emoji de Microsoft (MIT), sprites de Kenney (CC0) y dibujos propios · <a href="creditos.html">Créditos y licencias</a></p></footer>`;
   app.querySelector('#profile').onchange=e=>{localStorage.setItem('learn-and-play-profile',e.target.value);home();};
   app.querySelectorAll('[data-view]').forEach(el=>{el.style.display = el.dataset.view===view ? '' : 'none';});
   app.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{view=b.dataset.nav;home();window.scrollTo({top:0});});
@@ -133,6 +136,7 @@ async function home() {
   const LAUNCH={fruit:fruitSlice,bubbles,memory:emojiMemory,simon,rope:cutRope,sort:ballSort,g2048:game2048,penalties,moto:hillMoto,traffic,bridge:bridgeRace};
   app.querySelector('#copa-open').onclick=()=>copaScreen(app,LAUNCH,backGames);
     app.querySelector('#fun-fruit').onclick=()=>fruitSlice(app,backGames);
+  app.querySelector('#fun-damas').onclick=()=>damas(app,backGames);
   app.querySelector('#fun-bubbles').onclick=()=>bubbles(app,backGames);
   app.querySelector('#fun-memory').onclick=()=>emojiMemory(app,backGames);
   app.querySelector('#fun-simon').onclick=()=>simon(app,backGames);
@@ -146,6 +150,7 @@ async function home() {
     app.querySelector('#stories').onclick=()=>storyGame(app,home);
   app.querySelector('#phonics').onclick=()=>phonicsGame(app,home);
   app.querySelector('#toggle-motion').onclick=()=>document.body.classList.toggle('reduce-motion');
+  app.querySelector('#toggle-mic').onclick=async()=>{if(localStorage.getItem('lp-micro')==='1')localStorage.removeItem('lp-micro');else if(await window.LPPadres.pedir('Vas a activar el micrófono para practicar la pronunciación. Algunos navegadores envían la voz a un servicio externo para reconocerla.'))localStorage.setItem('lp-micro','1');else return;home();};
   app.querySelector('#toggle-text').onclick=()=>document.body.classList.toggle('big-text');
   app.querySelector('#print-sheet').onclick=async()=>{const all=themes.flatMap(t=>t.words);const w=window.open('','_blank');w.document.write(`<title>Ficha Learn and Play</title><h1>Learn and Play — Repaso de inglés</h1><p>Nombre: ____________ Fecha: ____________</p>${all.slice(0,24).map(x=>`<p style="font-size:20px">${wordArt(x)} <b>${x.en}</b> = ${x.es} · <i>${x.example}</i></p>`).join('')}<script>print()<\/script>`);w.document.close();};
   app.querySelector('#share-app').onclick=async()=>{const data={title:'Learn and Play',text:'Inglés, Matemáticas, Lengua y Medio para niños, sin cuentas ni publicidad. El juego es el premio por aprender.',url:location.href.split('#')[0]};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(data.url);alert('Enlace copiado');}}catch{}};

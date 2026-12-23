@@ -16,11 +16,11 @@ Privacidad: https://manowil-creator.github.io/learn-and-play/privacidad.html
 ## Arte (v3.8.0)
 
 Todo Learn and Play usa arte local, sin emoji del dispositivo: las 300 palabras de los
-25 temas, la interfaz, las historias, las materias y los 11 juegos. Vocabulario e iconos
+25 temas, la interfaz, las historias, las materias y los 12 juegos. Vocabulario e iconos
 son Fluent Emoji Flat de Microsoft (MIT), empaquetados en `assets/fluent/`; cada palabra
 de `data/*.json` lleva su campo `art` con el dibujo que representa el concepto en inglés.
 Los conceptos que Fluent no tiene (espalda, rodilla, pijama, falda, jersey, familia,
-granero, capa, mesa, pupitre, arena, faro y días de la semana) son dibujos propios en
+granero, capa, mesa, pupitre, arena, faro, damas y días de la semana) son dibujos propios en
 `assets/own/`. Los juegos usan además sprites de Kenney (CC0): Animal Pack Remastered en
 Memoria de animales, Racing Pack en Esquiva el tráfico y Carrera de puentes, y Toon
 Characters en Penaltis, embebidos como data URI en `js/kenney-animals.js` y

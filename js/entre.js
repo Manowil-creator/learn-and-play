@@ -1,7 +1,7 @@
 // Ejercicio entre partidas: al terminar un juego queda pendiente un ejercicio corto (inglés, mates o lengua)
 // y hay que hacerlo para empezar la siguiente partida. Nunca bloquea: lo fallado se explica y se repite.
-import { load, save, recordAnswer, fsSaveKey } from './progress.js';
-import { mathQ, lenQ, learnState, startLevel } from './subjects.js';
+import { load, save, recordAnswer, sumarCreditos } from './progress.js';
+import { mathQ, lenQ, learnState, startLevel, anotaRepaso } from './subjects.js';
 import { icon, wordArt } from './art.js';
 import { speak } from './speech.js';
 import { sfx, isMuted } from './audio.js';
@@ -81,7 +81,7 @@ async function palabras(curso) {
 }
 
 // Guarda el premio (igual que en las lecciones: 1 acierto a la primera = 1 estrella, 2 créditos y 1 minuto)
-export function guardarEjercicio(materia, nivel, aciertos, fallos) {
+export function guardarEjercicio(materia, nivel, aciertos, fallos, falladas = []) {
   const p = load(), e = siguienteMateria(estado(p));
   p.stars += aciertos;
   p.playMinutes = (p.playMinutes || 0) + aciertos;
@@ -91,10 +91,11 @@ export function guardarEjercicio(materia, nivel, aciertos, fallos) {
     const L = learnState(p);
     L.lvl[materia] = Math.max(1, Math.min(8, nivel + (aciertos === PREGUNTAS ? 1 : aciertos <= 1 ? -1 : 0)));
     L.miss[materia] = [...new Set([...(L.miss[materia] || []), ...fallos])].slice(-20);
+    anotaRepaso(L, materia, falladas); // volverán a salir en la próxima lección
     p.learn = L;
   }
   save(p);
-  try { const fs = JSON.parse(localStorage.getItem(fsSaveKey()) || 'null'); if (fs) { fs.coins = (fs.coins || 0) + aciertos * 2; localStorage.setItem(fsSaveKey(), JSON.stringify(fs)); } } catch {}
+  sumarCreditos(aciertos * 2);
 }
 
 // Muestra el ejercicio encima del juego. seguir(): ya puede jugar. salir(): vuelve al menú y el ejercicio queda pendiente.
@@ -111,7 +112,7 @@ export async function ejercicio(box, seguir, salir) {
   if (!d.isConnected) return;
   const M = MATERIAS[materia], nivel = learnState(p).lvl[materia] || startLevel(materia, String(curso));
   const cola = preguntasDe(materia, curso, nivel, words), total = cola.length;
-  let hechas = 0, aciertos = 0; const fallos = [];
+  let hechas = 0, aciertos = 0; const fallos = [], falladas = [];
   const cab = () => `<div class="entre-cab"><button class="entre-x" aria-label="Salir del juego">✕</button><strong>${icon(M.icono)} ${M.nombre}</strong><span class="entre-pasos" role="img" aria-label="${hechas} de ${total}">${Array.from({ length: total }, (_, i) => `<i class="${i < hechas ? 'si' : ''}"></i>`).join('')}</span></div>`;
   const pinta = html => { d.innerHTML = `<div class="entre-caja">${cab()}${html}</div>`; d.scrollTop = 0; d.querySelector('.entre-x').onclick = salir; };
 
@@ -134,7 +135,7 @@ export async function ejercicio(box, seguir, salir) {
       if (q.word && !q.repite) recordAnswer(q.word.en, ok);
       if (q.word && !isMuted()) speak(q.word.en);
       if (ok && !q.repite) aciertos++;
-      if (!ok && !q.repite) fallos.push(q.prompt);
+      if (!ok && !q.repite) { fallos.push(q.prompt); if (!q.word) falladas.push({ ...q, options: q.options.map(o => o.v) }); }
       if (ok || q.repite >= 2) hechas++; else cola.push({ ...q, repite: (q.repite || 0) + 1 });
       const fb = d.querySelector('.fb'), bien = opts.find(o => o.v === q.correct);
       fb.className = 'fb ' + (ok ? 'good' : 'bad');
@@ -144,7 +145,7 @@ export async function ejercicio(box, seguir, salir) {
     });
   }
   function fin() {
-    guardarEjercicio(materia, nivel, aciertos, fallos);
+    guardarEjercicio(materia, nivel, aciertos, fallos, falladas);
     sfx('win');
     pinta(`<div class="entre-fin">${icon(aciertos === total ? 'trophy' : 'star')}<h3>${aciertos === total ? '¡Perfecto!' : aciertos ? '¡Muy bien!' : '¡Buen esfuerzo!'}</h3><p>${aciertos} de ${total} a la primera${aciertos ? ` · ${icon('star')} +${aciertos}` : ''}</p><button class="entre-go">▶ Seguir jugando</button></div>`);
     const go = d.querySelector('.entre-go'); go.onclick = () => { d.remove(); seguir(); }; go.focus({ preventScroll: true });

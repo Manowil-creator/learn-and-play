@@ -11,8 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
+<link href="../css/Lilita.css" rel="stylesheet">
 <style>
 /* VOICE: juguetón, ruidoso, de dibujos animados, para niños de 7 años
    IDEA: un tablero de juguete visto desde arriba, con piezas gordotas y bordes negros
@@ -723,6 +722,8 @@ return playerState;}
 // Cartera por perfil de Learn and Play (Niño 1 conserva 'fs_save'). Debe coincidir con fsSaveKey() de js/progress.js.
 const FS_KEY=(()=>{try{const p=localStorage.getItem('learn-and-play-profile');return 'fs_save'+(p?'-'+p:'');}catch(e){return 'fs_save';}})();
 let playerState=(()=>{try{return sanitizeSave(JSON.parse(localStorage.getItem(FS_KEY)||'null'));}catch(e){return sanitizeSave(null);}})();
+// Créditos ganados en Learn and Play antes de abrir el juego por primera vez (los apunta sumarCreditos() de js/progress.js)
+try{const k=FS_KEY.replace('fs_save','fs_pendiente'),n=Math.min(1e6,Math.floor(Number(localStorage.getItem(k))||0));if(n>0){playerState.coins+=n;playerState.rec.ce+=n;localStorage.setItem(FS_KEY,JSON.stringify(playerState));}localStorage.removeItem(k);}catch(e){}
 function earn(n){n=Math.max(0,Math.round(n));playerState.coins+=n;playerState.rec.ce+=n;return n;}
 function persist(){playerState.updated=Date.now()+(playerState.timeOff||0);try{localStorage.setItem(FS_KEY,JSON.stringify(playerState));}catch(e){}}
 let playerName=playerState.name;
@@ -3384,8 +3385,16 @@ async function onUser(user,why){
   if(prev!==user.id||!CLOUD.pulled){CLOUD.pulled=false;CLOUD.pullU=user.id;
     CLOUD.pullP=cloudPull().catch(e=>{CLOUD.err=String(e&&e.message||e);refreshAccUI();}).finally(()=>{CLOUD.pullP=null;});return CLOUD.pullP;}
 }
+// La nube solo se usa con permiso de un adulto: código de adultos, cuenta ya vinculada (no de invitado) o vuelta de Google/correo.
+function cloudPermiso(){
+  try{if(localStorage.getItem('fs_nube_ok')==='1')return true;
+    const a=JSON.parse(localStorage.getItem('fs_auth')||'null');if(a&&a.user&&!a.user.is_anonymous&&a.user.email)return true;}catch(e){}
+  return /[?&#](code|access_token|error_code)=/.test(location.search+location.hash);
+}
 async function cloudInit(){
-  if(cloudOff()||CLOUD.on)return;CLOUD.on=true;refreshAccUI();
+  if(cloudOff()||CLOUD.on)return;
+  if(!cloudPermiso()){refreshAccUI();return;}
+  CLOUD.on=true;refreshAccUI();
   const sb=await getSB();if(!sb){CLOUD.on=false;CLOUD.err='sin conexión';refreshAccUI();return;}
   CLOUD.sb=sb;
   // vuelta de Google / del enlace del correo: errores en la dirección
@@ -3415,6 +3424,7 @@ function refreshAccUI(){
   $('accIco').textContent=anon?'👤':gm?'🟢':'✉️';
   $('accTxt').innerHTML=!u?'Sin cuenta todavía':anon?'Jugando como <b>invitado</b>':`Cuenta: <b>${escH(u.email||'Google')}</b>`;
   $('cloudSt').textContent=cloudOff()?'La nube está desactivada: tu progreso se guarda solo en este móvil.':
+    !u&&!cloudPermiso()?'La nube está apagada: tu progreso se guarda solo en este móvil. Un adulto puede activarla con su código.':
     !u?(CLOUD.err?(/fetch|network|conexi/i.test(CLOUD.err)?'Sin conexión: tu progreso está a salvo en este móvil y se subirá cuando haya internet.':'No se pudo entrar como invitado ('+CLOUD.err+'). Tu progreso está a salvo en este móvil.'):'Conectando con la nube…'):
     CLOUD.dirty?`Hay cambios sin subir${CLOUD.err?' (sin conexión)':''}. Último guardado en la nube: ${agoTxt(CLOUD.last)}.`:`Guardado en la nube ${agoTxt(CLOUD.last)}.`+(anon?' Vincula una cuenta para no perderlo si cambias de móvil.':'');
   $('accLink').style.display=anon?'':'none';
@@ -3449,6 +3459,10 @@ const authErr=e=>{const m=String(e&&e.message||e),c=e&&e.code||'';
   if(/manual linking/i.test(m))return 'Falta activar "manual linking" en Supabase.';
   return 'No se pudo: '+m;};
 async function accAction(k){
+  if(!cloudOff()&&!cloudPermiso()){
+    if(!await window.LPPadres.pedir('Vas a activar la nube: la partida se guardará en un servidor de internet. Si la vinculas, también se guardará tu correo o tu cuenta de Google.'))return;
+    localStorage.setItem('fs_nube_ok','1');accMsg('Conectando…',true);await cloudInit();accMsg('');
+  }
   const sb=CLOUD.sb||await getSB();if(!sb){accMsg('Sin conexión a internet.');return;}CLOUD.sb=sb;
   try{
     if(k==='sync'){if(!CLOUD.user){await cloudInit();}else{CLOUD.pulled=false;await onUser(CLOUD.user);setDirty(true);await cloudPush('manual');}accMsg(CLOUD.err?authErr(CLOUD.err):'¡Sincronizado!',!CLOUD.err);uiSound(CLOUD.err?'no':'coin');return;}
@@ -3508,7 +3522,7 @@ if(/localnet/.test(location.hash))window.__fs={NET,fireBolt,switchWeapon,bagAdd,
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 }
 </script>
-<a href="../" id="lp-back" style="position:fixed;left:12px;top:12px;z-index:99999;background:#ffd166;color:#17324f;font-family:system-ui,sans-serif;font-weight:900;text-decoration:none;padding:.65rem 1rem;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3)">← Learn and Play <span id="lp-stars"></span></a><script>try{var p=JSON.parse(localStorage.getItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''))||'{}');if(p.stars)document.getElementById('lp-stars').textContent='· ⭐ '+p.stars;}catch(e){}</script><script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#online');if(!b)return;if(sessionStorage.getItem('lp-adult')==='1')return;e.preventDefault();e.stopImmediatePropagation();var a=7+Math.floor(Math.random()*6),c=6+Math.floor(Math.random()*7);var r=prompt('Zona para jugar con un adulto. ¿Cuánto es '+a+' × '+c+'?');if(Number(r)===a*c){sessionStorage.setItem('lp-adult','1');b.click();}else{alert('Pide ayuda a un adulto para jugar online.');}},true);</script><script>(function(){function lp(){try{return JSON.parse(localStorage.getItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''))||'{}')}catch(e){return{}}}function save(p){localStorage.setItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''),JSON.stringify(p))}var p=lp();if(p.playMinutes==null){p.playMinutes=5;save(p)}var badge=document.getElementById('lp-stars');function paint(){if(badge)badge.textContent='· ⏱️ '+Math.max(0,Math.ceil(p.playMinutes||0))+' min de premio'}paint();function lock(){if(document.getElementById('lp-lock'))return;var d=document.createElement('div');d.id='lp-lock';d.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(23,32,79,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:system-ui,sans-serif';d.innerHTML='<div style="font-size:72px">⭐</div><h1 style="font-size:40px;margin:8px">¡Tiempo de premio terminado!</h1><p style="font-size:20px;max-width:560px">Friends Stars es tu premio por aprender. Completa una misión de inglés para ganar más minutos y créditos.</p><a href="../" style="background:#ffd166;color:#17324f;font-weight:900;font-size:22px;text-decoration:none;padding:16px 28px;border-radius:16px">🚀 Ganar más tiempo aprendiendo</a>';document.body.appendChild(d)}if((p.playMinutes||0)<=0){lock();return}setInterval(function(){p=lp();p.playMinutes=Math.max(0,(p.playMinutes||0)-1/6);save(p);paint();if(p.playMinutes<=0)lock()},10000)})();</script>
+<a href="../" id="lp-back" style="position:fixed;left:12px;top:12px;z-index:99999;background:#ffd166;color:#17324f;font-family:system-ui,sans-serif;font-weight:900;text-decoration:none;padding:.65rem 1rem;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3)">← Learn and Play <span id="lp-stars"></span></a><script>try{var p=JSON.parse(localStorage.getItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''))||'{}');if(p.stars)document.getElementById('lp-stars').textContent='· ⭐ '+p.stars;}catch(e){}</script><script src="../js/padres.js"></script><script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#online');if(!b)return;if(sessionStorage.getItem('lp-adulto')==='1')return;e.preventDefault();e.stopImmediatePropagation();window.LPPadres.pedir('Vas a abrir el modo online: se juega por internet con otras personas.').then(function(ok){if(ok){sessionStorage.setItem('lp-adulto','1');b.click();}});},true);</script><script>(function(){function lp(){try{return JSON.parse(localStorage.getItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''))||'{}')}catch(e){return{}}}function save(p){localStorage.setItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''),JSON.stringify(p))}var p=lp();if(p.playMinutes==null){p.playMinutes=5;save(p)}var badge=document.getElementById('lp-stars');function paint(){if(badge)badge.textContent='· ⏱️ '+Math.max(0,Math.ceil(p.playMinutes||0))+' min de premio'}paint();function lock(){if(document.getElementById('lp-lock'))return;var d=document.createElement('div');d.id='lp-lock';d.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(23,32,79,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:system-ui,sans-serif';d.innerHTML='<div style="font-size:72px">⭐</div><h1 style="font-size:40px;margin:8px">¡Tiempo de premio terminado!</h1><p style="font-size:20px;max-width:560px">Friends Stars es tu premio por aprender. Completa una misión de inglés para ganar más minutos y créditos.</p><a href="../" style="background:#ffd166;color:#17324f;font-weight:900;font-size:22px;text-decoration:none;padding:16px 28px;border-radius:16px">🚀 Ganar más tiempo aprendiendo</a>';document.body.appendChild(d)}if((p.playMinutes||0)<=0){lock();return}setInterval(function(){p=lp();p.playMinutes=Math.max(0,(p.playMinutes||0)-1/6);save(p);paint();if(p.playMinutes<=0)lock()},10000)})();</script>
 
 </body>
 </html>

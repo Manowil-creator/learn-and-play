@@ -1,6 +1,6 @@
 const KEY = () => 'learn-and-play-progress' + (localStorage.getItem('learn-and-play-profile') ? '-' + localStorage.getItem('learn-and-play-profile') : '');
 export const SCHEMA = 1; // sube este número y añade una migración en sanitize() si cambia la forma de los datos
-const defaults = () => ({ v: SCHEMA, stars: 0, played: {}, sessions: 0, badges: [], bestSession: 0, lastSessionDay: '', streak: 0, fsGames: 0, lastFsDay: '', comboDays: 0, lastComboDay: '', mastery: {}, minutesToday: 0, playDay: '', playMinutes: 5, creditsEarned: 0 });
+const defaults = () => ({ v: SCHEMA, stars: 0, played: {}, sessions: 0, badges: [], bestSession: 0, lastSessionDay: '', lastLearnDay: '', streak: 0, fsGames: 0, lastFsDay: '', comboDays: 0, lastComboDay: '', mastery: {}, minutesToday: 0, playDay: '', playMinutes: 5, creditsEarned: 0 });
 // Cartera de Friends Stars por perfil. Niño 1 (perfil '') conserva la clave de siempre, 'fs_save',
 // así que no hace falta migrar nada; Niño 2 y 3 usan 'fs_save-perfil-2' y 'fs_save-perfil-3'.
 export function fsSaveKey() {
@@ -27,6 +27,7 @@ export function sanitize(raw) {
   for (const [k, v] of Object.entries(raw)) if (!(k in d) && !BAD_KEYS.has(k)) p[k] = v;
   for (const k of ['stars', 'sessions', 'bestSession', 'streak', 'fsGames', 'comboDays', 'minutesToday', 'creditsEarned', 'playMinutes']) p[k] = num(raw[k], d[k]);
   for (const k of ['lastSessionDay', 'lastFsDay', 'lastComboDay', 'playDay']) p[k] = day(raw[k]);
+  p.lastLearnDay = day(raw.lastLearnDay) || p.lastSessionDay; // antes la racha solo contaba las sesiones de inglés
   p.badges = Array.isArray(raw.badges) ? raw.badges.filter(b => typeof b === 'string' && /^[\w-]{1,40}$/.test(b)).slice(0, 100) : [];
   p.played = {};
   if (raw.played && typeof raw.played === 'object') {
@@ -56,11 +57,27 @@ export function load() {
 }
 export function save(p) { localStorage.setItem(KEY(), JSON.stringify(p)); }
 export function addStars(n, game) { const p = load(); p.stars += n; p.played[game] = (p.played[game] || 0) + 1; save(p); return p; }
+// Racha: cuenta el día con una sesión de inglés o una lección de cualquier materia. Cambia p; quien llama lo guarda.
+export function marcarDia(p) {
+  const today = localDay();
+  if (p.lastLearnDay !== today) p.streak = p.lastLearnDay === localDay(-1) ? p.streak + 1 : 1;
+  p.lastLearnDay = today;
+}
+// Créditos de Friends Stars. Si aún no se ha abierto el juego no hay cartera: quedan apuntados y el juego los suma al arrancar.
+export const pendientesKey = () => fsSaveKey().replace('fs_save', 'fs_pendiente');
+export function sumarCreditos(n) {
+  if (!(n > 0)) return 0;
+  try {
+    const fs = JSON.parse(localStorage.getItem(fsSaveKey()) || 'null');
+    if (fs) { fs.coins = (fs.coins || 0) + n; localStorage.setItem(fsSaveKey(), JSON.stringify(fs)); }
+    else localStorage.setItem(pendientesKey(), String(num(Number(localStorage.getItem(pendientesKey()))) + n));
+    return n;
+  } catch { return 0; }
+}
 export function completeSession(score, total) {
   const p = load();
   const today = localDay();
-  const yesterday = localDay(-1);
-  p.streak = p.lastSessionDay === today ? p.streak : p.lastSessionDay === yesterday ? p.streak + 1 : 1;
+  marcarDia(p);
   p.lastSessionDay = today;
   p.sessions += 1;
   p.bestSession = Math.max(p.bestSession, score);
@@ -73,8 +90,7 @@ export function completeSession(score, total) {
   award('streak-3', 'Racha de 3 días', p.streak >= 3);
   award('explorer', 'Explorador de temas', p.sessions >= 3);
   // Objetivo fusionado: las estrellas de inglés se convierten en monedas de Friends Stars (1 estrella = 2 monedas)
-  let coins = 0; const minutes = Math.min(12, score); p.playMinutes = (p.playMinutes || 0) + minutes;
-  try { const fs = JSON.parse(localStorage.getItem(fsSaveKey()) || 'null'); if (fs) { coins = score * 2; fs.coins = (fs.coins || 0) + coins; localStorage.setItem(fsSaveKey(), JSON.stringify(fs)); } } catch {}
+  const coins = sumarCreditos(score * 2), minutes = Math.min(12, score); p.playMinutes = (p.playMinutes || 0) + minutes;
   if (p.lastFsDay === today && p.lastComboDay !== today) { p.comboDays += 1; p.lastComboDay = today; p.stars += 10; earned.push('Día completo: inglés + Friends Stars (+10 estrellas)'); }
   save(p);
   p.creditsEarned = (p.creditsEarned || 0) + coins; save(p); return { progress: p, earned, coins, minutes };
