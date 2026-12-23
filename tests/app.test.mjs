@@ -40,9 +40,9 @@ test('informe familiar: escapa HTML de datos importados', async () => {
   assert.ok(!html.includes('onerror')); // el informe solo enseña temas, nunca el texto importado
 });
 
-test('rivales: 11 SVG bien formados (sin atributos repetidos) y uno por ronda', async () => {
+test('rivales: 41 SVG bien formados (sin atributos repetidos) y uno por ronda', async () => {
   const { rivalSVG, RIVALES } = await import('../js/rivales.js');
-  assert.equal(RIVALES.length, 11);
+  assert.equal(RIVALES.length, 41);
   for (const id of RIVALES) for (const mood of ['mad', 'smirk', 'sad']) {
     const svg = rivalSVG(id, 100, mood);
     assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>'), id);
@@ -51,7 +51,8 @@ test('rivales: 11 SVG bien formados (sin atributos repetidos) y uno por ronda', 
       assert.equal(new Set(names).size, names.length, `${id}: atributo repetido en ${tag.slice(0, 80)}`);
     }
   }
-  // copa.js depende del navegador (fun.js), así que se leen sus claves de ronda del código fuente
-  const rondas = [...fs.readFileSync('js/copa.js', 'utf8').matchAll(/\{ g: '(\w+)', n:/g)].map(m => m[1]);
-  assert.deepEqual(rondas.sort(), [...RIVALES].sort());
+  const { COPAS } = await import('../js/campeonatos.js');
+  const rondas = COPAS.flatMap(c => c.rondas);
+  assert.deepEqual(rondas.map(r => r.id).sort(), [...RIVALES].sort());
+  for (const r of rondas) assert.ok(rivalSVG(r.id).includes(`aria-label="${r.n}"`), `${r.id}: nombre distinto en el dibujo`);
 });

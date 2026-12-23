@@ -1,6 +1,6 @@
 // Damas en pantalla: tablero en canvas, menú de rivales, lecciones y dos jugadores. Las reglas y el rival están en damas.js.
 import { load, save } from './progress.js';
-import { shell, text, fxMake, bucle, nota, addStars } from './fun.js?v=3.16.0';
+import { shell, text, fxMake, bucle, nota, addStars } from './fun.js?v=3.18.0';
 import { sfx, haptic } from './audio.js';
 import { icon } from './art.js';
 import { unidad, capa, escenaParque } from './escenarios.js';
@@ -16,7 +16,8 @@ export function datos(p) {
   return { w: NIVELES.map((_, i) => n(Array.isArray(d.w) ? d.w[i] : 0)), lec: Math.min(LECCIONES.length, n(d.lec)) };
 }
 
-export function damas(app, back) {
+// copa: nivel del rival cuando la partida es una ronda de campeonato (sin menú ni otros modos)
+export function damas(app, back, copa = null) {
   const { cv, ctx, hud, start } = shell(app, 'Damas', icon('damas'), back), caja = cv.parentElement;
   const esc = escenaParque(), madera = capa(), fx = fxMake();
   hud.style.display = 'none'; start.style.display = 'none';
@@ -35,6 +36,7 @@ export function damas(app, back) {
   // ---------- Menú ----------
   const panel = document.createElement('div'); panel.className = 'damas-menu'; caja.appendChild(panel);
   function menu() {
+    if (copa) return app.querySelector('#exit-fs').click();
     activo = false; cola = []; anim = null; fx.clear(); ui.hidden = true; panel.hidden = false;
     const d = datos(load()), sig = d.w.findIndex(x => !x);
     panel.innerHTML = `<h3>${icon('damas')} Damas</h3><div class="damas-modos"><button data-lec>${icon('books')} <span><b>Aprende a jugar</b><small>${d.lec >= LECCIONES.length ? 'Completado. Repásalo cuando quieras' : `Lección ${d.lec + 1} de ${LECCIONES.length}`}</small></span></button><button data-dos>${icon('busts')} <span><b>Dos jugadores</b><small>En el mismo móvil o tablet</small></span></button></div>
@@ -136,10 +138,11 @@ export function damas(app, back) {
     }
     const N = modo.nivel, i = NIVELES.indexOf(N), sinFichas = !p.b.some(v => v * -f > 0), est = f === 1 ? N.estrellas : f ? 1 : 2, sig = NIVELES[i + 1];
     msg(f === 1 ? '¡Has ganado!' : f ? 'Esta vez gana el rival.' : 'Tablas: nadie gana.');
-    if (f === 1) { fx.fiesta(cv.width); const pr = load(), d = datos(pr); d.w[i]++; pr.damas = d; save(pr); }
+    if (f === 1) fx.fiesta(cv.width);
+    if (f === 1 && !copa) { const pr = load(), d = datos(pr); d.w[i]++; pr.damas = d; save(pr); }
     cara(f === 1 ? 'sad' : 'smirk');
     luego(1.3, () => {
-      addStars(est);
+      addStars(est); if (copa) return;
       const porque = f === 0 ? 'Lleváis muchas jugadas sin comer ni avanzar, así que queda en empate.' : f === 1 ? (sinFichas ? '¡Te has comido todas sus fichas!' : '¡Le has dejado sin movimientos!') : sinFichas ? 'Antes de mover, mira si queda un hueco detrás de tu ficha: por ahí te comen.' : 'Te has quedado sin movimientos. Intenta no encerrar tus fichas.';
       tarjeta({ svg: rivalSVG(N.id, 100, f === 1 ? 'sad' : 'smirk'), h: f === 1 ? '¡Ganas!' : f ? 'Casi…' : '¡Tablas!', t: `${porque} +${est} ${icon('star', 'art-icon', est === 1 ? 'estrella' : 'estrellas')}`, en: f === 1 ? 'Well played!' : f ? 'Try again, you can do it!' : 'It\'s a draw!',
         b: [...(f === 1 && sig ? [[`Contra ${sig.nombre} ▶`, () => { modo = { tipo: 'rival', nivel: sig }; start.click(); }]] : []), [f === 1 ? '↻ Otra vez' : '↻ Revancha', () => start.click()], ['Menú', menu]] });
@@ -237,5 +240,6 @@ export function damas(app, back) {
     fx.draw(ctx, dt);
   }
   cv.addEventListener('lp-resize', colocar); colocar();
-  menu(); bucle(cv, paso);
+  if (copa) { modo = { tipo: 'rival', nivel: copa }; p = partida(copa.n); panel.hidden = true; start.style.display = ''; } else menu();
+  bucle(cv, paso);
 }

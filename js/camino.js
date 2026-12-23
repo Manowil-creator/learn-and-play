@@ -1,6 +1,7 @@
 // "Mi camino" (mapa de niveles por asignatura, estilo Duolingo) e informe para familias. Todo local: no sale nada del dispositivo.
 import { load, localDay } from './progress.js';
 import { learnState, startLevel, temaDe, TEMARIO, topeNivel, cursoDeNivel } from './subjects.js';
+import { juegos } from './retos.js';
 import { icon } from './art.js';
 
 const SUBJ = [['ingles', 'letters', 'Inglés'], ['maths', 'numbers', 'Mates'], ['lengua', 'books', 'Lengua'], ['medio', 'globe', 'Medio']];
@@ -30,5 +31,6 @@ export function familyReport(p) {
   return `<div class="fam-grid"><div><b>${p.streak || 0}</b><small>días seguidos ${icon('fire')}</small></div><div><b>${week}</b><small>lecciones esta semana</small></div><div><b>${p.stars || 0}</b><small>estrellas ${icon('star')}</small></div></div>
   <div class="fam-bars" role="img" aria-label="Lecciones de los últimos 7 días">${vals.map((v, i) => `<i title="${days[i]}: ${v}" style="height:${8 + v / max * 42}px"></i>`).join('')}</div><p class="hint">Lecciones de los últimos 7 días</p>
   <p><b>Por dónde va:</b></p><ul class="fam-temas">${SUBJ.map(([id, ic, n]) => `<li>${icon(ic)} ${n}: <b>${lv(id)}</b></li>`).join('')}</ul>
+  ${(j => { const l = SUBJ.filter(([id]) => j[id]); return l.length ? `<p><b>Retos dentro de los juegos:</b></p><ul class="fam-temas">${l.map(([id, ic, n]) => `<li>${icon(ic)} ${n}: <b>${j[id].ok}</b> aciertos de ${j[id].n}</li>`).join('')}</ul>` : ''; })(juegos(p))}
   ${weak.length ? `<p><b>Le conviene practicar:</b></p><ul class="fam-temas">${weak.join('')}</ul><p class="hint">Las preguntas que falla vuelven a salir en su próxima lección.</p>` : ''}`;
 }

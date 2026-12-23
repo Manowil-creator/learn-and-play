@@ -6,6 +6,8 @@ Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años
 - Temario de 1.º a 6.º en `js/temario/`: 12 niveles por materia (dos por curso) en inglés, mates, lengua y medio. Los bancos son fichas de una línea fáciles de revisar: pregunta | correcta | falsa | falsa | falsa | explicación
 - 12 historias cortas con lectura palabra a palabra y pregunta de comprensión
 - Sesiones guiadas, Camino de héroes, arcade y phonics
+- Retos dentro de los 11 juegos de acción (`js/retos.js`): preguntas cortas del curso de cada niño que forman parte de la partida
+- Campeonatos: cinco copas con historia, Liga de las Estrellas y Copa Relámpago, con 41 rivales dibujados (`js/campeonatos.js`, `js/copa.js`, `js/rivales.js`)
 - Damas españolas y ajedrez, con lecciones, rivales por niveles y dos jugadores en el mismo dispositivo
 - Perfiles locales por niño, sin cuentas ni datos de menores
 - Instalable y sin conexión (PWA), panel familiar con ficha imprimible
