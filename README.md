@@ -3,8 +3,10 @@
 Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años: inglés, Matemáticas, Lengua castellana y Conocimiento del medio. Aprender da créditos y tiempo para **Friends Stars**, el juego de recompensa.
 
 - 300 palabras de inglés en 25 temas, con dominio por palabra y repetición espaciada
+- Temario de 1.º a 6.º en `js/temario/`: 12 niveles por materia (dos por curso) en inglés, mates, lengua y medio. Los bancos son fichas de una línea fáciles de revisar: pregunta | correcta | falsa | falsa | falsa | explicación
 - 12 historias cortas con lectura palabra a palabra y pregunta de comprensión
 - Sesiones guiadas, Camino de héroes, arcade y phonics
+- Damas españolas y ajedrez, con lecciones, rivales por niveles y dos jugadores en el mismo dispositivo
 - Perfiles locales por niño, sin cuentas ni datos de menores
 - Instalable y sin conexión (PWA), panel familiar con ficha imprimible
 - Exportar/importar progreso y borrado de datos desde la pestaña Familia
@@ -20,7 +22,7 @@ Todo Learn and Play usa arte local, sin emoji del dispositivo: las 300 palabras 
 son Fluent Emoji Flat de Microsoft (MIT), empaquetados en `assets/fluent/`; cada palabra
 de `data/*.json` lleva su campo `art` con el dibujo que representa el concepto en inglés.
 Los conceptos que Fluent no tiene (espalda, rodilla, pijama, falda, jersey, familia,
-granero, capa, mesa, pupitre, arena, faro, damas y días de la semana) son dibujos propios en
+granero, capa, mesa, pupitre, arena, faro, damas, ajedrez y días de la semana) son dibujos propios en
 `assets/own/`. Los juegos usan además sprites de Kenney (CC0): Animal Pack Remastered en
 Memoria de animales, Racing Pack en Esquiva el tráfico y Carrera de puentes, y Toon
 Characters en Penaltis, embebidos como data URI en `js/kenney-animals.js` y

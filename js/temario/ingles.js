@@ -1,0 +1,321 @@
+// Inglés de 1.º a 6.º: 12 niveles, dos por curso, con frases, diálogos, gramática y lecturas,
+// y el curso de cada una de las palabras de data/*.json.
+import { rnd, pick, shuffle, pares, may, mc, banco, lecturas } from './util.js';
+
+// Curso en el que se presenta cada palabra (lo que no está en la lista es de 4.º)
+const CURSO_PALABRAS = {
+  1: 'dog,cat,bird,fish,horse,duck,lion,frog,apple,banana,milk,water,egg,cake,pizza,bread,red,blue,green,yellow,one,two,three,four,five,big,small,happy,sad,mother,father,sister,brother,baby,family,house,head,arm,leg,hand,foot,mouth,book,pencil,bag,school,sun,moon,star,car,bus,ball,cow,pig,hat,shoes,run,jump,Christmas,Santa,tree,flower,eyes,nose,ears,friend',
+  2: 'monkey,elephant,rabbit,bear,cheese,orange,carrot,grandmother,grandfather,garden,hair,teeth,finger,door,window,table,chair,bed,key,teacher,desk,read,write,sing,dance,eat,drink,sleep,play,swim,draw,sheep,goat,mouse,train,plane,bike,boat,shirt,dress,socks,coat,hot,cold,up,down,day,night,present,snow,snowman,bell,hero,fly,sunny,rainy,football,tired,hungry,beach,sea,park,shop,babies',
+  3: 'strawberry,knee,back,heart,love,kitchen,bedroom,bathroom,stairs,roof,listen,speak,question,answer,truck,road,helicopter,trousers,skirt,gloves,scarf,jumper,pyjamas,doctor,farmer,nurse,cook,driver,cloudy,windy,snowy,rainbow,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday,today,birthday,basketball,tennis,swimming,running,dancing,team,fast,slow,strong,open,closed,angry,scared,thirsty,river,mountain,street,zoo,cinema,guitar,piano,drum,song,shark,turtle,crab,barn,tractor,candle,leaf,seeds',
+  5: 'lighthouse,shell,wave,telescope,orbit,astronaut,comet,concert,band,melody,trumpet,violin,flute,proud,shy,reindeer,sleigh,elf,family dinner,nutrition,interaction,living things,energy,power,shield,cape',
+  6: 'gravity,universe,rhythm,reproduction',
+};
+const DE = new Map(Object.entries(CURSO_PALABRAS).flatMap(([c, l]) => l.split(',').map(w => [w, +c])));
+export const cursoPalabra = en => DE.get(en) || 4;
+export const PALABRAS_CON_CURSO = [...DE.keys()];
+// Curso de un tema: el de la mediana de sus palabras
+export const cursoTema = words => { const l = words.map(w => cursoPalabra(w.en)).sort((a, b) => a - b); return l[Math.floor((l.length - 1) / 2)]; };
+
+// Orden para la misión diaria: lo que toca repasar, lo nuevo de su curso, lo de cursos anteriores y, al final, lo ya sabido.
+// Lo de cursos superiores solo sale si no queda otra cosa. El repaso ocupa como mucho el 60 %.
+export function elegirPalabras(words, mastery, curso, total, ahora = Date.now()) {
+  const vistas = new Set(), todas = shuffle(words).filter(w => !vistas.has(w.en) && vistas.add(w.en));
+  const nota = w => { const m = mastery[w.en], c = cursoPalabra(w.en); return m ? (m.due <= ahora ? 0 : m.level < 3 ? 3 : 4) : c === curso ? 1 : c < curso ? 2 + (curso - c) / 10 : 5 + c; };
+  const orden = todas.map(w => [nota(w), w]).sort((a, b) => a[0] - b[0]), repaso = orden.filter(x => x[0] === 0), resto = orden.filter(x => x[0] !== 0);
+  const n = Math.min(repaso.length, Math.ceil(total * .6)), l = [...repaso.slice(0, n), ...resto].slice(0, total);
+  return shuffle([...l, ...repaso.slice(n, n + total - l.length)].map(x => x[1]));
+}
+
+const EN = { idioma: 'en-GB' };
+// Frases con su significado: se escuchan, se leen y se traducen
+const frases = s => { const l = s.trim().split('\n').map(x => x.split('|').map(y => y.trim())); const f = () => { const [en, sp] = pick(l), o = shuffle(l.filter(x => x[0] !== en && x[1] !== sp)).slice(0, 3); return pick([
+  () => ({ prompt: 'Escucha. ¿Qué significa?', correct: sp, options: [sp, ...o.map(x => x[1])], why: `Ha dicho: «${en}»`, decir: en, oir: true, ...EN }),
+  () => ({ prompt: `¿Qué significa «${en}»?`, correct: sp, options: [sp, ...o.map(x => x[1])], why: `«${en}» = «${sp}»`, decir: en, ...EN }),
+  () => ({ prompt: `¿Cómo se dice «${sp}»?`, correct: en, options: [en, ...o.map(x => x[0])], why: `«${sp}» = «${en}»`, decir: en, ...EN, alFinal: true }),
+])(); }; return f; };
+// Fichas en inglés: al responder se escucha la frase completa
+const fichas = s => { const f = banco(s); return () => { const q = f(), full = q.prompt.includes('___') ? q.prompt.replace(/_+/, q.correct === '(nada)' ? '' : q.correct).replace(/\s+/g, ' ').replace(/\s*\(.*?\)\s*$/, '') : q.correct; return { ...q, decir: /[áéíóúñ¿¡]/i.test(full) ? undefined : full, ...EN, alFinal: true }; }; };
+const lee = s => { const f = lecturas(s); return () => { const q = f(); return { ...q, decir: q.lee, ...EN }; }; };
+
+const NUM = 'zero,one,two,three,four,five,six,seven,eight,nine,ten,eleven,twelve,thirteen,fourteen,fifteen,sixteen,seventeen,eighteen,nineteen'.split(','), DEC = ',,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety'.split(',');
+export const enIngles = n => n < 20 ? NUM[n] : n === 100 ? 'one hundred' : DEC[Math.floor(n / 10)] + (n % 10 ? '-' + NUM[n % 10] : '');
+const numeros = (lo, hi) => () => { const n = rnd(lo, hi), v = [n + 1, n - 1, n + 10, n - 10, n + 2, (n % 10) * 10 + Math.floor(n / 10), n - 2, n + 3].filter(x => x >= lo && x <= hi && x !== n), t = rnd(0, 2), w = enIngles(n), b = { why: `${n} se dice «${w}».`, decir: w, ...EN }; return t === 0 ? mc('Escucha. ¿Qué número es?', String(n), v.map(String), b.why, { ...b, oir: true }) : t === 1 ? mc(`¿Qué número es «${w}»?`, String(n), v.map(String), b.why, b) : mc(`¿Cómo se dice el ${n}?`, w, v.map(enIngles), b.why, { ...b, alFinal: true }); };
+const hora = () => { const h = rnd(1, 12), m = pick([0, 15, 30, 45]), t = (h, m) => m === 0 ? `It's ${NUM[h]} o'clock.` : m === 15 ? `It's quarter past ${NUM[h]}.` : m === 30 ? `It's half past ${NUM[h]}.` : `It's quarter to ${NUM[h % 12 + 1]}.`; return mc('What time is it?', t(h, m), [t(h % 12 + 1, m), t(h, (m + 30) % 60), t(h, (m + 15) % 60), t((h + 10) % 12 + 1, m)], m === 30 ? 'Half past = y media.' : m === 15 ? 'Quarter past = y cuarto.' : m === 45 ? 'Quarter to = menos cuarto, y se dice la hora que viene.' : "O'clock = en punto.", { fig: ['reloj', h, m], decir: t(h, m), ...EN, alFinal: true }); };
+const PLUR = pares('dog,dogs;cat,cats;box,boxes;bus,buses;baby,babies;child,children;foot,feet;tooth,teeth;man,men;woman,women;mouse,mice;sheep,sheep;fish,fish;city,cities;watch,watches;leaf,leaves;person,people;story,stories;knife,knives');
+const REGLA = { box: 'acaba en x: -es', bus: 'acaba en s: -es', watch: 'acaba en ch: -es', baby: 'la y cambia a -ies', city: 'la y cambia a -ies', story: 'la y cambia a -ies', leaf: 'la f cambia a -ves', knife: 'la f cambia a -ves', dog: 'se añade -s', cat: 'se añade -s' };
+const plural = () => { const [s, p] = pick(PLUR); return mc(`One ${s}, two ______.`, p, [s + 's', s + 'es', s, s.replace(/y$/, 'i') + 'es', s + 'en', s.slice(0, -1) + 'ies'].filter(x => x !== 'fishes' && x !== 'persons'), `One ${s}, two ${p}: ${REGLA[s] || 'es un plural irregular'}.`, { decir: `one ${s}, two ${p}`, ...EN, alFinal: true }); };
+const IRR = pares('go,went,ir;see,saw,ver;eat,ate,comer;have,had,tener;make,made,hacer;come,came,venir;take,took,coger;write,wrote,escribir;drink,drank,beber;run,ran,correr;buy,bought,comprar;find,found,encontrar;give,gave,dar;swim,swam,nadar;sleep,slept,dormir;think,thought,pensar;get,got,conseguir;say,said,decir;sing,sang,cantar;drive,drove,conducir;break,broke,romper;win,won,ganar');
+const irregular = () => { const [v, p, s] = pick(IRR), r = v + (v.endsWith('e') ? 'd' : 'ed'); return Math.random() < .6 ? mc(`¿Cuál es el pasado de «${v}» (${s})?`, p, [r, ...shuffle(IRR.filter(x => x[0] !== v)).slice(0, 4).map(x => x[1])], `Es irregular: ${v}, ${p}. No se dice «${r}».`, { options: [p, r, ...shuffle(IRR.filter(x => x[0] !== v)).slice(0, 2).map(x => x[1])], decir: `${v}, ${p}`, ...EN, alFinal: true }) : mc(`¿De qué verbo es el pasado «${p}»?`, v, IRR.map(x => x[0]), `${v}, ${p}: ${s}.`, { decir: `${v}, ${p}`, ...EN, alFinal: true }); };
+const ADJ = pares('tall,taller,the tallest;small,smaller,the smallest;fast,faster,the fastest;old,older,the oldest;big,bigger,the biggest;hot,hotter,the hottest;happy,happier,the happiest;easy,easier,the easiest;good,better,the best;bad,worse,the worst;beautiful,more beautiful,the most beautiful;expensive,more expensive,the most expensive;dangerous,more dangerous,the most dangerous;interesting,more interesting,the most interesting');
+const errores = a => { const c = a.length > 7 ? [a + 'er', 'more ' + a + 'er'] : [a + 'er', 'more ' + a]; return c; };
+const comparativo = () => { const [a, b, c] = pick(ADJ), l = [a, c, ...errores(a)].filter(x => x !== b); return mc(`This one is ______ than that one. (${a})`, b, [...new Set([...l, 'most ' + a])], a.length > 7 ? 'Los adjetivos largos usan «more»… than.' : b === 'better' || b === 'worse' ? `Es irregular: ${a}, ${b}.` : `Los adjetivos cortos añaden -er: ${b}.`, { decir: `This one is ${b} than that one.`, ...EN, alFinal: true }); };
+const superlativo = () => { const [a, b, c] = pick(ADJ); return mc(`It is ______ of all. (${a})`, c, [b, a, 'the ' + b, a.length > 7 ? `the ${a}est` : `the most ${a}`], a.length > 7 ? 'Los adjetivos largos usan «the most».' : c === 'the best' || c === 'the worst' ? `Es irregular: ${a}, ${b}, ${c}.` : `Los adjetivos cortos usan «the» y añaden -est: ${c}.`, { decir: `It is ${c} of all.`, ...EN, alFinal: true }); };
+const SUJ = [['I', 0, 'am'], ['You', 1, 'are'], ['He', 2, 'is'], ['She', 2, 'is'], ['It', 2, 'is'], ['We', 1, 'are'], ['They', 1, 'are'], ['My dad', 2, 'is'], ['Tom and Ana', 1, 'are'], ['The cats', 1, 'are'], ['My sister', 2, 'is']];
+const toBe = () => { const [s, , v] = pick(SUJ), c = pick(s === 'It' || s === 'The cats' ? ['happy', 'small', 'black'] : ['happy', 'tired', 'at school', 'in the park', 'hungry']); return mc(`${s} ______ ${c}.`, v, ['am', 'is', 'are', 'be'], `I am, he/she/it is, you/we/they are: ${s} ${v}.`, { decir: `${s} ${v} ${c}.`, ...EN, alFinal: true }); };
+const haveGot = () => { const [s, k] = pick(SUJ.filter(x => x[0] !== 'It')), o = pick(['a ball', 'big eyes', 'a red toy', 'two friends']), v = k === 2 ? 'has got' : 'have got'; return mc(`${s} ______ ${o}.`, v, ['have got', 'has got', 'is got', 'are got'], `He, she, it: has got. Los demás: have got. ${s} ${v} ${o}.`, { decir: `${s} ${v} ${o}.`, ...EN, alFinal: true }); };
+const VERB3 = pares('play,plays,playing;eat,eats,eating;watch,watches,watching;go,goes,going;read,reads,reading;study,studies,studying;live,lives,living;swim,swims,swimming;write,writes,writing;like,likes,liking');
+const COMPL = { play: 'football', eat: 'fruit', watch: 'TV', go: 'to school', read: 'books', study: 'English', live: 'in Spain', swim: 'in the sea', write: 'stories', like: 'music' };
+const presente = () => { const [s, k] = pick(SUJ.filter(x => x[0] !== 'It' && x[0] !== 'The cats')), [v, z, g] = pick(VERB3), c = k === 2 ? z : v; return mc(`${s} ______ ${COMPL[v]} every day.`, c, [v, z, g, 'is ' + v], `Con he, she, it el verbo lleva -s o -es. ${s}: ${c}.`, { decir: `${s} ${c} ${COMPL[v]} every day.`, ...EN, alFinal: true }); };
+const continuo = () => { const [s, , b] = pick(SUJ.filter(x => x[0] !== 'It' && x[0] !== 'The cats')), [v, z, g] = pick(VERB3.filter(x => x[0] !== 'like' && x[0] !== 'live')), c = `${b} ${g}`; return mc(`Look! ${s} ______ ${COMPL[v]} now.`, c, [z, v, `${b} ${v}`, g, `${b === 'is' ? 'are' : 'is'} ${g}`], `Para lo que pasa ahora: am, is o are + verbo en -ing: ${c}.`, { decir: `${s} ${c} ${COMPL[v]} now.`, ...EN, alFinal: true }); };
+
+const F1 = frases(`
+Hello! | ¡Hola!
+Goodbye! | ¡Adiós!
+Good morning. | Buenos días.
+Good night. | Buenas noches.
+Thank you. | Gracias.
+Please. | Por favor.
+My name is Leo. | Me llamo Leo.
+I am six. | Tengo seis años.
+It is a cat. | Es un gato.
+I like pizza. | Me gusta la pizza.
+Sit down, please. | Siéntate, por favor.
+Stand up. | Ponte de pie.
+Open the book. | Abre el libro.
+The ball is red. | La pelota es roja.
+This is my mother. | Esta es mi madre.`);
+const D1 = fichas(`
+— Hello! — ______! | Hi | Bye | Please | Red | Hi y hello quieren decir «hola».
+— How are you? — I'm ______. | fine | six | blue | a dog | How are you? = ¿Cómo estás? Fine = bien.
+— What's your name? — ______ | My name is Ana. | I'm six. | It's blue. | Yes, I do. | Pregunta cómo te llamas.
+— How old are you? — ______ | I'm seven. | I'm Leo. | I'm fine. | It's a cat. | Pregunta cuántos años tienes.
+— What colour is it? — ______ | It's green. | It's a dog. | I'm five. | It's big. | Pregunta de qué color es.
+— What is it? — It's ______. | a dog | five | fine | hello | Pregunta qué es.
+— Thank you! — ______ | You're welcome. | Good night. | I'm six. | It's red. | You're welcome = de nada.
+The sun is ______. | yellow | blue | green | sad | El sol es amarillo.
+A frog is ______. | green | red | blue | one | Las ranas son verdes.
+One, two, three, ______. | four | five | one | red | Después de three va four.`);
+const G1 = fichas(`
+It's ______ apple. | an | a | two | is | Delante de sonido de vocal se dice an.
+It's ______ dog. | a | an | two | am | Delante de consonante se dice a.
+It's ______ elephant. | an | a | is | two | Elephant empieza por vocal: an.
+It's ______ egg. | an | a | am | three | Egg empieza por vocal: an.
+It's ______ cat. | a | an | is | two | Cat empieza por consonante: a.
+I like ______. | cats | cat | a cats | an cat | Lo que nos gusta en general va en plural.
+Two ______. | dogs | dog | a dog | doges | Con más de uno se añade -s.
+Three ______. | books | book | a book | bookes | Con más de uno se añade -s.
+I ______ milk. (me gusta) | like | likes | am | is | I like = me gusta.
+I ______ like fish. (no me gusta) | don't | not | isn't | no | I don't like = no me gusta.
+______ is my brother. | This | These | Am | An | This is = este es.`);
+const F2 = frases(`
+I can swim. | Sé nadar.
+I can't fly. | No puedo volar.
+The cat is under the table. | El gato está debajo de la mesa.
+The book is on the chair. | El libro está encima de la silla.
+There is a dog in the garden. | Hay un perro en el jardín.
+There are two birds. | Hay dos pájaros.
+I have got a bike. | Tengo una bici.
+She has got long hair. | Ella tiene el pelo largo.
+He is my friend. | Él es mi amigo.
+We are happy. | Estamos contentos.
+Are you tired? | ¿Estás cansado?
+Where is my bag? | ¿Dónde está mi mochila?
+Let's play! | ¡Vamos a jugar!
+It's hot today. | Hoy hace calor.
+Can you help me? | ¿Puedes ayudarme?`);
+const G2 = fichas(`
+A bird can ______. | fly | read | drive | write | Los pájaros pueden volar.
+A fish ______ walk. | can't | can | is | has | Los peces no pueden andar.
+— Can you swim? — Yes, I ______. | can | am | do | have | Se responde con la misma palabra: can.
+There ______ a cat on the bed. | is | are | am | have | Una sola cosa: there is.
+There ______ three books. | are | is | am | has | Varias cosas: there are.
+The ball is ______ the box. (dentro) | in | on | under | to | In = dentro.
+The cat is ______ the table. (debajo) | under | on | in | at | Under = debajo.
+The book is ______ the desk. (encima) | on | in | under | of | On = encima.
+______ is your teacher? — She is Miss Green. | Who | Where | What | How | Who pregunta por una persona.
+______ is my pencil? — On the desk. | Where | Who | How | What | Where pregunta por un lugar.
+Leo is a boy. ______ is seven. | He | She | It | They | Un chico: he.
+Ana is a girl. ______ is eight. | She | He | It | We | Una chica: she.
+Leo and Ana are friends. ______ are eight. | They | He | She | It | Más de uno: they.`);
+const L2 = lee(`
+# This is Tim. He is seven. He has got a big dog. The dog is brown. Tim and his dog play in the park.
+How old is Tim? | Seven | Six | Eight | Ten | «He is seven».
+What colour is the dog? | Brown | Black | White | Big | «The dog is brown».
+Where do they play? | In the park | In the house | At school | In the sea | «Play in the park».
+# My bedroom is blue. There is a bed and a small table. There are ten books on the table. My cat is under the bed.
+Where is the cat? | Under the bed | On the table | In the garden | On the bed | Under = debajo.
+How many books are there? | Ten | Two | One | Seven | «There are ten books».
+What colour is the bedroom? | Blue | Red | Green | White | «My bedroom is blue».`);
+const F3 = frases(`
+What are you doing? | ¿Qué estás haciendo?
+I am reading a book. | Estoy leyendo un libro.
+She is eating an apple. | Ella está comiendo una manzana.
+I get up at seven o'clock. | Me levanto a las siete.
+He goes to school by bus. | Él va al colegio en autobús.
+Do you like carrots? | ¿Te gustan las zanahorias?
+I don't like cheese. | No me gusta el queso.
+How much is it? | ¿Cuánto cuesta?
+What time is it? | ¿Qué hora es?
+It's raining. | Está lloviendo.
+My birthday is in May. | Mi cumpleaños es en mayo.
+I want some water. | Quiero un poco de agua.
+They live in a small house. | Viven en una casa pequeña.
+Whose hat is this? | ¿De quién es este gorro?
+She doesn't eat meat. | Ella no come carne.`);
+const G3 = fichas(`
+______ you like pizza? — Yes, I do. | Do | Does | Are | Is | Con you se pregunta con do.
+______ she like music? — Yes, she does. | Does | Do | Is | Are | Con he, she, it se pregunta con does.
+He ______ like fish. | doesn't | don't | isn't | aren't | Con he, she, it: doesn't.
+We ______ go to school on Sunday. | don't | doesn't | isn't | aren't | Con we: don't.
+I get up ______ seven o'clock. | at | in | on | to | Con las horas se usa at.
+I play football ______ Mondays. | on | in | at | of | Con los días se usa on.
+My birthday is ______ June. | in | on | at | to | Con los meses se usa in.
+______ do you live? — In Madrid. | Where | When | Who | What | Where = dónde.
+______ is your birthday? — In May. | When | Where | Who | How | When = cuándo.
+______ apples are there? — Five. | How many | How much | How old | Where | How many = cuántos.
+This is Ana. This is ______ bag. | her | his | my | he | De ella: her.
+This is Tom. This is ______ bike. | his | her | its | she | De él: his.
+Can I have ______ water, please? | some | a | an | many | El agua no se cuenta: some.
+There isn't ______ milk. | any | some | a | many | En frases negativas: any.
+Are there ______ eggs? | any | a | an | much | En preguntas: any.`);
+const L3 = lee(`
+# Sara gets up at eight o'clock on Saturdays. She has breakfast with her brother. Then she plays basketball in the park. In the afternoon she reads or draws. She doesn't watch TV in the morning.
+What does Sara do in the park? | She plays basketball | She reads | She draws | She watches TV | «She plays basketball in the park».
+What time does she get up? | At eight | At seven | At nine | At ten | «At eight o'clock».
+When does she read? | In the afternoon | In the morning | At night | At breakfast | «In the afternoon she reads or draws».
+# It is a windy day. Two children are flying a kite on the beach. A dog is running in the sand. Their father is sleeping under a big hat.
+Who is sleeping? | The father | The dog | The children | The mother | «Their father is sleeping».
+What are the children doing? | Flying a kite | Swimming | Running | Eating | Flying a kite = volando una cometa.
+What is the weather like? | Windy | Snowy | Rainy | Foggy | «It is a windy day».`);
+const F4 = frases(`
+I always brush my teeth. | Siempre me lavo los dientes.
+I never drink coffee. | Nunca bebo café.
+You must listen to the teacher. | Debes escuchar al profesor.
+You mustn't run here. | No debes correr aquí.
+I was at home yesterday. | Ayer estuve en casa.
+We played football last Sunday. | Jugamos al fútbol el domingo pasado.
+An elephant is bigger than a horse. | Un elefante es más grande que un caballo.
+She is the tallest girl in the class. | Ella es la chica más alta de la clase.
+There were many people. | Había mucha gente.
+Would you like a sandwich? | ¿Quieres un bocadillo?
+What's the matter? | ¿Qué te pasa?
+I've got a headache. | Me duele la cabeza.
+The bank is next to the school. | El banco está al lado del colegio.
+Turn left at the park. | Gira a la izquierda en el parque.
+How often do you swim? | ¿Con qué frecuencia nadas?`);
+const G4 = fichas(`
+I ______ go to bed late. I go at nine every night. | never | always | often | usually | Si va todas las noches a las nueve, nunca se acuesta tarde.
+You ______ cross when the light is red. | mustn't | must | can | are | Mustn't = no debes, está prohibido.
+You ______ wear a helmet on your bike. | must | mustn't | can't | don't | Must = debes.
+I ______ at school yesterday. | was | were | am | is | Pasado de am: was.
+They ______ in the park yesterday. | were | was | are | is | Pasado de are: were.
+There ______ a storm last night. | was | were | is | are | Una tormenta, en pasado: was.
+We ______ TV last night. | watched | watch | watches | watching | En pasado se añade -ed.
+She ______ her friend yesterday. | helped | help | helps | helping | En pasado se añade -ed.
+Did you play tennis? — Yes, I ______. | did | do | was | played | En pasado se responde con did.
+The cinema is ______ the bank and the park. | between | next | under | on | Between = entre dos cosas.
+The shop is next ______ the school. | to | of | at | in | Next to = al lado de.
+Today is the ______ of May. (1) | first | one | oneth | once | Las fechas usan ordinales: first.
+My class is on the ______ floor. (2) | second | two | twoth | seconds | Ordinal de two: second.
+She is ______ years old. (12) | twelve | twenty | two | twelfth | Doce = twelve. Twelfth es «duodécimo».
+He runs ______. (rápido) | fast | fastly | quick | faster than | Fast sirve igual como adverbio.`);
+const L4 = lee(`
+# Last Saturday, Ben and his grandmother visited the zoo. The monkeys were funny, but Ben liked the penguins best. It rained in the afternoon, so they looked at the fish inside.
+Which animals did Ben like best? | The penguins | The monkeys | The fish | The lions | «Ben liked the penguins best».
+Why did they go inside? | Because it rained | Because it was late | Because Ben was tired | Because it was hot | «It rained…, so they looked at the fish inside».
+Who went with Ben? | His grandmother | His sister | His teacher | His father | «Ben and his grandmother».
+# The blue whale is the biggest animal in the world. It is longer than two buses. It eats very small animals called krill. It must come up to breathe because it isn't a fish.
+What is the biggest animal? | The blue whale | The elephant | The bus | The shark | Biggest = el más grande.
+What does it eat? | Very small animals | Big fish | Plants | People | Krill: animales muy pequeños.
+Why does it come up? | To breathe | To eat | To sleep | To play | Breathe = respirar. Es un mamífero.`);
+const F5 = frases(`
+I went to the beach last summer. | El verano pasado fui a la playa.
+We didn't see the film. | No vimos la película.
+What did you eat? | ¿Qué comiste?
+I am going to visit my cousins. | Voy a visitar a mis primos.
+Are you going to come? | ¿Vas a venir?
+How much money have you got? | ¿Cuánto dinero tienes?
+There aren't many chairs. | No hay muchas sillas.
+He was sad because he lost his dog. | Estaba triste porque perdió a su perro.
+It's too expensive. | Es demasiado caro.
+Could you repeat that, please? | ¿Podrías repetirlo, por favor?
+I think you are right. | Creo que tienes razón.
+We had a great time. | Lo pasamos genial.
+She wants to be a scientist. | Ella quiere ser científica.
+Be careful! | ¡Ten cuidado!
+I forgot my homework. | Se me olvidaron los deberes.`);
+const G5 = fichas(`
+I ______ to the park yesterday. | went | go | goed | going | Go es irregular: went.
+______ you see the film? — Yes, I did. | Did | Do | Was | Have | Preguntas en pasado: did.
+Did she ______ the letter? | write | wrote | writes | writing | Después de did, el verbo no cambia.
+We didn't ______ the bus. | take | took | taking | takes | Después de didn't, el verbo no cambia.
+I am going ______ a cake tomorrow. | to make | make | making | made | Planes: be going to + verbo.
+They ______ going to play tomorrow. | are | is | am | be | They are going to.
+How ______ sugar do you want? | much | many | some | any | El azúcar no se cuenta: much.
+How ______ brothers have you got? | many | much | some | any | Los hermanos se cuentan: many.
+I was hungry, ______ I ate a sandwich. | so | because | but | or | So = así que.
+I ate a sandwich ______ I was hungry. | because | so | but | or | Because = porque.
+I like tea, ______ I don't like coffee. | but | so | because | or | But = pero.
+This soup is ______ hot. I can't eat it. | too | enough | much | many | Too = demasiado.
+He gave ______ a present. (a mí) | me | I | my | mine | Después del verbo: me.
+I saw ______ at the park. (a ellos) | them | they | their | theirs | Después del verbo: them.
+This book is ______. (mío) | mine | my | me | I | Mine va solo, sin el nombre detrás.
+She can sing very ______. | well | good | nice | better than | Well = bien. Good = bueno.`);
+const L5 = lee(`
+# Last summer, Nadia's family drove to the mountains. On the second day, their car broke down in a tiny village. They waited for three days, but they weren't bored: a farmer taught them to make cheese. Now they want to go back.
+Why did they stay in the village? | Their car broke down | They were lost | It was snowing | They bought a house | Broke down = se averió.
+What did they learn? | To make cheese | To drive | To climb | To fix cars | «A farmer taught them to make cheese».
+How did they feel about the village? | They liked it | They hated it | They were bored | They were afraid | Quieren volver: les gustó.
+# Dear Max, I'm sorry I missed your party. I had a terrible cold and I couldn't get out of bed. I'm much better now. Are you free on Friday? I'm going to bring you your present! Love, Eva.
+Why didn't Eva go to the party? | She was ill | She forgot | She was angry | She was on holiday | Cold = resfriado.
+What is she going to do on Friday? | Give Max his present | Have a party | Stay in bed | Buy a present | «I'm going to bring you your present».
+What kind of text is it? | A letter | A recipe | A story | An advert | Empieza con «Dear Max» y acaba con su firma.`);
+const F6 = frases(`
+I will help you. | Te ayudaré.
+It will be sunny tomorrow. | Mañana hará sol.
+You should drink more water. | Deberías beber más agua.
+I have never been to London. | Nunca he estado en Londres.
+Have you ever ridden a horse? | ¿Has montado alguna vez a caballo?
+I was sleeping when you called. | Estaba durmiendo cuando llamaste.
+If it rains, we will stay at home. | Si llueve, nos quedaremos en casa.
+That is the boy who won the race. | Ese es el chico que ganó la carrera.
+I have already finished. | Ya he terminado.
+She hasn't arrived yet. | Ella todavía no ha llegado.
+What would you like to be? | ¿Qué te gustaría ser?
+It is made of wood. | Está hecho de madera.
+I'm looking forward to it. | Tengo muchas ganas.
+Don't give up! | ¡No te rindas!
+It doesn't matter. | No importa.`);
+const G6 = fichas(`
+I think it ______ tomorrow. | will rain | rained | rains yesterday | raining | Para predecir el futuro: will + verbo.
+Don't worry, I ______ help you. | will | am | did | have | Cuando te ofreces a ayudar: will.
+You look ill. You ______ see a doctor. | should | shouldn't | did | are | Should = deberías.
+You ______ eat so many sweets. | shouldn't | should | aren't | haven't | Shouldn't = no deberías.
+Have you ever ______ sushi? | eaten | ate | eat | eating | Have + participio: eaten.
+She has ______ to Paris twice. | been | went | go | was | Have/has been = ha estado.
+I ______ never seen snow. | have | has | did | am | Con I: have.
+He has ______ finished his homework. | already | yet | ever | ago | Already = ya, en frases afirmativas.
+I haven't finished ______. | yet | already | ever | since | Yet = todavía, al final de la negativa.
+I ______ watching TV when the phone rang. | was | were | am | did | Pasado continuo: was + -ing.
+They ______ playing when it started to rain. | were | was | are | did | Con they: were + -ing.
+If you ______ hard, you will pass. | study | will study | studied | studying | Después de if, en este caso, va el presente.
+If it's sunny, we ______ to the beach. | will go | went | goes | gone | La otra parte de la frase lleva will.
+The woman ______ lives next door is a pilot. | who | which | where | when | Para personas: who.
+The book ______ I bought is great. | which | who | where | when | Para cosas: which.
+The town ______ I was born is small. | where | who | which | what | Para lugares: where.
+We met five years ______. | ago | before that | since | for | Ago = hace, y va al final.
+Nobody ______ the answer. | knows | know | knowing | known to | Nobody va como he o she: knows.`);
+const L6 = lee(`
+# Have you ever wondered why we see lightning before we hear thunder? They happen at the same moment, but light travels much faster than sound. If you count the seconds between them and divide by three, you will know how many kilometres away the storm is.
+Why do we see lightning first? | Light is faster than sound | It happens before thunder | Thunder is louder | Our eyes are bigger | «Light travels much faster than sound».
+You count nine seconds. How far is the storm? | About three kilometres | About nine kilometres | About one kilometre | About thirty kilometres | 9 ÷ 3 = 3 kilómetros.
+What does «thunder» mean? | Trueno | Relámpago | Lluvia | Viento | Se oye después de la luz.
+# Mia had been afraid of the sea since she was little. This year, her cousin Ravi taught her to float in a swimming pool first. In August, she put one foot in the water, then two. When the wave came, she didn't run. She laughed.
+How did Mia change? | She stopped being afraid | She learnt to run | She left the beach | She became angry | Al final se ríe con la ola.
+What did Ravi do? | He helped her step by step | He pushed her into the sea | He laughed at her | He stayed at home | Primero la piscina, después el mar.
+Where did she learn to float? | In a swimming pool | In the sea | In a river | At school | «In a swimming pool first».`);
+
+export const INGLES = [
+  { nombre: 'Saludos, colores y números', temas: [['frases útiles', F1], ['saludos y preguntas', D1], ['números', numeros(1, 10)]] },
+  { nombre: 'A, an y lo que me gusta', temas: [['a, an, me gusta', G1], ['frases útiles', F1], ['saludos y preguntas', D1], ['números', numeros(1, 12)]] },
+  { nombre: 'Am, is, are y can', temas: [['am, is, are', toBe], ['can, there is, in/on', G2], ['frases útiles', F2], ['números', numeros(1, 20)]] },
+  { nombre: 'Tengo, hay y dónde está', temas: [['have got', haveGot], ['can, there is, in/on', G2], ['frases útiles', F2], ['lectura', L2]] },
+  { nombre: 'Lo que hago ahora', temas: [['lo que pasa ahora (-ing)', continuo], ['do, does, preguntas', G3], ['frases útiles', F3], ['números', numeros(20, 100)], ['plurales', plural]] },
+  { nombre: 'Lo que hago cada día y la hora', temas: [['rutinas (-s)', presente], ['la hora', hora], ['do, does, preguntas', G3], ['frases útiles', F3], ['lectura', L3]] },
+  { nombre: 'Más grande que y must', temas: [['comparar (-er, more)', comparativo], ['must, was, -ed', G4], ['frases útiles', F4], ['plurales', plural]] },
+  { nombre: 'El más grande y el pasado', temas: [['el más… (-est, most)', superlativo], ['must, was, -ed', G4], ['frases útiles', F4], ['lectura', L4]] },
+  { nombre: 'Verbos irregulares en pasado', temas: [['pasados irregulares', irregular], ['pasado, planes y conectores', G5], ['frases útiles', F5], ['lectura', L4]] },
+  { nombre: 'Planes, cantidades y porqués', temas: [['pasado, planes y conectores', G5], ['pasados irregulares', irregular], ['frases útiles', F5], ['lectura', L5]] },
+  { nombre: 'Futuro, consejos y experiencias', temas: [['will, should, have been', G6], ['frases útiles', F6], ['pasados irregulares', irregular], ['lectura', L5]] },
+  { nombre: 'Frases largas y lectura', temas: [['will, should, have been', G6], ['frases útiles', F6], ['lectura', L6], ['comparar (-er, more)', comparativo]] },
+];

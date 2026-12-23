@@ -2,18 +2,20 @@ import { listenGame } from './games/listen.js';
 import { memoryGame } from './games/memory.js';
 import { sentenceGame } from './games/sentence.js';
 import { balloonsGame, catcherGame } from './games/arcade.js';
-import { load, save, masteryStats, parseProgress, localDay, fsSaveKey } from './progress.js';
+import { load, save, cursoActual, guardarCurso, masteryStats, parseProgress, localDay, fsSaveKey } from './progress.js';
 import { sessionGame } from './session.js';
 import { LEVELS, CHARACTERS, characterArt } from './characters.js';
 import { storyGame, phonicsGame } from './stories.js';
-import { mathsGame, lenguaGame, medioGame } from './subjects.js';
+import { inglesGame, mathsGame, lenguaGame, medioGame } from './subjects.js';
+import { cursoTema } from './temario/ingles.js';
 import { copaScreen } from './copa.js';
 import { caminoScreen, familyReport } from './camino.js';
 import { icon, wordArt } from './art.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.14.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.16.0';
 import { damas } from './damas-juego.js';
+import { ajedrez } from './ajedrez-juego.js';
 
-const APP_VERSION = '3.14.0';
+const APP_VERSION = '3.16.0';
 const app = document.getElementById('app');
 const THEMES = [
   { id: 'animals', icon: 'lion', color: 'green', mission: 'Safari de palabras' },
@@ -48,7 +50,7 @@ const CURSOS = [
   { id: '5', label: '5º', note: '10-11 años · tercer ciclo' }, { id: '6', label: '6º', note: '11-12 años · tercer ciclo' },
 ];
 const ageOf = c => +c <= 2 ? '7-8' : +c <= 4 ? '9-10' : '11-12'; // los juegos y las sesiones de inglés usan 3 tramos
-let curso = localStorage.getItem('learn-and-play-curso') || ({ '7-8': '2', '9-10': '4', '11-12': '6' }[localStorage.getItem('learn-and-play-age')] || '4');
+let curso = cursoActual();
 let age = ageOf(curso);
 let character = localStorage.getItem('learn-and-play-character') || 'captain';
 let view = 'home';
@@ -56,6 +58,12 @@ let view = 'home';
 async function loadTheme(name) {
   const res = await fetch(`data/${name}.json`);
   return res.json();
+}
+
+// Temas de inglés: primero los del curso (y el anterior), luego los más fáciles y al final los que vienen después
+function gruposTemas(themes) {
+  const c = +curso, l = themes.map((t, i) => [t, i, cursoTema(t.words)]);
+  return [[`Para ${c}.º`, l.filter(x => x[2] <= c && x[2] >= c - (c === 6 ? 2 : 1))], ['Para repasar', l.filter(x => x[2] < c - (c === 6 ? 2 : 1))], ['Para más adelante', l.filter(x => x[2] > c)]].filter(x => x[1].length);
 }
 
 const heroSvg = () => characterArt(character, 'hero-art');
@@ -79,15 +87,15 @@ async function home() {
     <section data-view="home" class="daily-mission"><div><p class="eyebrow dark">Misión de hoy</p><h2>${icon('rocket')} Sesión completa</h2><p>Ejercicios mezclados de todos los temas: escuchar, traducir, dibujos, verdadero o falso y frases. Objetivo, corazones, estrellas y premios.</p></div><button id="start-session">▶ Empezar misión</button></section>
     <p class="rotate-hint">${icon('mobile')} Gira el móvil o la tablet: Learn and Play se juega mejor en horizontal.</p>
     <section data-view="learn" class="age-picker" aria-label="Elige tu curso"><h2>¿En qué curso estás?</h2><div class="row">${CURSOS.map(a => `<button class="age ${curso === a.id ? 'selected' : ''}" data-curso="${a.id}"><strong>${a.label}</strong><span>${a.note}</span></button>`).join('')}</div></section>
-    <section data-view="learn"><h2 class="section-title">${icon('map')} Mapa de misiones</h2><div class="mission-grid">
-      ${themes.map((t, i) => `<article class="mission-card ${THEMES[i].color}"><div class="mission-icon">${icon(THEMES[i].icon,'art-icon',t.title_es)}</div><h3>${t.title_es}</h3><p>${THEMES[i].mission}</p><div class="game-buttons">
+    <section data-view="learn"><h2 class="section-title">${icon('map')} Mapa de misiones</h2>${gruposTemas(themes).map(([titulo, lista]) => `<h3 class="grupo-temas">${titulo}</h3><div class="mission-grid">
+      ${lista.map(([t, i]) => `<article class="mission-card ${THEMES[i].color}"><div class="mission-icon">${icon(THEMES[i].icon,'art-icon',t.title_es)}</div><h3>${t.title_es}</h3><p>${THEMES[i].mission}</p><div class="game-buttons">
         <button data-game="listen" data-theme="${t.theme}">${icon('headphone')} Escucha</button>
         <button data-game="memory" data-theme="${t.theme}">${icon('brain')} Memoria</button>
         <button data-game="sentence" data-theme="${t.theme}">${icon('pencil')} Frases</button>
         <button data-game="balloons" data-theme="${t.theme}">${icon('balloon')} Globos</button>
         <button data-game="catcher" data-theme="${t.theme}">${icon('joystick')} Arcade</button>
       </div></article>`).join('')}
-    </div></section>
+    </div>`).join('')}</section>
     <section data-view="home" class="path-card" aria-label="Camino de héroes"><h2>${icon('rainbow')} Camino de héroes</h2>
       ${(() => { const cur=[...LEVELS].reverse().find(l=>p.stars>=l.stars)||LEVELS[0]; const next=LEVELS.find(l=>l.stars>p.stars); const pct=next?Math.min(100,Math.round((p.stars-cur.stars)/(next.stars-cur.stars)*100)):100; return `<p class="path-now">Estás en <strong>${icon(cur.icon)} ${cur.name}</strong>${next?` · Te faltan <strong>${next.stars-p.stars} ${icon('star')}</strong> para ${icon(next.icon)} ${next.name}`:' · ¡Camino completado!'}</p><div class="path-track"><span style="width:${pct}%"></span></div>`; })()}
       <ol class="path-nodes">${LEVELS.map(l=>`<li class="${p.stars>=l.stars?'done':''}"><span>${icon(p.stars>=l.stars?l.icon:'lock')}</span><strong>${l.name}</strong><small>${l.stars} ${icon('star')}</small></li>`).join('')}</ol>
@@ -95,12 +103,14 @@ async function home() {
     <section data-view="home" class="rewards"><h2>${icon('medal')} Tus premios</h2><div class="badge-shelf">${(p.badges && p.badges.length) ? p.badges.map(b => `<span>${({ 'first-mission':icon('rocket')+' Primera misión','perfect':icon('trophy')+' Sesión perfecta','hero-50':icon('hero')+' Héroe de 50 estrellas','streak-3':icon('fire')+' Racha de 3 días','explorer':icon('map')+' Explorador de temas','day-complete':icon('rainbow')+' Día completo' })[b] || b}</span>`).join('') : `<span>${icon('seedling')} Completa tu primera misión para ganar un premio</span>`}</div></section>
     <section data-view="stories" class="reading-zone"><div><h2>${icon('book')} Historias y sonidos</h2><p>Lee cuentos cortos tocando cada palabra para escucharla, responde la pregunta final y practica sonidos del inglés como sh, ch y ee.</p></div><div class="row"><button id="stories">${icon('book')} Leer historias</button><button id="phonics">${icon('letters')} Sonidos</button></div></section>
     <section data-view="reward" class="friends-stars"><div><p class="eyebrow">Tu premio por aprender</p><h2>${icon('star')} Friends Stars</h2><p>Friends Stars no es una lección: es tu premio. Gana créditos y minutos completando misiones de inglés y úsalos en la arena.</p><p class="time-bank">${icon('stopwatch')} Te quedan ${Math.ceil(p.playMinutes||0)} minutos de premio</p></div><a class="play-big" href="friends-stars/">▶ Jugar a Friends Stars</a></section>
-    <section data-view="learn" class="subjects"><h2>${icon('backpack')} Más materias</h2><p>El mismo trato que el inglés: aciertos que dan créditos y minutos de Friends Stars.</p><button id="path-open" class="copa-banner">${icon('map')} <b>Mi camino</b><small>Tus niveles en mates, lengua y medio</small></button>
+    <section data-view="learn" class="subjects"><h2>${icon('backpack')} Lecciones de tu curso</h2><p>Preguntas de ${curso}.º. Cada curso tiene dos niveles por materia y los aciertos dan créditos y minutos de Friends Stars.</p><button id="path-open" class="copa-banner">${icon('map')} <b>Mi camino</b><small>Tus niveles, de 1.º a 6.º, en las cuatro materias</small></button>
     <div class="mission-grid">
-      <article class="mission-card green"><div class="mission-icon">${icon('numbers','art-icon','Matemáticas')}</div><h3>Matemáticas</h3><p>Cálculo mental por edad</p><button id="maths">Jugar</button></article>
-      <article class="mission-card orange"><div class="mission-icon">${icon('books','art-icon','Lengua')}</div><h3>Lengua</h3><p>Ortografía y vocabulario</p><button id="lengua">Jugar</button></article>
-      <article class="mission-card purple"><div class="mission-icon">${icon('globe','art-icon','Medio')}</div><h3>Medio</h3><p>Naturaleza y nuestro planeta</p><button id="medio">Jugar</button></article></div></section>
+      <article class="mission-card blue"><div class="mission-icon">${icon('letters','art-icon','Inglés')}</div><h3>Inglés</h3><p>Frases, diálogos y lecturas</p><button id="ingles">Jugar</button></article>
+      <article class="mission-card green"><div class="mission-icon">${icon('numbers','art-icon','Matemáticas')}</div><h3>Matemáticas</h3><p>Cálculo, problemas y geometría</p><button id="maths">Jugar</button></article>
+      <article class="mission-card orange"><div class="mission-icon">${icon('books','art-icon','Lengua')}</div><h3>Lengua</h3><p>Ortografía, gramática y lectura</p><button id="lengua">Jugar</button></article>
+      <article class="mission-card purple"><div class="mission-icon">${icon('globe','art-icon','Medio')}</div><h3>Medio</h3><p>Naturaleza, mapas e historia</p><button id="medio">Jugar</button></article></div></section>
     <section data-view="games" class="subjects"><button id="copa-open" class="copa-banner">${icon('trophy')} <b>Copa Estrella del Valle</b><small>11 rivales · recupera la Estrella Dorada</small></button><h2>${icon('game')} Zona de juegos <span class="version">v${APP_VERSION} </span></h2><p>Juegos sencillos y bonitos para un rato. Dan estrellas de héroe. Entre partida y partida, un ejercicio rápido.</p><div class="mission-grid">
+      <article class="mission-card blue"><div class="mission-icon">${icon('ajedrez','art-icon','Ajedrez')}</div><h3>Ajedrez</h3><p>Aprende paso a paso, resuelve retos y gana a 5 rivales</p><button id="fun-ajedrez">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">${icon('damas','art-icon','Damas')}</div><h3>Damas</h3><p>Piensa, salta y corona. 5 rivales, lecciones y 2 jugadores</p><button id="fun-damas">Jugar</button></article>
       <article class="mission-card orange"><div class="mission-icon">${icon('bridge','art-icon','Carrera de puentes')}</div><h3>Carrera de puentes</h3><p>Recoge fichas azules y cruza el río</p><button id="fun-bridge">Jugar</button></article>
       <article class="mission-card blue"><div class="mission-icon">${icon('watermelon','art-icon','Corta la fruta')}</div><h3>Corta la fruta</h3><p>Desliza y corta. ¡Cuidado con las bombas!</p><button id="fun-fruit">Jugar</button></article>
@@ -124,18 +134,20 @@ async function home() {
       <div class="row"><button id="toggle-motion">Reducir movimiento</button><button id="toggle-text">Texto más grande</button><button id="print-sheet">${icon('printer')} Ficha imprimible</button><button id="export-progress">${icon('export')} Exportar progreso</button><label class="import-label">${icon('import')} Importar<input id="import-progress" type="file" accept="application/json" hidden></label><button id="delete-progress">${icon('trash')} Borrar datos</button></div><p><button id="share-app">${icon('share')} Compartir con otra familia</button></p><p><a href="privacidad.html">Privacidad y seguridad para familias</a> · <a href="terminos.html">Condiciones de uso</a></p></section>
     <nav class="bottom-nav" aria-label="Navegación principal">${[['home','home','Inicio'],['learn','rocket','Aprender'],['games','game','Juegos'],['stories','book','Historias'],['reward','star','Premio'],['family','family','Familia']].map(([id,ic,label])=>`<button data-nav="${id}" class="${view===id?'active':''}" aria-current="${view===id}"><span>${icon(ic)}</span>${label}</button>`).join('')}</nav>
     <footer><p>Sin cuentas ni publicidad: tu progreso se guarda solo en este navegador.</p><p class="version">Learn and Play v${APP_VERSION}</p><p>Arte: Fluent Emoji de Microsoft (MIT), sprites de Kenney (CC0) y dibujos propios · <a href="creditos.html">Créditos y licencias</a></p></footer>`;
-  app.querySelector('#profile').onchange=e=>{localStorage.setItem('learn-and-play-profile',e.target.value);home();};
+  app.querySelector('#profile').onchange=e=>{localStorage.setItem('learn-and-play-profile',e.target.value);curso=cursoActual();age=ageOf(curso);home();};
   app.querySelectorAll('[data-view]').forEach(el=>{el.style.display = el.dataset.view===view ? '' : 'none';});
   app.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{view=b.dataset.nav;home();window.scrollTo({top:0});});
+  app.querySelector('#ingles').onclick=()=>inglesGame(app,home,curso);
   app.querySelector('#maths').onclick=()=>mathsGame(app,home,curso);
   app.querySelector('#lengua').onclick=()=>lenguaGame(app,home,curso);
   app.querySelector('#medio').onclick=()=>medioGame(app,home,curso);
-  const openPath=(s='maths')=>caminoScreen(app,home,curso,s,(s2,l)=>({maths:mathsGame,lengua:lenguaGame,medio:medioGame}[s2])(app,()=>openPath(s2),curso,l));
+  const openPath=(s='ingles')=>caminoScreen(app,home,curso,s,(s2,l)=>({ingles:inglesGame,maths:mathsGame,lengua:lenguaGame,medio:medioGame}[s2])(app,()=>openPath(s2),curso,l));
   app.querySelector('#path-open').onclick=()=>openPath();
   const backGames=()=>{view='games';home();};
   const LAUNCH={fruit:fruitSlice,bubbles,memory:emojiMemory,simon,rope:cutRope,sort:ballSort,g2048:game2048,penalties,moto:hillMoto,traffic,bridge:bridgeRace};
   app.querySelector('#copa-open').onclick=()=>copaScreen(app,LAUNCH,backGames);
     app.querySelector('#fun-fruit').onclick=()=>fruitSlice(app,backGames);
+  app.querySelector('#fun-ajedrez').onclick=()=>ajedrez(app,backGames);
   app.querySelector('#fun-damas').onclick=()=>damas(app,backGames);
   app.querySelector('#fun-bubbles').onclick=()=>bubbles(app,backGames);
   app.querySelector('#fun-memory').onclick=()=>emojiMemory(app,backGames);
@@ -158,8 +170,8 @@ async function home() {
   app.querySelector('#import-progress').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{save(parseProgress(t));home();}).catch(()=>alert('Archivo no válido'));};
   app.querySelector('#delete-progress').onclick=()=>{if(confirm('¿Borrar todo el progreso de este perfil? No se puede deshacer.')){const key='learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):'');localStorage.removeItem(key);home();}};
   app.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{character=b.dataset.character;localStorage.setItem('learn-and-play-character',character);home();});
-  app.querySelector('#start-session').onclick = () => { sessionGame(app, themes, home, age); window.scrollTo({top:0,behavior:'smooth'}); };
-  app.querySelectorAll('[data-curso]').forEach(b => b.onclick = () => { curso = b.dataset.curso; age = ageOf(curso); localStorage.setItem('learn-and-play-curso', curso); localStorage.setItem('learn-and-play-age', age); home(); });
+  app.querySelector('#start-session').onclick = () => { sessionGame(app, themes, home, curso); window.scrollTo({top:0,behavior:'smooth'}); };
+  app.querySelectorAll('[data-curso]').forEach(b => b.onclick = () => { curso = b.dataset.curso; age = ageOf(curso); guardarCurso(curso); localStorage.setItem('learn-and-play-age', age); home(); });
   app.querySelectorAll('button[data-game]').forEach(b => b.onclick = () => {
     const theme = themes.find(t => t.theme === b.dataset.theme);
     const games = { listen: listenGame, memory: memoryGame, sentence: sentenceGame, balloons: balloonsGame, catcher: catcherGame };

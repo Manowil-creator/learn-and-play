@@ -5,7 +5,7 @@ import fs from 'node:fs';
 const mem = new Map();
 globalThis.localStorage = { getItem: k => mem.has(k) ? mem.get(k) : null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) };
 const { load, save, completeSession, sumarCreditos, marcarDia, sanitize, localDay } = await import('../js/progress.js');
-const { mathQ, lenQ, medioQ, temaDe, learnState, anotaRepaso, paraRepasar, clave } = await import('../js/subjects.js');
+const { inglesQ, mathQ, lenQ, medioQ, temaDe, learnState, anotaRepaso, paraRepasar, clave } = await import('../js/subjects.js');
 const { guardarEjercicio } = await import('../js/entre.js');
 const { familyReport } = await import('../js/camino.js');
 const { frases } = await import('../js/games/sentence.js');
@@ -40,7 +40,7 @@ test('racha: vale cualquier materia, una vez al día, y conserva la de versiones
 });
 
 test('repaso: lo fallado se guarda, se quita al acertarlo y no admite HTML importado', () => {
-  for (const [s, g] of [['maths', mathQ], ['lengua', lenQ], ['medio', medioQ]]) for (let l = 1; l <= 8; l++) for (let i = 0; i < 150; i++) {
+  for (const [s, g] of [['ingles', inglesQ], ['maths', mathQ], ['lengua', lenQ], ['medio', medioQ]]) for (let l = 1; l <= 12; l++) for (let i = 0; i < 150; i++) {
     const q = g(l); assert.ok(paraRepasar(q), q.prompt); assert.ok(temaDe(s, q.prompt), q.prompt);
   }
   mem.clear();

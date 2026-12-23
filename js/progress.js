@@ -51,6 +51,14 @@ export function parseProgress(text) {
   return sanitize(raw);
 }
 
+// Curso (1-6) de cada perfil. Antes era uno para todos: los perfiles que aún no lo han elegido parten de ese.
+const cursoKey = () => 'learn-and-play-curso' + (localStorage.getItem('learn-and-play-profile') ? '-' + localStorage.getItem('learn-and-play-profile') : '');
+export function cursoActual() {
+  const c = localStorage.getItem(cursoKey()) || localStorage.getItem('learn-and-play-curso') || '';
+  return /^[1-6]$/.test(c) ? c : ({ '7-8': '2', '9-10': '4', '11-12': '6' }[localStorage.getItem('learn-and-play-age')] || '4');
+}
+export const guardarCurso = c => localStorage.setItem(cursoKey(), c);
+
 export function load() {
   try { return sanitize(JSON.parse(localStorage.getItem(KEY()))); }
   catch { return defaults(); }

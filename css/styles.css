@@ -182,3 +182,28 @@ h2 .art-icon{width:1.1em;height:1.1em}
 .damas-rivales{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem;width:100%;max-width:760px}.damas-rivales button{position:relative;padding:.4rem .2rem;font-size:1rem;line-height:1.15}.damas-rivales svg{display:block;margin:0 auto}.damas-rivales .sig{background:#fff3bf;border-color:#ffd23f;box-shadow:0 0 0 3px #ffd23f}.damas-rivales em{position:absolute;top:4px;right:6px}.damas-rivales .art-icon{width:1rem;height:1rem;vertical-align:-2px}.damas-rivales em .art-icon{width:1.7rem;height:1.7rem}
 .damas-fin{justify-items:center}.damas-fin p{max-width:560px}.damas-fin .rv>.art-icon{width:90px;height:90px}
 @media(max-width:600px){.damas-modos{grid-template-columns:1fr}.damas-rivales{grid-template-columns:repeat(2,1fr)}.damas-rivales button:last-child{grid-column:span 2}}
+
+/* Ajedrez (parte de los estilos de Damas) */
+.ajedrez-menu .damas-modos{grid-template-columns:repeat(3,1fr);max-width:860px}.ajedrez-menu .damas-modos [data-reto]{background:#e5dbff}
+.damas-btns .aj-sig{background:#4ee06b;animation:aj-late 1.1s ease-in-out infinite alternate}@keyframes aj-late{to{transform:scale(1.06)}}@media(prefers-reduced-motion:reduce){.damas-btns .aj-sig{animation:none}}
+.aj-lecciones{display:grid;grid-template-columns:repeat(6,1fr);gap:.55rem;width:100%;max-width:860px}.aj-lecciones button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:.4rem .25rem;font-size:1rem;line-height:1.1;min-height:104px}.aj-lecciones .sig{background:#fff3bf;border-color:#ffd23f;box-shadow:0 0 0 3px #ffd23f}.aj-lecciones em{position:absolute;top:4px;right:6px}.aj-lecciones em .art-icon{width:1.5rem;height:1.5rem}
+.aj-tablero{width:40px;height:40px;margin:3px;border:3px solid #1d1440;border-radius:6px;background:repeating-conic-gradient(#6fa3d8 0 25%,#f6ead0 0 50%) 0 0/50% 50%}
+.damas-menu .aj-volver{background:#ffd23f;min-height:46px;padding:.4rem 1.6rem;font-size:1.1rem}
+.aj-elige{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;background:rgba(29,20,64,.6);font-family:'Lilita One',system-ui;color:#fff;font-size:1.4rem}.aj-elige p{margin:0}.aj-elige div{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}.aj-elige button{display:flex;flex-direction:column;align-items:center;font-family:inherit;font-size:1.05rem;padding:.5rem .8rem;margin:0;background:#cfe3f8;color:#1d1440;border:3px solid #ffd23f;border-radius:1.2rem}.aj-elige b{font-weight:400}
+@media(max-width:600px){.ajedrez-menu .damas-modos{grid-template-columns:1fr}.aj-lecciones{grid-template-columns:repeat(3,1fr)}}
+
+/* Temario por curso: figuras, lecturas y teclado numérico */
+.figura{display:block;margin:.3rem auto .8rem;max-width:min(92%,330px);max-height:34vh;width:auto;height:170px}
+.entre .figura{height:120px;max-height:26vh;margin:.2rem auto .4rem}
+.lee{max-width:760px;margin:.4rem auto;padding:.7rem 1rem;border-radius:1.1rem;background:#fff8dc;color:var(--ink);font-size:1.15rem;line-height:1.5;text-align:left;font-weight:600}
+.entre .lee{font-size:1rem;line-height:1.4;padding:.5rem .8rem}
+.teclado{max-width:430px;margin:.6rem auto}.teclado input{width:100%;box-sizing:border-box;font-size:1.8rem;text-align:center;font-weight:800;padding:.4rem;border:4px solid #4361ee;border-radius:1rem;color:var(--ink);background:#fff}.teclado input::placeholder{font-size:1.1rem;font-weight:600}.teclado input.ok{background:#b7f5c4;border-color:#37b24d}.teclado input.bad{background:#ffd0d6;border-color:#ff4d5e}
+.teclado>div{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem;margin:.5rem 0}.teclado>div button{padding:0;min-height:50px;font-size:1.4rem;background:#eef4ff;color:var(--ink)}
+.grupo-temas{margin:1.1rem 0 .6rem;font-size:1.4rem}.session-screen .seguir{display:block;margin:.6rem auto}
+.cm-path li.cm-curso{display:block;margin:1.4rem 0 .4rem;text-align:center;font-weight:800;font-size:1.15rem;color:#5c6b7a}.cm-path li.cm-curso.tuyo{color:#4361ee}
+.answers .answer{min-width:0;overflow-wrap:break-word;padding:.5rem .4rem}.answers.largas .answer{font-size:1.15rem;line-height:1.25;min-height:64px}
+.lesson h2,.session-screen h2{text-wrap:balance}.lesson .answers{margin:.8rem auto}.lesson .answer{min-height:84px;font-size:1.45rem}
+@media(max-width:600px){.answers .answer{font-size:1.25rem}.lesson.big .answer{font-size:1.35rem}.answers.largas{grid-template-columns:1fr!important;gap:.6rem}.lesson h2{font-size:1.5rem}.lesson.big h2{font-size:1.75rem}}
+@media(max-height:480px){.lesson h2,.lesson.big h2{font-size:1.5rem;margin:.3rem 0}.lesson .figura{height:130px;max-height:36vh}.lesson .answer,.lesson.big .answer{min-height:58px;font-size:1.25rem}.teclado{max-width:600px}.teclado>div button{min-height:42px}.lee{font-size:1.02rem;line-height:1.4}}
+.session-screen .hear{color:#fff}
+@media(max-width:600px){.cm-path{padding:0 .3rem 0 2.6rem}.cm-path li{margin-left:calc(var(--o)*18px)}}

@@ -23,9 +23,10 @@ test('salen las tres materias antes de repetir y nunca dos veces seguidas la mis
   for (let i = 1; i < 60; i++) assert.notEqual(orden[i], orden[i - 1]);
 });
 
-test('premio y nivel: perfecto sube, uno o ninguno baja, y siempre entre 1 y 8', () => {
+test('premio y nivel: perfecto sube sin salir de su curso, uno o ninguno baja, y siempre entre 1 y 12', () => {
   mem.clear();
-  guardarEjercicio('maths', 8, 3, []); assert.equal(load().learn.lvl.maths, 8); assert.equal(load().stars, 3);
+  guardarEjercicio('maths', 7, 3, []); assert.equal(load().learn.lvl.maths, 8); assert.equal(load().stars, 3);
+  guardarEjercicio('maths', 8, 3, []); assert.equal(load().learn.lvl.maths, 8); // 8 es el final de 4.º: no pasa a 5.º con tres preguntas
   guardarEjercicio('maths', 4, 2, []); assert.equal(load().learn.lvl.maths, 4);
   guardarEjercicio('maths', 1, 0, ['x']); assert.equal(load().learn.lvl.maths, 1);
   assert.deepEqual(load().learn.miss.maths, ['x']);
