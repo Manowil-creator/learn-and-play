@@ -10,9 +10,9 @@ import { mathsGame, lenguaGame, medioGame } from './subjects.js';
 import { copaScreen } from './copa.js';
 import { caminoScreen, familyReport } from './camino.js';
 import { icon, wordArt } from './art.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.9.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.12.0';
 
-const APP_VERSION = '3.9.0';
+const APP_VERSION = '3.12.0';
 const app = document.getElementById('app');
 const THEMES = [
   { id: 'animals', icon: 'lion', color: 'green', mission: 'Safari de palabras' },
@@ -99,7 +99,7 @@ async function home() {
       <article class="mission-card green"><div class="mission-icon">${icon('numbers','art-icon','Matemáticas')}</div><h3>Matemáticas</h3><p>Cálculo mental por edad</p><button id="maths">Jugar</button></article>
       <article class="mission-card orange"><div class="mission-icon">${icon('books','art-icon','Lengua')}</div><h3>Lengua</h3><p>Ortografía y vocabulario</p><button id="lengua">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">${icon('globe','art-icon','Medio')}</div><h3>Medio</h3><p>Naturaleza y nuestro planeta</p><button id="medio">Jugar</button></article></div></section>
-    <section data-view="games" class="subjects"><button id="copa-open" class="copa-banner">${icon('trophy')} <b>Copa Estrella del Valle</b><small>11 rivales · recupera la Estrella Dorada</small></button><h2>${icon('game')} Zona de juegos <span class="version">v${APP_VERSION} </span></h2><p>Juegos sencillos y bonitos para un rato. Dan estrellas de héroe.</p><div class="mission-grid">
+    <section data-view="games" class="subjects"><button id="copa-open" class="copa-banner">${icon('trophy')} <b>Copa Estrella del Valle</b><small>11 rivales · recupera la Estrella Dorada</small></button><h2>${icon('game')} Zona de juegos <span class="version">v${APP_VERSION} </span></h2><p>Juegos sencillos y bonitos para un rato. Dan estrellas de héroe. Entre partida y partida, un ejercicio rápido.</p><div class="mission-grid">
       <article class="mission-card orange"><div class="mission-icon">${icon('bridge','art-icon','Carrera de puentes')}</div><h3>Carrera de puentes</h3><p>Recoge fichas azules y cruza el río</p><button id="fun-bridge">Jugar</button></article>
       <article class="mission-card blue"><div class="mission-icon">${icon('watermelon','art-icon','Corta la fruta')}</div><h3>Corta la fruta</h3><p>Desliza y corta. ¡Cuidado con las bombas!</p><button id="fun-fruit">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">${icon('brain','art-icon','Memoria de animales')}</div><h3>Memoria de animales</h3><p>Encuentra las 6 parejas de animales</p><button id="fun-memory">Jugar</button></article>
@@ -108,7 +108,7 @@ async function home() {
       <article class="mission-card blue"><div class="mission-icon">${icon('tube','art-icon','Ordena las bolas')}</div><h3>Ordena las bolas</h3><p>Cada tubo, un solo color</p><button id="fun-sort">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">${icon('numbers','art-icon','2048')}</div><h3>2048</h3><p>Desliza y suma iguales</p><button id="fun-2048">Jugar</button></article>
       <article class="mission-card green"><div class="mission-icon">${icon('soccer','art-icon','Penaltis')}</div><h3>Penaltis</h3><p>Desliza y marca al portero</p><button id="fun-penalties">Jugar</button></article>
-      <article class="mission-card orange"><div class="mission-icon">${icon('moto','art-icon','Motocross')}</div><h3>Motocross</h3><p>Rampas, volteretas y turbo</p><button id="fun-moto">Jugar</button></article>
+      <article class="mission-card orange"><div class="mission-icon">${icon('moto','art-icon','Motocross')}</div><h3>Motocross</h3><p>Equilibrio, saltos y meta</p><button id="fun-moto">Jugar</button></article>
       <article class="mission-card blue"><div class="mission-icon">${icon('car','art-icon','Esquiva el tráfico')}</div><h3>Esquiva el tráfico</h3><p>Cambia de carril deslizando</p><button id="fun-traffic">Jugar</button></article>
       <article class="mission-card green"><div class="mission-icon">${icon('bubbles','art-icon','Burbujas')}</div><h3>Burbujas</h3><p>Toca las burbujas con estrella</p><button id="fun-bubbles">Jugar</button></article></div></section>
     <section data-view="learn" class="arcade-banner"><div><h2>${icon('joystick')} Zona Arcade</h2><p>Explota globos, atrapa palabras y gana puntos de héroe. Cada partida dura menos de un minuto.</p></div><div class="arcade-icons">${icon('balloon')} ${icon('star')} ${icon('hero')}</div></section>

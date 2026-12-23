@@ -1,0 +1,153 @@
+// Ejercicio entre partidas: al terminar un juego queda pendiente un ejercicio corto (inglés, mates o lengua)
+// y hay que hacerlo para empezar la siguiente partida. Nunca bloquea: lo fallado se explica y se repite.
+import { load, save, recordAnswer, fsSaveKey } from './progress.js';
+import { mathQ, lenQ, learnState, startLevel } from './subjects.js';
+import { icon, wordArt } from './art.js';
+import { speak } from './speech.js';
+import { sfx, isMuted } from './audio.js';
+
+export const PREGUNTAS = 3;
+export const MATERIAS = {
+  ingles: { nombre: 'Inglés', icono: 'letters' },
+  maths: { nombre: 'Matemáticas', icono: 'numbers' },
+  lengua: { nombre: 'Lengua', icono: 'books' },
+};
+const FACILES = ['animals', 'food', 'family', 'school', 'colors', 'body', 'house', 'farm'];
+const TEMAS = [...FACILES, 'weather', 'transport', 'actions', 'city', 'clothes', 'feelings', 'jobs', 'nature', 'sea', 'space', 'sports', 'time', 'music'];
+
+const AMBIGUAS = new Set(['big', 'small']); // su dibujo (elefante, hormiga) no se distingue del animal
+
+const pick = a => a[Math.floor(Math.random() * a.length)];
+export function shuffle(a) {
+  const r = [...a];
+  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+  return r;
+}
+
+// Estado guardado en el progreso del perfil (se valida: puede venir de un archivo importado)
+export function estado(p) {
+  const e = p.entre && typeof p.entre === 'object' ? p.entre : {};
+  const cola = Array.isArray(e.cola) ? e.cola.filter(m => Object.hasOwn(MATERIAS, m)).slice(0, 3) : [];
+  return { pendiente: e.pendiente === true, cola, ultima: typeof e.ultima === 'string' ? e.ultima : '' };
+}
+export const hayEjercicio = () => estado(load()).pendiente;
+export function dejarEjercicio() { const p = load(); p.entre = { ...estado(p), pendiente: true }; save(p); }
+
+// Materia al azar, pero salen las tres antes de repetir y nunca dos veces seguidas la misma
+export function siguienteMateria(e) {
+  if (e.cola.length) return e;
+  let cola = shuffle(Object.keys(MATERIAS));
+  if (cola[0] === e.ultima) cola = [...cola.slice(1), cola[0]];
+  return { ...e, cola };
+}
+
+function cursoActual() {
+  const c = localStorage.getItem('learn-and-play-curso');
+  return /^[1-6]$/.test(c || '') ? c : ({ '7-8': '2', '9-10': '4', '11-12': '6' }[localStorage.getItem('learn-and-play-age')] || '4');
+}
+
+export function preguntaIngles(words, curso, evitar = []) {
+  const libres = words.filter(w => !evitar.includes(w.en));
+  const w = pick(libres.length ? libres : words), otras = shuffle(words.filter(x => x.en !== w.en && x.es !== w.es)).slice(0, 3);
+  const base = { word: w, decir: w.en, idioma: 'en-GB', why: `<b>${w.en}</b> significa <b>${w.es}</b>.` };
+  const dibujo = x => `<span class="answer-emoji">${wordArt(x)}</span>`;
+  const enHuecos = w.example && w.example.replace(new RegExp(`\\b${w.en}\\b`, 'i'), '_____');
+  const tipos = [
+    () => ({ ...base, prompt: `¿Qué dibujo es «${w.en}»?`, correct: w.es, options: [w, ...otras].map(x => ({ v: x.es, html: dibujo(x), label: x.es })), escuchar: true }),
+    () => ({ ...base, prompt: `${wordArt(w)} ¿Cómo se dice «${w.es}» en inglés?`, correct: w.en, options: [w, ...otras].map(x => ({ v: x.en, html: x.en })) }),
+  ];
+  if (curso >= 3) tipos.push(() => ({ ...base, prompt: `¿Qué significa «${w.en}»?`, correct: w.es, options: [w, ...otras].map(x => ({ v: x.es, html: x.es })), escuchar: true }));
+  if (curso >= 4 && enHuecos && enHuecos !== w.example) tipos.push(() => ({ ...base, prompt: `Completa: ${enHuecos}`, hint: `${wordArt(w)} ${w.es}`, correct: w.en, options: [w, ...otras].map(x => ({ v: x.en, html: x.en })) }));
+  return pick(tipos)();
+}
+
+function preguntasDe(materia, curso, nivel, words) {
+  const out = [];
+  for (let i = 0; out.length < PREGUNTAS && i < 60; i++) {
+    let q;
+    if (materia === 'ingles') q = preguntaIngles(words, curso, out.map(x => x.word.en));
+    else {
+      const g = (materia === 'maths' ? mathQ : lenQ)(nivel);
+      q = { ...g, correct: String(g.correct), options: g.options.map(o => ({ v: String(o), html: String(o) })), decir: g.prompt.replace(/<[^>]*>/g, '').replace('−', ' menos ').replace('×', ' por ').replace('÷', ' entre ').replace(/= \?/, ''), idioma: 'es-ES' };
+    }
+    if (!out.some(x => x.prompt === q.prompt)) out.push(q);
+  }
+  return out;
+}
+
+async function palabras(curso) {
+  const res = await fetch(`data/${pick(curso <= 2 ? FACILES : TEMAS)}.json`);
+  return (await res.json()).words.filter(w => !AMBIGUAS.has(w.en));
+}
+
+// Guarda el premio (igual que en las lecciones: 1 acierto a la primera = 1 estrella, 2 créditos y 1 minuto)
+export function guardarEjercicio(materia, nivel, aciertos, fallos) {
+  const p = load(), e = siguienteMateria(estado(p));
+  p.stars += aciertos;
+  p.playMinutes = (p.playMinutes || 0) + aciertos;
+  p.played[materia] = (p.played[materia] || 0) + 1;
+  p.entre = { pendiente: false, cola: e.cola.filter(m => m !== materia), ultima: materia };
+  if (materia !== 'ingles') {
+    const L = learnState(p);
+    L.lvl[materia] = Math.max(1, Math.min(8, nivel + (aciertos === PREGUNTAS ? 1 : aciertos <= 1 ? -1 : 0)));
+    L.miss[materia] = [...new Set([...(L.miss[materia] || []), ...fallos])].slice(-20);
+    p.learn = L;
+  }
+  save(p);
+  try { const fs = JSON.parse(localStorage.getItem(fsSaveKey()) || 'null'); if (fs) { fs.coins = (fs.coins || 0) + aciertos * 2; localStorage.setItem(fsSaveKey(), JSON.stringify(fs)); } } catch {}
+}
+
+// Muestra el ejercicio encima del juego. seguir(): ya puede jugar. salir(): vuelve al menú y el ejercicio queda pendiente.
+export async function ejercicio(box, seguir, salir) {
+  if (box.querySelector('.entre')) return;
+  const d = document.createElement('div');
+  d.className = 'entre'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Ejercicio para seguir jugando');
+  d.onkeydown = e => e.stopPropagation(); // que las teclas no lleguen al juego
+  box.appendChild(d);
+  const curso = +cursoActual(), p = load(), e = siguienteMateria(estado(p));
+  p.entre = e; save(p); // si sale y vuelve, le espera la misma materia
+  let materia = e.cola[0], words = null;
+  if (materia === 'ingles') { try { words = await palabras(curso); } catch { materia = 'maths'; } } // sin conexión ni caché: mates
+  if (!d.isConnected) return;
+  const M = MATERIAS[materia], nivel = learnState(p).lvl[materia] || startLevel(materia, String(curso));
+  const cola = preguntasDe(materia, curso, nivel, words), total = cola.length;
+  let hechas = 0, aciertos = 0; const fallos = [];
+  const cab = () => `<div class="entre-cab"><button class="entre-x" aria-label="Salir del juego">✕</button><strong>${icon(M.icono)} ${M.nombre}</strong><span class="entre-pasos" role="img" aria-label="${hechas} de ${total}">${Array.from({ length: total }, (_, i) => `<i class="${i < hechas ? 'si' : ''}"></i>`).join('')}</span></div>`;
+  const pinta = html => { d.innerHTML = `<div class="entre-caja">${cab()}${html}</div>`; d.scrollTop = 0; d.querySelector('.entre-x').onclick = salir; };
+
+  function pregunta() {
+    const q = cola.shift();
+    if (!q) return fin();
+    const opts = shuffle(q.options), desde = performance.now();
+    pinta(`${q.repite ? `<p class="entre-nota">${icon('repeat')} Vamos a repetir esta, ¡tú puedes!</p>` : hechas || fallos.length ? '' : '<p class="entre-nota">¡Un ejercicio rápido y sigues jugando!</p>'}
+      <h3>${q.prompt}</h3>${q.hint ? `<p class="entre-nota">${q.hint}</p>` : ''}${q.escuchar || (materia !== 'ingles' && curso <= 2) ? `<button class="entre-oir">${icon('speaker')} Escuchar</button>` : ''}
+      <div class="entre-ops">${opts.map((o, i) => `<button class="answer" data-i="${i}"${o.label ? ` aria-label="Dibujo ${i + 1}"` : ''}>${o.html}</button>`).join('')}</div><div class="fb" role="status" aria-live="polite"></div>`);
+    const oir = d.querySelector('.entre-oir');
+    if (oir) { oir.onclick = () => speak(q.decir, q.idioma); if (q.escuchar && !isMuted()) speak(q.decir, q.idioma); }
+    const botones = [...d.querySelectorAll('.answer')];
+    botones.forEach((b, i) => b.onclick = () => {
+      if (performance.now() - desde < 350) return; // evita que un doble toque responda sin querer
+      const ok = opts[i].v === q.correct;
+      botones.forEach((x, j) => { x.disabled = true; if (opts[j].v === q.correct) x.classList.add('ok'); });
+      if (!ok) b.classList.add('bad');
+      sfx(ok ? 'good' : 'bad');
+      if (q.word && !q.repite) recordAnswer(q.word.en, ok);
+      if (q.word && !isMuted()) speak(q.word.en);
+      if (ok && !q.repite) aciertos++;
+      if (!ok && !q.repite) fallos.push(q.prompt);
+      if (ok || q.repite >= 2) hechas++; else cola.push({ ...q, repite: (q.repite || 0) + 1 });
+      const fb = d.querySelector('.fb'), bien = opts.find(o => o.v === q.correct);
+      fb.className = 'fb ' + (ok ? 'good' : 'bad');
+      fb.innerHTML = `<span><b>${ok ? '¡Correcto!' : 'Casi…'}</b> ${ok || bien.label ? '' : `La respuesta es <b>${q.correct}</b>. `}${q.why || ''}</span><button>Continuar</button>`;
+      d.querySelector('.entre-pasos').outerHTML = cab().match(/<span class="entre-pasos"[\s\S]*<\/span>/)[0];
+      const sig = fb.querySelector('button'); sig.onclick = pregunta; sig.focus({ preventScroll: true }); sig.scrollIntoView({ block: 'nearest' });
+    });
+  }
+  function fin() {
+    guardarEjercicio(materia, nivel, aciertos, fallos);
+    sfx('win');
+    pinta(`<div class="entre-fin">${icon(aciertos === total ? 'trophy' : 'star')}<h3>${aciertos === total ? '¡Perfecto!' : aciertos ? '¡Muy bien!' : '¡Buen esfuerzo!'}</h3><p>${aciertos} de ${total} a la primera${aciertos ? ` · ${icon('star')} +${aciertos}` : ''}</p><button class="entre-go">▶ Seguir jugando</button></div>`);
+    const go = d.querySelector('.entre-go'); go.onclick = () => { d.remove(); seguir(); }; go.focus({ preventScroll: true });
+  }
+  pregunta();
+}
