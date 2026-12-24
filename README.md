@@ -21,7 +21,8 @@ Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años
 - Dinero (`js/tienda.js`, `js/tienda-juego.js`): «Mi tienda», comprar, poner precio, cobrar, dar el cambio y ahorrar para diez mejoras, con decisiones sobre gastos, préstamos y engaños. Voluntario, sin contar para el plan de hoy. La partida se guarda al acabar cada día en `p.tienda`, siempre en céntimos
 - Enigmas (`js/enigmas.js`, `js/enigmas-juego.js`): «La mansión de los enigmas», seis salas de lógica con ocho niveles (sospechosos, sillas, sin repetir, luces, cruzar el río y jarras) y un enigma nuevo cada día. Voluntario, sin contar para el plan de hoy. Los niveles se crean con semilla fija y solución única; las pistas dan el siguiente paso desde donde esté el niño. Se guarda en `p.enigmas`
 - Internet (`js/internet.js`, `js/internet-juego.js`): «Escudo en la red», seis juegos de seguridad con seis niveles (mensajes trampa, fotos, claves, ventanas, chat y bulos). Consejos cotejados con INCIBE; nunca pide datos ni contraseñas del niño. Voluntario, sin contar para el plan de hoy. Se guarda en `p.internet`
-- Panel de cada niño (`js/panel.js`, `js/logros.js`): 19 medallas de bronce, plata y oro, trofeos, materias y personaje. Se calculan con el progreso ya guardado
+- Inventos (`js/inventos.js`, `js/inventos-juego.js`): «Taller de inventos», cinco bancos de ocho máquinas (engranajes, balancín, circuitos, máquina en cadena y línea del tiempo) y un tablero libre para inventar. Voluntario, sin contar para el plan de hoy. Se guarda en `p.inventos`
+- Panel de cada niño (`js/panel.js`, `js/logros.js`): 20 medallas de bronce, plata y oro, trofeos, materias y personaje. Se calculan con el progreso ya guardado
 - Hasta tres jugadores locales con apodo, curso y personaje propios, sin cuentas; nada sale del dispositivo
 - Instalable y sin conexión (PWA), panel familiar con ficha imprimible
 - Exportar/importar progreso y borrado de datos desde Familia
