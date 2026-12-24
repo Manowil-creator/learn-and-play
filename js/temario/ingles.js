@@ -31,7 +31,7 @@ const EN = { idioma: 'en-GB' };
 const frases = s => { const l = s.trim().split('\n').map(x => x.split('|').map(y => y.trim())); const f = () => { const [en, sp] = pick(l), o = shuffle(l.filter(x => x[0] !== en && x[1] !== sp)).slice(0, 3); return pick([
   () => ({ prompt: 'Escucha. ¿Qué significa?', correct: sp, options: [sp, ...o.map(x => x[1])], why: `Ha dicho: «${en}»`, decir: en, oir: true, ...EN }),
   () => ({ prompt: `¿Qué significa «${en}»?`, correct: sp, options: [sp, ...o.map(x => x[1])], why: `«${en}» = «${sp}»`, decir: en, ...EN }),
-  () => ({ prompt: `¿Cómo se dice «${sp}»?`, correct: en, options: [en, ...o.map(x => x[0])], why: `«${sp}» = «${en}»`, decir: en, ...EN, alFinal: true }),
+  () => ({ prompt: `¿Cómo se dice «${sp}»?`, correct: en, options: [en, ...o.map(x => x[0])], why: `«${sp}» = «${en}»`, decir: en, ...EN, alFinal: true, ...(en.split(' ').length > 2 && en.split(' ').length < 9 && Math.random() < .5 ? { ordena: '=' + en } : {}) }),
 ])(); }; return f; };
 // Fichas en inglés: al responder se escucha la frase completa
 export const fichas = s => { const f = banco(s); return () => { const q = f(), full = q.prompt.includes('___') ? ((l = q.correct.split(', ')) => q.prompt.replace(/_+/g, () => l.length > 1 && q.prompt.split(/_+/).length > 2 ? l.shift() : q.correct))().replace(/\s+/g, ' ').replace(/\s*\(.*?\)\s*$/, '') : q.correct; return { ...q, decir: /[áéíóúñ¿¡]/i.test(full) ? undefined : full, ...EN, alFinal: true }; }; };
@@ -43,7 +43,7 @@ export const numeros = (lo, hi) => () => { const n = rnd(lo, hi), v = [n + 1, n 
 const hora = () => { const h = rnd(1, 12), m = pick([0, 15, 30, 45]), t = (h, m) => m === 0 ? `It's ${NUM[h]} o'clock.` : m === 15 ? `It's quarter past ${NUM[h]}.` : m === 30 ? `It's half past ${NUM[h]}.` : `It's quarter to ${NUM[h % 12 + 1]}.`; return mc('What time is it?', t(h, m), [t(h % 12 + 1, m), t(h, (m + 30) % 60), t(h, (m + 15) % 60), t((h + 10) % 12 + 1, m)], m === 30 ? 'Half past = y media.' : m === 15 ? 'Quarter past = y cuarto.' : m === 45 ? 'Quarter to = menos cuarto, y se dice la hora que viene.' : "O'clock = en punto.", { fig: ['reloj', h, m], decir: t(h, m), ...EN, alFinal: true }); };
 const PLUR = pares('dog,dogs;cat,cats;box,boxes;bus,buses;baby,babies;child,children;foot,feet;tooth,teeth;man,men;woman,women;mouse,mice;sheep,sheep;fish,fish;city,cities;watch,watches;leaf,leaves;person,people;story,stories;knife,knives');
 const REGLA = { box: 'acaba en x: -es', bus: 'acaba en s: -es', watch: 'acaba en ch: -es', baby: 'la y cambia a -ies', city: 'la y cambia a -ies', story: 'la y cambia a -ies', leaf: 'la f cambia a -ves', knife: 'la f cambia a -ves', dog: 'se añade -s', cat: 'se añade -s' };
-const plural = () => { const [s, p] = pick(PLUR); return mc(`One ${s}, two ______.`, p, [s + 's', s + 'es', s, s.replace(/y$/, 'i') + 'es', s + 'en'].filter(x => x !== 'fishes' && x !== 'persons'), `One ${s}, two ${p}: ${REGLA[s] || 'es un plural irregular'}.`, { decir: `one ${s}, two ${p}`, ...EN, alFinal: true }); };
+const plural = () => { const [s, p] = pick(PLUR); return mc(`One ${s}, two ______.`, p, [s + 's', s + 'es', s, s.replace(/y$/, 'i') + 'es', s + 'en'].filter(x => x !== 'fishes' && x !== 'persons'), `One ${s}, two ${p}: ${REGLA[s] || 'es un plural irregular'}.`, { decir: `one ${s}, two ${p}`, ...EN, alFinal: true, teclea: true }); };
 // Pasados irregulares más usados, siempre dentro de una frase que ya dice cuándo pasó: verbo, pasado, -s, -ing, significado y dos frases
 const IRR = `
 go|went|goes|going|ir|We ___ to the beach last summer.|He ___ to bed early last night.
@@ -58,16 +58,16 @@ drink|drank|drinks|drinking|beber|I ___ two glasses of water an hour ago.|The ca
 run|ran|runs|running|correr|We ___ in the park yesterday.|The dog ___ after the ball last Sunday.
 buy|bought|buys|buying|comprar|Dad ___ a new bike last month.|I ___ a present for my sister yesterday.
 get|got|gets|getting|recibir, conseguir|I ___ a book for my last birthday.|She ___ a letter yesterday.`.trim().split('\n').map(x => x.split('|'));
-const irregular = () => { const [v, p, z, ing, s, ...fr] = pick(IRR), f = pick(fr); return mc(`${f.replace('___', '______')} (${v})`, p, [v, z, ing], `Ya pasó, y «${v}» (${s}) es irregular: ${v}, ${p}.`, { decir: f.replace('___', p), ...EN, alFinal: true }); };
+const irregular = () => { const [v, p, z, ing, s, ...fr] = pick(IRR), f = pick(fr); return mc(`${f.replace('___', '______')} (${v})`, p, [v, z, ing], `Ya pasó, y «${v}» (${s}) es irregular: ${v}, ${p}.`, { decir: f.replace('___', p), ...EN, alFinal: true, teclea: true }); };
 const ADJ = pares('tall,taller,the tallest;small,smaller,the smallest;fast,faster,the fastest;old,older,the oldest;big,bigger,the biggest;hot,hotter,the hottest;happy,happier,the happiest;easy,easier,the easiest;good,better,the best;bad,worse,the worst;beautiful,more beautiful,the most beautiful;expensive,more expensive,the most expensive;dangerous,more dangerous,the most dangerous;interesting,more interesting,the most interesting');
-const comparativo = () => { const [a, b, c] = pick(ADJ), l = [a, c, a.length > 7 ? 'as ' + a : 'more ' + a]; return mc(`This one is ______ than that one. (${a})`, b, [...l, 'most ' + a], a.length > 7 ? 'Los adjetivos largos usan «more»… than.' : b === 'better' || b === 'worse' ? `Es irregular: ${a}, ${b}.` : `Los adjetivos cortos añaden -er: ${b}.`, { decir: `This one is ${b} than that one.`, ...EN, alFinal: true }); };
+const comparativo = () => { const [a, b, c] = pick(ADJ), l = [a, c, a.length > 7 ? 'as ' + a : 'more ' + a]; return mc(`This one is ______ than that one. (${a})`, b, [...l, 'most ' + a], a.length > 7 ? 'Los adjetivos largos usan «more»… than.' : b === 'better' || b === 'worse' ? `Es irregular: ${a}, ${b}.` : `Los adjetivos cortos añaden -er: ${b}.`, { decir: `This one is ${b} than that one.`, ...EN, alFinal: true, teclea: true }); };
 const superlativo = () => { const [a, b, c] = pick(ADJ); return mc(`It is ______ of all. (${a})`, c, [b, a, 'the ' + b, ...(a.length > 7 ? [] : [`the most ${a}`])], a.length > 7 ? 'Los adjetivos largos usan «the most».' : c === 'the best' || c === 'the worst' ? `Es irregular: ${a}, ${b}, ${c}.` : `Los adjetivos cortos usan «the» y añaden -est: ${c}.`, { decir: `It is ${c} of all.`, ...EN, alFinal: true }); };
 const SUJ = [['I', 0, 'am'], ['You', 1, 'are'], ['He', 2, 'is'], ['She', 2, 'is'], ['It', 2, 'is'], ['We', 1, 'are'], ['They', 1, 'are'], ['My dad', 2, 'is'], ['Tom and Ana', 1, 'are'], ['The cats', 1, 'are'], ['My sister', 2, 'is']];
 const toBe = () => { const [s, , v] = pick(SUJ), c = pick(s === 'It' || s === 'The cats' ? ['happy', 'small', 'black'] : ['happy', 'tired', 'at school', 'in the park', 'hungry']); return mc(`${s} ______ ${c}.`, v, ['am', 'is', 'are', 'be'], `I am, he/she/it is, you/we/they are: ${s} ${v}.`, { decir: `${s} ${v} ${c}.`, ...EN, alFinal: true }); };
 const haveGot = () => { const [s, k] = pick(SUJ.filter(x => x[0] !== 'It')), o = pick(['a ball', 'big eyes', 'a red toy', 'two friends']), v = k === 2 ? 'has got' : 'have got'; return mc(`${s} ______ ${o}.`, v, ['have got', 'has got', 'is got', 'are got'], `He, she, it: has got. Los demás: have got. ${s} ${v} ${o}.`, { decir: `${s} ${v} ${o}.`, ...EN, alFinal: true }); };
 const VERB3 = pares('play,plays,playing;eat,eats,eating;watch,watches,watching;go,goes,going;read,reads,reading;study,studies,studying;live,lives,living;swim,swims,swimming;write,writes,writing;like,likes,liking');
 const COMPL = { play: 'football', eat: 'fruit', watch: 'TV', go: 'to school', read: 'books', study: 'English', live: 'in Spain', swim: 'in the sea', write: 'stories', like: 'music' };
-const presente = () => { const [s, k] = pick(SUJ.filter(x => x[0] !== 'It' && x[0] !== 'The cats')), [v, z, g] = pick(VERB3), c = k === 2 ? z : v; const cola = v === 'live' || v === 'like' ? '' : ' every day'; return mc(`${s} ______ ${COMPL[v]}${cola}.`, c, [v, z, g, 'is ' + v], `Con he, she, it el verbo lleva -s o -es. ${s}: ${c}.`, { decir: `${s} ${c} ${COMPL[v]}${cola}.`, ...EN, alFinal: true }); };
+const presente = () => { const [s, k] = pick(SUJ.filter(x => x[0] !== 'It' && x[0] !== 'The cats')), [v, z, g] = pick(VERB3), c = k === 2 ? z : v; const cola = v === 'live' || v === 'like' ? '' : ' every day'; return mc(`${s} ______ ${COMPL[v]}${cola}.`, c, [v, z, g, 'is ' + v], `Con he, she, it el verbo lleva -s o -es. ${s}: ${c}.`, { decir: `${s} ${c} ${COMPL[v]}${cola}.`, ...EN, alFinal: true, teclea: true }); };
 const continuo = () => { const [s, , b] = pick(SUJ.filter(x => x[0] !== 'It' && x[0] !== 'The cats')), [v, z, g] = pick(VERB3.filter(x => x[0] !== 'like' && x[0] !== 'live')), c = `${b} ${g}`; const mira = /^(I|You|We)$/.test(s) ? '' : 'Look! '; return mc(`${mira}${s} ______ ${COMPL[v]} now.`, c, [z, v, `${b} ${v}`, g, `${b === 'is' ? 'are' : 'is'} ${g}`], `Para lo que pasa ahora: am, is o are + verbo en -ing: ${c}.`, { decir: `${s} ${c} ${COMPL[v]} now.`, ...EN, alFinal: true }); };
 
 const F1 = frases(`
@@ -147,7 +147,15 @@ Where do they play? | In the park | In the house | At school | In the sea | «Pl
 # My bedroom is blue. There is a bed and a small table. There are ten books on the table. My cat is under the bed.
 Where is the cat? | Under the bed | On the table | In the garden | On the bed | Under = debajo.
 How many books are there? | Ten | Two | One | Seven | «There are ten books».
-What colour is the bedroom? | Blue | Red | Green | White | «My bedroom is blue».`);
+What colour is the bedroom? | Blue | Red | Green | White | «My bedroom is blue».
+# I have got a small garden. There are red flowers and one big tree. A green frog lives next to the water. I like the frog!
+Where does the frog live? | Next to the water | In the tree | In the house | Under the bed | «Next to the water».
+How many trees are there? | One | Two | Red | Ten | «One big tree».
+What colour are the flowers? | Red | Green | Blue | Yellow | «There are red flowers».
+# Hello! I'm Lucy. My brother is a baby. He can't walk, but he can laugh. My sister can swim and ride a bike.
+Who is a baby? | Her brother | Her sister | Lucy | Her dog | «My brother is a baby».
+What can the baby do? | Laugh | Walk | Swim | Ride a bike | «He can laugh».
+Who can swim? | Her sister | Her brother | The baby | Nobody | «My sister can swim».`);
 const F3 = frases(`
 What are you doing? | ¿Qué estás haciendo?
 I am reading a book. | Estoy leyendo un libro.
@@ -188,7 +196,15 @@ When does she read? | In the afternoon | In the morning | At night | At breakfas
 # It is a windy day. Two children are flying a kite on the beach. A dog is running in the sand. Their father is sleeping under a big hat.
 Who is sleeping? | The father | The dog | The children | The mother | «Their father is sleeping».
 What are the children doing? | Flying a kite | Swimming | Running | Eating | Flying a kite = volando una cometa.
-What is the weather like? | Windy | Snowy | Rainy | Foggy | «It is a windy day».`);
+What is the weather like? | Windy | Snowy | Rainy | Foggy | «It is a windy day».
+# Tom's school starts at nine. He walks to school with his friend Ali. They like science, but they don't like getting up early. After school Tom goes to the library and Ali plays the drums.
+How does Tom go to school? | He walks | By bus | By car | By bike | «He walks to school».
+What does Ali do after school? | He plays the drums | He goes to the library | He sleeps | He gets up | «Ali plays the drums».
+What don't they like? | Getting up early | Science | The library | Walking | «They don't like getting up early».
+# FRUIT SALAD. You need two apples, a banana and an orange. Wash the apples. Cut the fruit with an adult. Put it in a bowl. Add some orange juice. Eat it cold!
+What do you do first? | Wash the apples | Add juice | Eat it | Cut the banana | «Wash the apples».
+How many apples do you need? | Two | One | Three | Four | «You need two apples».
+What kind of text is it? | A recipe | A letter | A song | A story | Dice qué necesitas y los pasos.`);
 const F4 = frases(`
 I always brush my teeth. | Siempre me lavo los dientes.
 I never drink coffee. | Nunca bebo café.
@@ -229,7 +245,15 @@ Who went with Ben? | His grandmother | His sister | His teacher | His father | �
 # The blue whale is the biggest animal in the world. It is longer than two buses. It eats very small animals called krill. It must come up to breathe because it isn't a fish.
 What is the biggest animal? | The blue whale | The elephant | The bus | The shark | Biggest = el más grande.
 What does it eat? | Very small animals | Big fish | Plants | People | Krill: animales muy pequeños.
-Why does it come up? | To breathe | To eat | To sleep | To play | Breathe = respirar. Es un mamífero.`);
+Why does it come up? | To breathe | To eat | To sleep | To play | Breathe = respirar. Es un mamífero.
+# Yesterday Emma lost her keys. She looked in her bag, under the sofa and in the kitchen. They weren't there. Then she heard a noise: the dog had them in his mouth!
+What did Emma lose? | Her keys | Her bag | Her dog | Her phone | «Emma lost her keys».
+Where were the keys? | In the dog's mouth | In the bag | Under the sofa | In the kitchen | «The dog had them in his mouth».
+What did she hear? | A noise | A song | The phone | A car | «She heard a noise».
+# SWIMMING POOL RULES. You must have a shower before you swim. You mustn't run near the water. Children under eight must be with an adult. The pool closes at seven o'clock.
+What must you do before you swim? | Have a shower | Run | Eat | Close the pool | «You must have a shower before you swim».
+Who must be with an adult? | Children under eight | Everybody | The teacher | Nobody | «Children under eight must be with an adult».
+What time does it close? | At seven | At eight | At six | At ten | «The pool closes at seven o'clock».`);
 const F5 = frases(`
 I went to the beach last summer. | El verano pasado fui a la playa.
 We didn't see the film. | No vimos la película.
@@ -271,7 +295,15 @@ How did they feel about the village? | They liked it | They hated it | They were
 # Dear Max, I'm sorry I missed your party. I had a terrible cold and I couldn't get out of bed. I'm much better now. Are you free on Friday? I'm going to bring you your present! Love, Eva.
 Why didn't Eva go to the party? | She was ill | She forgot | She was angry | She was on holiday | Cold = resfriado.
 What is she going to do on Friday? | Give Max his present | Have a party | Stay in bed | Buy a present | «I'm going to bring you your present».
-What kind of text is it? | A letter | A recipe | A story | An advert | Empieza con «Dear Max» y acaba con su firma.`);
+What kind of text is it? | A letter | A recipe | A story | An advert | Empieza con «Dear Max» y acaba con su firma.
+# Mary Anning was born in England in 1799. Her family was poor, so she looked for fossils on the beach and sold them. When she was about twelve, she and her brother found the skeleton of a huge sea animal. Scientists learnt a lot from her work.
+Why did she sell fossils? | Because her family was poor | Because she hated them | Because they were heavy | Because she was famous | «Her family was poor, so she looked for fossils».
+What did she find with her brother? | The skeleton of a sea animal | A treasure | A boat | A new beach | «The skeleton of a huge sea animal».
+What kind of text is it? | A biography | A recipe | An advert | A letter | Cuenta la vida de una persona real.
+# Next weekend our class is going to clean the beach. We are going to meet at ten o'clock at the bus stop. Bring gloves, a hat and a bottle of water. There aren't any shops there, so bring some food too.
+What are they going to do? | Clean the beach | Go shopping | Play a match | Visit a farm | «Our class is going to clean the beach».
+Why should they bring food? | Because there aren't any shops | Because it is cheap | Because it is cold | Because they are late | «There aren't any shops there».
+Where are they going to meet? | At the bus stop | At the beach | At school | At the shop | «At the bus stop».`);
 const F6 = frases(`
 I will help you. | Te ayudaré.
 It will be sunny tomorrow. | Mañana hará sol.
@@ -318,7 +350,15 @@ What does «thunder» mean? | Trueno | Relámpago | Lluvia | Viento | Se oye des
 # Mia had been afraid of the sea since she was little. This year, her cousin Ravi taught her to float in a swimming pool first. In August, she put one foot in the water, then two. When the wave came, she didn't run. She laughed.
 How did Mia change? | She stopped being afraid | She learnt to run | She left the beach | She became angry | Al final se ríe con la ola.
 What did Ravi do? | He helped her step by step | He pushed her into the sea | He laughed at her | He stayed at home | Primero la piscina, después el mar.
-Where did she learn to float? | In a swimming pool | In the sea | In a river | At school | «In a swimming pool first».`);
+Where did she learn to float? | In a swimming pool | In the sea | In a river | At school | «In a swimming pool first».
+# Should children have homework every day? Leo thinks they shouldn't. "We need time to play and rest," he says. Amy doesn't agree. "A little homework helps you remember," she says. Their teacher has an idea: only ten minutes a day, and never at weekends.
+What does Leo think? | Children need time to rest | Homework is easy | Weekends are boring | Teachers are wrong | «We need time to play and rest».
+What does «agree» mean? | Estar de acuerdo | Enfadarse | Descansar | Recordar | Amy opina otra cosa: «doesn't agree».
+What is the teacher's idea? | A short homework, not at weekends | No homework at all | Homework at weekends | More homework | «Only ten minutes a day, and never at weekends».
+# In the future, we will probably use less plastic. Some shops already sell food without bags, and people bring their own boxes. If everyone does it, there will be less rubbish in the sea. It isn't difficult: you should start with one small change.
+What do some people bring to the shop? | Their own boxes | More plastic | Food | Rubbish | «People bring their own boxes».
+What will happen if everyone does it? | There will be less rubbish | Shops will close | Food will be expensive | The sea will be cold | «There will be less rubbish in the sea».
+What advice does the writer give? | Start with a small change | Stop eating | Buy more bags | Never go shopping | «You should start with one small change».`);
 
 // Cada tema: [nombre, preguntas, su guía en js/guias/]
 export const INGLES = [

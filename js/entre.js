@@ -1,6 +1,6 @@
-// Ejercicio entre partidas: al terminar un juego queda pendiente un ejercicio corto (inglés, mates o lengua)
-// y hay que hacerlo para empezar la siguiente partida. Nunca bloquea: lo fallado se explica y se repite.
-import { load, save, recordAnswer, sumarCreditos, cursoActual } from './progress.js';
+// Preguntas entre partidas (inglés, mates o lengua). Con el plan de hoy hecho no sale ninguna en todo el día.
+// Si no, dos preguntas cada cinco partidas, con la invitación a acabar el plan. Nunca bloquea: lo fallado se explica y se repite.
+import { load, save, anota, recordAnswer, sumarCreditos, cursoActual, localDay, planHoy, textoPlan, sumaAciertos } from './progress.js';
 import { learnState, startLevel, anotaRepaso, anotaVistas, preguntaNueva, preguntaVista, porEnsenar, subeNivel, clave, huella, entrada, enunciado, paraDecir, sinPunto } from './subjects.js';
 import { anotaRespuesta } from './dominio.js';
 import { pistaDe, conMarca, sobra, guiasDeNivel } from './guias/index.js';
@@ -11,7 +11,7 @@ import { speak, paraVoz } from './speech.js';
 import { conVoz, avisa } from './voz.js';
 import { sfx, isMuted } from './audio.js';
 
-export const PREGUNTAS = 3;
+export const PREGUNTAS = 2, CADA = 5; // preguntas de cada vez, y cada cuántas partidas
 export const MATERIAS = {
   ingles: { nombre: 'Inglés', icono: 'letters' },
   maths: { nombre: 'Matemáticas', icono: 'numbers' },
@@ -33,10 +33,11 @@ export function shuffle(a) {
 export function estado(p) {
   const e = p.entre && typeof p.entre === 'object' ? p.entre : {};
   const cola = Array.isArray(e.cola) ? e.cola.filter(m => Object.hasOwn(MATERIAS, m)).slice(0, 3) : [];
-  return { pendiente: e.pendiente === true, cola, ultima: typeof e.ultima === 'string' ? e.ultima : '' };
+  const n = e.dia === localDay() && Number.isFinite(e.n) && e.n > 0 ? Math.floor(e.n) : 0; // partidas de hoy desde las últimas preguntas
+  return { n, dia: localDay(), cola, ultima: typeof e.ultima === 'string' ? e.ultima : '' };
 }
-export const hayEjercicio = () => estado(load()).pendiente;
-export function dejarEjercicio() { const p = load(); p.entre = { ...estado(p), pendiente: true }; save(p); }
+export const hayEjercicio = () => { const p = load(); return estado(p).n >= CADA && !planHoy(p).hecho; };
+export function dejarEjercicio() { const p = load(), e = estado(p); p.entre = { ...e, n: e.n + 1 }; save(p); } // una partida más
 
 // Materia al azar, pero salen las tres antes de repetir y nunca dos veces seguidas la misma
 export function siguienteMateria(e) {
@@ -86,10 +87,11 @@ async function palabras(curso) {
 // respuestas: { q, ala } de las preguntas del temario, para el dominio de cada tema (ala: a la primera y sin pista)
 export function guardarEjercicio(materia, nivel, aciertos, fallos, falladas = [], vistas = [], respuestas = []) {
   const p = load(), e = siguienteMateria(estado(p));
-  p.stars += aciertos;
+  p.stars += aciertos; sumaAciertos(p, aciertos);
   p.playMinutes = (p.playMinutes || 0) + aciertos;
   p.played[materia] = (p.played[materia] || 0) + 1;
-  p.entre = { pendiente: false, cola: e.cola.filter(m => m !== materia), ultima: materia };
+  anota(p, 'entre');
+  p.entre = { ...e, n: 0, cola: e.cola.filter(m => m !== materia), ultima: materia };
   const L = learnState(p);
   // Lo acertado cuenta para aprender su tema. Si con eso se completa el nivel se sube, pero sin salir del propio curso; bajar, solo en las lecciones
   L.lvl[materia] = Math.max(1, Math.min(12, nivel));
@@ -103,11 +105,11 @@ export function guardarEjercicio(materia, nivel, aciertos, fallos, falladas = []
   sumarCreditos(aciertos * 2);
 }
 
-// Muestra el ejercicio encima del juego. seguir(): ya puede jugar. salir(): vuelve al menú y el ejercicio queda pendiente.
-export async function ejercicio(box, seguir, salir) {
+// Muestra el ejercicio encima del juego. seguir(): ya puede jugar. salir(): vuelve al menú y las preguntas quedan pendientes. alPlan(): lleva al plan de hoy.
+export async function ejercicio(box, seguir, salir, alPlan) {
   if (box.querySelector('.entre')) return;
   const d = document.createElement('div');
-  d.className = 'entre'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Ejercicio para seguir jugando');
+  d.className = 'entre'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Dos preguntas para seguir jugando');
   d.onkeydown = e => e.stopPropagation(); // que las teclas no lleguen al juego
   box.appendChild(d);
   const curso = +cursoActual(), p = load(), e = siguienteMateria(estado(p));
@@ -125,7 +127,7 @@ export async function ejercicio(box, seguir, salir) {
     const q = cola.shift();
     if (!q) return fin();
     const opts = shuffle(q.options); let desde = performance.now(), ayuda = false;
-    pinta(`${q.repite ? `<p class="entre-nota">${icon('repeat')} Vamos a repetir esta, ¡tú puedes!</p>` : hechas || fallos.length ? '' : '<p class="entre-nota">¡Un ejercicio rápido y sigues jugando!</p>'}
+    pinta(`${q.repite ? `<p class="entre-nota">${icon('repeat')} Vamos a repetir esta, ¡tú puedes!</p>` : hechas || fallos.length ? '' : '<p class="entre-nota">¡Dos preguntas y sigues jugando!</p>'}
       ${q.lee ? `<p class="lee">${q.lee}</p>` : ''}<h3>${enunciado(q)}</h3>${figura(q.fig)}${q.hint ? `<p class="entre-nota">${q.hint}</p>` : ''}${q.escuchar || q.oir || (q.lee && q.idioma === 'en-GB') || (materia !== 'ingles' && conVoz()) ? `<button class="entre-oir">${icon('speaker')} Escuchar</button>` : ''}
       <div class="entre-ops">${opts.map((o, i) => `<button class="answer" data-i="${i}"${o.label ? ` aria-label="Dibujo ${i + 1}"` : ''}>${o.html}</button>`).join('')}</div><div class="fb" role="status" aria-live="polite"></div>`);
     const oir = d.querySelector('.entre-oir');
@@ -163,7 +165,8 @@ export async function ejercicio(box, seguir, salir) {
   function fin() {
     guardarEjercicio(materia, nivel, aciertos, fallos, falladas, vistas, respuestas);
     sfx('win');
-    pinta(`<div class="entre-fin">${icon(aciertos === total ? 'trophy' : 'star')}<h3>${aciertos === total ? '¡Perfecto!' : aciertos ? '¡Muy bien!' : '¡Buen esfuerzo!'}</h3><p>${aciertos} de ${total} a la primera${aciertos ? ` · ${icon('star')} +${aciertos}` : ''}</p><button class="entre-go">▶ Seguir jugando</button></div>`);
+    pinta(`<div class="entre-fin">${icon(aciertos === total ? 'trophy' : 'star')}<h3>${aciertos === total ? '¡Perfecto!' : aciertos ? '¡Muy bien!' : '¡Buen esfuerzo!'}</h3><p>${aciertos} de ${total} a la primera${aciertos ? ` · ${icon('star')} +${aciertos}` : ''}</p><button class="entre-go">▶ Seguir jugando</button>${planHoy(load()).hecho ? '' : `<p class="entre-invita">${textoPlan(load())} Después, a jugar sin preguntas.</p>${alPlan ? '<button class="entre-plan">Ir al plan de hoy</button>' : ''}`}</div>`);
+    const plan = d.querySelector('.entre-plan'); if (plan) plan.onclick = alPlan;
     const go = d.querySelector('.entre-go'); go.onclick = () => { d.remove(); seguir(); }; go.focus({ preventScroll: true });
   }
   pregunta();

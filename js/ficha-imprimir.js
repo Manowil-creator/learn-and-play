@@ -9,7 +9,7 @@ import { icon, wordArt } from './art.js';
 const PALABRAS = 6, PREGUNTAS = 5;
 const enPapel = q => !q.oir && !(q.lee && q.lee.length > 260); // lo de escuchar no se puede imprimir
 
-// Lo que lleva la ficha, sin pantalla: { palabras, ingles, maths, lengua, medio }; cada cosa con repaso: true si es algo pendiente
+// Lo que lleva la ficha, sin pantalla: { palabras, ingles, maths, lengua, natura, sociales }; cada cosa con repaso: true si es algo pendiente
 export function fichaDe(p, curso, words) {
   const n = +curso || 4, L = learnState(p), M = p.mastery || {}, usados = new Set();
   const nueva = w => !usados.has(w.es) && !usados.has(w.art) && usados.add(w.es) && usados.add(w.art); // dos dibujos iguales confundirían
@@ -25,7 +25,7 @@ export function fichaDe(p, curso, words) {
     }
     return l;
   };
-  return { palabras, ingles: deMateria('ingles', 3, false), maths: deMateria('maths', PREGUNTAS, true), lengua: deMateria('lengua', PREGUNTAS, true), medio: deMateria('medio', 3, false) };
+  return { palabras, ingles: deMateria('ingles', 3, false), maths: deMateria('maths', PREGUNTAS, true), lengua: deMateria('lengua', PREGUNTAS, true), natura: deMateria('natura', 3, false), sociales: deMateria('sociales', 3, false) };
 }
 
 const marca = x => x.repaso ? '<i class="repaso" title="Para repasar">↻</i>' : '';
@@ -44,8 +44,8 @@ export function fichaHtml(f, curso, nombre) {
   const sol = (t, l) => l.length ? `<p><b>${t}:</b> ${l.map((x, i) => `${i + 1}) ${x.q.correct}`).join(' · ')}</p>` : '';
   return `<article class="hoja"><header><h2>Ficha de repaso · ${curso}.º</h2><p>Nombre: ${nombre ? `<b>${nombre}</b>` : '<span class="hueco"></span>'} · Fecha: ${localDay().split('-').reverse().join('/')}</p></header>
     <section><h3>${icon('letters')} Inglés: palabras</h3>${palabrasHtml(f.palabras, curso)}</section>
-    ${bloque('letters', 'Inglés: frases', f.ingles)}${bloque('numbers', 'Matemáticas', f.maths)}${bloque('books', 'Lengua', f.lengua)}${bloque('globe', 'Conocimiento del medio', f.medio)}
-    <footer><h3>Soluciones (para el adulto)</h3><p><b>Palabras:</b> ${f.palabras.map(x => `${x.w.es}: <span lang="en">${x.w.en}</span>`).join(' · ')}</p>${sol('Inglés', f.ingles)}${sol('Matemáticas', f.maths)}${sol('Lengua', f.lengua)}${sol('Medio', f.medio)}<p>↻ Falló esto o le toca repasarlo. Lo demás es nuevo, de su nivel.</p></footer></article>`;
+    ${bloque('letters', 'Inglés: frases', f.ingles)}${bloque('numbers', 'Matemáticas', f.maths)}${bloque('books', 'Lengua', f.lengua)}${bloque('seedling', 'Ciencias de la Naturaleza', f.natura)}${bloque('globe', 'Ciencias Sociales', f.sociales)}
+    <footer><h3>Soluciones (para el adulto)</h3><p><b>Palabras:</b> ${f.palabras.map(x => `${x.w.es}: <span lang="en">${x.w.en}</span>`).join(' · ')}</p>${sol('Inglés', f.ingles)}${sol('Matemáticas', f.maths)}${sol('Lengua', f.lengua)}${sol('Naturaleza', f.natura)}${sol('Sociales', f.sociales)}<p>↻ Falló esto o le toca repasarlo. Lo demás es nuevo, de su nivel.</p></footer></article>`;
 }
 export function fichaImprimir(app, words, back) {
   const p = load(), curso = cursoActual(), yo = perfiles().find(x => x.id === perfilActual());

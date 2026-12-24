@@ -1,5 +1,5 @@
 // Panel de cada niño («Mis logros»), elección de jugador y ficha con apodo y curso. Todo se queda en el dispositivo.
-import { load, save, perfiles, perfilActual, elegirPerfil, limpiaNombre, guardarCurso, cursoActual, sumarCreditos } from './progress.js';
+import { load, save, perfiles, perfilActual, elegirPerfil, limpiaNombre, guardarCurso, cursoActual, sumarCreditos, limiteHeredado } from './progress.js';
 import { medallas, siguientes, recoger, RANGOS, MATERIAS } from './logros.js';
 import { trofeos, COPAS, avance } from './campeonatos.js';
 import { learnState, startLevel, superados, TEMARIO } from './subjects.js';
@@ -12,7 +12,7 @@ import { decir } from './speech.js';
 import { ponVoz } from './voz.js';
 
 export const CURSOS = [['1', '6-7 años'], ['2', '7-8 años'], ['3', '8-9 años'], ['4', '9-10 años'], ['5', '10-11 años'], ['6', '11-12 años']];
-const SUBJ = { ingles: ['letters', 'Inglés'], maths: ['numbers', 'Mates'], lengua: ['books', 'Lengua'], medio: ['globe', 'Medio'] };
+const SUBJ = { ingles: ['letters', 'Inglés'], maths: ['numbers', 'Mates'], lengua: ['books', 'Lengua'], natura: ['seedling', 'Naturaleza'], sociales: ['globe', 'Sociales'] };
 const INSIGNIAS = [['first-mission', 'rocket', 'Primera misión'], ['perfect', 'trophy', 'Sesión perfecta'], ['hero-50', 'hero', 'Héroe de 50 estrellas'], ['streak-3', 'fire', 'Racha de 3 días'], ['explorer', 'map', 'Explorador de temas']];
 const barra = (pct, texto) => `<span class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${texto}"><i style="width:${pct}%"></i></span>`;
 const miles = n => String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -107,7 +107,7 @@ export function ficha(app, id, sigue, volver, { bienvenida = false, conCurso = t
   app.querySelector('#ficha-ok').onclick = () => {
     if (!curso) { app.querySelector('#ficha-msg').textContent = 'Toca tu curso para empezar.'; return; }
     elegirPerfil(id); if (conCurso) guardarCurso(curso);
-    const p = load(), n = limpiaNombre(app.querySelector('#apodo').value); p.listo = true; if (n) p.nombre = n; else delete p.nombre;
+    const p = load(), n = limpiaNombre(app.querySelector('#apodo').value); p.listo = true; if (nuevo && limiteHeredado()) p.limiteFs = limiteHeredado(); if (n) p.nombre = n; else delete p.nombre;
     save(p); sigue();
   };
   app.querySelector('#ficha-oir').onclick = () => decir(['¿Cómo te llamas? Escribe tu nombre.', conCurso && '¿En qué curso estás? Toca tu curso.', `Después, toca el botón verde.`]);

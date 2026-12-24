@@ -55,11 +55,11 @@ test('preguntas falladas: vuelven a los 1, 4 y 10 días, también las guardadas 
   const v = S.learnState({ learn: { rep: { lengua: [S.lenQ(5)] } } }); assert.equal(D.pendientes(v, 'lengua').length, 1);
 });
 
-test('repaso de hoy: hasta cinco, de las cuatro materias, y entra en el plan', () => {
+test('repaso de hoy: hasta cinco, de varias materias, y entra en el plan', () => {
   const L = nueva('3');
   assert.equal(P.planHoy(P.sanitize(null)).conRepaso, false);
   for (const m of M) S.anotaRepaso(L, m, Array.from({ length: 4 }, () => S.preguntaNueva(m, 5)));
-  salto = 1; const l = D.repasoDeHoy(L); assert.equal(l.length, 5); assert.equal(new Set(l.map(x => x.mat)).size, 4);
+  salto = 1; const l = D.repasoDeHoy(L); assert.equal(l.length, 5); assert.equal(new Set(l.map(x => x.mat)).size, 5);
   const p = P.sanitize({ learn: L, lastSessionDay: P.localDay() }); p.learn.hist[P.localDay()] = 1;
   assert.deepEqual(P.planHoy(p), { conRepaso: true, repaso: false, mision: true, leccion: true, hecho: false }); assert.equal(P.cierraPlan(p), false); assert.match(P.textoPlan(p), /haz el repaso\.$/);
   p.learn.rdia = P.localDay(); assert.equal(P.cierraPlan(p), true);
@@ -108,15 +108,15 @@ test('ritmo: un nivel no se pasa en un día ni se hace eterno', () => {
 
 test('actualizar desde la 3.23: no se pierde nada y lo ya pasado cuenta como aprendido, con su repaso repartido', () => {
   nueva('4');
-  const rep = { maths: [S.mathQ(8)], medio: [S.medioQ(7)] }; delete rep.maths[0].nivel;
+  const rep = { maths: [S.mathQ(8)], medio: [{ ...S.socialesQ(7), guia: 'relieve', nivel: 7 }] }; delete rep.maths[0].nivel;
   const antes = { v: 1, nombre: 'Leo', personaje: 'fox', stars: 312, sessions: 14, played: { maths: 9, moto: 4 }, badges: ['first-mission', 'perfect'], medallas: { racha: 2, estrellas: 2 }, streak: 5, bestStreak: 8, lastLearnDay: P.localDay(-1), lastSessionDay: P.localDay(-1), comboDays: 3, playMinutes: 41, creditsEarned: 200, mastery: { cat: { level: 5, ok: 6, ko: 0, due: 1 } }, copas: { x: 1 }, ajedrez: { lec: ['a'] },
     learn: { niv: { 4: { maths: 9, lengua: 7, medio: 8 } }, guias: { maths: ['cifras', 'multiplicar'] }, hist: { [P.localDay(-1)]: 2 }, vis: { maths: [5] }, miss: { maths: ['§sumas§7 + 5 = ?|12'] }, rep, n: 3, day: '' } };
   mem.set('learn-and-play-progress', JSON.stringify(antes));
   const p = P.load(), L = S.learnState(p);
   for (const k of Object.keys(antes)) if (k !== 'learn') assert.deepEqual(p[k], antes[k], k);
-  for (const k of ['niv', 'guias', 'hist', 'vis', 'miss']) assert.deepEqual(L[k], antes.learn[k], k);
+  for (const k of ['guias', 'hist', 'vis', 'miss']) assert.deepEqual(L[k], antes.learn[k], k); assert.deepEqual(L.niv, { 4: { maths: 9, lengua: 7, natura: 8, sociales: 8 } });
   assert.equal(L.rep.maths.length, 1);
-  assert.equal(D.cuantosSabe(L.dom, 'maths'), D.temasDeNivel('maths', 7).length + D.temasDeNivel('maths', 8).length); assert.equal(D.cuantosSabe(L.dom, 'lengua'), 0); assert.ok(D.cuantosSabe(L.dom, 'medio') > 0);
+  assert.equal(D.cuantosSabe(L.dom, 'maths'), D.temasDeNivel('maths', 7).length + D.temasDeNivel('maths', 8).length); assert.equal(D.cuantosSabe(L.dom, 'lengua'), 0); assert.deepEqual(Object.keys(L.dom.natura), ['7:ecosistemas']); assert.deepEqual(Object.keys(L.dom.sociales).sort(), ['7:comunidades', '7:relieve']);
   const dias = {}; for (const m of M) for (const e of Object.values(L.dom[m])) { assert.ok(e.dia > P.localDay()); dias[e.dia] = (dias[e.dia] || 0) + 1; } assert.ok(Math.max(...Object.values(dias)) <= 2);
   assert.deepEqual(G.medallas(p).filter(m => antes.medallas[m.id]).map(m => m.rango >= antes.medallas[m.id]), [true, true]);
   for (const [id] of PESTANAS) assert.doesNotMatch(panelHtml(p, 'Leo', id), /undefined|NaN/, id);

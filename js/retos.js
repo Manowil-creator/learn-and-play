@@ -1,4 +1,4 @@
-// Retos dentro de los juegos: preguntas cortas del temario del niño que forman parte de la partida
+// Retos dentro de los juegos, solo en el nivel experto (experto.js): preguntas cortas del temario del niño que forman parte de la partida
 // (la burbuja con la respuesta, el carril correcto, el lado de la portería…). Fallar nunca quita vidas ni corta el juego:
 // se enseña la solución y se sigue. Lo fallado vuelve a salir en las lecciones y cuenta para el informe de la familia.
 import { load, save, cursoActual, recordAnswer } from './progress.js';
@@ -9,7 +9,7 @@ import { artPath } from './art.js';
 import { speak } from './speech.js';
 import { isMuted } from './audio.js';
 
-const MATERIAS = ['maths', 'ingles', 'lengua', 'medio'];
+const MATERIAS = ['maths', 'ingles', 'lengua', 'natura', 'sociales'];
 export const nivelDe = (materia, p = load()) => learnState(p).lvl[materia] || startLevel(materia, cursoActual());
 
 // ---- Preguntas que se leen de un vistazo ----
@@ -36,13 +36,13 @@ export function solucion(prompt, ok) {
 
 // ---- Palabras de inglés con dibujo ----
 const TEMAS = ['animals', 'food', 'farm', 'sea', 'transport', 'house', 'clothes', 'nature', 'sports', 'school', 'body', 'music'];
-let bolsa = null;
+let bolsa = null, lista = [];
 // Sin palabras repetidas ni dos con el mismo dibujo
 export const unicas = l => { const v = new Set(); return l.filter(w => w.art && !v.has(w.en) && !v.has(w.art) && v.add(w.en) && v.add(w.art)); };
 // Se piden una vez; mientras llegan (o sin conexión ni caché) los juegos usan las demás materias
 export function cargarPalabras() {
   if (!bolsa) bolsa = Promise.all(TEMAS.map(t => fetch(`data/${t}.json`).then(r => r.json()).then(d => d.words).catch(() => [])))
-    .then(l => { const r = unicas(l.flat()); if (!r.length) bolsa = null; return r; });
+    .then(l => { const r = unicas(l.flat()); if (!r.length) bolsa = null; lista = r; return r; });
   return bolsa;
 }
 export const palabrasDe = (todas, curso, filtro = () => true) => { const l = todas.filter(w => cursoPalabra(w.en) <= curso && filtro(w)); return l.length >= 12 ? l : todas.filter(filtro); };
@@ -146,9 +146,10 @@ export function guardarRetos() {
   return l.filter(a => a.ok).length;
 }
 // Aciertos dentro de los juegos por materia (se valida: puede venir de un archivo importado)
+// «medio» es lo de antes de la v3.25, cuando Naturaleza y Sociales eran una: se conserva y ya no crece
 export function juegos(p) {
   const r = {}, o = p.juegos && typeof p.juegos === 'object' ? p.juegos : {};
-  for (const m of MATERIAS) { const x = Object.hasOwn(o, m) ? o[m] : null; if (x && Number.isFinite(x.ok) && Number.isFinite(x.n) && x.n > 0) { const n = Math.min(1e7, Math.floor(x.n)); r[m] = { n, ok: Math.max(0, Math.min(n, Math.floor(x.ok))) }; } }
+  for (const m of [...MATERIAS, 'medio']) { const x = Object.hasOwn(o, m) ? o[m] : null; if (x && Number.isFinite(x.ok) && Number.isFinite(x.n) && x.n > 0) { const n = Math.min(1e7, Math.floor(x.n)); r[m] = { n, ok: Math.max(0, Math.min(n, Math.floor(x.ok))) }; } }
   return r;
 }
 
@@ -156,14 +157,13 @@ export function juegos(p) {
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const dibujo = slug => `<img src="${artPath(slug)}" alt="" draggable="false">`;
 export function retos(box, { n = 3, rapido = true, textos = true } = {}) {
-  const curso = +cursoActual(), p = load(), L = learnState(p), nivel = m => L.lvl[m] || startLevel(m, String(curso));
+  const curso = +cursoActual(), p = load(), L = learnState(p), nivel = m => Math.min(L.lvl[m] || startLevel(m, String(curso)), curso * 2); // nunca por encima de su curso
   const vistas = {}, dichas = []; MATERIAS.forEach(m => { vistas[m] = [...(L.vis[m] || [])]; });
-  let palabras = [], turno = Math.floor(Math.random() * 2), reloj = 0;
-  cargarPalabras().then(l => { palabras = l; });
+  let turno = Math.floor(Math.random() * 2), reloj = 0;
   const el = document.createElement('div'); el.className = 'lp-reto'; el.hidden = true; box.appendChild(el);
-  const TURNOS = curso <= 2 ? ['maths', 'palabra'] : ['maths', 'palabra', 'maths', 'lengua', 'palabra', 'ingles', 'maths', 'medio'];
+  const TURNOS = curso <= 2 ? ['maths', 'palabra'] : ['maths', 'palabra', 'maths', 'lengua', 'palabra', 'ingles', 'maths', 'natura', 'maths', 'palabra', 'maths', 'lengua', 'palabra', 'ingles', 'maths', 'sociales'];
   const R = {
-    q: null, el, curso, nivel, get palabras() { return palabras; },
+    q: null, el, curso, nivel, get palabras() { if (!lista.length) cargarPalabras(); return lista; },
     html(h, clase = '') { clearTimeout(reloj); el.hidden = false; el.className = 'lp-reto ' + clase; el.innerHTML = h; box.classList.add('con-reto'); },
     pon(q) { // muestra un reto ya hecho
       R.q = q; R.html(`${q.art ? dibujo(q.art) : ''}<span>${esc(q.prompt)}</span>`); R.di(q); return q;
@@ -171,9 +171,9 @@ export function retos(box, { n = 3, rapido = true, textos = true } = {}) {
     di(q = R.q) { if (q && !isMuted() && !q.callada && q.decir && (q.palabra || q.voz || curso <= 2)) speak(q.decir, q.idioma || 'es-ES'); },
     nueva() {
       let m = TURNOS[turno++ % TURNOS.length], q;
-      if (m === 'palabra' && !palabras.length) m = 'maths';
+      if (m === 'palabra' && !R.palabras.length) m = 'maths';
       if (!textos && m !== 'maths' && m !== 'palabra') m = 'maths';
-      if (m === 'palabra') { q = preguntaPalabra(palabras, curso, { n, evitar: dichas.slice(-12) }); dichas.push(q.palabra); }
+      if (m === 'palabra') { q = preguntaPalabra(R.palabras, curso, { n, evitar: dichas.slice(-12) }); dichas.push(q.palabra); }
       else { q = preguntaCorta(m, nivel(m), { n, rapido, vistas: vistas[m] }); vistas[q.materia].push(huellaDe(q)); }
       return R.pon(q);
     },

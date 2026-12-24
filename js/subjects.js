@@ -1,4 +1,4 @@
-import { load, save, localDay, marcarDia, sumarCreditos, cursoActual, cierraPlan, textoPlan, resumen, usaRepaso, PREMIO_PLAN } from './progress.js';
+import { load, save, localDay, marcarDia, anota, sumarCreditos, cursoActual, cierraPlan, textoPlan, resumen, usaRepaso, PREMIO_PLAN, sumaAciertos } from './progress.js';
 import { icon as artIcon } from './art.js';
 import { speak, decir, paraVoz } from './speech.js';
 import { conVoz, avisa } from './voz.js';
@@ -7,13 +7,15 @@ import { shuffle, pick, may, generador, deTema, NIVELES, nivelOk } from './temar
 import { figura, figuraOk } from './temario/figuras.js';
 import { TEMARIO } from './temario/index.js';
 import { dominioOk, dominioInicial, temasDeNivel, estadoTema, aprendido, avanceTema, anotaRespuesta, nivelHecho, pendientes, repasoDeHoy, REPETIR } from './dominio.js';
+import { separaMedio, TEM } from './migra.js';
+import { ordenOk, palabrasDeFrase } from './temario/ordenar.js';
 import { guia, idGuia, guiasDeNivel, nombreGuia, pistaDe, conMarca, sobra, facilDe, retoDe, medioDe, pasosHtml, ejemploHtml, ejemploVoz, temaNuevoHtml } from './guias/index.js';
 
 // El contenido vive en js/temario/ y cómo se enseña cada tema, en js/guias/
 export { TEMARIO };
-export const inglesQ = generador(TEMARIO.ingles), mathQ = generador(TEMARIO.maths), lenQ = generador(TEMARIO.lengua), medioQ = generador(TEMARIO.medio);
-const MATERIAS = ['ingles', 'maths', 'lengua', 'medio'];
-const GEN = { ingles: inglesQ, maths: mathQ, lengua: lenQ, medio: medioQ };
+export const inglesQ = generador(TEMARIO.ingles), mathQ = generador(TEMARIO.maths), lenQ = generador(TEMARIO.lengua), naturaQ = generador(TEMARIO.natura), socialesQ = generador(TEMARIO.sociales);
+const MATERIAS = Object.keys(TEMARIO);
+const GEN = { ingles: inglesQ, maths: mathQ, lengua: lenQ, natura: naturaQ, sociales: socialesQ };
 const cursoN = c => /^[1-6]$/.test(c) ? +c : 4;
 export const startLevel = (s, c) => cursoN(c) * 2 - 1;
 export const cursoDeNivel = n => Math.ceil(n / 2);
@@ -25,7 +27,7 @@ function reward(score, subject) {
   p.stars += score;
   p.playMinutes = (p.playMinutes || 0) + Math.min(10, score);
   if (subject) p.played[subject] = (p.played[subject] || 0) + 1;
-  marcarDia(p);
+  marcarDia(p); anota(p, subject || 'repaso');
   save(p);
   sumarCreditos(score * 2);
   return p;
@@ -46,7 +48,8 @@ const TEMAS = {
   ingles: [[/./, 'frases']],
   maths: [[/mitad|tercio|cuarto/, 'fracciones'], [/^\d+ \+/, 'sumas'], [/^\d+ −/, 'restas'], [/^\d+ ×/, 'tablas de multiplicar'], [/^\d+ ÷/, 'divisiones'], [/./, 'problemas']],
   lengua: [[/sílabas/, 'separar en sílabas'], [/plural/, 'plurales'], [/femenino/, 'femeninos'], [/[Aa]ntónimo/, 'antónimos (contrarios)'], [/[Ss]inónimo/, 'sinónimos'], [/escrita|tilde|signo/, 'ortografía'], [/./, 'gramática']],
-  medio: [[/capital/, 'comunidades y capitales'], [/planeta|Luna|Sol /, 'el espacio'], [/planta/, 'las plantas'], [/animal|huevos/, 'los animales'], [/^¿Qué hace|órgano|sentido/, 'el cuerpo humano'], [/./, 'la naturaleza']],
+  natura: [[/planta/, 'las plantas'], [/animal|huevos/, 'los animales'], [/^¿Qué hace|órgano|sentido/, 'el cuerpo humano'], [/./, 'la naturaleza']],
+  sociales: [[/capital/, 'comunidades y capitales'], [/planeta|Luna|Sol /, 'el espacio'], [/./, 'el mundo y la historia']],
 };
 export const temaDe = (subject, prompt) => /^§[^§]{1,40}§/.test(prompt) ? prompt.split('§')[1] : ((TEMAS[subject] || []).find(([re]) => re.test(sinHtml(prompt))) || [0, ''])[1];
 
@@ -69,6 +72,8 @@ export function paraRepasar(q) {
   if (q.idioma === 'en-GB') r.idioma = q.idioma;
   if (q.oir === true && r.decir) r.oir = true;
   if (q.alFinal === true) r.alFinal = true;
+  if (q.teclea === true) r.teclea = true;
+  if (typeof q.ordena === 'string' && texto(q.ordena, 120) && ordenOk(q.ordena, q.correct)) r.ordena = q.ordena;
   const ok = r.prompt && texto(r.prompt) && texto(r.correct, 80) && texto(r.why, 300) && r.options.length >= 2 && r.options.length <= 4 && new Set(r.options.map(String)).size === r.options.length && r.options.every(o => texto(o, 80)) && r.options.map(String).includes(String(r.correct));
   return ok ? r : null;
 }
@@ -78,7 +83,7 @@ const RETIRADAS = new RegExp([
   '^¿Cuál está bien escrita', '^¿Qué palabra (está bien escrita|empieza como)', '^¿En qué tiempo verbal', '^¿En qué modo está el verbo', '^¿Qué clase de palabra es «[^»]*»\\?$', '^¿Cuál es un (sustantivo|adjetivo|verbo)\\?', '^Necesito', 'voz pasiva',
   // Mates
   '√', 'raíz cuadrada', 'área del círculo',
-  // Medio
+  // Naturaleza y Sociales
   '^¿Cuál es la capital de', '^¿De qué (país|comunidad autónoma) es capital', 'está la provincia de', '^¿Qué planeta (es el número|va justo)', '^¿De qué material es una ventana', '^¿En qué continente está [^¿,]*\\?$', '^¿Qué tira a un imán', 'tarro de cristal', 'ponerse en el coche', 'nace de un renacuajo', '^¿Qué animal está en peligro',
   // Inglés
   '^¿Cuál es el pasado de «', '^¿De qué verbo es el pasado', ' (likes?|liking|lives?|living|______) (music|in Spain) every day', '^Look! (I|You|We) ', '^Have you ever eaten', '^Have you ever ______', '______ to Paris twice', '______ never seen snow', '^If (you ______ hard|it\'s sunny, we)', '^The (woman|book|town) ______ (lives|I)', '______ the answer\\.', '______ finished his homework', 'haven\'t finished ______',
@@ -160,7 +165,7 @@ usaRepaso(p => { const L = learnState(p), hecho = L.rdia === localDay(); return 
 
 // Estado de aprendizaje guardado en el progreso (se valida: puede venir de un archivo importado)
 export function learnState(p) {
-  const o = p.learn && typeof p.learn === 'object' && !Array.isArray(p.learn) ? p.learn : {};
+  const o = separaMedio(p.learn && typeof p.learn === 'object' && !Array.isArray(p.learn) ? p.learn : {}); // lo de «Medio» se reparte la primera vez
   const niv = {}, alto = {}, miss = {}, hist = {}, rep = {}, vis = {}, guias = {}, curso = cursoActual();
   if (o.hist && typeof o.hist === 'object') for (const k of Object.keys(o.hist)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isFinite(o.hist[k])) hist[k] = Math.max(0, Math.min(99, Math.round(o.hist[k])));
   // Un nivel por materia y curso: al cambiar de curso se empieza en el suyo, y si se vuelve, sigue donde estaba
@@ -178,7 +183,7 @@ export function learnState(p) {
   if (o.miss && typeof o.miss === 'object') for (const k of Object.keys(o.miss)) if (/^[a-z]{3,12}$/.test(k) && Array.isArray(o.miss[k])) miss[k] = o.miss[k].filter(x => typeof x === 'string').map(sinHtml).filter(x => x && x.length <= 160 && !retirada(x)).slice(-20);
   if (o.rep && typeof o.rep === 'object') for (const k of Object.keys(TEMAS)) if (Array.isArray(o.rep[k])) rep[k] = o.rep[k].slice(-MAX_REP).map(paraRepasar).filter(q => q && !retirada(q.prompt));
   const dom = obj(o.dom) ? dominioOk(o.dom) : dominioInicial(Object.fromEntries(materias.map(k => [k, superados({ niv }, k)])));
-  return { lvl, niv, alto, dom, rdia: typeof o.rdia === 'string' ? o.rdia : '', miss, rep, vis, guias, hist, day: typeof o.day === 'string' ? o.day : '', n: Number.isFinite(o.n) ? Math.max(0, o.n) : 0 };
+  return { tem: TEM, lvl, niv, alto, dom, rdia: typeof o.rdia === 'string' ? o.rdia : '', miss, rep, vis, guias, hist, day: typeof o.day === 'string' ? o.day : '', n: Number.isFinite(o.n) ? Math.max(0, o.n) : 0 };
 }
 
 const igual = (a, b) => String(a).replace(/[\s\u00a0]/g, '').replace('.', ',') === String(b).replace(/[\s\u00a0]/g, '');
@@ -202,7 +207,7 @@ export function planLeccion(L, subject, lvl, curso, fixed = false) {
   return { pasos: pasos.slice(0, TOTAL), nuevas };
 }
 
-// Una lección de una materia o, sin materia, el repaso de hoy, que mezcla las cuatro
+// Una lección de una materia o, sin materia, el repaso de hoy, que mezcla todas
 function quiz(el, back, title, iconKey, subject, curso, level) {
   const L = learnState(load()), n = cursoN(curso), big = n <= 2, mixto = !subject, matDe = q => q.mat || subject;
   const startLvl = mixto ? 0 : level || L.lvl[subject] || startLevel(subject, curso);
@@ -251,11 +256,13 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
   }
   const nota = q => { const t = q.reto ? ['trophy', '¡Reto! Es más difícil. Si no sale, no pasa nada.'] : q.refuerzo ? ['seedling', 'Vamos con una más fácil de lo mismo.'] : q.guiada ? ['pencil', 'Esta está a medias. Acábala tú.'] : q.otra ? ['repeat', 'Otra parecida. ¡Ahora sí!'] : q.retry ? ['repeat', 'Vamos a repetir esta, ¡tú puedes!'] : q.otroDia ? ['repeat', q.n ? 'Esta ya te salió otro día. ¿Te acuerdas?' : 'Esta te costó otro día. ¡Seguro que ahora sale!'] : q.sabido ? ['brain', 'Esto ya lo aprendiste. ¿Te acuerdas?'] : null; return t ? `<p class="hint">${artIcon(t[0])} ${t[1]}</p>` : ''; };
   function pregunta(q, id) {
-    const m = matDe(q), g = guia(m, id), opts = shuffle(q.options), teclado = q.escribir && n >= 3 && !q.retry && Math.random() < .4; // a veces se escribe el resultado: así no vale acertar por descarte
+    const m = matDe(q), g = guia(m, id), opts = shuffle(q.options), aMano = !q.retry && !q.extra && Math.random() < .4, teclado = q.escribir && n >= 3 && aMano; // a veces se escribe el resultado: así no vale acertar por descarte
+    // Escribir la palabra: con las letras a la vista en 1.º y 2.º y con el teclado desde 3.º. Construir la frase: tocando sus palabras
+    const letras = q.teclea && aMano && n <= 2, palabra = q.teclea && aMano && n >= 3, piezas = q.ordena ? palabrasDeFrase(q.correct) : letras ? [...String(q.correct)] : null
     const oir = q.decir && !q.guiada ? !q.alFinal : conVoz();
     let ayuda = false; // ya ha fallado una vez y ha visto la pista
-    el.innerHTML = `<section class="game-screen lesson${big ? ' big' : ''}">${hud()}${nota(q)}${q.lee ? `<p class="lee">${q.lee}</p>` : ''}<h2>${enunciado(q)}</h2>${figura(q.fig)}${q.pasos ? pasosHtml(q.pasos) : ''}${oir ? `<button id="say" class="say" aria-label="Escuchar">${artIcon('speaker')} Escuchar</button>` : ''}${teclado ? `<div class="teclado"><input id="num" inputmode="none" autocomplete="off" aria-label="Escribe el resultado" placeholder="Escribe el resultado"><div>${[...'1234567890,'].map(t => `<button data-t="${t}">${t}</button>`).join('')}<button data-t="x" aria-label="Borrar">⌫</button></div><button id="ok">Comprobar</button></div>` : `<div class="answers${largas(opts)}">${opts.map((o, k) => `<button class="answer" data-i="${k}">${o}</button>`).join('')}</div>`}<div id="feedback" class="fb" role="status" aria-live="polite"></div>${q.reto ? '<button id="saltar" class="ver-ejemplo">Hoy no</button>' : g && !q.guiada ? `<button id="ver" class="ver-ejemplo" aria-expanded="false">${artIcon('bulb')} Ver un ejemplo</button><div id="ejemplo" hidden></div>` : ''}</section>`;
-    const $ = s => el.querySelector(s), di = () => q.guiada ? decir([paraVoz(q.prompt), ...q.pasos.map(paraVoz)]) : speak(paraDecir(q), q.idioma || 'es-ES');
+    el.innerHTML = `<section class="game-screen lesson${big ? ' big' : ''}">${hud()}${nota(q)}${q.lee ? `<p class="lee">${q.lee}</p>` : ''}<h2>${q.ordena ? `${/^¿Cómo se dice/.test(q.prompt) ? `${q.prompt} ` : ''}Ordena las palabras.` : enunciado(q)}</h2>${figura(q.fig)}${q.pasos ? pasosHtml(q.pasos) : ''}${oir ? `<button id="say" class="say" aria-label="Escuchar">${artIcon('speaker')} Escuchar</button>` : ''}${teclado ? `<div class="teclado"><input id="num" inputmode="none" autocomplete="off" aria-label="Escribe el resultado" placeholder="Escribe el resultado"><div>${[...'1234567890,'].map(t => `<button data-t="${t}">${t}</button>`).join('')}<button data-t="x" aria-label="Borrar">⌫</button></div><button id="ok">Comprobar</button></div>` : palabra ? `<form class="escribe-r"><input id="txt" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="40" ${q.idioma ? 'lang="en"' : ''} aria-label="Escribe la respuesta" placeholder="Escribe la respuesta"><button id="ok">Comprobar</button></form>` : piezas ? piezasHtml(piezas, letras) : `<div class="answers${largas(opts)}">${opts.map((o, k) => `<button class="answer" data-i="${k}">${o}</button>`).join('')}</div>`}<div id="feedback" class="fb" role="status" aria-live="polite"></div>${q.reto ? '<button id="saltar" class="ver-ejemplo">Hoy no</button>' : g && !q.guiada ? `<button id="ver" class="ver-ejemplo" aria-expanded="false">${artIcon('bulb')} Ver un ejemplo</button><div id="ejemplo" hidden></div>` : ''}</section>`;
+    const $ = s => el.querySelector(s), di = () => q.guiada ? decir([paraVoz(q.prompt), ...q.pasos.map(paraVoz)]) : q.ordena ? decir([/^¿Cómo se dice/.test(q.prompt) && paraVoz(q.prompt), 'Ordena las palabras.']) : speak(paraDecir(q), q.idioma || 'es-ES');
     const sy = $('#say'); if (sy) sy.onclick = di;
     if (q.oir && !isMuted()) di();
     if ($('#saltar')) $('#saltar').onclick = finish;
@@ -264,7 +271,7 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
     // Primer fallo: una pista, y se puede volver a intentar. Con dos opciones no hay segundo intento: solo queda una
     const daPista = (b, dado) => {
       ayuda = true;
-      const p = pistaDe(m, q), fuera = p.quita && !teclado ? sobra(q.options, q.correct, dado) : null;
+      const p = pistaDe(m, q), fuera = p.quita && !teclado && !palabra && !piezas ? sobra(q.options, q.correct, dado) : null;
       el.querySelectorAll('.answer').forEach(x => { if (x === b || (fuera !== null && String(opts[+x.dataset.i]) === String(fuera))) { x.disabled = true; x.classList.add('fuera'); } });
       if (p.marca) $('.lee').innerHTML = conMarca(q);
       fb.className = 'fb pista'; fb.innerHTML = `${artIcon('bulb')} <span><b>Casi. Una pista:</b> ${p.texto}</span>`; ver();
@@ -297,6 +304,22 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
       const nx = $('#next'); nx.onclick = render; nx.focus({ preventScroll: true }); ver();
     };
     el.querySelectorAll('.answer').forEach(b => b.onclick = () => { const v = String(opts[+b.dataset.i]), ok = v === String(q.correct); !ok && !ayuda && opts.length > 2 ? daPista(b, v) : responde(ok, b); });
+    if (palabra) {
+      const inp = $('#txt'), ok = $('#ok');
+      $('.escribe-r').onsubmit = e => {
+        e.preventDefault();
+        if (ok.disabled || !inp.value.trim()) return;
+        const acierta = igualPalabra(inp.value, q.correct);
+        if (!acierta && !ayuda) { daPista(inp); if (sinTildes(inp.value) === sinTildes(q.correct)) $('#feedback span').innerHTML = '<b>¡Casi!</b> Mira bien las tildes.'; else inp.value = ''; return; }
+        ok.disabled = true; inp.readOnly = true; inp.blur(); inp.classList.add(acierta ? 'ok' : 'bad'); responde(acierta, inp);
+      };
+    }
+    if (piezas) piezasActivas(el, piezas, dado => {
+      const frase = dado.join(letras ? '' : ' '), acierta = letras ? igualPalabra(frase, q.correct) : ordenOk(q.ordena, frase), caja = $('.construye');
+      if (!acierta && !ayuda) { daPista(caja); return letras ? 0 : 1; } // tras la pista, la primera palabra ya está puesta
+      caja.classList.add(acierta ? 'ok' : 'bad'); responde(acierta, caja);
+      return -1;
+    });
     if (teclado) {
       const inp = $('#num'), ok = $('#ok');
       const comprueba = () => {
@@ -318,6 +341,7 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
       anotaRepaso(S, m, males, new Set(bienes.map(clave)));
       anotaVistas(S, m, salidas.filter(q => matDe(q) === m));
     }
+    sumaAciertos(p, firstTry);
     if (mixto) S.rdia = hoy;
     else {
       anotaGuias(S, subject, ensenados);
@@ -339,6 +363,28 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
   }
   render();
 }
+// ---- Escribir la respuesta ----
+export const sinTildes = s => String(s).trim().toLowerCase().normalize('NFD').replace(/[\u0300\u0301]/g, '').normalize('NFC');
+export const igualPalabra = (a, b) => String(a).normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase() === String(b).normalize('NFC').toLowerCase();
+// Fichas con palabras o letras: se tocan para subirlas a la línea y se vuelven a tocar para quitarlas
+const piezasHtml = (l, letras) => { const m = l.length > 1 ? mezclaPiezas(l) : [0]; return `<div class="piezas${letras ? ' letras' : ''}"><div class="construye" aria-label="Lo que llevas" aria-live="polite"></div><div class="banco">${m.map(i => `<button class="pieza" data-p="${i}">${l[i]}</button>`).join('')}</div><button id="ok" disabled>Comprobar</button></div>`; };
+function mezclaPiezas(l) { let m, i = 0; do m = shuffle(l.map((_, k) => k)); while (m.every((k, j) => l[k] === l[j]) && ++i < 20); return m; }
+// comprueba(piezas puestas) devuelve -1 si ya está respondida o cuántas del principio se dejan puestas para seguir
+function piezasActivas(el, l, comprueba) {
+  const linea = el.querySelector('.construye'), ok = el.querySelector('#ok'), banco = [...el.querySelectorAll('.pieza')]; let puestas = [], fijas = 0;
+  const pinta = () => {
+    linea.innerHTML = puestas.map((b, i) => `<button data-q="${i}" ${i < fijas ? 'disabled' : ''}>${b.textContent}</button>`).join('');
+    banco.forEach(b => { b.disabled = puestas.includes(b); }); ok.disabled = puestas.length < l.length;
+    linea.querySelectorAll('[data-q]').forEach(b => { b.onclick = () => { puestas.splice(+b.dataset.q, 1); pinta(); }; });
+  };
+  banco.forEach(b => { b.onclick = () => { puestas.push(b); pinta(); }; });
+  ok.onclick = () => {
+    if (ok.disabled) return;
+    const r = comprueba(puestas.map(b => b.textContent));
+    if (r < 0) { [...banco, ok, ...linea.querySelectorAll('button')].forEach(b => { b.disabled = true; }); return; }
+    fijas = r; puestas = banco.filter(b => +b.dataset.p < r); pinta();
+  };
+}
 // Tras una lección de su nivel. Sube al aprender los temas; si fue muy floja, baja uno, y desde ahí vuelve con una buena
 export function cambiaNivel(S, subject, curso, nivel, primera) {
   const alto = S.alto[curso] = S.alto[curso] || {}, techo = alto[subject] || 0;
@@ -359,4 +405,5 @@ export const repasoGame = (el, back, curso = '4') => quiz(el, back, 'Repaso', 'b
 export const inglesGame = (el, back, curso = '4', level) => quiz(el, back, 'Inglés', 'letters', 'ingles', curso, level);
 export const mathsGame = (el, back, curso = '4', level) => quiz(el, back, 'Matemáticas', 'numbers', 'maths', curso, level);
 export const lenguaGame = (el, back, curso = '4', level) => quiz(el, back, 'Lengua castellana', 'books', 'lengua', curso, level);
-export const medioGame = (el, back, curso = '4', level) => quiz(el, back, 'Conocimiento del medio', 'globe', 'medio', curso, level);
+export const naturaGame = (el, back, curso = '4', level) => quiz(el, back, 'Ciencias de la Naturaleza', 'seedling', 'natura', curso, level);
+export const socialesGame = (el, back, curso = '4', level) => quiz(el, back, 'Ciencias Sociales', 'globe', 'sociales', curso, level);

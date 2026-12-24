@@ -1,21 +1,29 @@
 # Learn and Play ★
 
-Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años: inglés, Matemáticas, Lengua castellana y Conocimiento del medio. Aprender da créditos y tiempo para **Friends Stars**, el juego de recompensa.
+Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años: inglés, Matemáticas, Lengua castellana, Ciencias de la Naturaleza y Ciencias Sociales. Aprender da créditos y tiempo para **Friends Stars**, el juego de recompensa.
 
 - 300 palabras de inglés en 25 temas, con dominio por palabra y repetición espaciada
-- Temario de 1.º a 6.º en `js/temario/`: 12 niveles por materia (dos por curso) en inglés, mates, lengua y medio. Los bancos son fichas de una línea fáciles de revisar: pregunta | correcta | falsa | falsa | falsa | explicación (con una o dos falsas si no hay más errores posibles). Corregido en la v3.22 con la revisión pedagógica; las preguntas que se quitaron están en `RETIRADAS` (`js/subjects.js`) y se borran de los repasos guardados
+- Temario de 1.º a 6.º en `js/temario/`: 12 niveles por materia (dos por curso) en inglés, mates, lengua, naturaleza y sociales, con contenidos de la Región de Murcia. Los bancos son fichas de una línea fáciles de revisar: pregunta | correcta | falsa | falsa | falsa | explicación (con una o dos falsas si no hay más errores posibles). Corregido en la v3.22 con la revisión pedagógica; las preguntas que se quitaron están en `RETIRADAS` (`js/subjects.js`) y se borran de los repasos guardados
 - Primero se enseña y luego se pregunta (`js/guias/`): cada tema tiene su idea, un ejemplo resuelto y una pista para el primer fallo; en Mates e Inglés, también un ejemplo a medias y un reto. Una lección explica uno o dos temas nuevos. Para añadir un tema al temario hay que escribir su guía (`tests/guias.test.mjs` lo comprueba)
 - Avance por dominio (`js/dominio.js`): un tema se aprende con las 5 primeras a la primera u 8 de 10, y vuelve a preguntarse a los 2, 7, 14 y 30 días. Lo fallado vuelve a los 1, 4 y 10 días. El nivel sube al aprender sus temas. Se guarda en `learn.dom` con la clave `nivel:guía`: si un tema cambia de nivel, de guía o de materia hay que pasar su clave
+- Naturaleza y Sociales eran una sola materia («medio») hasta la v3.24. `js/migra.js` reparte una vez el progreso guardado entre las dos y deja la marca `learn.tem`. `played.medio` y `juegos.medio` se conservan y siguen contando para las medallas
+- 48 lecturas en Lengua (`js/temario/lecturas.js`), cuatro por nivel, y 20 en inglés
+- Formas de responder: elegir, escribir un número, escribir una palabra (`teclea`) y construir una frase con fichas (`ordena`, en `js/temario/ordenar.js`). Todas llevan también opciones, para la ficha y los juegos
+- Taller «Escribir y hablar» de Lengua e Inglés (`js/taller.js`, tareas en `js/temario/taller.js`): dictados, textos y hablar en voz alta. Es voluntario, no corrige la ortografía y el micrófono solo aparece si un adulto lo activa
 - Tres premios: estrellas (abren personajes), medallas y trofeos, y minutos de Friends Stars. Sin corazones ni rachas que se rompan
 - 12 historias cortas con lectura palabra a palabra y pregunta de comprensión
 - Sesiones guiadas, personajes que se abren con estrellas, arcade y phonics
-- Retos dentro de los 11 juegos de acción (`js/retos.js`): preguntas cortas del curso de cada niño que forman parte de la partida
+- Los 11 juegos de acción van limpios, sin números ni preguntas. Los retos (`js/retos.js`) solo salen en el nivel experto de cada juego (`js/experto.js`), que se abre tras varias partidas muy buenas, se enciende y apaga a gusto y nunca pide nada por encima del curso. En los campeonatos no hay retos
+- Preguntas entre partidas (`js/entre.js`): ninguna con el plan de hoy hecho; si no, dos cada cinco partidas. En ajedrez y damas, ninguna
 - Campeonatos: cinco copas con historia, Liga de las Estrellas y Copa Relámpago, con 41 rivales dibujados (`js/campeonatos.js`, `js/copa.js`, `js/rivales.js`)
 - Damas españolas y ajedrez, con lecciones, rivales por niveles y dos jugadores en el mismo dispositivo
 - Panel de cada niño (`js/panel.js`, `js/logros.js`): 15 medallas de bronce, plata y oro, trofeos, materias y personaje. Se calculan con el progreso ya guardado
 - Hasta tres jugadores locales con apodo, curso y personaje propios, sin cuentas; nada sale del dispositivo
 - Instalable y sin conexión (PWA), panel familiar con ficha imprimible
 - Exportar/importar progreso y borrado de datos desde Familia
+- La semana de cada niño en Familia (`js/familia.js`): qué ha aprendido, qué le cuesta y una idea para casa. Cada tema tiene la suya en `js/guias/casa.js`; al añadir un tema hay que escribirla (`tests/familia.test.mjs` lo comprueba). Sale de `learn.dom` y de `p.diario`, que guarda 14 días
+- Límite diario de Friends Stars por jugador (`p.limiteFs`, sin límite mientras no se elija). Lo aplica `js/premio.js`, que se carga dentro de Friends Stars y comparte `js/progress.js`
+- Solo cuenta como aprendido lo comprobado: una palabra necesita aciertos en dos días distintos, y los temas y palabras de versiones anteriores salen «por confirmar» en Familia hasta que los acierta
 - Plan de hoy: un repaso corto si algo toca, una misión de inglés y una lección, la única meta diaria (`planHoy` en `js/progress.js`)
 - Voz en los menús para 1.º y 2.º (`js/voz.js`), y ficha para imprimir con lo que cada niño tiene pendiente (`js/ficha-imprimir.js`)
 - Cuatro pestañas: Hoy, Aprender, Jugar y Yo. Familia se abre desde el botón de arriba con el código de adultos (`js/padres.js`), y solo ahí se cambia el curso

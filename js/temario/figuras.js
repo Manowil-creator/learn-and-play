@@ -41,6 +41,9 @@ const DIB = {
   prisma(a, b, c) { const k = Math.min(165 / (a + b * .5), 115 / (c + b * .35)), w = a * k, h = c * k, dx = b * k * .5, dy = b * k * .35, x = 20, y = 12 + dy, P = (...p) => poly(p.map(([m, n]) => `${m.toFixed(1)},${n.toFixed(1)}`).join(' ')); /* a escala */
     return svg(240, 165, P([x, y], [x + w, y], [x + w, y + h], [x, y + h]) + P([x, y], [x + dx, y - dy], [x + w + dx, y - dy], [x + w, y]) + P([x + w, y], [x + w + dx, y - dy], [x + w + dx, y + h - dy], [x + w, y + h]) + txt(x + w / 2, y + h + 20, `${a} cm`) + txt(x + w + dx / 2 + 6, y + h - dy / 2 + 14, `${b} cm`, 13, 'start') + txt(x + w + dx + 6, y + h / 2 - dy, `${c} cm`, 13, 'start'), `Caja de ${a} por ${b} por ${c} centímetros`); },
   circulo: r => svg(160, 130, `<circle cx="80" cy="65" r="58" ${RELLENO} ${LINEA}/><circle cx="80" cy="65" r="4" fill="#17324f"/><line x1="80" y1="65" x2="138" y2="65" stroke="#ff4d6d" stroke-width="3"/>${txt(108, 58, `${r} cm`, 13)}`, `Círculo de radio ${r} centímetros`),
+  // Plano de cuatro por cuatro: en qué casilla (0-15) están el colegio, el parque, el museo y la farmacia
+  plano(...d) { const Q = [['#ff8c42', 'Cole'], ['#06b67f', 'Parque'], ['#8a63d2', 'Museo'], ['#ff4d6d', 'Farmacia']], X = i => 30 + i % 4 * 56, Y = i => 26 + Math.floor(i / 4) * 40;
+    return svg(292, 192, [...Array(16)].map((_, i) => `<rect x="${X(i)}" y="${Y(i)}" width="56" height="40" fill="#f4f8ff" stroke="#9db4d0" stroke-width="2"/>`).join('') + [...'ABCD'].map((l, i) => txt(58 + i * 56, 18, l)).join('') + [1, 2, 3, 4].map(n => txt(15, 11 + n * 40, n)).join('') + d.map((c, i) => `<rect x="${X(c) + 3}" y="${Y(c) + 3}" width="50" height="34" rx="6" fill="${Q[i][0]}" fill-opacity=".35" stroke="${Q[i][0]}" stroke-width="2"/>${txt(X(c) + 28, Y(c) + 24, Q[i][1], i === 3 ? 10.5 : 12)}`).join('') + `<path d="M273 62V34M265 43l8-10 8 10" fill="none" stroke="#c22536" stroke-width="3"/>${txt(273, 78, 'N', 14)}`, 'Plano con columnas de la A a la D y filas del 1 al 4. ' + d.map((c, i) => `${Q[i][1]} en ${'ABCD'[c % 4]}${Math.floor(c / 4) + 1}`).join(', ')); },
 };
 const NUMERICAS = { reloj: 2, puntos: 1, fraccion: 2, cuadricula: 2, angulo: 1, recta: 4, prisma: 3, circulo: 1 };
 const n01 = (x, max = 1000) => typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= max;
@@ -51,6 +54,7 @@ export function figuraOk(f) {
   if (t === 'rect' || t === 'triangulo') return d.length === 3 && n01(d[0]) && n01(d[1]) && u(d[2]);
   if (t === 'monedas') return d.every(x => n01(x, 500));
   if (t === 'barras') return d.length % 2 === 0 && d.every((x, i) => i % 2 ? n01(x) && x > 0 : typeof x === 'string' && /^[\p{L} ]{1,12}$/u.test(x));
+  if (t === 'plano') return d.length === 4 && new Set(d).size === 4 && d.every(x => Number.isInteger(x) && x >= 0 && x < 16);
   if (d.length !== NUMERICAS[t] || !d.every(x => n01(x))) return false;
   return t === 'fraccion' ? d[1] >= 1 && d[1] <= 20 : t === 'cuadricula' ? d[0] * d[1] <= 200 && d[0] * d[1] > 0 : t === 'recta' ? d[2] >= 1 && d[2] <= 20 : true;
 }

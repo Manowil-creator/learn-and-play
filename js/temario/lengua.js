@@ -1,6 +1,8 @@
 // Lengua castellana de 1.º a 6.º: 12 niveles, dos por curso.
 // Los bancos son fichas de una línea: pregunta | correcta | falsa | falsa | falsa | explicación.
-import { rnd, pick, shuffle, pares, may, mc, banco, lecturas } from './util.js';
+import { rnd, pick, shuffle, pares, may, mc, banco } from './util.js';
+import { LECTURAS } from './lecturas.js';
+import { ORDENAR } from './ordenar.js';
 
 const SIL = 'sol;pan;flor;tren;ca-sa;me-sa;li-bro;pe-rro;ga-to;lu-na;que-so;ár-bol;pe-lo-ta;ven-ta-na;za-pa-to;ca-mi-no;ca-ba-llo;to-ma-te;pi-ra-ta;gui-ta-rra;co-ne-jo;pa-ra-guas;ma-ri-po-sa;e-le-fan-te;cho-co-la-te;bi-ci-cle-ta;co-co-dri-lo;or-de-na-dor;te-lé-fo-no;di-no-sau-rio;za-na-ho-ria;mur-cié-la-go;a-e-ro-puer-to;re-fri-ge-ra-dor;hi-po-pó-ta-mo'.split(';');
 const silabas = max => () => { const w = pick(SIL.filter(x => x.split('-').length <= max)), n = w.split('-').length; return mc(`¿Cuántas sílabas tiene «${w.replace(/-/g, '')}»?`, String(n), ['1', '2', '3', '4', '5'], `Da una palmada por sílaba: ${w}. Son ${n}.`); };
@@ -9,10 +11,10 @@ const letra = () => { const w = pick(EMPIEZA), o = EMPIEZA.filter(x => x[0] !== 
 const ART = [['el', 'gato,libro,sol,árbol,coche,pan,niño,avión,zapato,lápiz'], ['la', 'casa,luna,mesa,flor,niña,nube,mano,silla,nariz,pelota'], ['los', 'gatos,libros,árboles,niños,peces,coches,zapatos,lápices'], ['las', 'casas,flores,niñas,nubes,manos,estrellas,sillas,pelotas']];
 const articulo = () => { const [a, l] = pick(ART), w = pick(l.split(',')); return mc(`¿Qué falta? «___ ${w}»`, a, ['el', 'la', 'los', 'las'], `Se dice «${a} ${w}».`); };
 const PLU = pares('pez,peces;lápiz,lápices;luz,luces;canción,canciones;árbol,árboles;ratón,ratones;reloj,relojes;jardín,jardines;voz,voces;nuez,nueces;mes,meses;autobús,autobuses;nariz,narices;rey,reyes;flor,flores;pared,paredes;avión,aviones;cruz,cruces;tren,trenes;león,leones;botón,botones;camión,camiones;disfraz,disfraces;papel,papeles');
-const plural = () => { const [s, p] = pick(PLU); return mc(`El plural de «${s}» es…`, p, [s + 's', s + 'es', s.replace(/z$/, 's') + 'es', s + 'ses', s + 'os', s + 'as'], /z$/.test(s) ? `Si acaba en z, cambia a c y añade -es: ${s}, ${p}.${/[áéíóú]/.test(s) && !/[áéíóú]/.test(p) ? ` Ya no lleva tilde: ${p}.` : ''}` : s === 'rey' ? 'La y del final suena como i, y también se añade -es: rey, reyes.' : `Si acaba en consonante, se añade -es: ${s}, ${p}.${/[áéíóú]/.test(s) && !/[áéíóú]/.test(p) ? ` Ya no lleva tilde: ${p}.` : ''}`); };
+const plural = () => { const [s, p] = pick(PLU); return mc(`El plural de «${s}» es…`, p, [s + 's', s + 'es', s.replace(/z$/, 's') + 'es', s + 'ses', s + 'os', s + 'as'], /z$/.test(s) ? `Si acaba en z, cambia a c y añade -es: ${s}, ${p}.${/[áéíóú]/.test(s) && !/[áéíóú]/.test(p) ? ` Ya no lleva tilde: ${p}.` : ''}` : s === 'rey' ? 'La y del final suena como i, y también se añade -es: rey, reyes.' : `Si acaba en consonante, se añade -es: ${s}, ${p}.${/[áéíóú]/.test(s) && !/[áéíóú]/.test(p) ? ` Ya no lleva tilde: ${p}.` : ''}`, { teclea: true }); };
 const plurales = () => (Math.random() < .15 ? VARIOS : plural)();
 const GEN = pares('actor,actriz;rey,reina;gallo,gallina;caballo,yegua;toro,vaca;padre,madre;hombre,mujer;profesor,profesora;príncipe,princesa;tío,tía;duque,duquesa;león,leona;carnero,oveja;héroe,heroína;emperador,emperatriz;alcalde,alcaldesa;yerno,nuera;tigre,tigresa');
-const femenino = () => { const [m, f] = pick(GEN); return mc(`El femenino de «${m}» es…`, f, GEN.map(x => x[1]), `${may(m)}, ${f}.`); };
+const femenino = () => { const [m, f] = pick(GEN); return mc(`El femenino de «${m}» es…`, f, GEN.map(x => x[1]), `${may(m)}, ${f}.`, { teclea: true }); };
 const dos = (tab, f) => () => { const [a, b] = pick(tab), s = Math.random() < .5; return f(s ? b : a, s ? a : b, tab.flat().filter(x => x !== a && x !== b)); };
 const antonimo = s => dos(pares(s), (a, b, all) => mc(`¿Qué palabra es lo contrario de «${a}»?`, b, all, `«${may(a)}» y «${b}» son contrarios (antónimos).`));
 const sinonimo = s => dos(pares(s), (a, b, all) => mc(`¿Qué palabra significa casi lo mismo que «${a}»?`, b, all, `«${may(a)}» y «${b}» son sinónimos.`));
@@ -124,7 +126,7 @@ const tilde = () => { const [w, c, t] = pick(TILDE), lleva = !VOCAL[c], sin = ll
 const VERBOS = { cantar: ['canto', 'cantas', 'canta', 'cantamos', 'cantáis', 'cantan'], comer: ['como', 'comes', 'come', 'comemos', 'coméis', 'comen'], vivir: ['vivo', 'vives', 'vive', 'vivimos', 'vivís', 'viven'], jugar: ['juego', 'juegas', 'juega', 'jugamos', 'jugáis', 'juegan'], ir: ['voy', 'vas', 'va', 'vamos', 'vais', 'van'], tener: ['tengo', 'tienes', 'tiene', 'tenemos', 'tenéis', 'tienen'], hacer: ['hago', 'haces', 'hace', 'hacemos', 'hacéis', 'hacen'], ser: ['soy', 'eres', 'es', 'somos', 'sois', 'son'], leer: ['leo', 'lees', 'lee', 'leemos', 'leéis', 'leen'], escribir: ['escribo', 'escribes', 'escribe', 'escribimos', 'escribís', 'escriben'], dormir: ['duermo', 'duermes', 'duerme', 'dormimos', 'dormís', 'duermen'], querer: ['quiero', 'quieres', 'quiere', 'queremos', 'queréis', 'quieren'] };
 const PERS = [['Yo', 0], ['Tú', 1], ['Mi hermano', 2], ['Ella', 2], ['Marta y yo', 3], ['Nosotras', 3], ['Vosotros', 4], ['Tú y Leo', 4], ['Los niños', 5], ['Ellas', 5]];
 const RESTO = { cantar: ['Ahora', 'una canción'], comer: ['Todos los días', 'fruta'], vivir: ['Ahora', 'en una casa nueva'], jugar: ['Todos los días', 'al fútbol'], ir: ['Cada tarde', 'al parque'], tener: ['Ahora', 'un perro'], hacer: ['Ahora', 'un dibujo'], ser: ['Ahora', 'de este equipo'], leer: ['Cada noche', 'un cuento'], escribir: ['Ahora', 'una carta'], dormir: ['Cada noche', 'nueve horas'], querer: ['Ahora', 'un vaso de agua'] };
-const persona = () => { const v = pick(Object.keys(VERBOS)), [s, i] = pick(PERS); return mc(`${RESTO[v][0]} ${s === 'Marta y yo' ? s : s[0].toLowerCase() + s.slice(1)} ______ ${RESTO[v][1]}. (${v})`, VERBOS[v][i], VERBOS[v], `${['Yo', 'Tú', 'Vosotros'].includes(s) ? 'Con «' + s.toLowerCase() + '» se dice' : s + ' = ' + ['yo', 'tú', 'él o ella', 'nosotros', 'vosotros', 'ellos'][i] + ', así que se dice'} «${VERBOS[v][i]}».`); };
+const persona = () => { const v = pick(Object.keys(VERBOS)), [s, i] = pick(PERS); return mc(`${RESTO[v][0]} ${s === 'Marta y yo' ? s : s[0].toLowerCase() + s.slice(1)} ______ ${RESTO[v][1]}. (${v})`, VERBOS[v][i], VERBOS[v], `${['Yo', 'Tú', 'Vosotros'].includes(s) ? 'Con «' + s.toLowerCase() + '» se dice' : s + ' = ' + ['yo', 'tú', 'él o ella', 'nosotros', 'vosotros', 'ellos'][i] + ', así que se dice'} «${VERBOS[v][i]}».`, { teclea: true }); };
 const TPO = { Pasado: 'comí,saltamos ayer,viajaron,dormiste,jugaba,escribió,compraron,leímos ayer', Presente: 'como ahora,salto,viajan,duermes,juega,escribe,compran,leen', Futuro: 'comeré,saltaremos,viajarán,dormirás,jugará,escribirá,comprarán,leeréis' };
 const tiempo = () => { const t = pick(Object.keys(TPO)), w = pick(TPO[t].split(',')); return mc(`¿En qué tiempo está «${w}»?`, t, ['Pasado', 'Presente', 'Futuro', 'Infinitivo'], `«${may(w)}» habla de algo que ${{ Pasado: 'ya pasó', Presente: 'pasa ahora', Futuro: 'pasará después' }[t]}.`); };
 // El tiempo verbal en uso: qué pasó antes, durante o después, sin pedir el nombre del tiempo
@@ -178,23 +180,6 @@ const RIMA = banco(`
 ¿Qué palabra rima con «estrella»? | botella | estufa | cielo | silla | Estrella y botella acaban en -ella.
 ¿Qué palabra rima con «zapato»? | plato | zapatilla | bota | pie | Zapato y plato acaban en -ato.
 ¿Qué palabra rima con «oso»? | hermoso | osa | tigre | uva | Oso y hermoso acaban en -oso.`);
-const LEE1 = lecturas(`
-# Ana tiene un gato negro. Se llama Tino. A Tino le gusta dormir en la cama de Ana.
-¿De qué color es el gato? | Negro | Blanco | Gris | Marrón | Lo dice al principio: «un gato negro».
-¿Cómo se llama el gato? | Tino | Ana | Leo | Nino | El texto dice «Se llama Tino».
-¿Dónde le gusta dormir al gato? | En la cama de Ana | En el sofá | En el jardín | En una caja | Lo dice la última frase.
-# Hoy llueve. Hugo se pone las botas y coge el paraguas. Salta en un charco y se ríe.
-¿Qué tiempo hace? | Llueve | Hace sol | Nieva | Hace viento | La primera frase dice «Hoy llueve».
-¿Qué se pone Hugo en los pies? | Las botas | Los patines | Las sandalias | Nada | «Hugo se pone las botas».
-¿Dónde salta Hugo? | En un charco | En la cama | En la nieve | En la piscina | «Salta en un charco».
-# La abuela hace una tarta de manzana. Marta pone la mesa. El perro Coco mira la tarta con ganas.
-¿Quién hace la tarta? | La abuela | Marta | Coco | El abuelo | La primera frase dice quién.
-¿Quién es Coco? | El perro | La abuela | Un niño | El gato | «El perro Coco».
-¿De qué es la tarta? | De manzana | De chocolate | De fresa | De queso | «Una tarta de manzana».
-# En la granja hay una vaca y tres gallinas. Por la mañana, Iker recoge los huevos.
-¿Cuántas gallinas hay? | Tres | Una | Dos | Cuatro | «Tres gallinas».
-¿Cuándo recoge los huevos Iker? | Por la mañana | Por la noche | Por la tarde | El domingo | Lo dice la segunda frase.
-¿Qué recoge Iker? | Los huevos | La leche | Las flores | Las manzanas | «Iker recoge los huevos».`);
 const FRASES = banco(`
 ¿Qué tipo de frase es «¿Vienes al parque?»? | Pregunta | Exclamación | Negación | Orden | Lleva signos de interrogación.
 ¿Qué tipo de frase es «¡Qué frío hace!»? | Exclamación | Pregunta | Negación | Orden | Lleva signos de exclamación: expresa sorpresa o emoción.
@@ -209,23 +194,6 @@ const VARIOS = banco(`
 ¿Qué frase habla de uno solo? | La niña corre. | Las niñas corren. | Los niños corren. | Mis primas corren. | «La niña» está en singular.
 ¿Qué frase habla de varias? | Las flores huelen bien. | La flor huele bien. | Mi flor huele bien. | Esta flor huele bien. | «Las flores» está en plural.
 ¿Qué palabra habla de uno solo? | lápiz | lápices | peces | luces | «Lápiz» está en singular.`);
-const LEE3 = lecturas(`
-# Los murciélagos son mamíferos que vuelan. Salen de noche a cazar insectos y se orientan con el sonido: gritan y escuchan el eco. De día duermen boca abajo en cuevas.
-¿Cómo se orientan los murciélagos? | Con el sonido | Con la luz | Con el olfato | Con las estrellas | Gritan y escuchan el eco.
-¿Cuándo duermen? | De día | De noche | En invierno | Nunca | «De día duermen boca abajo».
-¿De qué trata el texto? | De cómo viven los murciélagos | De las cuevas de España | De los insectos | De los pájaros | Todas las frases hablan de los murciélagos.
-# Nora quería una bici nueva. En vez de pedirla, limpió la suya, le arregló el freno con su abuelo y la pintó de rojo. Al día siguiente todos le preguntaron dónde la había comprado.
-¿Qué hizo Nora? | Arregló su bici vieja | Compró una bici | Pidió una bici | Perdió la bici | La limpió, la arregló y la pintó.
-¿Quién le ayudó? | Su abuelo | Su madre | Un amigo | Nadie | «Con su abuelo».
-¿Por qué creían que la bici era nueva? | Porque había quedado muy bien | Porque era muy cara | Porque lo dijo Nora | Porque tenía etiqueta | No lo dice, pero se entiende: parecía recién comprada.
-# INVITACIÓN. Te invito a mi fiesta el sábado 12 a las cinco de la tarde, en la piscina municipal. Trae bañador y toalla. Avísame antes del jueves. Omar.
-¿Qué hay que llevar? | Bañador y toalla | Un regalo | Comida | Un balón | «Trae bañador y toalla».
-¿Quién celebra la fiesta? | Omar | La piscina | Un amigo de Omar | No se sabe | Omar firma la invitación.
-¿Hasta cuándo se puede avisar? | Hasta el miércoles | Hasta el sábado | Hasta el domingo | Hasta el viernes | «Antes del jueves»: el miércoles es el último día.
-# Un cuervo con sed encontró una jarra con poca agua. Su pico no llegaba. Entonces echó piedras dentro, una a una, hasta que el agua subió y pudo beber.
-¿Qué problema tenía el cuervo? | No llegaba al agua | No sabía volar | La jarra estaba vacía | Tenía hambre | «Su pico no llegaba».
-¿Para qué echó piedras? | Para que subiera el agua | Para romper la jarra | Para jugar | Para esconderla | Las piedras ocupan sitio y el agua sube.
-¿Qué nos enseña la historia? | Pensando se resuelven problemas | Hay que beber deprisa | Las piedras son bonitas | Los cuervos son malos | El cuervo usó su ingenio.`);
 const PREFIJOS = banco(`
 ¿Qué significa «deshacer»? | Lo contrario de hacer | Volver a hacer | Hacer antes | Hacer mucho | El prefijo des- indica lo contrario.
 ¿Qué significa «releer»? | Volver a leer | No leer | Leer antes | Leer mal | El prefijo re- indica repetición.
@@ -340,22 +308,6 @@ Completa: «Perro ladrador…» | poco mordedor | muy comedor | gran corredor | 
 «Te lo he dicho un millón de veces» es… | Una exageración | Una comparación | Un dato exacto | Una pregunta | Se llama hipérbole.
 La palabra «banco» puede ser un asiento o un sitio con dinero. Es… | Polisémica | Sinónima | Antónima | Compuesta | Una palabra polisémica tiene varios significados.
 ¿Qué palabra tiene varios significados? | Hoja | Tenedor | Martes | Tobogán | Hoja de árbol, hoja de papel, hoja de espada.`);
-const LEE5 = lecturas(`
-# El plástico tarda cientos de años en deshacerse. Cuando llega al mar se rompe en trozos diminutos que los peces confunden con comida. Por eso, reducir los envases de usar y tirar es más eficaz que limpiar las playas después.
-¿Qué idea defiende el texto? | Es mejor usar menos plástico que limpiarlo después | Hay que comer menos pescado | Las playas están limpias | El plástico desaparece pronto | Está en la última frase.
-¿Por qué comen plástico los peces? | Porque lo confunden con comida | Porque les gusta | Porque no hay comida | Porque flota | Son trozos diminutos.
-¿Qué significa aquí «más eficaz»? | Que funciona mejor | Que es más caro | Que es más rápido de decir | Que es más antiguo | Algo eficaz consigue lo que se busca.
-¿Qué tipo de texto es? | Informa y da una opinión | Es un cuento | Es una receta | Es una carta | Da datos y acaba con una idea que defiende.
-# Sara miró el reloj por tercera vez. Los demás ya calentaban en el campo. Apretó la bolsa de deporte y volvió a asomarse a la carretera: ni rastro del autobús.
-¿Cómo se siente Sara? | Nerviosa | Aburrida | Contenta | Enfadada con un amigo | Mira el reloj muchas veces y aprieta la bolsa.
-¿Qué está esperando? | El autobús | A sus padres | Una llamada | Un partido en la tele | «Ni rastro del autobús».
-¿Adónde quiere llegar? | A un partido | Al colegio | A una fiesta | Al médico | Los demás ya calientan en el campo.
-¿Qué significa «ni rastro»? | Que no se ve | Que está cerca | Que llega tarde siempre | Que está roto | No hay ninguna señal de él.
-# En 1928, Alexander Fleming volvió de vacaciones y vio que un moho había crecido en una de sus placas de laboratorio. Alrededor del moho, las bacterias habían muerto. En lugar de tirarla, se preguntó por qué. Así descubrió la penicilina, que ha salvado millones de vidas.
-¿Qué mató a las bacterias? | El moho | El calor | Fleming | Las vacaciones | Murieron alrededor del moho.
-¿Qué fue lo decisivo? | Que se preguntó por qué | Que se fue de vacaciones | Que tiró la placa | Que limpió el laboratorio | La curiosidad convirtió un accidente en un descubrimiento.
-¿Qué es la penicilina? | Un medicamento | Un moho venenoso | Una bacteria | Una placa | «Ha salvado millones de vidas».
-¿Qué tipo de texto es? | Narra un hecho real | Un cuento de hadas | Un anuncio | Unas instrucciones | Cuenta algo que pasó, con fecha y nombre.`);
 const SINTAXIS = banco(`
 En «Marta compró un libro», ¿qué compró Marta? | un libro | Marta | compró | No lo dice | «Un libro» completa al verbo. Se puede cambiar por «lo»: Marta lo compró.
 En «Leo dio un beso a su madre», ¿a quién se lo dio? | a su madre | un beso | Leo | dio | Se puede cambiar por «le»: Leo le dio un beso.
@@ -400,16 +352,16 @@ En España, ¿qué lengua es oficial también en el País Vasco, además del cas
 
 // Cada tema: [nombre, preguntas, su guía en js/guias/]
 export const LENGUA = [
-  { nombre: 'Letras, sílabas y contrarios', temas: [['sílabas', silabas(3), 'silabas'], ['letras', letra, 'letra'], ['contrarios', antonimo(ANT1), 'contrarios'], ['rimas', RIMA, 'rimas'], ['el, la, los, las', articulo, 'articulos']] },
-  { nombre: 'Primeras frases y lectura', temas: [['la frase', MAYUS, 'mayusculas'], ['c, qu', CAQUI, 'caQui'], ['lectura', LEE1, 'lectura'], ['sílabas', silabas(5), 'silabas'], ['contrarios', antonimo(ANT1), 'contrarios']] },
-  { nombre: 'Plurales, c/z, g/gu y abecedario', temas: [['plurales', plurales, 'plurales'], ['c, z', CZ, 'cz'], ['g, gu', GU, 'gu'], ['orden alfabético', abecedario, 'alfabeto'], ['lectura', LEE1, 'lectura']] },
-  { nombre: 'Femeninos, sinónimos y signos', temas: [['femeninos', femenino, 'femeninos'], ['sinónimos', sinonimo(SIN2), 'sinonimos'], ['tipos de frase', FRASES, 'tiposFrase'], ['m, n', MB, 'mn'], ['r, rr', RR, 'rr']] },
-  { nombre: 'Nombres, adjetivos y verbos', temas: [['clases de palabras', clase, 'clases'], ['la sílaba tónica', tonica, 'tonica'], ['g, j', GJ, 'gj'], ['familias de palabras', familia, 'familias'], ['el verbo', persona, 'persona']] },
-  { nombre: 'Tiempos, b/v y lectura', temas: [['el verbo', tiempo, 'tiempos'], ['b, v', BV, 'bv'], ['lectura', LEE3, 'lectura'], ['nombres colectivos', colectivo, 'colectivos'], ['la h', H, 'h']] },
-  { nombre: 'Prefijos, sufijos y pronombres', temas: [['prefijos y sufijos', PREFIJOS, 'prefijos'], ['gramática', PALABRAS4, 'determinantes'], ['ll, y', LLY, 'lly'], ['contrarios', antonimo(ANT4), 'contrarios']] },
-  { nombre: 'La sílaba fuerte y las primeras tildes', temas: [['la sílaba tónica', tonica, 'tonica'], ['tildes', tilde, 'tildes'], ['el verbo', persona, 'persona'], ['sinónimos', sinonimo(SIN4), 'sinonimos'], ['lectura', LEE3, 'lectura']] },
-  { nombre: 'Agudas, llanas, esdrújulas y la oración', temas: [['acentuación', acento, 'acento'], ['tildes', tilde, 'tildes'], ['diptongos e hiatos', DIPT, 'diptongos'], ['sujeto y predicado', SUJETO, 'sujeto'], ['ortografía', ORTO5, 'ortografia'], ['lectura', LEE5, 'lectura']] },
-  { nombre: 'Tilde diacrítica y contar en pasado', temas: [['tilde diacrítica', DIACR, 'diacritica'], ['palabras que suenan igual', HOMO, 'homofonos'], ['los tiempos en el relato', TIEMPOS, 'relato'], ['frases hechas y recursos', DICHOS, 'dichos']] },
-  { nombre: 'Modos verbales, conectores y oraciones', temas: [['modos verbales', modo, 'modos'], ['la oración', SINTAXIS, 'oracion'], ['sujeto y predicado', SUJETO, 'sujeto'], ['lectura', LEE5, 'lectura'], ['conectores y textos', CONECT, 'conectores']] },
-  { nombre: 'Textos, literatura y lenguas', temas: [['literatura y lenguas', LITER, 'literatura'], ['conectores y textos', CONECT, 'conectores'], ['frases hechas y recursos', DICHOS, 'dichos']] },
+  { nombre: 'Letras, sílabas y contrarios', temas: [['sílabas', silabas(3), 'silabas'], ['letras', letra, 'letra'], ['contrarios', antonimo(ANT1), 'contrarios'], ['rimas', RIMA, 'rimas'], ['el, la, los, las', articulo, 'articulos'], ['lectura', LECTURAS[0], 'lectura']] },
+  { nombre: 'Primeras frases y lectura', temas: [['la frase', MAYUS, 'mayusculas'], ['c, qu', CAQUI, 'caQui'], ['sílabas', silabas(5), 'silabas'], ['contrarios', antonimo(ANT1), 'contrarios'], ['construir frases', ORDENAR[0], 'ordenar'], ['lectura', LECTURAS[1], 'lectura']] },
+  { nombre: 'Plurales, c/z, g/gu y abecedario', temas: [['plurales', plurales, 'plurales'], ['c, z', CZ, 'cz'], ['g, gu', GU, 'gu'], ['orden alfabético', abecedario, 'alfabeto'], ['lectura', LECTURAS[2], 'lectura']] },
+  { nombre: 'Femeninos, sinónimos y signos', temas: [['femeninos', femenino, 'femeninos'], ['sinónimos', sinonimo(SIN2), 'sinonimos'], ['tipos de frase', FRASES, 'tiposFrase'], ['m, n', MB, 'mn'], ['r, rr', RR, 'rr'], ['construir frases', ORDENAR[1], 'ordenar'], ['lectura', LECTURAS[3], 'lectura']] },
+  { nombre: 'Nombres, adjetivos y verbos', temas: [['clases de palabras', clase, 'clases'], ['la sílaba tónica', tonica, 'tonica'], ['g, j', GJ, 'gj'], ['familias de palabras', familia, 'familias'], ['el verbo', persona, 'persona'], ['lectura', LECTURAS[4], 'lectura']] },
+  { nombre: 'Tiempos, b/v y lectura', temas: [['el verbo', tiempo, 'tiempos'], ['b, v', BV, 'bv'], ['nombres colectivos', colectivo, 'colectivos'], ['la h', H, 'h'], ['construir frases', ORDENAR[2], 'ordenar'], ['lectura', LECTURAS[5], 'lectura']] },
+  { nombre: 'Prefijos, sufijos y pronombres', temas: [['prefijos y sufijos', PREFIJOS, 'prefijos'], ['gramática', PALABRAS4, 'determinantes'], ['ll, y', LLY, 'lly'], ['contrarios', antonimo(ANT4), 'contrarios'], ['lectura', LECTURAS[6], 'lectura']] },
+  { nombre: 'La sílaba fuerte y las primeras tildes', temas: [['la sílaba tónica', tonica, 'tonica'], ['tildes', tilde, 'tildes'], ['el verbo', persona, 'persona'], ['sinónimos', sinonimo(SIN4), 'sinonimos'], ['construir frases', ORDENAR[3], 'ordenar'], ['lectura', LECTURAS[7], 'lectura']] },
+  { nombre: 'Agudas, llanas, esdrújulas y la oración', temas: [['acentuación', acento, 'acento'], ['tildes', tilde, 'tildes'], ['diptongos e hiatos', DIPT, 'diptongos'], ['sujeto y predicado', SUJETO, 'sujeto'], ['ortografía', ORTO5, 'ortografia'], ['lectura', LECTURAS[8], 'lectura']] },
+  { nombre: 'Tilde diacrítica y contar en pasado', temas: [['tilde diacrítica', DIACR, 'diacritica'], ['palabras que suenan igual', HOMO, 'homofonos'], ['los tiempos en el relato', TIEMPOS, 'relato'], ['frases hechas y recursos', DICHOS, 'dichos'], ['construir frases', ORDENAR[4], 'ordenar'], ['lectura', LECTURAS[9], 'lectura']] },
+  { nombre: 'Modos verbales, conectores y oraciones', temas: [['modos verbales', modo, 'modos'], ['la oración', SINTAXIS, 'oracion'], ['sujeto y predicado', SUJETO, 'sujeto'], ['conectores y textos', CONECT, 'conectores'], ['lectura', LECTURAS[10], 'lectura']] },
+  { nombre: 'Textos, literatura y lenguas', temas: [['literatura y lenguas', LITER, 'literatura'], ['conectores y textos', CONECT, 'conectores'], ['frases hechas y recursos', DICHOS, 'dichos'], ['construir frases', ORDENAR[5], 'ordenar'], ['lectura', LECTURAS[11], 'lectura']] },
 ];

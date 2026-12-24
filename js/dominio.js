@@ -2,6 +2,7 @@
 import { localDay } from './progress.js';
 import { TEMARIO } from './temario/index.js';
 import { deTema } from './temario/util.js';
+import { dominioDeAntes } from './migra.js';
 
 const VENTANA = 10, BIEN = 8, DIRECTO = 5; // aprendido: las 5 primeras seguidas u 8 de las 10 últimas, a la primera y sin pista
 const ATASCO = 20;                         // un solo tema con 20 respuestas o más y aún sin aprender no cierra el paso al nivel siguiente
@@ -29,7 +30,7 @@ function formasDe(x) {
 }
 
 // ---- Lo guardado: { materia: { 'nivel:tema': { n, dia, v, r } } } ----
-// n: 0 en marcha, 1 aprendido, 2-4 recordado otros días; dia: cuándo toca recordarlo; v: respuestas dadas; r: las últimas, [bien, pregunta, forma]
+// n: 0 en marcha, 1 aprendido, 2-4 recordado otros días; dia: cuándo toca recordarlo; a: día en que se aprendió (desde la v3.26); v: respuestas dadas; r: las últimas, [bien, pregunta, forma]
 const DIA = /^\d{4}-\d{2}-\d{2}$/, obj = x => x && typeof x === 'object' && !Array.isArray(x), nat = (x, max) => Number.isInteger(x) && x > 0 ? Math.min(x, max) : 0;
 export function dominioOk(o) {
   const D = {};
@@ -38,19 +39,17 @@ export function dominioOk(o) {
     if (obj(o) && obj(o[m])) for (const x of TEMAS[m]) {
       const e = Object.hasOwn(o[m], x.clave) ? o[m][x.clave] : null; if (!obj(e)) continue;
       const n = nat(e.n, RECUERDO.length);
-      D[m][x.clave] = { n, dia: n && DIA.test(e.dia) ? e.dia : '', v: nat(e.v, 9999), r: Array.isArray(e.r) && !n ? e.r.filter(y => Array.isArray(y) && y.length === 3 && y.every(Number.isInteger)).slice(-VENTANA) : [] };
+      D[m][x.clave] = { n, dia: n && DIA.test(e.dia) ? e.dia : '', v: nat(e.v, 9999), r: Array.isArray(e.r) && !n ? e.r.filter(y => Array.isArray(y) && y.length === 3 && y.every(Number.isInteger)).slice(-VENTANA) : [], ...(n && DIA.test(e.a) ? { a: e.a } : {}) };
     }
   }
   return D;
 }
-// Quien viene de una versión anterior: los temas de los niveles que ya pasó cuentan como aprendidos y se repasan repartidos en tres semanas
-export function dominioInicial(superados) {
-  const D = dominioOk(null); let i = 0;
-  for (const m of Object.keys(TEMAS)) for (const n of superados[m] || []) for (const x of temasDeNivel(m, n)) if (!D[m][x.clave]) D[m][x.clave] = { n: 1, dia: localDay(1 + i++ % 21), v: 0, r: [] };
-  return D;
-}
+// Quien viene de una versión anterior a la v3.24: lo de los niveles que ya pasó cuenta como aprendido (js/migra.js)
+export const dominioInicial = superados => dominioDeAntes(dominioOk(null), superados, temasDeNivel);
 export const estadoTema = (D, m, x) => D[m][x.clave] || { n: 0, dia: '', v: 0, r: [] };
 export const aprendido = (D, m, x) => estadoTema(D, m, x).n > 0;
+// Comprobado: lo aprendió respondiendo o lo ha recordado después. Los temas que vienen de niveles pasados antes de la v3.24 (js/migra.js) no lo están hasta que los acierte
+export const comprobado = e => e.n > 1 || (e.n === 1 && e.v > 0);
 const aciertos = e => e.r.filter(y => y[0]).length;
 // Cuánto le falta a un tema para estar aprendido, de 0 a 100
 export const avanceTema = e => e.n ? 100 : Math.min(95, Math.round(100 * aciertos(e) / BIEN));
@@ -69,7 +68,7 @@ export function anotaRespuesta(D, m, q, bien, huella) {
   e.r = [...e.r, [bien ? 1 : 0, huella, forma(q)]].slice(-VENTANA);
   const ok = e.r.filter(y => y[0]), basta = ok.length >= BIEN || (ok.length === e.r.length && ok.length >= DIRECTO);
   if (!basta || (e.v < VENTANA && new Set(ok.map(y => y[2])).size < formasDe(x))) return ''; // y no siempre con la misma forma de preguntar, si hay más
-  Object.assign(e, { n: 1, dia: localDay(RECUERDO[0]), r: [] });
+  Object.assign(e, { n: 1, dia: localDay(RECUERDO[0]), a: hoy, r: [] });
   return 'aprendido';
 }
 // Un nivel está hecho con todos sus temas aprendidos. Si solo queda uno y ya se ha intentado mucho, se sigue adelante y ese tema continúa saliendo
@@ -83,6 +82,11 @@ export function sabidos(D, m) {
   return l.filter((x, i) => l.findIndex(y => y.nombre === x.nombre) === i);
 }
 export const cuantosSabe = (D, m) => Object.values(D[m]).filter(e => e.n).length;
+export const cuantosComprobados = (D, m) => Object.values(D[m]).filter(comprobado).length;
+// Temas aprendidos desde un día, con su guía
+export const aprendidosDesde = (D, m, dia) => Object.entries(D[m]).filter(([, e]) => e.n && e.a >= dia).sort((a, b) => a[1].a < b[1].a ? 1 : -1).map(([k]) => temaPorClave(m, k));
+// Temas en marcha: { id, nombre, avance, flojo }. flojo: cinco respuestas o más y menos de la mitad a la primera
+export const enMarcha = (D, m) => Object.entries(D[m]).filter(([, e]) => !e.n && e.r.length).map(([k, e]) => { const x = temaPorClave(m, k); return { id: x.id, nombre: x.nombre, avance: avanceTema(e), flojo: e.r.length >= 5 && aciertos(e) * 2 < e.r.length }; });
 export const cuantosSeguros = (D, m) => Object.values(D[m]).filter(e => e.n >= SEGURO).length;
 
 // ---- Lo que toca repasar hoy ----
@@ -92,7 +96,7 @@ export function pendientes(L, m, hoy = localDay()) {
   const temas = Object.entries(L.dom[m]).filter(([, e]) => e.n && e.dia <= hoy).map(([k, e]) => { const x = temaPorClave(m, k); return { tipo: 'sabido', mat: m, id: x.id, nivel: x.nivel, dia: e.dia }; });
   return [...fallos, ...temas].sort((a, b) => a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : 0);
 }
-// Las cuatro materias por turnos, hasta cinco preguntas
+// Todas las materias por turnos, hasta cinco preguntas
 export function repasoDeHoy(L, max = 5) {
   const colas = Object.keys(TEMAS).map(m => pendientes(L, m)).filter(l => l.length).sort((a, b) => a[0].dia < b[0].dia ? -1 : a[0].dia > b[0].dia ? 1 : 0), out = [];
   while (out.length < max && colas.some(l => l.length)) for (const l of colas) if (l.length && out.length < max) out.push(l.shift());

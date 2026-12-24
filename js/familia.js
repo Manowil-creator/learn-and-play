@@ -1,0 +1,65 @@
+// Zona de familias (v3.26): la semana de cada niño en un vistazo y el límite diario de Friends Stars. Todo local: no sale nada del dispositivo.
+import { localDay, diario, diasDe, tiempoFs, limiteFs, LIMITES } from './progress.js';
+import { learnState, temaDe } from './subjects.js';
+import { aprendidosDesde, enMarcha } from './dominio.js';
+import { idGuia } from './guias/index.js';
+import { casaDe } from './guias/casa.js';
+import { icon } from './art.js';
+
+export const SUBJ = [['ingles', 'letters', 'Inglés'], ['maths', 'numbers', 'Mates'], ['lengua', 'books', 'Lengua'], ['natura', 'seedling', 'Naturaleza'], ['sociales', 'globe', 'Sociales']];
+const MATERIA = Object.fromEntries(SUBJ.map(([id, , n]) => [id, n]));
+const min = n => `${n} ${n === 1 ? 'minuto' : 'minutos'}`, suma = (l, f) => l.reduce((s, x) => s + f(x), 0);
+const CUESTA = 2; // un fallo suelto no es una dificultad: hacen falta dos señales
+
+// Temas que cuestan, del que más al que menos: { mat, id, que, idea }. Señales: preguntas falladas que aún no ha recordado y temas que lleva flojos
+export function leCuesta(L, menos = new Set()) {
+  const n = new Map(), pon = (mat, id, v) => { if (casaDe(mat, id) && !menos.has(mat + id)) n.set(`${mat}:${id}`, (n.get(`${mat}:${id}`) || 0) + v); };
+  for (const [mat] of SUBJ) {
+    const enRepaso = new Set();
+    for (const q of L.rep[mat] || []) { const id = idGuia(mat, q); pon(mat, id, 1); enRepaso.add(id); }
+    for (const x of L.miss[mat] || []) { const id = idGuia(mat, { tema: temaDe(mat, x) }); if (!enRepaso.has(id)) pon(mat, id, 1); } // lo apuntado antes de guardar las preguntas enteras
+    for (const t of enMarcha(L.dom, mat)) if (t.flojo) pon(mat, t.id, 2);
+  }
+  return [...n].filter(([, v]) => v >= CUESTA).sort((a, b) => b[1] - a[1]).map(([k]) => { const [mat, id] = k.split(':'); return { mat, id, ...casaDe(mat, id) }; });
+}
+
+// Los últimos siete días, contando hoy
+export function semanaDe(p) {
+  const dias = [...Array(7)].map((_, i) => localDay(i - 6)), L = learnState(p), D = diario(p), suyos = dias.map(d => D[d] || {});
+  const sinRepetir = l => l.filter((x, i) => l.findIndex(y => y.mat === x.mat && y.id === x.id) === i);
+  const aprendidos = sinRepetir(SUBJ.flatMap(([mat]) => aprendidosDesde(L.dom, mat, dias[0]).map(x => ({ mat, id: x.id, ...casaDe(mat, x.id) }))));
+  const cuesta = leCuesta(L, new Set(aprendidos.map(x => x.mat + x.id)));
+  const casi = SUBJ.flatMap(([mat]) => enMarcha(L.dom, mat).filter(t => t.avance >= 50 && !cuesta.some(c => c.mat === mat && c.id === t.id)).map(t => ({ mat, ...t, ...casaDe(mat, t.id) }))).sort((a, b) => b.avance - a.avance)[0] || null;
+  const misiones = Math.max(suma(suyos, x => x.mision || 0), p.lastSessionDay >= dias[0] ? 1 : 0);
+  return {
+    desde: dias[0], dias: diasDe(p).filter(d => d >= dias[0]).length, lecciones: suma(dias, d => L.hist[d] || 0), misiones, fs: Math.round(suma(suyos, x => x.fs || 0)),
+    materias: Object.fromEntries(SUBJ.map(([m]) => [m, suma(suyos, x => x[m] || 0)])), aprendidos, cuesta, casi,
+    parcial: p.desde > dias[0] && diasDe(p).some(d => d < p.desde) ? p.desde : '', // actualizó hace menos de una semana: faltan los minutos de antes
+  };
+}
+
+const fecha = d => { const [a, m, x] = d.split('-').map(Number); return new Date(a, m - 1, x).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }); };
+const lista = l => `<ul>${l.map(x => `<li>${x.que[0].toUpperCase() + x.que.slice(1)}${/ingl[eé]s/i.test(x.que) ? '' : ` <small>${MATERIA[x.mat]}</small>`}</li>`).join('')}</ul>`;
+const VISTOS = 3;
+// consejo: lo que se dice en «En casa» si no hay un tema concreto con el que ayudar
+export function semanaHtml(p, nombre, consejo) {
+  const s = semanaDe(p), n = s.lecciones + s.misiones, ayuda = s.dias ? s.cuesta[0] || s.casi || s.aprendidos[0] : null;
+  const fila = (ic, t, cuerpo) => `<div class="sem-fila">${icon(ic)}<div><h4>${t}</h4>${cuerpo}</div></div>`;
+  const nada = `<p>Aún no ha terminado de aprender un tema nuevo.${s.casi ? ` El que tiene más cerca: <b>${s.casi.que}</b>.` : ''}</p>`;
+  return `<section class="semana-fam" aria-labelledby="sem-t"><h3 id="sem-t">La semana de ${nombre}</h3><p class="hint">Del ${fecha(s.desde)} al ${fecha(localDay())}</p>
+    <div class="fam-grid"><div><b>${s.dias}</b><small>${s.dias === 1 ? 'día' : 'días'} de 7</small></div><div><b>${n}</b><small>${n === 1 ? 'lección o misión' : 'lecciones y misiones'}</small></div><div><b>${s.fs}</b><small>min de Friends Stars</small></div></div>
+    ${s.parcial ? `<p class="hint">Los minutos y las misiones se cuentan desde el ${fecha(s.parcial)}.</p>` : ''}
+    ${s.dias || s.aprendidos.length ? fila('check', 'Ha aprendido', s.aprendidos.length ? lista(s.aprendidos.slice(0, VISTOS)) + (s.aprendidos.length > VISTOS ? `<p class="hint">Y ${s.aprendidos.length - VISTOS} más.</p>` : '') : nada) : ''}
+    ${s.cuesta.length ? fila('target', 'Le cuesta', lista(s.cuesta.slice(0, VISTOS))) : s.dias ? fila('target', 'Le cuesta', '<p>Por ahora, nada en especial.</p>') : ''}
+    ${fila('home', 'En casa', ayuda ? `<p>${ayuda.idea}</p>${ayuda === s.cuesta[0] ? `<p class="hint">Para practicar ${ayuda.que}.</p>` : `<p class="hint">Para ${ayuda === s.casi ? 'acabar de aprender' : 'que no se le olvide'}: ${ayuda.que}.</p>`}` : `<p>${consejo}</p>`)}</section>`;
+}
+
+// Límite diario: lo que hay puesto, lo que ha jugado hoy y los botones para cambiarlo
+export function limiteHtml(p, nombre, abierto = false) {
+  const t = tiempoFs(p), hoy = Math.round(t.jugados), g = Math.ceil(t.guardados);
+  return `<details class="age-picker" ${abierto ? 'open' : ''}><summary>${icon('stopwatch')} Friends Stars al día: <b>${t.limite ? min(t.limite) : 'sin límite'}</b> <span>Cambiar</span></summary>
+    <p>Hoy ha jugado ${min(hoy)}. Tiene ${min(g)} ${g === 1 ? 'ganado' : 'ganados'} por aprender.</p>
+    <div class="row limites" role="group" aria-label="Límite diario de Friends Stars">${LIMITES.map(n => `<button class="age ${n === t.limite ? 'selected' : ''}" data-limite="${n}" aria-pressed="${n === t.limite}"><strong>${n || 'Sin límite'}</strong>${n ? '<span>min</span>' : ''}</button>`).join('')}</div>
+    <p class="nota">Es el límite de ${nombre}: cada jugador tiene el suyo. Los minutos que no gasta se guardan para otro día, y un minuto antes de parar el juego avisa. Los demás juegos no tienen límite.</p></details>`;
+}
+export function ponLimite(p, n) { if (LIMITES.includes(n) && n) p.limiteFs = n; else delete p.limiteFs; return limiteFs(p); }

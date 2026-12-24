@@ -1,0 +1,218 @@
+// Para la familia (v3.26): cada tema dicho con palabras de casa y una idea para practicarlo sin pantalla.
+// Una línea por tema: guía | qué es | qué hacer en casa. Al añadir un tema al temario hay que añadir aquí el suyo (lo comprueba tests/familia.test.mjs).
+const banco = t => Object.fromEntries(t.trim().split('\n').map(l => { const [id, que, idea] = l.split('|').map(x => x.trim()); return [id, { que, idea }]; }));
+
+export const CASA = {
+  ingles: banco(`
+frases1 | las primeras frases en inglés | Daos los buenos días y las gracias en inglés durante el desayuno.
+saludos | presentarse y saludar en inglés | Jugad a que os conocéis por primera vez: «What's your name?», «How old are you?».
+numeros | los números en inglés | Contad en inglés los escalones, los cubiertos o los coches rojos que veáis.
+aAn | decir «a» o «an» y lo que le gusta en inglés | Mientras coméis, que diga lo que le gusta: «I like apples», «I like pasta».
+toBe | usar «am», «is» y «are» | Que describa a la familia en inglés: «My brother is tall», «We are happy».
+puedoHay | decir qué sabe hacer y dónde están las cosas en inglés | Esconded un juguete y que diga dónde está: «in the box», «on the table», «under the bed».
+frases2 | entender frases cortas en inglés | Poned cinco minutos de unos dibujos que ya conozca, en inglés, y que cuente qué ha pasado.
+haveGot | decir lo que tiene en inglés | Que cuente lo que hay en su mochila: «I've got a pencil», «I've got two books».
+lectura1 | leer textos cortos en inglés | Leed juntos un cuento fácil en inglés y que señale en el dibujo lo que entiende.
+rutinas | contar en inglés lo que hace cada día | Antes de dormir, que diga tres cosas que hace siempre: «I get up», «I have breakfast», «I go to school».
+preguntas3 | hacer preguntas en inglés | Jugad a las entrevistas: por turnos, tres preguntas que empiecen por «Do you like…?».
+frases3 | preguntar qué, dónde y cuánto en inglés | Montad una tienda con cosas de casa y que pregunte «How much is it?».
+numeros100 | los números hasta 100 en inglés | Que lea en inglés los números de las matrículas o de los portales, de dos en dos cifras.
+plurales | los plurales en inglés | Al guardar la compra, que nombre lo que hay de varios: «two boxes», «three tomatoes».
+ahora | contar en inglés lo que está pasando | Mirad por la ventana y que diga qué hace la gente: «She is running», «He is eating».
+horas | decir la hora en inglés | Preguntadle la hora en inglés tres veces al día: «What time is it?».
+lectura2 | leer textos y encontrar un dato en inglés | Buscad una receta o un anuncio en inglés y que encuentre un número y una palabra que conozca.
+comparar | comparar en inglés | Poned dos cosas juntas y que compare: «The red car is bigger than the blue car».
+reglasPasado | las normas y lo que hizo ayer en inglés | Que escriba dos normas de casa con «must» y cuente algo de ayer con «I played» o «I watched».
+frases4 | entender frases más largas en inglés | Escuchad una canción en inglés con la letra delante y buscad juntos tres frases que entienda.
+elMas | decir «el más» en inglés | Haced los récords de la familia: «the tallest», «the funniest», «the fastest».
+lectura3 | entender textos en inglés aunque no lo digan todo | Que lea una página en inglés y la cuente en español con sus palabras.
+irregulares | los pasados irregulares en inglés | En la cena, que diga tres cosas de hoy con «I went», «I ate» y «I saw».
+pasadoPlanes | hablar en inglés de ayer y de los planes | Que cuente el plan del fin de semana: «I'm going to…», y pregunte por el vuestro.
+frases5 | distinguir pasado, presente y planes en inglés | Decidle una frase en inglés y que responda si ya pasó, pasa ahora o es un plan.
+lectura4 | leer textos largos en inglés | Que elija un tema que le guste y lea en inglés un párrafo cada día, sin traducir cada palabra.
+futuro | dar consejos y hablar del futuro en inglés | Contadle un problema sencillo y que os aconseje: «You should…».
+frases6 | las frases hechas en inglés | Elegid una expresión a la semana, como «Don't give up!», y usadla cuando venga bien.
+`),
+  maths: banco(`
+sumar10 | sumar hasta 10 | Al poner la mesa, preguntad: hay 4 tenedores y pongo 3 más, ¿cuántos hay?
+restar10 | restar hasta 10 | Con 10 galletas o garbanzos, quitad unos cuantos y que diga cuántos quedan.
+contar | contar | Que cuente las cucharas, los calcetines o los escalones haciendo grupos de 5.
+vecino | el número de antes y el de después | En el ascensor o por la calle, señalad un número y que diga el de antes y el de después.
+formas | reconocer figuras | Buscad por casa tres círculos, tres rectángulos y un triángulo.
+sumar20 | sumar hasta 20 | Tirad tres dados y que sume los puntos llegando primero a 10.
+restar20 | restar hasta 20 | Abrid un cuento antes de la página 20 y que calcule cuántas faltan para llegar a ella.
+mayor | saber qué número es mayor | Sacad dos cartas cada uno, formad un número y que diga cuál gana.
+serie | seguir una serie de números | Subid la escalera contando de 2 en 2 y, otro día, de 5 en 5.
+reloj1 | leer la hora en punto | Avisadle cuando sea la hora en punto y que la lea en un reloj de agujas.
+dinero1 | contar monedas y billetes | Que cuente las monedas de vuestro monedero empezando por las que más valen.
+problemas1 | problemas de sumar y restar | Inventad problemas con la merienda: éramos 5 y se han ido 2, ¿cuántos vasos hacen falta?
+sumar100 | sumar llevando hasta 100 | Que sume lo que cuestan dos cosas de la compra, en euros enteros.
+restar100 | restar llevando hasta 100 | Que calcule cuántas páginas le faltan para acabar un libro.
+decenas | decenas y unidades | Haced montones de 10 con macarrones: cuántos montones y cuántos sueltos.
+dobles | el doble y la mitad | Que reparta por la mitad la fruta y calcule el doble de los platos que hay en la mesa.
+reloj2 | leer la hora en punto y media | Decidle a qué hora es el baño o la cena y que avise mirando el reloj de agujas.
+lados | contar los lados de las figuras | Dad un paseo y que busque señales de tráfico: cuántos lados tiene cada una.
+hasta999 | sumar y restar hasta 999 | Que sume los kilómetros de dos viajes o las páginas de dos libros gordos.
+cifras | cuánto vale cada cifra | Con tres cartas del 1 al 9, que forme el número más grande y el más pequeño que pueda.
+mayor3 | comparar números de tres cifras | Que ordene de menor a mayor los precios de tres cosas de un folleto.
+tabla1 | las tablas del 2, el 5 y el 10 | Contad pares de zapatos, dedos de las manos o monedas de 10 céntimos y que diga la multiplicación.
+dinero2 | euros y céntimos | Dadle un puñado de monedas y que prepare justo lo que cuesta el pan.
+reloj3 | leer y cuarto, y media y menos cuarto | Preguntadle la hora en un reloj de agujas cuando sean y cuarto o menos cuarto.
+medidas1 | con qué se mide cada cosa | Que mida la mesa con un metro y pese la fruta en la balanza de la cocina.
+barras | leer un gráfico | Haced una votación en casa sobre la cena y que dibuje una barra por cada plato.
+tablas | las tablas de multiplicar | Dos minutos en el coche: tres preguntas de la tabla que más le cueste, y mañana otra vez.
+sumar999 | sumar llevando con números grandes | Que sume en un papel el ticket de tres cosas, sin mirar el total, y luego lo compruebe.
+restar999 | restar llevando con números grandes | Que calcule cuánto falta para una meta: pasos, páginas o cromos de la colección.
+dividir | dividir para repartir | Que reparta las cartas o las uvas en partes iguales y diga antes cuántas tocan.
+problemas2 | saber si hay que multiplicar o dividir | En la compra: si un paquete trae 6, ¿cuántos hay en 4 paquetes? ¿Y si los repartimos entre 3?
+multiplicar | multiplicar por una cifra | Que calcule cuánto cuestan 6 menús o 4 entradas del mismo precio.
+fraccion | qué es una fracción | Cortad la pizza o la tortilla en partes iguales y que diga qué fracción se come cada uno.
+perimetro | medir el borde de una figura | Que mida con una cinta el borde de la mesa o de su cama.
+reloj4 | leer cualquier hora en un reloj de agujas | Que diga la hora exacta cada vez que salgáis de casa.
+cuerpos | reconocer cubos, cilindros y esferas | Que encuentre en la cocina un cilindro, una esfera y un prisma, y cuente sus caras.
+medidas | pasar de una unidad de medida a otra | Mientras cocináis, que pase los gramos a kilos y los centímetros a metros.
+barras2 | comparar datos en un gráfico | Buscad un gráfico en un periódico y que diga cuánto más tiene una barra que otra.
+problemas3 | problemas de dos pasos | Contadle vuestras cuentas: tenía 30 €, gasté 12 y luego 5, ¿cuánto me queda? Que explique cada paso.
+divResto | dividir cuando sobra algo | Que reparta 17 cosas entre 5 y diga cuántas tocan y cuántas sobran.
+fraccionDe | calcular la fracción de una cantidad | Preguntadle cuánto son dos tercios de una docena de huevos.
+angulos | distinguir ángulos | Con la esquina de un folio, que busque por casa ángulos rectos, más cerrados y más abiertos.
+redondeo | redondear | Antes de pagar, que redondee los precios y diga cuánto costará todo más o menos.
+problemas4 | problemas con un paso escondido | Que calcule las vueltas de comprar varias cosas iguales: 4 cuadernos de 3 € pagando con 20 €.
+decimas | los números con décimas | Que mida su lápiz con una regla y lo diga con coma: 14,5 centímetros.
+cambio | calcular las vueltas | Al comprar el pan, que diga antes cuánto os tienen que devolver.
+cuadros | medir lo que ocupa una figura | Que calcule cuántas baldosas tiene el suelo del baño sin contarlas de una en una.
+triangulos | los tipos de triángulos | Que haga triángulos con palillos: con los tres lados iguales, con dos y con ninguno.
+digital | la hora en el reloj digital de 24 horas | Que lea la hora del móvil o de un horario de tren y la diga como se dice en casa.
+dividir2 | dividir números más grandes | Que calcule cuánto toca a cada uno al repartir entre 6 una cuenta de 84 €.
+moda | encontrar el dato que más se repite | Que apunte de qué color son los primeros 20 coches que pasan y diga cuál gana.
+decMayor | comparar números con decimales | En el supermercado, que diga qué cuesta menos: 3,45 € o 3,7 €.
+decSuma | sumar y restar con decimales | Que sume dos precios del ticket en un papel, con la coma debajo de la coma.
+decDiez | multiplicar y dividir por 10 y por 100 | Que calcule lo que costarían 10 y 100 barras de pan.
+equivalentes | las fracciones que valen lo mismo | Doblad un folio por la mitad y luego otra vez: que vea que 1/2 y 2/4 son lo mismo.
+fracSuma | sumar fracciones con el mismo denominador | Con una pizza en 8 trozos, que sume lo que habéis comido entre dos.
+multiplos | los múltiplos y los divisores | Que busque todas las formas de colocar 12 vasos en filas iguales.
+multiplicar2 | multiplicar por dos cifras | Que calcule cuántas horas tienen 14 días y os explique cómo lo ha hecho.
+porcentajes | los porcentajes | Mirad juntos el tanto por ciento de batería del móvil: qué quiere decir y cuánto falta.
+tresFormas | pasar de fracción a decimal y a porcentaje | Cuando salga «la mitad» o «un cuarto», que lo diga de las otras dos maneras: 0,5 y 50 %.
+area | calcular el área | Que mida su habitación y calcule cuántos metros cuadrados tiene.
+dividir3 | dividir entre dos cifras | Que calcule cuánto cuesta cada mes algo que vale 180 € al año.
+media | calcular la media | Que apunte cuánto duerme cinco noches y calcule la media.
+potencias | las potencias | Doblad un papel y que cuente las capas: 2, 4, 8, 16. ¿Cuántas habrá al siguiente doblez?
+tiempo | sumar horas y minutos | Que calcule a qué hora acabará la película si empieza a las 17:45.
+proporcion | calcular en proporción | Que adapte una receta de 4 personas para 6.
+rebajas | calcular descuentos | Buscad algo rebajado y que diga cuánto os ahorráis y cuánto se paga.
+decMultiplicar | multiplicar con decimales | Que calcule lo que cuestan 3 kilos de fruta mirando el precio por kilo.
+negativos | los números bajo cero | Mirad el tiempo en ciudades frías y que diga cuántos grados hay de diferencia con la vuestra.
+orden | el orden de las operaciones | Que haga 4 + 3 × 5 y os explique por qué no da 35.
+fracDistinta | sumar fracciones distintas | Con una taza de medir, que junte media taza y un tercio y piense cuánto es.
+raices | los números cuadrados | Con piezas iguales, que haga cuadrados de 4, 9 y 16 y diga cuánto mide el lado.
+circulo | medir círculos | Que rodee un plato con un hilo, lo mida y lo divida entre el ancho del plato: sale algo más de 3.
+volumen | calcular cuánto cabe | Que llene una caja con piezas iguales contando solo una capa y el número de capas.
+escalas | usar la escala de un plano | Que mida en un mapa la distancia entre dos sitios y calcule la real con la escala.
+probabilidad | la probabilidad | Meted en una bolsa 2 fichas rojas y 3 azules: que diga qué es más fácil sacar y lo compruebe 20 veces.
+datos | la media, la moda y el rango | Que apunte los goles o los puntos de cinco partidos y saque la media y el que más se repite.
+angulosTri | los ángulos de un triángulo | Que recorte un triángulo de papel, le corte las tres puntas y las junte: forman una línea recta.
+mcmMcd | los múltiplos y divisores comunes | Si uno riega cada 4 días y otro cada 6, que calcule cuándo coincidiréis.
+`),
+  lengua: banco(`
+silabas | separar en sílabas | Dad palmadas con los nombres de la familia: una por cada golpe de voz.
+letra | con qué letra empieza una palabra | Jugad al veo, veo con la primera letra.
+contrarios | las palabras contrarias | Uno dice una palabra y el otro la contraria: alto, bajo; lleno, vacío.
+rimas | las rimas | Inventad rimas con los nombres de la familia, aunque sean disparatadas.
+articulos | usar el, la, los, las | Al guardar la compra, que nombre cada cosa con su palabra delante: el pan, las peras.
+lectura | entender lo que lee | Leed juntos diez minutos y que cuente con sus palabras qué ha pasado y por qué.
+mayusculas | las mayúsculas y el punto | Que escriba la lista de invitados o una nota para la nevera y repase mayúsculas y puntos.
+caQui | escribir ca, que, qui, co, cu | Que escriba en la lista de la compra queso, café, calabaza y mantequilla.
+ordenar | construir frases con sentido | Escribid una frase, recortad las palabras y que la ordene.
+plurales | los plurales | Decid una palabra y que diga varios: un pez, dos peces; una luz, dos luces.
+cz | escribir con c o con z | Que escriba cinco cosas de la cocina con za, zo, zu, ce o ci: azúcar, taza, cereza.
+gu | escribir ga, gue, gui, go, gu | Que busque en un cuento tres palabras con gue o gui y las copie.
+alfabeto | el orden alfabético | Que ordene por la letra inicial los cuentos o los nombres de la familia.
+femeninos | el masculino y el femenino | Decid un oficio o un animal y que diga su pareja: actor, actriz; caballo, yegua.
+sinonimos | las palabras que significan lo mismo | Que cambie una palabra de una frase por otra que diga casi lo mismo.
+tiposFrase | distinguir preguntas, exclamaciones y negaciones | Decid la misma frase preguntando, con sorpresa y con «no», y que adivine cuál es.
+mn | escribir m delante de p y b | Dictadle cinco palabras: tambor, campo, bombilla, invierno, sombrero.
+rr | escribir r o rr | Que busque por casa cosas con el sonido fuerte de la r y las escriba: jarra, radio, perro.
+clases | distinguir nombres, adjetivos y verbos | Mirad una foto: que diga tres cosas que se ven, cómo son y qué hacen.
+tonica | encontrar la sílaba que suena más fuerte | Decid los nombres de la familia alargando la sílaba que suena más fuerte: Paaablo, Marííía.
+gj | escribir con g o con j | Haced una lista en la nevera con las que falla, como «coger» o «jirafa», y preguntad una al día.
+familias | las familias de palabras | A partir de «pan», «flor» o «mar», ver quién saca más palabras de la misma familia.
+persona | decir bien el verbo según la persona | Elegid un verbo y que lo diga con yo, tú, ella, nosotros, vosotras y ellos.
+tiempos | el pasado, el presente y el futuro | En la cena, que diga algo de ayer, algo de hoy y algo de mañana.
+bv | escribir con b o con v | Que cuente por escrito qué hacía de pequeño: jugaba, cantaba, soñaba. Todas esas van con b.
+colectivos | las palabras que nombran grupos | Preguntadle cómo se llama un grupo de ovejas, de peces, de árboles o de músicos.
+h | escribir con h | Que busque en la cocina y en el baño palabras con h y haga una lista: huevo, harina, higo.
+prefijos | cambiar el significado con un trozo de palabra | Jugad a deshacer: hacer, deshacer; ordenar, desordenar; leer, releer.
+determinantes | las palabras que acompañan al nombre | Que señale cosas cercanas y lejanas: este vaso, ese libro, aquel árbol.
+lly | escribir con ll o con y | Dictadle tres frases cortas con lluvia, silla, yogur, calle y ayer.
+tildes | poner las tildes | Que busque en un cartel o en un envase tres palabras con tilde y explique por qué la llevan.
+acento | distinguir agudas, llanas y esdrújulas | Decid palabras de la cena y que diga dónde suena más fuerte: jamón, tomate, plátano.
+diptongos | las vocales que van juntas o separadas | Dad palmadas con «cielo» y con «poeta» y que diga en cuál se separan las vocales.
+sujeto | encontrar quién hace la acción | Leed una frase de un cuento y que diga quién lo hace y qué se cuenta de él.
+ortografia | escribir sin faltas las palabras que se confunden | Que escriba un mensaje a un familiar y lo repase con vosotros antes de enviarlo.
+diacritica | las tildes que distinguen palabras | Que escriba dos frases con «tú» y «tu», y otras dos con «él» y «el».
+homofonos | las palabras que suenan igual | Que invente una frase con hay, ahí y ay.
+relato | usar bien los verbos al contar algo | Que cuente qué estaba haciendo cuando pasó algo gracioso.
+dichos | las frases hechas | Usad una frase hecha al día y que adivine qué quiere decir.
+modos | los modos del verbo | Que diga algo que ha pasado, algo que desea con «ojalá» y una orden.
+oracion | las partes de la oración | Decid una frase y que responda: ¿qué?, ¿a quién?, ¿cuándo? y ¿dónde?
+conectores | unir ideas al escribir | Que explique por qué quiere algo usando «porque», «además» y «sin embargo».
+literatura | los tipos de textos literarios | Leed un poema y un trozo de teatro en voz alta y que diga en qué se notan.
+`),
+  natura: banco(`
+sentidos | los cinco sentidos | Con los ojos tapados, que adivine un alimento por el olor, el tacto o el sabor.
+vivos | qué está vivo y qué no | En un paseo, que señale tres seres vivos y tres cosas que no lo son.
+higiene | los hábitos sanos | Que prepare un dibujo con lo que hace antes de comer y antes de dormir.
+casas | dónde viven los animales | Buscad en el parque un nido, una telaraña o un hormiguero y que diga quién vive ahí.
+animales | los grupos de animales | Jugad a adivinar un animal con preguntas: ¿tiene plumas?, ¿pone huevos?, ¿vive en el agua?
+comida | qué comen los animales | Que diga qué come cada animal que conozca y si es carnívoro, herbívoro u omnívoro.
+plantas | las partes de las plantas | Plantad una lenteja en algodón húmedo y que dibuje cada día qué parte ha salido.
+agua | el hielo, el agua y el vapor | Dejad un hielo en un plato y que apunte cuánto tarda en ser agua.
+vertebrados | los animales con y sin huesos | En la pescadería, que diga cuáles tienen huesos y cuáles no: sardina, gamba, mejillón.
+cuerpo | los órganos del cuerpo | Que se busque el pulso, corra un minuto y lo cuente otra vez.
+salud | los animales y los hábitos sanos | Que haga el menú de un día con fruta, verdura y agua, y explique por qué.
+reinos | los grupos de seres vivos | Cuando salgan champiñones para comer, que explique por qué no son plantas.
+maquinas | las máquinas sencillas y los imanes | Que busque en casa una palanca, una rueda y una cuña, y pruebe un imán en cinco objetos.
+ecosistemas | cómo dependen unos seres vivos de otros | Que invente una cadena de quién come a quién con animales de vuestra zona.
+calor | el calor y los cambios de estado | Meted una cuchara de metal y otra de madera en agua templada: ¿cuál se calienta antes?
+fuerzas | las fuerzas, la luz y el sonido | Haced rodar una pelota por la alfombra y por el suelo, y que explique por qué una llega más lejos.
+investigar | hacer un experimento | Que compruebe si un pañuelo se seca antes al sol o a la sombra, cambiando solo eso.
+aparatos | cómo trabaja el cuerpo por dentro | Que cuente el viaje de un bocado de la cena, desde la boca hasta la sangre.
+celulas | las células y las mezclas | Mezclad agua con sal y agua con arena, y que diga en cuál se ven las partes.
+bienestar | cuidar cómo se siente | Reservad un rato para que cada uno cuente lo mejor y lo más difícil del día.
+auxilios | qué hacer en una emergencia | Ensayad una llamada al 112, sin marcar: qué ha pasado, dónde y quién necesita ayuda.
+cuerpo6 | el cuerpo por dentro y los cambios al crecer | Dejad claro que puede preguntaros lo que quiera sobre los cambios de su cuerpo.
+electricidad | la electricidad y los cambios de la materia | Abrid juntos una linterna sin encender y que explique por dónde pasa la corriente. Los enchufes no se tocan.
+planeta | las capas de la Tierra y los volcanes | Con un huevo duro partido, que explique las tres capas de la Tierra.
+energia | las fuentes de energía | Que busque en casa qué gasta energía y diga de dónde puede venir.
+`),
+  sociales: banco(`
+familia | la familia y las normas de clase | Dibujad juntos el árbol de la familia y que diga quién es hermano o abuela de quién.
+estaciones | los días, los meses y las estaciones | Que marque cada día en un calendario y diga qué mes viene después.
+vial | ir seguro por la calle | De camino al colegio, que os diga cuándo y por dónde se puede cruzar.
+barrio | los sitios del barrio | Id juntos a la biblioteca y que cuente para qué sirven tres sitios por los que paséis.
+oficios | los oficios y los transportes | Que pregunte a un familiar en qué consiste su trabajo y luego lo cuente.
+antes | cómo se vivía antes | Que pregunte a una persona mayor a qué jugaba a su edad.
+reciclaje | reciclar y saber de dónde vienen las cosas | Que se encargue una semana de separar los envases, el papel y el vidrio.
+tierra | la Tierra y los paisajes | Con una linterna y una pelota, que explique por qué se hace de noche.
+planos | leer un plano | Que dibuje el plano de su habitación visto desde arriba.
+tiempo | el tiempo, el clima y el ciclo del agua | Que apunte una semana si hace sol, lluvia o viento.
+municipio | el ayuntamiento y los tipos de trabajo | Que averigüe quién es el alcalde o la alcaldesa y qué servicios da vuestro municipio.
+comunidades | las comunidades autónomas | Que sitúe en un mapa de España dónde vivís y los sitios donde habéis estado.
+region | la Región de Murcia | Elegid en un mapa de la Región un sitio que no conozcáis y que busque qué hay allí.
+relieve | los ríos y las montañas | En un mapa, que siga con el dedo un río desde donde nace hasta el mar.
+antigua | la Prehistoria, los íberos y los romanos | Visitad un museo o un yacimiento cercano, o buscad fotos, y que diga quién lo hizo.
+edades | el orden de la historia | Que ponga en orden cinco tarjetas: cueva, romano, castillo, carabela y tren.
+dinero | usar bien el dinero | Dadle un presupuesto pequeño para la merienda y que decida qué comprar.
+solar | el Sistema Solar | Buscad la Luna varias noches y que dibuje cómo cambia.
+media | la Edad Media | Buscad un castillo cercano y que explique para qué servían las murallas.
+fuentes | cómo sabemos lo que pasó | Con una foto antigua de la familia, que diga qué cosas del pasado se pueden saber.
+gobierno | las leyes y quién gobierna | Cuando salga una noticia de una ley, que explique quién las hace y quién las aplica.
+mapa | orientarse en un mapa | Que os guíe en un paseo diciendo norte, sur, este y oeste.
+moderna | la historia desde 1492 | Que elija un invento, como la imprenta o el tren, y cuente qué cambió.
+economia | en qué se trabaja en la Región de Murcia | Que mire tres etiquetas de la nevera y diga quién cultivó, quién fabricó y quién vendió.
+europa | la Unión Europea | Que busque en casa productos de otros países de Europa y los sitúe en el mapa.
+cambio | el cambio climático | Que proponga un cambio en casa para gastar menos energía y lo sigáis una semana.
+`),
+};
+export const casaDe = (materia, id) => (Object.hasOwn(CASA, materia) && Object.hasOwn(CASA[materia], id) && CASA[materia][id]) || null;

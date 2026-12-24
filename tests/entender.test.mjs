@@ -47,7 +47,7 @@ test('ficha: lleva lo pendiente primero, cabe en papel y no imprime preguntas de
     const f = fichaDe(p, c, words);
     assert.equal(f.palabras.length, 6); assert.equal(f.palabras[0].w.en, 'cat'); assert.ok(f.palabras[0].repaso);
     assert.equal(new Set(f.palabras.map(x => x.w.es)).size, 6);
-    assert.equal(f.maths.length, 5); assert.equal(S.clave(f.maths[0].q), S.clave(q)); assert.equal(f.lengua.length, 5); assert.equal(f.ingles.length, 0); assert.equal(f.medio.length, 0);
+    assert.equal(f.maths.length, 5); assert.equal(S.clave(f.maths[0].q), S.clave(q)); assert.equal(f.lengua.length, 5); assert.equal(f.ingles.length, 0); assert.equal(f.natura.length + f.sociales.length, 0);
     assert.ok(!/undefined|NaN/.test(fichaHtml(f, c, 'Ana')));
   }
 });

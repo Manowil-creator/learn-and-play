@@ -53,7 +53,7 @@ test('pistas: hay para todas las preguntas, y nunca llevan la solución entre co
     // Una pregunta guardada para repasar conserva su guía
     assert.equal(X.idGuia(m, S.paraRepasar(q)), t[2], d);
   }
-  assert.ok(X.pistaDe('medio', { prompt: 'x', options: ['a', 'b', 'c'], correct: 'a', why: '', tema: 'de antes' }).texto);
+  assert.ok(X.pistaDe('natura', { prompt: 'x', options: ['a', 'b', 'c'], correct: 'a', why: '', tema: 'de antes' }).texto);
 });
 
 test('lección: diez pasos, primero lo nuevo con su ejemplo y como mucho dos temas (uno en 1.º y 2.º)', () => {
@@ -84,7 +84,8 @@ test('progreso: el de la 3.22 se conserva entero y los temas vistos se validan',
   const q = { prompt: '7 + 5 = ?', correct: '12', options: ['12', '13'], why: 'x', tema: 'sumas' };
   const antes = { niv: { 4: { maths: 8, lengua: 7 }, 3: { medio: 6 } }, hist: { '2026-12-20': 3 }, vis: { maths: [1, 2] }, miss: { maths: ['§sumas§7 + 5 = ?|12'] }, rep: { maths: [q] }, n: 4, day: '2026-12-20' };
   const L = S.learnState({ learn: antes });
-  for (const k of ['niv', 'hist', 'vis', 'miss', 'rep', 'n', 'day']) assert.deepEqual(L[k], antes[k], k);
+  assert.deepEqual(L.niv, { 4: { maths: 8, lengua: 7 }, 3: { natura: 6, sociales: 6 } });
+  for (const k of ['hist', 'vis', 'miss', 'rep', 'n', 'day']) assert.deepEqual(L[k], antes[k], k);
   assert.deepEqual(L.guias, {});
   assert.deepEqual(S.learnState({ learn: { guias: { maths: ['cifras', 'cifras', '<b>', 3, 'constructor'], lengua: 'x', otra: ['a'] } } }).guias, { maths: ['cifras'] });
   assert.equal(S.paraRepasar({ ...q, guia: '<img>' }).guia, undefined);

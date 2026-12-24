@@ -13,7 +13,7 @@ const palabras = R.unicas(TEMAS.flatMap(t => JSON.parse(fs.readFileSync(new URL(
 const valor = t => { const s = t.replace(/\s/g, '').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/,/g, '.').replace(/2([⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/, (_, e) => `2**${[...e].map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join('')}`).replace(/([\d.]+)%de(\d+)/, '$1*$2/100').replace(/^([\d.]+)%$/, '$1/100'); assert.match(s, /^[\d.+\-*/()]+$/, t); return Math.round(Function(`return ${s}`)() * 1e6) / 1e6; };
 
 test('preguntas cortas: caben, con una sola correcta y sin repetir opciones, en todas las materias y niveles', () => {
-  for (const m of ['maths', 'ingles', 'lengua', 'medio']) for (const l of NIV) for (const n of [3, 4]) for (let i = 0; i < 10; i++) {
+  for (const m of ['maths', 'ingles', 'lengua', 'natura', 'sociales']) for (const l of NIV) for (const n of [3, 4]) for (let i = 0; i < 10; i++) {
     const q = R.preguntaCorta(m, l, { n, rapido: n === 4 });
     assert.equal(q.ops.length, n); assert.equal(new Set(q.ops.map(o => o.t)).size, n); assert.equal(q.ops.filter(o => o.ok).length, 1);
     assert.ok(q.prompt.length <= 36 && q.ops.every(o => o.t.length <= 9), q.prompt);
@@ -22,7 +22,7 @@ test('preguntas cortas: caben, con una sola correcta y sin repetir opciones, en 
 });
 test('si ya se han visto todas las cortas de una materia se pregunta mates, nunca se queda sin pregunta', () => {
   const vistas = []; let otra = false;
-  for (let i = 0; i < 150; i++) { const q = R.preguntaCorta('medio', 1, { vistas }); if (q.materia === 'maths') otra = true; else vistas.push(R.huellaDe(q)); }
+  for (let i = 0; i < 150; i++) { const q = R.preguntaCorta('natura', 1, { vistas }); if (q.materia === 'maths') otra = true; else vistas.push(R.huellaDe(q)); }
   assert.ok(otra);
 });
 test('palabra y dibujo: una correcta, dibujos distintos y palabras de su curso', () => {

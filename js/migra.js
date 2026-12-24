@@ -1,0 +1,96 @@
+// v3.25: «Conocimiento del medio» se separa en Naturaleza y Sociales, y las lecturas de Lengua pasan a tener su tema en cada nivel.
+// Aquí se reparte lo guardado para que nadie pierda niveles, temas aprendidos, repasos ni fallos. Se hace una vez: queda la marca learn.tem.
+import { localDay } from './progress.js';
+import { TEMARIO } from './temario/index.js';
+
+export const TEM = 25;
+const NUEVAS = ['natura', 'sociales'], NIVELES = 12;
+const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : null, lista = x => Array.isArray(x) ? x : [], propio = (o, k) => Object.hasOwn(o, k) ? o[k] : undefined;
+const limpia = s => String(s).replace(/<[^>]*>/g, '').trim();
+
+// El temario de Medio hasta la v3.24: en cada nivel, las guías que aparecían por primera vez (así se guardaban los temas aprendidos)
+const MEDIO = ['sentidos vivos estaciones', 'diaria', 'animales comida plantas', 'agua reciclaje', 'cuerpo tierra salud', 'municipio', 'comunidades ecosistemas relieve', 'fuerzas antigua edades', 'solar aparatos media celulas', 'gobierno mapa edades', 'moderna cuerpo6 edades', 'electricidad energia planeta'].map(x => x.split(' '));
+const NOMBRES = { 'los sentidos y el cuerpo': 'sentidos', 'los seres vivos': 'vivos', 'las estaciones y el calendario': 'estaciones', 'vida diaria': 'diaria', 'los animales': 'animales', 'qué comen los animales': 'comida', 'las plantas': 'plantas', 'agua y materiales': 'agua', 'reciclaje y oficios': 'reciclaje', 'el cuerpo humano': 'cuerpo', 'la Tierra y el paisaje': 'tierra', 'los animales y la salud': 'salud', 'el municipio y los trabajos': 'municipio', 'comunidades autónomas': 'comunidades', ecosistemas: 'ecosistemas', 'ríos y montañas': 'relieve', 'fuerzas, luz y sonido': 'fuerzas', 'Prehistoria y Edad Antigua': 'antigua', 'las edades de la historia': 'edades', 'el Sistema Solar': 'solar', 'los aparatos del cuerpo': 'aparatos', 'la Edad Media': 'media', 'células y mezclas': 'celulas', 'leyes, climas y geografía': 'gobierno', 'orientarse en el mapa': 'mapa', 'historia moderna': 'moderna', 'el cuerpo por dentro': 'cuerpo6', 'electricidad y cambios': 'electricidad', 'la energía': 'energia', 'la Tierra por dentro y el clima': 'planeta' };
+// Temas que se han repartido entre varios nuevos; los demás conservan su guía en la materia a la que han ido
+const REPARTO = { diaria: [['sociales', 'vial'], ['sociales', 'familia'], ['natura', 'higiene']], municipio: [['sociales', 'municipio'], ['sociales', 'tiempo']], planeta: [['natura', 'planeta'], ['sociales', 'cambio']] };
+
+const TEMAS = Object.fromEntries(NUEVAS.map(m => [m, TEMARIO[m].flatMap((n, i) => n.temas.map(t => ({ m, nivel: i + 1, nombre: t[0], f: t[1], guia: t[2] })))]));
+export const destinos = guia => propio(REPARTO, guia) || NUEVAS.filter(m => TEMAS[m].some(t => t.guia === guia)).map(m => [m, guia]);
+// La misma guía puede estar en varios niveles con preguntas distintas (las edades de la historia): se prefiere el nivel que tenía
+const temaEn = (m, guia, nivel) => { const l = TEMAS[m].filter(t => t.guia === guia); return l.find(t => t.nivel === nivel) || l[0]; };
+const claveEn = (m, guia, nivel) => { const t = temaEn(m, guia, nivel); return `${TEMAS[m].find(x => x.guia === guia && x.f === t.f).nivel}:${guia}`; };
+
+// Dónde está ahora cada pregunta de los bancos
+let indice = null;
+function busca(prompt, correcta) {
+  if (!indice) {
+    indice = new Map();
+    for (const m of NUEVAS) for (const t of TEMAS[m]) for (const x of t.f.fichas || []) for (const k of [x[0], `${x[0]}|${x[1]}`.slice(0, 110)]) if (!indice.has(k)) indice.set(k, t);
+  }
+  return indice.get(`${prompt}|${correcta}`.slice(0, 110)) || indice.get(prompt);
+}
+const SOCIAL = /comunidad|provincia|capital|ciudad|país|continente|océano|\bmar\b|\brío|montaña|mapa|planeta|\bLuna\b|\bSol\b|siglo|\brey|época|contenedor|\bley|estación|\bmes\b|\bdía\b|alcalde|sector/i;
+// Tema nuevo de algo guardado con el temario de antes: por la pregunta, por su guía o su tema y, si no hay nada, por las palabras
+function sitio(prompt, correcta, guia, tema, nivel) {
+  const t = busca(prompt, correcta); if (t) return t;
+  const d = destinos(typeof guia === 'string' && guia || propio(NOMBRES, String(tema)) || '')[0];
+  return d ? temaEn(d[0], d[1], nivel) : { m: SOCIAL.test(prompt) ? 'sociales' : 'natura' };
+}
+
+const hasta = (o, m) => { let n = 0; for (const x of [obj(o.niv), obj(o.alto)]) for (const c of Object.values(x || {})) if (obj(c) && Number.isFinite(c[m])) n = Math.max(n, c[m]); return n; };
+// Lo aprendido de Medio, por su clave de entonces, en las claves de ahora
+function reparteDominio(viejo) {
+  const D = { natura: {}, sociales: {} };
+  for (const [k, e] of Object.entries(viejo)) { const [n, guia] = k.split(':'); for (const [m, id] of destinos(guia)) D[m][claveEn(m, id, +n)] = e; }
+  return D;
+}
+// Las lecturas de Lengua: antes dos niveles compartían los mismos textos. Quien ya lo había aprendido y había llegado al segundo, lo tiene en los dos
+const LECTURAS = [[2, 3], [6, 8], [9, 11]];
+function reparteLecturas(lengua, tope) {
+  const D = { ...lengua };
+  for (const [a, b] of LECTURAS) { const e = propio(D, `${a}:lectura`); if (obj(e) && tope >= b && !Object.hasOwn(D, `${b}:lectura`)) D[`${b}:lectura`] = { ...e, r: [...lista(e.r)] }; }
+  return D;
+}
+
+// o: lo guardado en p.learn, tal cual. Devuelve lo mismo con las dos materias nuevas (no cambia o)
+export function separaMedio(o) {
+  if (o.tem >= TEM) return o;
+  const r = { ...o, tem: TEM };
+  const dobla = x => { const c = { ...x }; if (Number.isFinite(x.medio)) for (const m of NUEVAS) if (!Number.isFinite(c[m])) c[m] = x.medio; delete c.medio; return c; };
+  if (obj(o.lvl)) r.lvl = dobla(o.lvl);
+  for (const k of ['niv', 'alto']) if (obj(o[k])) r[k] = Object.fromEntries(Object.entries(o[k]).map(([c, x]) => [c, obj(x) ? dobla(x) : x]));
+  if (obj(o.vis)) { r.vis = { ...o.vis }; if (Array.isArray(o.vis.medio)) for (const m of NUEVAS) r.vis[m] = [...o.vis.medio]; delete r.vis.medio; }
+  if (obj(o.guias)) {
+    r.guias = { ...o.guias }; delete r.guias.medio;
+    for (const id of lista(o.guias.medio)) if (typeof id === 'string') for (const [m, g] of destinos(id)) r.guias[m] = [...new Set([...lista(r.guias[m]), g])];
+  }
+  if (obj(o.rep)) {
+    r.rep = { ...o.rep }; delete r.rep.medio;
+    for (const q of lista(o.rep.medio)) if (obj(q)) { const t = sitio(limpia(q.prompt), q.correct, q.guia, q.tema, q.nivel); (r.rep[t.m] = [...lista(r.rep[t.m])]).push(t.guia ? { ...q, tema: t.nombre, guia: t.guia, nivel: t.nivel } : q); }
+  }
+  if (obj(o.miss)) {
+    r.miss = { ...o.miss }; delete r.miss.medio;
+    for (const x of lista(o.miss.medio)) if (typeof x === 'string') {
+      const [, tema = '', resto] = /^§([^§]{1,40})§([^]*)$/.exec(x) || [0, '', x], i = resto.lastIndexOf('|'), t = sitio(i < 0 ? resto : resto.slice(0, i), i < 0 ? '' : resto.slice(i + 1), '', tema);
+      (r.miss[t.m] = [...lista(r.miss[t.m])]).push(t.guia ? `§${t.nombre}§${resto}` : x);
+    }
+  }
+  if (obj(o.dom)) {
+    r.dom = { ...o.dom }; delete r.dom.medio;
+    const D = reparteDominio(obj(o.dom.medio) || {}); for (const m of NUEVAS) r.dom[m] = { ...D[m], ...obj(r.dom[m]) };
+    if (obj(o.dom.lengua)) r.dom.lengua = reparteLecturas(o.dom.lengua, hasta(o, 'lengua'));
+  }
+  return r;
+}
+
+// Quien viene de antes de la v3.24 no tenía apuntados sus temas: los de los niveles que ya pasó cuentan como aprendidos y se repasan repartidos en tres
+// semanas. Los temas que no existían entonces no se dan por sabidos. superados: { materia: [niveles] }; D: el dominio, que se cambia; temas: temasDeNivel
+const ANTES_LENGUA = [2, 3, 6, 8, 9, 11];
+export function dominioDeAntes(D, superados, temas) {
+  let i = 0;
+  const sabe = (m, k) => { if (!D[m][k]) D[m][k] = { n: 1, dia: localDay(1 + i++ % 21), v: 0, r: [] }; };
+  for (const m of ['ingles', 'maths', 'lengua']) for (const n of superados[m] || []) for (const x of temas(m, n)) if (m !== 'lengua' || (x.id !== 'ordenar' && (x.id !== 'lectura' || ANTES_LENGUA.includes(n)))) sabe(m, x.clave);
+  const d = {}; for (const n of superados.natura || []) if (n <= NIVELES) for (const g of MEDIO[n - 1]) d[`${n}:${g}`] = true;
+  for (const [m, l] of Object.entries(reparteDominio(d))) for (const k of Object.keys(l)) sabe(m, k);
+  return D;
+}

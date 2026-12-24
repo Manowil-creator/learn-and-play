@@ -7,9 +7,10 @@ import { TEMARIO } from '../temario/index.js';
 import { MATES } from './mates.js';
 import { INGLES } from './ingles.js';
 import { LENGUA } from './lengua.js';
-import { MEDIO } from './medio.js';
+import { NATURA } from './natura.js';
+import { SOCIALES } from './sociales.js';
 
-export const GUIAS = { ingles: INGLES, maths: MATES, lengua: LENGUA, medio: MEDIO };
+export const GUIAS = { ingles: INGLES, maths: MATES, lengua: LENGUA, natura: NATURA, sociales: SOCIALES };
 const TEMAS_DE = Object.fromEntries(Object.entries(TEMARIO).map(([s, niveles]) => [s, niveles.flatMap(n => n.temas)]));
 export const guia = (materia, id) => id && Object.hasOwn(GUIAS[materia] || {}, id) ? GUIAS[materia][id] : null;
 export const nombreGuia = (materia, id) => (TEMAS_DE[materia].find(t => t[2] === id) || [''])[0];
@@ -41,7 +42,7 @@ const lleva = (q, id, tema, mas) => ({ ...q, guia: id, tema, extra: true, ...mas
 export function facilDe(materia, id, tema, otra) {
   const g = guia(materia, id); if (!g) return null;
   const q = g.facil ? g.facil() : otra();
-  return lleva({ ...q, options: g.facil ? q.options.slice(0, 3) : [q.correct, shuffle(q.options.filter(o => o !== q.correct))[0]], escribir: false }, id, tema, { refuerzo: true });
+  return lleva({ ...q, options: g.facil ? q.options.slice(0, 3) : [q.correct, shuffle(q.options.filter(o => o !== q.correct))[0]], escribir: false, teclea: false, ordena: '' }, id, tema, { refuerzo: true });
 }
 export const retoDe = (materia, id, tema) => { const g = guia(materia, id); return g && g.reto ? lleva(g.reto(), id, tema, { reto: true }) : null; };
 // El ejemplo a medio hacer: se ven los pasos y falta el último

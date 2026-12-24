@@ -1,6 +1,6 @@
 // Learn and Play — modo sin conexión para la parte de aprendizaje.
 // Friends Stars queda fuera: tiene su propio service worker y su online.
-const CACHE = "learn-and-play-v3.24.0";
+const CACHE = "learn-and-play-v3.27.0";
 const CORE = [
   "./",
   "./index.html",
@@ -13,6 +13,8 @@ const CORE = [
   "./js/voz.js",
   "./js/zona-ingles.js",
   "./js/ficha-imprimir.js",
+  "./js/familia.js",
+  "./js/guias/casa.js",
   "./js/stories.js",
   "./js/games/arcade.js",
   "./js/games/listen.js",
@@ -51,12 +53,19 @@ const CORE = [
   "./js/guias/mates.js",
   "./js/guias/ingles.js",
   "./js/guias/lengua.js",
-  "./js/guias/medio.js",
+  "./js/guias/natura.js",
+  "./js/guias/sociales.js",
   "./js/temario/util.js",
   "./js/temario/figuras.js",
   "./js/temario/mates.js",
   "./js/temario/lengua.js",
-  "./js/temario/medio.js",
+  "./js/temario/natura.js",
+  "./js/temario/sociales.js",
+  "./js/temario/lecturas.js",
+  "./js/temario/ordenar.js",
+  "./js/temario/taller.js",
+  "./js/taller.js",
+  "./js/migra.js",
   "./js/temario/ingles.js",
   "./js/fun.js",
   "./js/copa.js",
@@ -67,6 +76,7 @@ const CORE = [
   "./js/rivales.js",
   "./js/trayectoria.js",
   "./js/entre.js",
+  "./js/experto.js",
   "./js/retos.js",
   "./js/damas.js",
   "./js/damas-juego.js",
@@ -400,7 +410,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("learn-and-play-v") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

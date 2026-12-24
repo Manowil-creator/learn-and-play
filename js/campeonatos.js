@@ -11,19 +11,19 @@ export function paso(g, t, d) { // sube o baja d escalones desde t
 // Cada dos derrotas seguidas en una ronda el rival se cansa y baja un escalón: nadie se queda atascado.
 export const objetivo = (r, fallos = 0) => paso(r.g, r.t, -Math.floor(fallos / 2));
 
-// Qué hay que hacer en el juego para llegar a t estrellas (sigue las cuentas de addStars en fun.js)
+// Qué hay que hacer en el juego para llegar a t estrellas (sigue las cuentas de addStars en fun.js; en los campeonatos se juega siempre sin retos)
 export function meta(g, t) {
   switch (g) {
-    case 'fruit': return `Haz ${t * 6} puntos cortando fruta. Los retos valen triple`;
-    case 'bubbles': return `Haz ${t * 5} puntos con las respuestas y las estrellas`;
-    case 'memory': return t >= 5 ? 'Encuentra las 6 parejas en 12 movimientos' : t === 4 ? 'Encuentra las 6 parejas en 17 movimientos' : 'Encuentra las 6 parejas';
+    case 'fruit': return `Haz ${t * 6} puntos cortando fruta`;
+    case 'bubbles': return `Haz ${t * 5} puntos explotando burbujas`;
+    case 'memory': return t >= 5 ? 'Encuentra las 6 parejas en 10 movimientos' : t === 4 ? 'Encuentra las 6 parejas en 14 movimientos' : 'Encuentra las 6 parejas';
     case 'simon': return `Repite bien ${t} colores seguidos`;
     case 'rope': return t <= 2 ? 'Da el caramelo a la rana' : `Da el caramelo a la rana y coge ${t - 2} ${t === 3 ? 'estrella' : 'estrellas'}`;
     case 'sort': return t >= 6 ? 'Ordena los tubos en 14 movimientos' : t === 5 ? 'Ordena los tubos en 20 movimientos' : 'Ordena todos los tubos';
-    case 'g2048': return `Haz ${t * 300} puntos. Las misiones suman mucho`;
+    case 'g2048': return `Haz ${t * 300} puntos sumando`;
     case 'penalties': { const n = Math.ceil(t / 2); return t < 2 ? 'Chuta los 5 penaltis' : `Marca ${n} ${n === 1 ? 'gol' : 'goles'} de 5`; }
     case 'moto': return t <= 1 ? 'Haz el recorrido' : t === 2 ? 'Pasa de la mitad del camino' : t === 3 ? 'Llega a la meta' : `Llega a la meta y gana ${t - 2} medallas`;
-    case 'traffic': return `Haz ${t * 8} puntos esquivando coches y acertando el carril`;
+    case 'traffic': return `Haz ${t * 8} puntos esquivando coches`;
     case 'bridge': return t >= 6 ? 'Llega en primer lugar' : t === 4 ? 'Queda entre los dos primeros' : t === 3 ? 'Queda entre los tres primeros' : 'Termina la carrera';
     case 'damas': return t >= 3 ? 'Gana la partida de damas' : t === 2 ? 'Gana o empata a las damas' : 'Juega una partida de damas';
   }

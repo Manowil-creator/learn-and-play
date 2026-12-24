@@ -33,11 +33,13 @@ export function sanitize(raw) {
   if (raw.played && typeof raw.played === 'object') {
     for (const [k, v] of Object.entries(raw.played)) if (!BAD_KEYS.has(k) && k.length <= 40) p.played[k] = num(v);
   }
+  if (!limiteFs(raw)) delete p.limiteFs;
   p.mastery = {};
   if (raw.mastery && typeof raw.mastery === 'object') {
     for (const [k, m] of Object.entries(raw.mastery)) {
       if (BAD_KEYS.has(k) || k.length > 60 || !m || typeof m !== 'object') continue;
       p.mastery[k] = { level: Math.min(5, Math.floor(num(m.level))), ok: num(m.ok), ko: num(m.ko), due: num(m.due, 0, 1e14) };
+      const c = Math.min(DIAS_PALABRA, Math.floor(num(m.c))); if (c) Object.assign(p.mastery[k], { c, cd: day(m.cd) });
     }
   }
   return p;
@@ -99,6 +101,38 @@ export function semana(p) {
   const hoy = localDay(), lunes = -((new Date().getDay() + 6) % 7), dias = diasDe(p);
   return [...'LMXJVSD'].map((l, i) => { const d = localDay(lunes + i); return [l, dias.includes(d), d === hoy]; });
 }
+// ---- Diario: qué ha hecho cada día, para el resumen de la familia (v3.26) ----
+// { 'AAAA-MM-DD': { mision, repaso, entre, taller, <materia>: veces, fs: minutos jugados a Friends Stars } }. Se guardan 14 días y p.desde dice cuándo empezó
+const CLAVES = ['mision', 'repaso', 'entre', 'taller', 'ingles', 'maths', 'lengua', 'natura', 'sociales', 'fs'], DIAS_DIARIO = 14;
+export function diario(p) {
+  const o = p.diario && typeof p.diario === 'object' ? p.diario : {}, r = {};
+  for (const d of Object.keys(o).filter(day).sort().slice(-DIAS_DIARIO)) if (o[d] && typeof o[d] === 'object') { r[d] = {}; for (const k of CLAVES) { const v = num(o[d][k], 0, 1440); if (v) r[d][k] = v; } }
+  return r;
+}
+// Cambia p; quien llama lo guarda
+export function anota(p, clave, n = 1) {
+  const hoy = localDay(), d = diario(p);
+  d[hoy] = d[hoy] || {}; d[hoy][clave] = (d[hoy][clave] || 0) + n;
+  p.diario = diario({ diario: d }); p.desde = day(p.desde) || hoy;
+}
+
+// Preguntas acertadas en lecciones, repasos, misiones y entre partidas (las de los juegos van en p.juegos). Para la medalla «Cerebro rápido»
+export function sumaAciertos(p, n) { p.aciertos = Math.floor(num(p.aciertos)) + n; }
+
+// ---- Tiempo de Friends Stars: los minutos ganados y el límite diario que haya puesto la familia (0: sin límite) ----
+export const LIMITES = [0, 10, 15, 20, 30, 45, 60];
+export const limiteFs = p => LIMITES.includes(p.limiteFs) ? p.limiteFs : 0;
+// guardados: todos los que tiene; hoy: los que puede gastar hoy; tope: si lo que le para es el límite y no la falta de minutos
+export function tiempoFs(p) {
+  const limpio = n => n < .01 ? 0 : n, guardados = limpio(num(p.playMinutes)), limite = limiteFs(p), jugados = (diario(p)[localDay()] || {}).fs || 0;
+  const cabe = limite ? limpio(limite - jugados) : Infinity;
+  return { guardados, limite, jugados, hoy: Math.min(guardados, cabe), tope: cabe === 0 };
+}
+// Gasta minutos jugando. Cambia p; quien llama lo guarda
+export function gastaFs(p, min) { p.playMinutes = Math.max(0, num(p.playMinutes) - min); anota(p, 'fs', min); }
+// Un jugador nuevo se crea sin código de adultos: empieza con el límite más corto de los demás, para que no sirva para saltárselo
+export function limiteHeredado() { const l = perfiles().map(x => limiteFs(x.p)).filter(Boolean); return l.length ? Math.min(...l) : 0; }
+
 // Créditos de Friends Stars. Si aún no se ha abierto el juego no hay cartera: quedan apuntados y el juego los suma al arrancar.
 export const pendientesKey = () => fsSaveKey().replace('fs_save', 'fs_pendiente');
 export function sumarCreditos(n) {
@@ -132,7 +166,7 @@ export function completeSession(score, total) {
   const p = load();
   const today = localDay();
   marcarDia(p);
-  p.lastSessionDay = today;
+  p.lastSessionDay = today; anota(p, 'mision'); sumaAciertos(p, score);
   p.sessions += 1;
   p.bestSession = Math.max(p.bestSession, score);
   p.stars += score;
@@ -143,10 +177,16 @@ export function completeSession(score, total) {
   p.creditsEarned = (p.creditsEarned || 0) + coins; save(p); return { progress: p, coins, minutes, plan };
 }
 
-// Dominio por palabra: nivel 0-5 y fecha de repaso (repetición espaciada sencilla)
+// Dominio por palabra: nivel 0-5 y fecha de repaso (repetición espaciada sencilla). c: en cuántos días distintos se ha acertado; cd: el último.
+// Desde el nivel 4 está aprendida, y para llegar hay que acertarla en dos días distintos: repetirla muchas veces la misma tarde no lo demuestra
+const DIAS_PALABRA = 2;
 export function recordAnswer(en, ok) {
   const p = load(); const m = p.mastery[en] || { level: 0, ok: 0, ko: 0, due: 0 };
-  if (ok) { m.ok++; m.level = Math.min(5, m.level + 1); } else { m.ko++; m.level = Math.max(0, m.level - 1); }
+  if (ok) {
+    const hoy = localDay(); m.ok++;
+    if (m.cd !== hoy) { m.c = Math.min(DIAS_PALABRA, (m.c || 0) + 1); m.cd = hoy; }
+    m.level = Math.max(m.level, Math.min(m.c >= DIAS_PALABRA ? 5 : 3, m.level + 1));
+  } else { m.ko++; m.level = Math.max(0, m.level - 1); }
   const days = [0, 1, 2, 4, 7, 14][m.level];
   m.due = Date.now() + days * 86400000;
   p.mastery[en] = m; save(p); return m;
@@ -155,5 +195,7 @@ export function recordAnswer(en, ok) {
 export function recordPractice(en) { const p = load(); if (!p.mastery[en]) { p.mastery[en] = { level: 0, ok: 0, ko: 0, due: Date.now() }; save(p); } }
 export function masteryStats() {
   const p = load(); const vals = Object.values(p.mastery);
-  return { seen: vals.length, mastered: vals.filter(m => m.level >= 4).length, due: vals.filter(m => m.due <= Date.now()).length };
+  // Las que ya estaban aprendidas antes de la v3.26 pudieron subir sin comprobarse: cuentan aparte hasta que las acierte una vez
+  const sabe = vals.filter(m => m.level >= 4);
+  return { seen: vals.length, mastered: sabe.filter(m => m.c).length, porConfirmar: sabe.filter(m => !m.c).length, due: vals.filter(m => m.due <= Date.now()).length };
 }
