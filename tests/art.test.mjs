@@ -53,7 +53,7 @@ test('sin emoji del dispositivo en la UI de Learn and Play (Friends Stars fuera)
   const allowed = new Set(['✕', '★', '▶', '↻', '○', '◀', '➜', '↶']); // símbolos tipográficos
   const files = ['js/app.js', 'js/art.js', 'js/characters.js', 'js/copa.js', 'js/panel.js', 'js/logros.js', 'js/camino.js', 'js/campeonatos.js', 'js/entre.js', 'js/damas.js', 'js/damas-juego.js', 'js/ajedrez.js', 'js/ajedrez-juego.js', 'js/fun.js', 'js/escenarios.js', 'js/rana.js', 'js/moto.js', 'js/moto-escena.js',
     'js/progress.js', 'js/padres.js', 'js/session.js', 'js/stories.js', 'js/subjects.js', 'js/temario/util.js', 'js/temario/figuras.js', 'js/temario/mates.js', 'js/temario/lengua.js', 'js/temario/medio.js', 'js/temario/ingles.js',
-    'js/games/arcade.js', 'js/games/listen.js', 'js/games/memory.js', 'js/games/sentence.js',
+    'js/games/arcade.js', 'js/games/listen.js', 'js/games/memory.js', 'js/games/sentence.js', 'js/games/mezcla.js', 'js/zona-ingles.js', 'js/voz.js', 'js/ficha-imprimir.js',
     'index.html', 'privacidad.html', 'terminos.html', 'creditos.html'];
   for (const f of files) {
     for (const ch of read(f)) {
@@ -71,13 +71,13 @@ test('Kenney: sprites PNG embebidos como data URI (animales y juegos)', () => {
   }
 });
 
-test('versión v3.20.0 y precarga PWA completa', () => {
-  assert.match(read('js/app.js'), /APP_VERSION = '3.20.0'/);
-  assert.match(read('js/app.js'), /fun\.js\?v=3.20.0/);
-  assert.match(read('js/copa.js'), /fun\.js\?v=3.20.0/);
+test('versión v3.21.0 y precarga PWA completa', () => {
+  assert.match(read('js/app.js'), /APP_VERSION = '3.21.0'/);
+  assert.match(read('js/app.js'), /fun\.js\?v=3.21.0/);
+  assert.match(read('js/copa.js'), /fun\.js\?v=3.21.0/);
   const sw = read('sw.js');
-  assert.match(sw, /learn-and-play-v3.20.0/);
-  for (const f of ['./js/art.js', './js/voz.js', './js/ficha-imprimir.js', './js/logros.js', './js/panel.js', './js/campeonatos.js', './js/entre.js', './js/temario/util.js', './js/temario/figuras.js', './js/temario/mates.js', './js/temario/lengua.js', './js/temario/medio.js', './js/temario/ingles.js', './js/damas.js', './js/damas-juego.js', './js/ajedrez.js', './js/ajedrez-juego.js', './js/padres.js', './js/escenarios.js', './js/rana.js', './js/moto.js', './js/moto-escena.js', './js/kenney-animals.js', './js/kenney-games.js', './creditos.html']) {
+  assert.match(sw, /learn-and-play-v3.21.0/);
+  for (const f of ['./js/art.js', './js/voz.js', './js/games/mezcla.js', './js/zona-ingles.js', './js/ficha-imprimir.js', './js/logros.js', './js/panel.js', './js/campeonatos.js', './js/entre.js', './js/temario/util.js', './js/temario/figuras.js', './js/temario/mates.js', './js/temario/lengua.js', './js/temario/medio.js', './js/temario/ingles.js', './js/damas.js', './js/damas-juego.js', './js/ajedrez.js', './js/ajedrez-juego.js', './js/padres.js', './js/escenarios.js', './js/rana.js', './js/moto.js', './js/moto-escena.js', './js/kenney-animals.js', './js/kenney-games.js', './creditos.html']) {
     assert.ok(sw.includes(`"${f}"`), `sw.js no precarga ${f}`);
   }
   for (const dir of ['assets/fluent', 'assets/own']) {

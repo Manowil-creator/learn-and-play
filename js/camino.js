@@ -1,27 +1,25 @@
-// "Mi camino" (mapa de niveles por asignatura, estilo Duolingo) e informe para familias. Todo local: no sale nada del dispositivo.
+// Camino de niveles de cada materia e informe para familias. Todo local: no sale nada del dispositivo.
 import { load, localDay, rachaActual } from './progress.js';
 import { medallas } from './logros.js';
 import { learnState, startLevel, temaDe, TEMARIO, topeNivel, cursoDeNivel } from './subjects.js';
 import { juegos } from './retos.js';
 import { icon } from './art.js';
-import { ponVoz } from './voz.js';
 
 const SUBJ = [['ingles', 'letters', 'Inglés'], ['maths', 'numbers', 'Mates'], ['lengua', 'books', 'Lengua'], ['medio', 'globe', 'Medio']];
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
-// launch(subject, level|null): level = practicar ese nivel; null = lección normal en tu nivel actual
-export function caminoScreen(app, back, curso, subj, launch) {
-  const L = learnState(load()), cur = L.lvl[subj] || startLevel(subj, curso), nodes = TEMARIO[subj].map(x => x.nombre), tope = topeNivel(curso);
-  app.innerHTML = `<section class="camino"><div class="mission-head"><h2>${icon('map')} Mi camino</h2><div class="game-tools"><button id="cm-x">✕ Salir</button></div></div>
-  <div class="row">${SUBJ.map(([id, ic, n]) => `<button class="cm-tab ${id === subj ? 'selected' : ''}" data-s="${id}">${icon(ic)} ${n}</button>`).join('')}</div>
-  <ol class="cm-path">${nodes.map((label, i) => { const n = i + 1, st = n < cur ? 'done' : n === cur ? 'now' : 'lock';
+// Camino de una materia: arriba, su nivel de ahora con el botón para empezar; debajo, todos los niveles
+export function caminoHtml(p, curso, subj) {
+  const L = learnState(p), cur = L.lvl[subj] || startLevel(subj, curso), nodes = TEMARIO[subj].map(x => x.nombre), tope = topeNivel(curso);
+  return `<div class="nivel-ahora"><div><small>Ahora te toca</small><b>${nodes[cur - 1]}</b><small>${cursoDeNivel(cur)}.º de primaria</small></div><button class="play-big" data-l="${cur}">▶ Empezar</button></div>
+  <h3>Todos tus niveles</h3><ol class="cm-path">${nodes.map((label, i) => { const n = i + 1, st = n < cur ? 'done' : n === cur ? 'now' : 'lock';
     return `${i % 2 ? '' : `<li class="cm-curso${cursoDeNivel(n) === +curso ? ' tuyo' : ''}">${cursoDeNivel(n)}.º de primaria${cursoDeNivel(n) === +curso ? ' · tu curso' : ''}</li>`}<li class="${st}" style="--o:${[0, 1, 2, 1, 0, -1, -2, -1][i % 8]}"><button data-l="${n}" ${st === 'lock' ? 'disabled' : ''} aria-label="${label}">${st === 'done' ? icon('star') : st === 'now' ? '▶' : icon('lock')}</button><div><b>${label}</b><small>${st === 'now' ? 'Tu nivel: ¡a por él!' : st === 'done' ? 'Toca para practicar' : n <= tope ? 'Se desbloquea al subir de nivel' : 'De un curso más alto'}</small></div></li>`; }).join('')}</ol>
-  <p class="hint">El nivel sube cuando aciertas 5 seguidas, uno por lección, y baja si fallas 2. Practicar un nivel anterior no cambia tu nivel.</p></section>`;
-  const ahora = app.querySelector('.cm-path .now'); if (ahora && ahora.scrollIntoView) ahora.scrollIntoView({ block: 'center' });
-  ponVoz(app);
-  app.querySelector('#cm-x').onclick = back;
-  app.querySelectorAll('.cm-tab').forEach(b => b.onclick = () => caminoScreen(app, back, curso, b.dataset.s, launch));
-  app.querySelectorAll('.cm-path button:not([disabled])').forEach(b => b.onclick = () => launch(subj, +b.dataset.l === cur ? null : +b.dataset.l));
+  <p class="hint">El nivel sube cuando aciertas 5 seguidas, uno por lección, y baja si fallas 2. Practicar un nivel anterior no cambia tu nivel.</p>`;
+}
+// launch(level|null): level = practicar ese nivel; null = lección normal en tu nivel actual
+export function caminoActivo(caja, subj, curso, launch) {
+  const cur = learnState(load()).lvl[subj] || startLevel(subj, curso);
+  caja.querySelectorAll('[data-l]:not([disabled])').forEach(b => { b.onclick = () => launch(+b.dataset.l === cur ? null : +b.dataset.l); });
 }
 
 export function familyReport(p) {

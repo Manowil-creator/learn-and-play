@@ -2,10 +2,10 @@
 import { load, save, perfiles, perfilActual, elegirPerfil, limpiaNombre, guardarCurso, cursoActual, rachaActual, sumarCreditos, fsSaveKey, pendientesKey } from './progress.js';
 import { medallas, siguientes, recoger, RANGOS, MATERIAS } from './logros.js';
 import { trofeos, COPAS, avance } from './campeonatos.js';
-import { learnState, startLevel, TEMARIO, cursoDeNivel } from './subjects.js';
+import { learnState, startLevel, TEMARIO } from './subjects.js';
 import { trofeoSVG } from './rivales.js';
 import { LEVELS, CHARACTERS, characterArt } from './characters.js';
-import { icon } from './art.js';
+import { icon, wordArt } from './art.js';
 import { sfx } from './audio.js';
 import { decir } from './speech.js';
 import { ponVoz } from './voz.js';
@@ -31,25 +31,40 @@ export function hucha() { // créditos de Friends Stars; si aún no se ha abiert
 export const medallaSVG = (m, r = m.rango) => `<span class="medalla r${r}">${icon(m.i)}</span>`;
 
 // ---------- Panel ----------
-export const PESTANAS = [['medallas', 'medal', 'Medallas'], ['trofeos', 'trophy', 'Trofeos'], ['materias', 'books', 'Materias'], ['heroe', 'hero', 'Mi héroe']];
-export function panelHtml(p, nombre, pestana) {
+export const PESTANAS = [['sabe', 'bulb', 'Lo que ya sé'], ['medallas', 'medal', 'Medallas'], ['trofeos', 'trophy', 'Trofeos'], ['heroe', 'hero', 'Mi héroe']];
+// Niveles que ha pasado en la app: los que hay entre el primero de cada curso y el que tiene ahora
+export function superados(L, s) {
+  const l = new Set();
+  for (const c of Object.keys(L.niv)) for (let n = startLevel(s, c); n < (L.niv[c][s] || 0); n++) l.add(n);
+  return [...l].sort((a, b) => a - b);
+}
+// Palabras que ya domina, primero las últimas; palabras: las de los temas, con su dibujo
+export function palabrasSabidas(p, palabras) {
+  const M = p.mastery || {}, vistas = new Set();
+  return palabras.filter(w => M[w.en] && M[w.en].level >= 4 && !vistas.has(w.en) && vistas.add(w.en)).sort((a, b) => M[b.en].due - M[a.en].due);
+}
+export function panelHtml(p, nombre, pestana, palabras = []) {
   const curso = cursoActual(), L = learnState(p), lista = medallas(p), nuevas = lista.filter(m => m.nueva), { cur, next, pct } = nivelHeroe(p), racha = rachaActual(p);
   const mejor = Math.max(p.bestStreak || 0, p.streak || 0), dominadas = Object.values(p.mastery || {}).filter(m => m.level >= 4).length;
   const cuerpo = {
-    medallas: () => `<h3>A por la siguiente</h3><div class="proximas">${siguientes(p).map(m => `<button class="proxima" data-ir="${m.ir}">${medallaSVG(m, m.rango + 1)}<span><b>${m.n}</b><small>${m.texto}</small>${barra(m.pct, m.n)}<small>Llevas ${miles(m.valor)} de ${miles(m.meta)}</small></span><em>Ir ▶</em></button>`).join('')}</div>
+    sabe: () => {
+      const sabidas = palabrasSabidas(p, palabras);
+      return `<div class="materias">${MATERIAS.map(s => { const n = L.lvl[s] || startLevel(s, curso), [ic, t] = SUBJ[s], ya = superados(L, s); return `<button data-materia="${s}">${icon(ic)}<span><b>${t}</b>${ya.length ? `<ul class="ya">${ya.slice(-3).map(k => `<li>${TEMARIO[s][k - 1].nombre}</li>`).join('')}</ul>` : ''}<small>${ya.length ? 'Ahora' : 'Estás aprendiendo'}: ${TEMARIO[s][n - 1].nombre}</small></span><em>▶</em></button>`; }).join('')}</div>
+      <h3>Palabras en inglés: ${dominadas}</h3>${sabidas.length ? `<ul class="sabidas">${sabidas.slice(0, 12).map(w => `<li>${wordArt(w)}<b lang="en">${w.en}</b><small>${w.es}</small></li>`).join('')}</ul>${sabidas.length > 12 ? `<p class="hint">Y ${sabidas.length - 12} más.</p>` : ''}` : '<p class="hint">Haz la misión de inglés y aquí saldrán tus palabras.</p>'}`;
+    },
+    medallas: () => `<div class="datos"><div>${icon('star')}<b>${miles(p.stars)}</b><small>estrellas</small></div><div>${icon('fire')}<b>${racha}</b><small>${racha === 1 ? 'día seguido' : 'días seguidos'}${mejor > racha ? ` · récord ${mejor}` : ''}</small></div><div>${icon('letters')}<b>${dominadas}</b><small>palabras aprendidas</small></div><div>${icon('medal')}<b>${lista.reduce((s, m) => s + m.rango, 0)}</b><small>medallas de ${lista.length * 3}</small></div></div>
+      <a class="hucha" data-ir="reward" href="#">${icon('coin')} <b>${miles(hucha())}</b> créditos · ${icon('stopwatch')} <b>${Math.ceil(p.playMinutes || 0)}</b> min para Friends Stars</a>
+      <h3>A por la siguiente</h3><div class="proximas">${siguientes(p).map(m => `<button class="proxima" data-ir="${m.ir}">${medallaSVG(m, m.rango + 1)}<span><b>${m.n}</b><small>${m.texto}</small>${barra(m.pct, m.n)}<small>Llevas ${miles(m.valor)} de ${miles(m.meta)}</small></span><em>Ir ▶</em></button>`).join('')}</div>
       ${['Aprender', 'Jugar', 'Cada día'].map(g => `<h3>${g}</h3><ul class="medallero">${lista.filter(m => m.g === g).map(m => `<li class="${m.nueva ? 'nueva' : ''}">${m.nueva ? '<em>¡Nueva!</em>' : ''}${medallaSVG(m)}<b>${m.n}</b><small class="rango">${m.rango ? 'Medalla de ' + RANGOS[m.rango].n.toLowerCase() : 'Por ganar'}</small><small>${m.meta ? m.texto : '¡La tienes toda!'}</small>${m.meta ? barra(m.pct, m.n) + `<small>${miles(m.valor)} de ${miles(m.meta)}</small>` : ''}</li>`).join('')}</ul>`).join('')}
       <h3>Insignias especiales</h3><div class="badge-shelf">${INSIGNIAS.map(([id, ic, t]) => `<span class="${p.badges.includes(id) ? '' : 'falta'}">${icon(p.badges.includes(id) ? ic : 'lock')} ${t}</span>`).join('')}</div>`,
     trofeos: () => `<div class="vitrina grande"><b>Tus trofeos</b><div>${trofeos(p).map(x => `<span>${trofeoSVG(x.id, 92, x.ganado > 0)}${x.ganado > 1 ? `<i>x${x.ganado}</i>` : ''}<small>${x.n}${x.ganado ? '' : ' · por ganar'}</small></span>`).join('')}</div></div>
       <h3>Cómo van tus copas</h3><ul class="filas">${COPAS.map(c => { const a = avance(p, c.id), n = c.rondas.length; return `<li><b>${c.nombre}</b>${barra(Math.round(100 * a.cur / n), c.nombre)}<small>${a.campeon ? '¡Copa ganada!' : `${a.w.filter(Boolean).length} de ${n} rivales`}</small></li>`; }).join('')}</ul><button class="grande-b" data-ir="copa">${icon('trophy')} Ir a los campeonatos</button>`,
-    materias: () => `<p class="hint">Toca una materia para ver tu camino.</p><div class="materias">${MATERIAS.map(s => { const n = L.lvl[s] || startLevel(s, curso), [ic, t] = SUBJ[s], v = Math.floor(p.played?.[s] || 0); return `<button data-materia="${s}">${icon(ic)}<span><b>${t}</b><small>${cursoDeNivel(n)}.º: ${TEMARIO[s][n - 1].nombre}</small>${barra(Math.round(100 * n / 12), t)}<small>Nivel ${n} de 12 · ${v} ${v === 1 ? 'lección o ejercicio' : 'lecciones y ejercicios'}</small></span></button>`; }).join('')}</div>`,
     heroe: () => `<h3>Elige tu personaje</h3><div class="character-grid">${CHARACTERS.map(c => { const ok = p.stars >= c.stars, yo = personajeDe(p) === c.id; return `<button class="character ${yo ? 'selected' : ''}" data-character="${c.id}" ${ok ? '' : 'disabled'}>${ok ? characterArt(c.id) : `<span class="lock">${icon('lock')}</span>`}<strong>${c.name}</strong><small>${ok ? (yo ? '¡Eres tú!' : 'Tócame') : `Con ${c.stars} estrellas`}</small></button>`; }).join('')}</div>
       <h3>Camino de héroes</h3><ol class="path-nodes">${LEVELS.map(l => `<li class="${p.stars >= l.stars ? 'done' : ''}"><span>${icon(p.stars >= l.stars ? l.icon : 'lock')}</span><strong>${l.name}</strong><small>${l.stars} ${icon('star')}</small></li>`).join('')}</ol>`,
   };
   return `<section class="panel">
-    <div class="ficha"><div class="ficha-cara">${characterArt(personajeDe(p))}</div><div class="ficha-txt"><h2>${nombre}</h2><p>${curso}.º de primaria · ${icon(cur.icon)} ${cur.name}</p>${barra(pct, 'Camino de héroes')}<p class="ficha-falta">${next ? `Te faltan ${next.stars - p.stars} ${icon('star')} para ser ${next.name}` : '¡Has completado el Camino de héroes!'}</p></div><button id="editar" class="ghost">${icon('pencil')} Nombre y curso</button></div>
-    <div class="datos"><div>${icon('star')}<b>${miles(p.stars)}</b><small>estrellas</small></div><div>${icon('fire')}<b>${racha}</b><small>${racha === 1 ? 'día seguido' : 'días seguidos'}${mejor > racha ? ` · récord ${mejor}` : ''}</small></div><div>${icon('letters')}<b>${dominadas}</b><small>palabras aprendidas</small></div><div>${icon('medal')}<b>${lista.reduce((s, m) => s + m.rango, 0)}</b><small>medallas de ${lista.length * 3}</small></div></div>
+    <div class="ficha"><div class="ficha-cara">${characterArt(personajeDe(p))}</div><div class="ficha-txt"><h2>${nombre}</h2><p>${curso}.º de primaria · ${icon(cur.icon)} ${cur.name}</p>${barra(pct, 'Camino de héroes')}<p class="ficha-falta">${next ? `Te faltan ${next.stars - p.stars} ${icon('star')} para ser ${next.name}` : '¡Has completado el Camino de héroes!'}</p></div><button id="editar" class="ghost">${icon('pencil')} Cambiar nombre</button></div>
     ${nuevas.length ? `<button id="recoger" class="recoger">${icon('gift')}<span><b>${nuevas.length === 1 ? '¡Tienes una medalla nueva!' : `¡Tienes ${nuevas.length} medallas nuevas!`}</b><small>Tócame para recoger tu premio</small></span></button>` : ''}
-    <a class="hucha" data-ir="reward" href="#">${icon('coin')} <b>${miles(hucha())}</b> créditos · ${icon('stopwatch')} <b>${Math.ceil(p.playMinutes || 0)}</b> min para Friends Stars</a>
     <div class="pestanas" role="tablist">${PESTANAS.map(([id, ic, t]) => `<button role="tab" data-pestana="${id}" aria-selected="${id === pestana}">${icon(ic)} ${t}</button>`).join('')}</div>
     <div role="tabpanel">${cuerpo[pestana]()}</div></section>`;
 }
@@ -88,23 +103,23 @@ export function quienJuega(app, sigue, volver) {
   const x = app.querySelector('#quien-x'); if (x) x.onclick = volver;
   window.scrollTo({ top: 0 });
 }
-// Ficha del jugador: apodo y curso. No cambia de jugador hasta que se guarda.
-export function ficha(app, id, sigue, volver, bienvenida = false) {
+// Ficha del jugador: apodo y, si es nuevo, curso (después, el curso solo se cambia en Familia). No cambia de jugador hasta que se guarda.
+export function ficha(app, id, sigue, volver, { bienvenida = false, conCurso = true } = {}) {
   const x = perfiles().find(q => q.id === id), antes = perfilActual(), nuevo = !x.usado;
   let curso = nuevo ? '' : cursoActual();
   app.innerHTML = `<section class="quien ficha-n"><h1>${bienvenida ? '¡Hola!' : nuevo ? 'Nuevo jugador' : 'Tu ficha'} <button id="ficha-oir" class="hear" aria-label="Escuchar">${icon('speaker')}</button></h1>
     <label for="apodo">¿Cómo te llamas?</label><input id="apodo" class="spell-input" maxlength="14" autocomplete="off" placeholder="Tu nombre o apodo" value="${x.conNombre ? x.nombre : ''}">
-    <p id="curso-t">¿En qué curso estás?</p><div class="cursos" role="group" aria-labelledby="curso-t">${CURSOS.map(([c, e]) => `<button data-c="${c}" aria-pressed="${c === curso}"><b>${c}.º</b><small>${e}</small></button>`).join('')}</div>
+    ${conCurso ? `<p id="curso-t">¿En qué curso estás?</p><div class="cursos" role="group" aria-labelledby="curso-t">${CURSOS.map(([c, e]) => `<button data-c="${c}" aria-pressed="${c === curso}"><b>${c}.º</b><small>${e}</small></button>`).join('')}</div>` : ''}
     <p id="ficha-msg" role="alert"></p><button id="ficha-ok" class="grande-b">${nuevo ? '▶ ¡A jugar!' : 'Guardar'}</button>${volver ? '<button id="ficha-x" class="ghost">Volver</button>' : ''}
-    <p class="nota">El nombre se queda en este dispositivo. No se envía a nadie.</p></section>`;
+    <p class="nota">El nombre se queda en este dispositivo. No se envía a nadie.</p>${bienvenida ? `<p class="nota">Para los mayores: con el botón Familia, arriba, veréis el progreso y los ajustes. · <a href="privacidad.html">Privacidad</a></p>` : ''}</section>`;
   app.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { curso = b.dataset.c; app.querySelectorAll('[data-c]').forEach(y => y.setAttribute('aria-pressed', y === b)); app.querySelector('#ficha-msg').textContent = ''; }; });
   app.querySelector('#ficha-ok').onclick = () => {
     if (!curso) { app.querySelector('#ficha-msg').textContent = 'Toca tu curso para empezar.'; return; }
-    elegirPerfil(id); guardarCurso(curso);
+    elegirPerfil(id); if (conCurso) guardarCurso(curso);
     const p = load(), n = limpiaNombre(app.querySelector('#apodo').value); p.listo = true; if (n) p.nombre = n; else delete p.nombre;
     save(p); sigue();
   };
-  app.querySelector('#ficha-oir').onclick = () => decir(['¿Cómo te llamas? Escribe tu nombre.', '¿En qué curso estás? Toca tu curso.', `Después, toca el botón verde.`]);
+  app.querySelector('#ficha-oir').onclick = () => decir(['¿Cómo te llamas? Escribe tu nombre.', conCurso && '¿En qué curso estás? Toca tu curso.', `Después, toca el botón verde.`]);
   const v = app.querySelector('#ficha-x'); if (v) v.onclick = () => { elegirPerfil(antes); volver(); };
   window.scrollTo({ top: 0 });
 }

@@ -12,9 +12,11 @@ Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años
 - Panel de cada niño (`js/panel.js`, `js/logros.js`): 15 medallas de bronce, plata y oro, trofeos, materias y personaje. Se calculan con el progreso ya guardado
 - Hasta tres jugadores locales con apodo, curso y personaje propios, sin cuentas; nada sale del dispositivo
 - Instalable y sin conexión (PWA), panel familiar con ficha imprimible
-- Exportar/importar progreso y borrado de datos desde la pestaña Familia
+- Exportar/importar progreso y borrado de datos desde Familia
 - Plan de hoy: una misión de inglés y una lección, la única meta diaria (`planHoy` en `js/progress.js`)
 - Voz en los menús para 1.º y 2.º (`js/voz.js`), y ficha para imprimir con lo que cada niño tiene pendiente (`js/ficha-imprimir.js`)
+- Cuatro pestañas: Hoy, Aprender, Jugar y Yo. Familia se abre desde el botón de arriba con el código de adultos (`js/padres.js`), y solo ahí se cambia el curso
+- Todo el inglés junto en Aprender (`js/zona-ingles.js`): camino, palabras, cuentos y sonidos. Cada tema de palabras encadena sus cinco juegos en versión corta (`js/games/mezcla.js`)
 - Sin publicidad, sin compras, sin azar: premios seguros ligados a objetivos
 
 Web: https://manowil-creator.github.io/learn-and-play/

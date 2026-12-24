@@ -5,21 +5,23 @@ import { icon, wordArt } from '../art.js';
 const shuffle = a => [...a].sort(() => Math.random() - 0.5);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
-function finish(el, title, score, back) {
+function finish(el, title, score, back, fin) {
   const stars = Math.floor(score / 10); addStars(stars, 'arcade');
+  if (fin) return fin(stars);
   el.innerHTML = `<section class="game-screen celebration"><div class="burst">${icon('star','art-icon','Estrella')}</div><h2>${title}</h2><p class="big-score">${score} puntos</p><p>${icon('star')} +${stars} estrellas para tu Camino de héroes</p><button id="back">Volver</button></section>`;
   el.querySelector('#back').onclick = back;
 }
 
 // Globos: toca el globo con la palabra inglesa que corresponde al dibujo.
-export function balloonsGame(el, theme, back, age = '9-10') {
-  const total = age === '7-8' ? 8 : 10;
+export function balloonsGame(el, theme, back, age = '9-10', { cuantas, fin } = {}) {
+  const total = cuantas || (age === '7-8' ? 8 : 10);
   const speed = age === '7-8' ? 5200 : age === '11-12' ? 3400 : 4300;
   let round = 0, score = 0, timer;
   const words = shuffle(theme.words).slice(0, total);
   function render() {
     clearTimeout(timer);
-    if (round >= total) return finish(el, '¡Globos completados!', score, back);
+    if (!el.isConnected) return; // se ha salido del juego
+    if (round >= total) return finish(el, '¡Globos completados!', score, back, fin);
     const word = words[round];
     const options = shuffle([word, ...shuffle(theme.words.filter(w => w !== word)).slice(0, age === '7-8' ? 2 : 3)]);
     el.innerHTML = `<section class="game-screen sky"><div class="hud"><span>${icon('balloon')} ${round + 1}/${total}</span><span>${icon('star')} ${score}</span></div><h2>Explota el globo correcto</h2><p class="mission">Busca <strong>${word.es}</strong> ${wordArt(word)}</p><div class="balloons">${options.map((o, i) => `<button class="balloon b${i}" data-en="${o.en}"><span>${o.en}</span></button>`).join('')}</div><p id="msg" aria-live="polite"></p></section>`;
@@ -34,8 +36,8 @@ export function balloonsGame(el, theme, back, age = '9-10') {
 }
 
 // Atrapa la palabra: arcade de reflejos con cuenta atrás.
-export function catcherGame(el, theme, back, age = '9-10') {
-  const seconds = age === '7-8' ? 45 : 35;
+export function catcherGame(el, theme, back, age = '9-10', { cuantas, fin } = {}) {
+  const seconds = cuantas || (age === '7-8' ? 45 : 35);
   const spawnMs = age === '7-8' ? 1500 : age === '11-12' ? 950 : 1200;
   let score = 0, lives = 3, time = seconds, target = pick(theme.words), spawner, ticker;
   el.innerHTML = `<section class="game-screen arcade"><div class="hud"><span>${icon('stopwatch')} <b id="time">${time}</b></span><span>${icon('heart')} <b id="lives">${lives}</b></span><span>${icon('star')} <b id="score">0</b></span></div><h2>Atrapa la palabra</h2><p class="mission">Atrapa <strong id="target"></strong></p><div class="arena" id="arena" aria-label="Zona de juego"></div><p id="msg" aria-live="polite">Toca solo la palabra correcta.</p></section>`;
@@ -59,7 +61,7 @@ export function catcherGame(el, theme, back, age = '9-10') {
     arena.appendChild(chip);
   }
   function cleanup() { clearInterval(spawner); clearInterval(ticker); }
-  function end() { cleanup(); finish(el, '¡Misión arcade terminada!', score, back); }
+  function end() { cleanup(); finish(el, '¡Misión arcade terminada!', score, back, fin); }
   spawner = setInterval(spawn, spawnMs); spawn();
-  ticker = setInterval(() => { time--; const t = el.querySelector('#time'); if (t) t.textContent = time; if (time <= 0) end(); }, 1000);
+  ticker = setInterval(() => { if (!document.body.contains(arena)) return cleanup(); time--; const t = el.querySelector('#time'); if (t) t.textContent = time; if (time <= 0) end(); }, 1000);
 }

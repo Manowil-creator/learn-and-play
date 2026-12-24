@@ -1,7 +1,6 @@
 import { speak } from './speech.js';
 import { addStars } from './progress.js';
 import { icon } from './art.js';
-import { ponVoz } from './voz.js';
 
 export const STORIES = [
   { id: 'fox', icon: 'fox', title: 'The Happy Fox', level: '7-8 años',
@@ -51,41 +50,47 @@ export const PHONICS = [
   { sound: 'ar', example: 'star', art: 'star', words: ['star', 'car', 'garden'] },
 ];
 
-export function storyGame(el, back) {
-  el.innerHTML = `<section class="game-screen"><h2 class="leer-esto">${icon('book')} Historias para leer</h2><p>Toca una historia. Puedes tocar cada frase para escucharla.</p><div class="mission-grid">${STORIES.map(s => `<article class="mission-card purple"><div class="mission-icon">${icon(s.icon,'art-icon',s.title)}</div><h3 lang="en">${s.title}</h3><p>${s.level}</p><button data-story="${s.id}">Leer</button></article>`).join('')}</div><p><button id="back">Volver</button></p></section>`;
-  ponVoz(el);
-  el.querySelector('#back').onclick = back;
-  el.querySelectorAll('[data-story]').forEach(b => b.onclick = () => read(STORIES.find(s => s.id === b.dataset.story)));
-  function read(story) {
-    let page = 0;
-    function render() {
-      if (page >= story.pages.length) {
-        el.innerHTML = `<section class="game-screen"><h2>${icon(story.icon)} ${story.title}</h2><p class="mission">${story.question}</p><div class="answers">${story.options.map((o, i) => `<button class="answer" data-i="${i}">${icon(o.art)} ${o.text}</button>`).join('')}</div><p id="feedback"></p></section>`;
-        speak(story.question);
-        el.querySelectorAll('.answer').forEach(a => a.onclick = () => {
-          const ok = +a.dataset.i === story.correct;
-          if (ok) addStars(3, 'story');
-          el.querySelector('#feedback').innerHTML = ok ? `¡Eso es! ${icon('star')} +3 <button id="back">Volver</button>` : 'Casi. Vuelve a leer la historia. <button id="again">Leer otra vez</button>';
-          const backBtn = el.querySelector('#back'); if (backBtn) backBtn.onclick = back;
-          const again = el.querySelector('#again'); if (again) again.onclick = () => { page = 0; render(); };
-        });
-        return;
-      }
-      const sentence = story.pages[page];
-      el.innerHTML = `<section class="game-screen sky"><div class="hud"><span>${icon(story.icon)} ${story.title}</span><span>Página ${page + 1}/${story.pages.length}</span></div><p class="story-page">${sentence.split(' ').map(w => `<button class="story-word">${w}</button>`).join(' ')}</p><div class="row"><button id="hear">${icon('speaker')} Escuchar frase</button><button id="next">${page === story.pages.length - 1 ? 'Pregunta final' : 'Siguiente ➜'}</button></div></section>`;
-      el.querySelector('#hear').onclick = () => speak(sentence);
-      el.querySelectorAll('.story-word').forEach(w => w.onclick = () => speak(w.textContent.replace(/[^a-zA-Z']/g, '')));
-      el.querySelector('#next').onclick = () => { page++; render(); };
-      speak(sentence);
+// Cuentos para la zona de Inglés: primero los de su edad y el resto tras «Ver más»
+const ES_EDAD = { 1: '7-8', 2: '7-8', 3: '9-10', 4: '9-10', 5: '11-12', 6: '11-12' };
+export function cuentosDe(curso) {
+  const suyo = s => s.level.startsWith(ES_EDAD[curso]) || s.level.startsWith(`${curso}.º`);
+  return [STORIES.filter(suyo), STORIES.filter(s => !suyo(s))];
+}
+export const cuentoHtml = s => `<button class="tema" data-story="${s.id}">${icon(s.icon)}<b lang="en">${s.title}</b><small>${s.level}</small></button>`;
+
+// Un cuento, página a página, y al final una pregunta
+export function storyGame(el, back, id) {
+  const story = STORIES.find(s => s.id === id) || STORIES[0];
+  let page = 0;
+  function render() {
+    if (page >= story.pages.length) {
+      el.innerHTML = `<section class="game-screen"><h2>${icon(story.icon)} ${story.title}</h2><p class="mission">${story.question}</p><div class="answers">${story.options.map((o, i) => `<button class="answer" data-i="${i}">${icon(o.art)} ${o.text}</button>`).join('')}</div><p id="feedback"></p></section>`;
+      speak(story.question);
+      el.querySelectorAll('.answer').forEach(a => a.onclick = () => {
+        const ok = +a.dataset.i === story.correct;
+        if (ok) addStars(3, 'story');
+        el.querySelector('#feedback').innerHTML = ok ? `¡Eso es! ${icon('star')} +3 <button id="back">Volver</button>` : 'Casi. Vuelve a leer la historia. <button id="again">Leer otra vez</button>';
+        const backBtn = el.querySelector('#back'); if (backBtn) backBtn.onclick = back;
+        const again = el.querySelector('#again'); if (again) again.onclick = () => { page = 0; render(); };
+      });
+      return;
     }
-    render();
+    const sentence = story.pages[page];
+    el.innerHTML = `<section class="game-screen sky"><div class="hud"><button class="ghost" id="salir" aria-label="Salir">✕</button><span>${icon(story.icon)} ${story.title}</span><span>Página ${page + 1}/${story.pages.length}</span></div><p class="story-page">${sentence.split(' ').map(w => `<button class="story-word">${w}</button>`).join(' ')}</p><div class="row"><button id="hear">${icon('speaker')} Escuchar frase</button><button id="next">${page === story.pages.length - 1 ? 'Pregunta final' : 'Siguiente ➜'}</button></div></section>`;
+    el.querySelector('#salir').onclick = back;
+    el.querySelector('#hear').onclick = () => speak(sentence);
+    el.querySelectorAll('.story-word').forEach(w => w.onclick = () => speak(w.textContent.replace(/[^a-zA-Z']/g, '')));
+    el.querySelector('#next').onclick = () => { page++; render(); };
+    speak(sentence);
   }
+  render();
 }
 
 export function phonicsGame(el, back) {
-  let round = 0, score = 0;
+  let round = 0, score = 0, fuera = false;
   const items = [...PHONICS].sort(() => Math.random() - 0.5);
   function render() {
+    if (fuera) return;
     if (round >= items.length) {
       addStars(score, 'phonics');
       el.innerHTML = `<section class="game-screen celebration"><div class="burst">${icon('letters')}</div><h2>¡Sonidos completados!</h2><p class="big-score">${score} de ${items.length}</p><button id="back">Volver</button></section>`;
@@ -93,7 +98,8 @@ export function phonicsGame(el, back) {
     }
     const item = items[round];
     const options = [item, ...PHONICS.filter(p => p !== item).sort(() => Math.random() - 0.5).slice(0, 3)].sort(() => Math.random() - 0.5);
-    el.innerHTML = `<section class="game-screen"><div class="hud"><span>${icon('letters')} Sonidos</span><span>${round + 1}/${items.length} · ${icon('star')} ${score}</span></div><h2>¿Qué sonido oyes en ${icon(item.art)} <em>${item.example}</em>?</h2><div class="row"><button id="hear">${icon('speaker')} Escuchar</button></div><div class="answers">${options.map(o => `<button class="answer" data-sound="${o.sound}">${o.sound}</button>`).join('')}</div><p id="feedback"></p></section>`;
+    el.innerHTML = `<section class="game-screen"><div class="hud"><button class="ghost" id="salir" aria-label="Salir">✕</button><span>${icon('letters')} Sonidos</span><span>${round + 1}/${items.length} · ${icon('star')} ${score}</span></div><h2>¿Qué sonido oyes en ${icon(item.art)} <em>${item.example}</em>?</h2><div class="row"><button id="hear">${icon('speaker')} Escuchar</button></div><div class="answers">${options.map(o => `<button class="answer" data-sound="${o.sound}">${o.sound}</button>`).join('')}</div><p id="feedback"></p></section>`;
+    el.querySelector('#salir').onclick = () => { fuera = true; back(); };
     el.querySelector('#hear').onclick = () => speak(item.example);
     speak(item.example);
     el.querySelectorAll('.answer').forEach(a => a.onclick = () => {

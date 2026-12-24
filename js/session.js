@@ -12,7 +12,7 @@ const shuffle = a => [...a].sort(() => Math.random() - 0.5);
 const TYPES = { 1: ['listen', 'picture', 'truefalse', 'translate', 'speaking'], 2: ['listen', 'picture', 'translate', 'sentence', 'truefalse', 'speaking'], 3: ['listen', 'translate', 'picture', 'sentence', 'truefalse', 'spelling', 'speaking'] };
 const FRASES = [0, 2, 2, 3, 3, 4, 5]; // frases, diálogos y gramática por misión en cada curso
 
-export function sessionGame(el, themes, back, curso = '4') {
+export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Hoy') {
   const n = +curso || 4, age = n <= 2 ? '7-8' : n <= 4 ? '9-10' : '11-12';
   const all = themes.flatMap(t => t.words.map(w => ({ ...w, themeTitle: t.title_es })));
   const delCurso = all.filter(w => cursoPalabra(w.en) <= n); // las opciones falsas tampoco adelantan curso
@@ -164,11 +164,11 @@ export function sessionGame(el, themes, back, curso = '4') {
     const p = load(), S = learnState(p); anotaVistas(S, 'ingles', deFrases); p.learn = S; save(p);
     const { progress, earned, coins, minutes, plan } = completeSession(score, total);
     const sinVidas = hearts === 0, medal = icon(sinVidas ? 'seedling' : score === total ? 'trophy' : score >= total * 0.7 ? 'gold' : score >= total * 0.4 ? 'silver' : 'seedling','art-icon','Medalla');
-    el.innerHTML = `<section class="session-screen celebration"><div class="burst">${medal}</div><h2>¡Misión terminada!</h2><p class="resumen">${resumen(total, score)}</p>${sinVidas ? '<p>Esta misión era difícil. ¿La hacemos otra vez?</p>' : ''}<p class="plan-linea">${icon('target')} ${textoPlan(progress)}${plan ? ` +${PREMIO_PLAN} ${icon('star')}` : ''}</p>${score ? `<p>${icon('star')} +${score}${coins ? ` · ${icon('coin')} +${coins} créditos · ${icon('stopwatch')} +${minutes} min de Friends Stars` : ''}</p>` : ''}${earned.length ? `<div class="new-badges"><h3>¡Premios nuevos!</h3>${earned.map(b => `<span>${icon('medal')} ${b}</span>`).join('')}</div>` : ''}<div class="row"><button id="again">Otra misión</button><button id="back">Volver a Inicio</button></div></section>`;
+    el.innerHTML = `<section class="session-screen celebration"><div class="burst">${medal}</div><h2>¡Misión terminada!</h2><p class="resumen">${resumen(total, score)}</p>${sinVidas ? '<p>Esta misión era difícil. ¿La hacemos otra vez?</p>' : ''}<p class="plan-linea">${icon('target')} ${textoPlan(progress)}${plan ? ` +${PREMIO_PLAN} ${icon('star')}` : ''}</p>${score ? `<p>${icon('star')} +${score}${coins ? ` · ${icon('coin')} +${coins} créditos · ${icon('stopwatch')} +${minutes} min de Friends Stars` : ''}</p>` : ''}${earned.length ? `<div class="new-badges"><h3>¡Premios nuevos!</h3>${earned.map(b => `<span>${icon('medal')} ${b}</span>`).join('')}</div>` : ''}<div class="row"><button id="again">Otra misión</button><button id="back">${volver}</button></div></section>`;
     el.querySelector('#back').onclick = back;
     window.scrollTo({ top: 0 });
     avisa([resumen(total, score), sinVidas && 'Esta misión era difícil. ¿La hacemos otra vez?', textoPlan(progress)]);
-    el.querySelector('#again').onclick = () => sessionGame(el, themes, back, curso);
+    el.querySelector('#again').onclick = () => sessionGame(el, themes, back, curso, volver);
   }
   render();
 }
