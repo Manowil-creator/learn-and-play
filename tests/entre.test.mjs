@@ -6,6 +6,7 @@ const mem = new Map();
 globalThis.localStorage = { getItem: k => mem.has(k) ? mem.get(k) : null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) };
 const { estado, siguienteMateria, hayEjercicio, dejarEjercicio, guardarEjercicio, preguntaIngles } = await import('../js/entre.js');
 const { load, save } = await import('../js/progress.js');
+const { guiasDeNivel } = await import('../js/guias/index.js');
 
 test('salen las tres materias antes de repetir y nunca dos veces seguidas la misma', () => {
   mem.clear();
@@ -25,6 +26,8 @@ test('salen las tres materias antes de repetir y nunca dos veces seguidas la mis
 
 test('premio y nivel: perfecto sube sin salir de su curso, uno o ninguno baja, y siempre entre 1 y 12', () => {
   mem.clear();
+  guardarEjercicio('maths', 7, 3, []); assert.equal(load().learn.lvl.maths, 7); // aún hay temas de este nivel sin explicar: no sube
+  save({ ...load(), stars: 0, learn: { ...load().learn, guias: { maths: [7, 8].flatMap(n => guiasDeNivel('maths', n)) } } });
   guardarEjercicio('maths', 7, 3, []); assert.equal(load().learn.lvl.maths, 8); assert.equal(load().stars, 3);
   guardarEjercicio('maths', 8, 3, []); assert.equal(load().learn.lvl.maths, 8); // 8 es el final de 4.º: no pasa a 5.º con tres preguntas
   guardarEjercicio('maths', 4, 2, []); assert.equal(load().learn.lvl.maths, 4);

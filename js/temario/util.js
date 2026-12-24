@@ -27,10 +27,11 @@ export function num(prompt, c, falsas, why, extra = {}) {
   return { prompt, correct: es(c), options: [...s], why, escribir: true, ...r };
 }
 
-// Banco de fichas: una por línea, «pregunta | correcta | falsa | falsa | falsa | explicación».
+// Banco de fichas: una por línea, «pregunta | correcta | falsa | falsa | falsa | explicación». Puede llevar solo una o dos
+// falsas cuando no hay más errores posibles de verdad (g o j, tú o tu).
 export function banco(texto) {
   const l = texto.trim().split('\n').map(x => x.split('|').map(y => y.trim()));
-  const f = () => { const [p, c, a, b, d, why] = pick(l); return { prompt: p, correct: c, options: [c, a, b, d], why }; };
+  const f = () => { const x = pick(l); return { prompt: x[0], correct: x[1], options: x.slice(1, -1), why: x[x.length - 1] }; };
   f.fichas = l;
   return f;
 }
@@ -38,17 +39,18 @@ export function banco(texto) {
 export function lecturas(texto) {
   const l = []; let lee = '';
   for (const x of texto.trim().split('\n')) { if (x.startsWith('#')) lee = x.slice(1).trim(); else l.push([...x.split('|').map(y => y.trim()), lee]); }
-  const f = () => { const [p, c, a, b, d, why, t] = pick(l); return { prompt: p, correct: c, options: [c, a, b, d], why, lee: t }; };
+  const f = () => { const x = pick(l); return { prompt: x[0], correct: x[1], options: x.slice(1, -2), why: x[x.length - 2], lee: x[x.length - 1] }; };
   f.fichas = l;
   return f;
 }
 
+// Pregunta de un tema del temario: [nombre, función, guía]
+export const deTema = ([tema, f, guia]) => ({ ...f(), tema, guia });
 // De un temario (12 niveles, dos por curso) saca una pregunta: casi siempre del nivel y a veces repasa los dos anteriores.
 export const NIVELES = 12;
 export const nivelOk = n => Math.max(1, Math.min(NIVELES, Math.round(n) || 1));
 export const generador = temario => (lvl, estricto = false) => {
   let n = nivelOk(lvl);
   if (!estricto && n > 1 && Math.random() < .25) n = Math.max(1, n - rnd(1, 2));
-  const [tema, f] = pick(temario[n - 1].temas);
-  return { ...f(), tema };
+  return deTema(pick(temario[n - 1].temas));
 };

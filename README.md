@@ -3,7 +3,8 @@
 Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años: inglés, Matemáticas, Lengua castellana y Conocimiento del medio. Aprender da créditos y tiempo para **Friends Stars**, el juego de recompensa.
 
 - 300 palabras de inglés en 25 temas, con dominio por palabra y repetición espaciada
-- Temario de 1.º a 6.º en `js/temario/`: 12 niveles por materia (dos por curso) en inglés, mates, lengua y medio. Los bancos son fichas de una línea fáciles de revisar: pregunta | correcta | falsa | falsa | falsa | explicación
+- Temario de 1.º a 6.º en `js/temario/`: 12 niveles por materia (dos por curso) en inglés, mates, lengua y medio. Los bancos son fichas de una línea fáciles de revisar: pregunta | correcta | falsa | falsa | falsa | explicación (con una o dos falsas si no hay más errores posibles). Corregido en la v3.22 con la revisión pedagógica; las preguntas que se quitaron están en `RETIRADAS` (`js/subjects.js`) y se borran de los repasos guardados
+- Primero se enseña y luego se pregunta (`js/guias/`): cada tema tiene su idea, un ejemplo resuelto y una pista para el primer fallo; en Mates e Inglés, también un ejemplo a medias y un reto. Una lección explica uno o dos temas nuevos, y el nivel solo sube cuando se han visto todos los suyos. Para añadir un tema al temario hay que escribir su guía (`tests/guias.test.mjs` lo comprueba)
 - 12 historias cortas con lectura palabra a palabra y pregunta de comprensión
 - Sesiones guiadas, Camino de héroes, arcade y phonics
 - Retos dentro de los 11 juegos de acción (`js/retos.js`): preguntas cortas del curso de cada niño que forman parte de la partida

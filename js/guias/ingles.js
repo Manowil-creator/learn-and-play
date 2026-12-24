@@ -1,0 +1,271 @@
+// Guías de Inglés: cómo se enseña cada tema antes de preguntar (el formato se explica en js/guias/mates.js).
+// La explicación va en español. r es lo que se escucha en inglés al ver el ejemplo; en medio, «oir» es la frase completa.
+import { fichas, numeros, enIngles } from '../temario/ingles.js';
+import { rnd, num } from '../temario/util.js';
+
+const QUIEN = 'Mira quién lo hace. ¿Es I, es una sola persona o cosa (he, she, it) o son varias?';
+const PASADO = 'Fíjate en cuándo pasó. ¿Es de los verbos que cambian enteros?';
+const LEER = 'Lee primero la pregunta y busca esas palabras en el texto. No hace falta entenderlo todo.';
+// Pistas de los bancos: [lo que se busca en la pregunta y sus opciones, pista]. La primera que encaja.
+export const INGLES = {
+  frases1: {
+    idea: 'Hay frases que se aprenden enteras, como saludar o dar las gracias. Escúchalas y repítelas en voz alta.',
+    ej: { p: '«My name is Leo.»', pasos: ['«Name» es nombre.', '«My name is…» se usa para decir cómo te llamas.'], r: 'My name is Leo.', es: 'Me llamo Leo.' },
+    medio: { p: '¿Qué significa «I like milk»?', pasos: ['«Milk» es leche.', '«I like…» se usa para decir lo que te gusta.'], ok: 'Me gusta la leche.', no: ['Es una leche.', 'No me gusta la leche.', 'Buenos días.'], oir: 'I like milk.' },
+    pista: 'Busca una palabra que ya conozcas y mira en qué opción está.', quita: true,
+    reto: fichas(`
+You see your friend in the morning. What do you say? | Good morning! | Good night! | Goodbye! | Sit down! | Por la mañana se dice «good morning».
+Your friend gives you a cake. What do you say? | Thank you! | Goodbye! | I am six. | Stand up! | Se dan las gracias.
+It is time to go to bed. What do you say? | Good night! | Good morning! | Hello! | Open the book! | Al irse a dormir se dice «good night».`),
+  },
+  saludos: {
+    idea: 'Cuando te preguntan algo, busca la palabra importante: name es nombre, old es edad, colour es color.',
+    ej: { p: '— What colour is it?', pasos: ['«Colour» es color.', 'Hay que contestar con un color.'], r: "It's green.", es: 'Es verde.' },
+    medio: { p: "— What's your name? — ______", pasos: ['«Name» es nombre.', 'Contesta diciendo cómo te llamas.'], ok: "I'm Sara.", no: ["I'm seven.", "It's red.", 'Goodbye.'], oir: "What's your name? I'm Sara." },
+    pista: [[/How are you/, 'Te preguntan cómo estás.'], [/How old/, '«Old» habla de los años que tienes.'], [/your name/, '«Name» es nombre.'], [/What colour/, 'Busca un color.'], [/What is it/, 'Busca una cosa o un animal.'], [/Thank you/, 'Es lo que contestas cuando te dan las gracias.'], [/Hello/, 'Contesta con otro saludo.'], [/sun|frog/, 'Imagínatelo: ¿de qué color es?'], ['', 'Sigue contando: one, two, three…']],
+    reto: fichas(`
+— ______ — I'm eight. | How old are you? | What's your name? | How are you? | What colour is it? | «I'm eight» dice la edad.
+— ______ — It's yellow. | What colour is it? | What is it? | How old are you? | How are you? | «Yellow» es un color.
+— ______ — I'm fine, thank you. | How are you? | What's your name? | How old are you? | What is it? | «Fine» dice cómo estás.`),
+  },
+  numeros: {
+    idea: 'Del 1 al 12 cada número tiene su nombre. Del 13 al 19 acaban en -teen.',
+    ej: { p: '¿Cómo se dice el 4?', pasos: ['Cuenta en voz alta: one, two, three, four.', 'El cuarto que has dicho es «four».'], r: 'one, two, three, four', es: 'uno, dos, tres, cuatro' },
+    medio: { p: '¿Qué número es «six»?', pasos: ['Cuenta: one, two, three, four, five, six.', '¿Cuántos has dicho?'], ok: '6', no: ['5', '7', '10'], oir: 'one, two, three, four, five, six' },
+    pista: 'Cuenta en inglés desde el principio y levanta un dedo cada vez.',
+    facil: numeros(1, 5),
+    reto: () => { const a = rnd(1, 6), b = rnd(1, 5); return num(`${enIngles(a)} + ${enIngles(b)} = ?`, a + b, [a + b + 1, a + b - 1, a], `${a} + ${b} = ${a + b}, «${enIngles(a + b)}».`, { pista: 'Escribe los números con cifras y súmalos.', escribir: false }); },
+  },
+  aAn: {
+    idea: '«A» y «an» son un o una. Delante de sonido de vocal se dice «an». Con «I like», lo que te gusta va en plural.',
+    ej: { p: "It's ___ egg.", pasos: ['«Egg» empieza con sonido de vocal.', 'Se dice «an».'], r: "It's an egg.", es: 'Es un huevo.' },
+    medio: { p: "It's ______ banana.", pasos: ['Di «banana» en voz alta.', 'No empieza con sonido de vocal, así que se dice…'], ok: 'a', no: ['an'], oir: "It's a banana." },
+    pista: [[/^It's/, 'Di la palabra en voz alta. ¿Empieza con sonido de vocal, como «apple»?'], [/don't/, 'Hace falta una palabra que diga que no: junta «do» y «not».'], [/These/, '«This» es para uno solo. «These» es para varios.'], [/likes/, 'Con «I» el verbo no lleva -s.'], ['', '¿Es uno o son varios? Mira si la palabra acaba en -s.']],
+    reto: fichas(`
+I like apples, but I ______ like bananas. | don't | not | am | an | «But» une dos ideas contrarias.
+It's ______ orange cat. | an | a | two | am | «Orange» va justo detrás y empieza con sonido de vocal.
+I've got ______ apple and ______ ball. | an, a | a, an | a, a | an, an | An apple, a ball.`),
+  },
+  toBe: {
+    idea: 'El verbo «to be» cambia según quién: I am, he/she/it is, you/we/they are.',
+    ej: { p: 'My sister ___ happy.', pasos: ['«My sister» es una sola: ella, she.', 'Con «she» se dice «is».'], r: 'My sister is happy.', es: 'Mi hermana está contenta.' },
+    medio: { p: 'We ______ in the park.', pasos: ['«We» es nosotros.', 'Con you, we y they se dice…'], ok: 'are', no: ['is', 'am'], oir: 'We are in the park.' },
+    pista: QUIEN,
+    reto: fichas(`
+My mum and I ______ at home. | are | am | is | be | «My mum and I» somos nosotros: we are.
+Where ______ your shoes? | are | is | am | be | «Your shoes» son varios: are.
+I ______ not tired, but Leo ______ tired. | am, is | is, am | am, are | are, is | I am, he is.`),
+  },
+  puedoHay: {
+    idea: '«Can» dice lo que alguien sabe hacer. «There is» es hay uno y «there are» es hay varios. In es dentro, on encima y under debajo.',
+    ej: { p: 'There ___ two dogs.', pasos: ['Hay dos: son varios.', 'Con varios se dice «are».'], r: 'There are two dogs.', es: 'Hay dos perros.' },
+    medio: { p: 'The cat is ______ the box. (dentro)', pasos: ['In es dentro, on encima, under debajo.', 'Buscas «dentro».'], ok: 'in', no: ['on', 'under'], oir: 'The cat is in the box.' },
+    pista: [[/^There/, 'Cuenta cuántas cosas hay: una o varias.'], [/dentro|debajo|encima/, 'Mira tu mesa: on the table, under the table, in the bag.'], [/Who.*Where|Where.*Who/, 'Mira la respuesta. ¿Dice una persona o un sitio?'], [/He .*She|She .*He/, '¿Es un chico, una chica o son varios?'], [/Can you/, 'Contesta con la misma palabra de la pregunta.'], [/fish|bird/, 'Piensa qué sabe hacer ese animal.'], ['', 'Lee la frase entera con cada opción.']],
+    reto: fichas(`
+There ______ a dog and two cats ______ the sofa. | is, on | are, on | is, to | am, in | Lo primero es uno: there is. Encima: on.
+Penguins are birds, but they ______ fly. | can't | can | is | are | Los pingüinos son aves y no vuelan.
+______ there any milk? — No, there isn't. | Is | Are | Can | Has | La respuesta repite el verbo: isn't, is.`),
+  },
+  frases2: {
+    idea: 'Para entender una frase, busca quién, qué hace y dónde. No hace falta traducir palabra por palabra.',
+    ej: { p: '«The cat is under the table.»', pasos: ['¿Quién? The cat, el gato.', '¿Dónde? Under the table, debajo de la mesa.'], r: 'The cat is under the table.', es: 'El gato está debajo de la mesa.' },
+    medio: { p: '¿Qué significa «She has got a bike»?', pasos: ['«She» es ella.', '«Has got» es tiene.', '«A bike» es una bici.'], ok: 'Ella tiene una bici.', no: ['Él tiene una bici.', 'Ella quiere una bici.', 'Hay una bici.'], oir: 'She has got a bike.' },
+    pista: 'Busca una palabra que ya conozcas y mira en qué opción está.', quita: true,
+    reto: fichas(`
+Your friend can't find the ball. What do you say? | It's under the chair. | I can swim. | She is seven. | It's hot today. | Le dices dónde está.
+You want to play with Ana. What do you say? | Let's play! | I'm tired. | Goodbye! | Sit down! | «Let's» propone hacer algo juntos.
+Your friend can't open the box. What do you say? | Can I help you? | I have got a cat. | It's red. | Good night! | Ofreces ayuda.`),
+  },
+  haveGot: {
+    idea: '«Have got» es tener. Con he, she o it cambia a «has got».',
+    ej: { p: 'My dad ___ a red car.', pasos: ['«My dad» es uno solo: él, he.', 'Con «he» se dice «has got».'], r: 'My dad has got a red car.', es: 'Mi padre tiene un coche rojo.' },
+    medio: { p: 'They ______ two cats.', pasos: ['«They» son varios.', 'Solo he, she, it llevan «has». Se dice…'], ok: 'have got', no: ['has got', 'is got'], oir: 'They have got two cats.' },
+    pista: QUIEN,
+    reto: fichas(`
+______ she got a brother? — Yes, she has. | Has | Have | Is | Does | La respuesta repite el verbo: has.
+I ______ got a dog, but my cousin ______ got a cat. | have, has | has, have | have, have | has, has | I have, my cousin (he o she) has.
+We ______ got any milk. We need some. | haven't | hasn't | have | aren't | Falta leche: haven't got.`),
+  },
+  lectura1: {
+    idea: LEER,
+    ej: { p: 'How old is Ben? «Ben is eight. He likes fish.»', pasos: ['«How old» pregunta los años.', 'Busca un número en el texto: eight.'], r: 'Ben is eight.', es: 'Ben tiene ocho años.' },
+    medio: { p: '«Mia has got a red bike.» What colour is the bike?', pasos: ['«What colour» pregunta el color.', 'Busca un color en el texto.'], ok: 'Red', no: ['Blue', 'Mia', 'Big'], oir: 'Mia has got a red bike.' },
+    pista: 'Vuelve al texto y busca las palabras de la pregunta.',
+  },
+  rutinas: {
+    idea: 'Para lo que haces siempre se usa el verbo tal cual. Con he, she o it se le añade -s o -es.',
+    ej: { p: 'She ___ football. (play)', pasos: ['«She» es ella.', 'Con «she» el verbo lleva -s: plays.'], r: 'She plays football.', es: 'Ella juega al fútbol.' },
+    medio: { p: 'They ______ milk every day. (drink)', pasos: ['«They» son varios.', 'Solo he, she, it llevan -s. Se dice…'], ok: 'drink', no: ['drinks', 'drinking'], oir: 'They drink milk every day.' },
+    pista: 'Mira quién lo hace. Si puedes cambiarlo por he, she o it, el verbo lleva -s.',
+    reto: fichas(`
+My brother ______ up at eight and I ______ up at seven. | gets, get | get, gets | gets, gets | get, get | Él: gets. Yo: get.
+Ana and Leo ______ to school by bus, but Tom ______. | go, walks | goes, walk | go, walk | goes, walks | Ana y Leo son varios: go. Tom es uno: walks.
+Our cat ______ fish and ______ on my bed. | eats, sleeps | eat, sleep | eats, sleep | eating, sleeping | El gato es «it»: los dos verbos llevan -s.`),
+  },
+  preguntas3: {
+    idea: 'Para preguntar y para decir que no se usa «do». Con he, she o it es «does». At va con las horas, on con los días e in con los meses.',
+    ej: { p: '___ she like fish?', pasos: ['«She» es ella: hace falta «does».', 'Detrás, el verbo ya no lleva -s.'], r: 'Does she like fish?', es: '¿Le gusta el pescado?' },
+    medio: { p: 'I play tennis ______ Fridays.', pasos: ['«Fridays» son días de la semana.', 'Horas, at. Meses, in. Días…'], ok: 'on', no: ['at', 'in'], oir: 'I play tennis on Fridays.' },
+    pista: [[/o'clock|Mondays|June/, 'Piensa si es una hora, un día o un mes. Cada uno lleva su palabra.'], [/doesn't|Does /, 'Mira quién lo hace. Con he, she, it se usa la forma larga, con -es.'], [/ Does|Does$/, 'Mira quién lo hace. Con he, she, it se usa la forma larga, con -es.'], [/Where|When|How many/, 'Lee la respuesta: ¿dice un sitio, un momento o una cantidad?'], [/This is/, '¿De quién es: de un chico o de una chica?'], ['', '¿La frase afirma, niega o pregunta? «Some» es para afirmar o pedir; «any», para negar o preguntar.']],
+    reto: fichas(`
+______ your brother ______ to school on Saturday? | Does, go | Do, goes | Does, goes | Do, go | Con «does» el verbo ya no lleva -s.
+My party is ______ Friday ______ five o'clock. | on, at | at, on | in, at | on, in | Días con on y horas con at.
+There aren't ______ apples, but there are ______ bananas. | any, some | some, any | any, any | a, some | En la negativa, any. En la afirmativa, some.`),
+  },
+  frases3: {
+    idea: 'La primera palabra dice mucho: what es qué, where es dónde, how much es cuánto cuesta y do you…? pregunta si haces algo.',
+    ej: { p: '«How much is it?»', pasos: ['«How much» es cuánto.', 'Se usa para preguntar el precio.'], r: 'How much is it?', es: '¿Cuánto cuesta?' },
+    medio: { p: '¿Qué significa «What time do you get up?»?', pasos: ['«What time» es a qué hora.', '«Get up» es levantarse.'], ok: '¿A qué hora te levantas?', no: ['¿Dónde te levantas?', '¿A qué hora comes?', '¿Qué haces?'], oir: 'What time do you get up?' },
+    pista: 'Busca una palabra que ya conozcas y mira en qué opción está.', quita: true,
+    reto: fichas(`
+You are in a shop. You want to know the price. | How much is it? | What time is it? | Whose is it? | Where is it? | «How much» pregunta el precio.
+Your friend is in the kitchen with flour and eggs. | What are you cooking? | What time is it? | Do you like football? | How old are you? | Preguntas por lo que está haciendo.
+You find a hat on the floor. | Whose hat is this? | How much hat is it? | What time is the hat? | Who is this hat? | «Whose» pregunta de quién es.`),
+  },
+  numeros100: {
+    idea: 'De 20 en adelante: primero la decena, que acaba en -ty, y después la unidad: 43 es forty-three.',
+    ej: { p: '¿Cómo se dice el 52?', pasos: ['50 es «fifty».', '2 es «two».'], r: 'fifty-two', es: '52' },
+    medio: { p: '¿Cómo se dice el 37?', pasos: ['30 es «thirty».', '7 es…'], ok: 'thirty-seven', no: ['thirteen-seven', 'seventy-three', 'thirty-six'], oir: 'thirty-seven' },
+    pista: 'La primera palabra es la decena: twenty, thirty, forty, fifty… Mira a qué número se parece.',
+    facil: numeros(13, 20),
+    reto: () => { const a = rnd(2, 6) * 10, b = rnd(1, 9), c = rnd(1, 3) * 10; return num(`${enIngles(a + b)} + ${enIngles(c)} = ?`, a + b + c, [a + b + c + 10, a + b - c, a + b + c + 1], `${a + b} + ${c} = ${a + b + c}, «${enIngles(a + b + c)}».`, { pista: 'Escribe los números con cifras y súmalos.', escribir: false }); },
+  },
+  plurales: {
+    idea: 'Para decir varios se añade -s. Si acaba en s, x, ch o sh se añade -es. Unos pocos cambian enteros.',
+    ej: { p: 'One box, two ___.', pasos: ['«Box» acaba en x.', 'Se añade -es.'], r: 'one box, two boxes', es: 'una caja, dos cajas' },
+    medio: { p: 'One party, two ______.', pasos: ['«Party» acaba en consonante + y.', 'La y cambia a -ies.'], ok: 'parties', no: ['partys', 'party', 'partyes'], oir: 'one party, two parties' },
+    pista: q => /^One (child|foot|tooth|man|woman|mouse|sheep|fish|person),/.test(q.prompt) ? 'Esta no sigue la regla: es de las que cambian o se quedan igual. ¿Cuál te suena?' : /y,/.test(q.prompt) ? 'Acaba en consonante + y. ¿Qué le pasa a la y?' : /(x|s|ch),/.test(q.prompt) ? 'Di el final en voz alta. Hace falta una vocal para poder pronunciarlo.' : /(f|fe),/.test(q.prompt) ? 'La f cambia de letra en el plural.' : 'Mira en qué letra acaba. ¿Le pasa algo especial?',
+    reto: fichas(`
+The ______ are brushing their ______. | children, teeth | childs, tooths | children, tooths | child, teeth | Child, children. Tooth, teeth.
+Two ______ and three ______ are in the garden. | women, babies | womans, babys | women, babys | woman, babies | Woman, women. Baby, babies.
+There are five ______ in the kitchen and one ______. | mice, mouse | mouses, mouse | mice, mice | mouse, mice | Mouse es uno. Mice son varios.`),
+  },
+  ahora: {
+    idea: 'Para lo que está pasando ahora: am, is o are, y el verbo acabado en -ing.',
+    ej: { p: 'Look! The dog ___. (run)', pasos: ['«The dog» es uno: is.', 'El verbo acaba en -ing: running.'], r: 'Look! The dog is running.', es: '¡Mira! El perro está corriendo.' },
+    medio: { p: 'We ______ lunch now. (eat)', pasos: ['Con «we» se usa «are».', 'Eat con -ing: eating. Junta los dos.'], ok: 'are eating', no: ['is eating', 'eat', 'are eat'], oir: 'We are eating lunch now.' },
+    pista: 'Hacen falta dos piezas: am, is o are según quién sea, y el verbo con -ing.',
+    reto: fichas(`
+I usually ______ milk, but now I ______ juice. | drink, am drinking | am drinking, drink | drink, drink | drinks, am drinking | Lo de siempre: drink. Lo de ahora: am drinking.
+______ they ______ TV now? — No, they aren't. | Are, watching | Do, watching | Are, watch | Is, watching | La respuesta repite el verbo: aren't, are.
+Be quiet! The baby ______. | is sleeping | sleeps every day | are sleeping | sleep | Está pasando ahora: is sleeping.`),
+  },
+  horas: {
+    idea: "O'clock es en punto. Half past es y media, quarter past es y cuarto y quarter to es menos cuarto.",
+    ej: { p: 'What time is it?', fig: ['reloj', 4, 30], pasos: ['La aguja larga está abajo: y media, half past.', 'Ha pasado el 4: four.'], r: "It's half past four.", es: 'Son las cuatro y media.' },
+    medio: { p: 'What time is it?', fig: ['reloj', 9, 15], pasos: ['La larga está en el 3: y cuarto, quarter past.', 'Ha pasado el 9: nine.'], ok: "It's quarter past nine.", no: ["It's quarter to nine.", "It's half past nine.", "It's nine o'clock."], oir: "It's quarter past nine." },
+    pista: 'Mira la aguja larga. «Past» es después de la hora y «to» es lo que falta para la siguiente.',
+    reto: fichas(`
+School starts at nine o'clock. It's quarter to nine. | You have fifteen minutes. | You are late. | You have one hour. | You have thirty minutes. | Quarter to nine: faltan 15 minutos.
+It's half past six. In one hour it will be… | half past seven | seven o'clock | half past five | quarter past six | Una hora más: half past seven.
+Which one is 10:45? | Quarter to eleven | Quarter past ten | Quarter to ten | Half past ten | Faltan 15 minutos para las once.`),
+  },
+  lectura2: {
+    idea: LEER,
+    ej: { p: 'When does Tom swim? «Tom swims on Mondays.»', pasos: ['«When» pregunta cuándo.', 'Busca un día o una hora: on Mondays.'], r: 'Tom swims on Mondays.', es: 'Tom nada los lunes.' },
+    medio: { p: '«It is raining, so Ana is reading in her bedroom.» Where is Ana?', pasos: ['«Where» pregunta dónde.', 'Busca un sitio en el texto.'], ok: 'In her bedroom', no: ['In the rain', 'Reading', 'At school'], oir: 'It is raining, so Ana is reading in her bedroom.' },
+    pista: 'Mira la primera palabra: what es qué, who es quién, where dónde, when cuándo y why por qué. Búscalo en el texto.',
+  },
+  comparar: {
+    idea: 'Para comparar dos cosas, los adjetivos cortos llevan -er y los largos llevan «more» delante. Después va «than».',
+    ej: { p: 'A lion is ___ than a cat. (big)', pasos: ['«Big» es corto: lleva -er.', 'Dobla la g: bigger.'], r: 'A lion is bigger than a cat.', es: 'Un león es más grande que un gato.' },
+    medio: { p: 'This film is ______ than that one. (interesting)', pasos: ['«Interesting» es largo.', 'Los largos no llevan -er, llevan…'], ok: 'more interesting', no: ['interesting', 'most interesting'], oir: 'This film is more interesting than that one.' },
+    pista: q => /\((good|bad)\)/.test(q.prompt) ? 'Es de los que cambian enteros. No lleva -er ni «more».' : '¿El adjetivo es corto o largo? Los cortos cambian al final. Los largos piden una palabra delante.',
+    reto: fichas(`
+Tom is 8 and Ana is 10. Ana is ______ Tom. | older than | younger than | the oldest | old than | Tiene más años: older than.
+A car is ______ than a bike, but a bike is ______. | faster, cheaper | fast, cheap | faster, cheap than | more fast, cheaper | Los dos son cortos: -er.
+My soup is not ______ hot ______ yours. | as, as | more, than | as, than | so, than | «Not as… as» es «no tan… como».`),
+  },
+  reglasPasado: {
+    idea: '«Must» es debes y «mustn\'t» es está prohibido. Para el pasado: was, were y verbos con -ed.',
+    ej: { p: 'We ___ tennis yesterday. (play)', pasos: ['«Yesterday» es ayer: ya pasó.', 'Se añade -ed: played.'], r: 'We played tennis yesterday.', es: 'Ayer jugamos al tenis.' },
+    medio: { p: 'She ______ at home last night.', pasos: ['«Last night» ya pasó.', 'El pasado de «is» es…'], ok: 'was', no: ['is', 'were', 'are'], oir: 'She was at home last night.' },
+    pista: [[/mustn't/, 'Piensa en la norma: ¿hay que hacerlo o está prohibido?'], [/was.*were|were.*was/, 'Ya pasó. ¿Es uno o son varios?'], [/watched|helped/, 'Ya pasó. ¿Qué se le añade al verbo?'], [/Did you/, 'Contesta con la misma palabra de la pregunta.'], [/always/, 'Va cada noche a las nueve. ¿Cuántas veces va tarde?'], [/between|next/, 'Imagina la calle: ¿está al lado de una cosa o en medio de dos?'], [/first|second|twelve/, 'Fíjate en si es para contar (two) o para ordenar (el segundo).'], ['', 'Una de las opciones sirve igual para «rápido» y para «rápidamente».']],
+    reto: fichas(`
+Yesterday it ______ sunny and we ______ in the garden. | was, played | is, played | was, play | were, played | Los dos verbos van en pasado.
+______ you at school yesterday? — No, I ______. | Were, wasn't | Was, weren't | Did, wasn't | Were, didn't | You were, I was.
+You ______ run in the corridor. You ______ walk. | mustn't, must | must, mustn't | can, can't | must, must | Correr está prohibido y hay que andar.`),
+  },
+  frases4: {
+    idea: 'En una frase larga, busca primero el verbo y si habla de ahora o de ayer.',
+    ej: { p: '«We played football last Sunday.»', pasos: ['«Played» acaba en -ed: ya pasó.', '«Last Sunday» es el domingo pasado.'], r: 'We played football last Sunday.', es: 'Jugamos al fútbol el domingo pasado.' },
+    medio: { p: "¿Qué significa «You mustn't eat here»?", pasos: ["«Mustn't» es no debes.", '«Eat here» es comer aquí.'], ok: 'No debes comer aquí.', no: ['Debes comer aquí.', 'No comiste aquí.', '¿Quieres comer aquí?'], oir: "You mustn't eat here." },
+    pista: 'Busca una palabra que ya conozcas y mira en qué opción está.', quita: true,
+    reto: fichas(`
+Your friend says: "I've got a headache." What do you say? | Drink some water and rest. | Turn left at the park. | She is the tallest. | Yes, I did. | Le duele la cabeza: le das un consejo.
+A tourist asks: "Where is the bank?" | It's next to the school. | It's half past two. | I was at home. | It's bigger than a horse. | Pregunta dónde está.
+Your aunt asks: "Would you like some cake?" | Yes, please. | Yes, I am. | Yes, I did. | At the park. | «Would you like» ofrece algo.`),
+  },
+  elMas: {
+    idea: 'Para decir «el más» de todos: los cortos, «the» y -est. Los largos, «the most» delante.',
+    ej: { p: 'The giraffe is ___ animal. (tall)', pasos: ['«Tall» es corto.', 'The + tall + est.'], r: 'The giraffe is the tallest animal.', es: 'La jirafa es el animal más alto.' },
+    medio: { p: 'It is ______ car of all. (expensive)', pasos: ['«Expensive» es largo.', 'Los largos llevan delante…'], ok: 'the most expensive', no: ['more expensive', 'expensive', 'the more expensive'], oir: 'It is the most expensive car of all.' },
+    pista: q => /\((good|bad)\)/.test(q.prompt) ? 'Es de los que cambian enteros. No es el de comparar dos: es el de todos.' : 'Es el más de todos, no de dos. Hace falta «the». ¿El adjetivo es corto o largo?',
+    reto: fichas(`
+Ana is taller than Leo. Leo is taller than Tom. Who is the tallest? | Ana | Leo | Tom | We don't know | Ana gana a Leo, y Leo gana a Tom.
+This is ______ day of my life! I am so happy. | the best | the worst | better | good | Está muy contento: the best.
+The cheetah is ______ than the lion. It is ______ land animal. | faster, the fastest | the fastest, faster | fast, fastest | faster, faster | Entre dos, faster. De todos, the fastest.`),
+  },
+  lectura3: {
+    idea: 'La respuesta no siempre está con las mismas palabras. Busca la frase que habla de lo mismo y piensa qué quiere decir.',
+    ej: { p: 'Why was Leo late? «Leo missed the bus, so he walked to school.»', pasos: ['«Why» pregunta por qué.', '«So» une la causa y lo que pasó: perdió el autobús.'], r: 'Leo missed the bus.', es: 'Leo perdió el autobús.' },
+    medio: { p: '«Eva took her umbrella because the sky was grey.» Why did she take it?', pasos: ['«Because» dice el porqué.', '«The sky was grey»: había nubes.'], ok: 'She thought it might rain', no: ['She was hot', 'It was sunny', 'She was at home'], oir: 'Eva took her umbrella because the sky was grey.' },
+    pista: [[/^Why/, 'Vuelve al texto. Busca palabras como because, so o but: suelen llevar a la respuesta.'], ['', 'Vuelve al texto y busca las palabras de la pregunta.']],
+  },
+  irregulares: {
+    idea: 'Algunos verbos muy usados no llevan -ed en pasado: cambian enteros. Se aprenden usándolos en frases.',
+    ej: { p: 'We ___ to the park yesterday. (go)', pasos: ['«Yesterday»: ya pasó.', '«Go» cambia entero: went.'], r: 'We went to the park yesterday.', es: 'Ayer fuimos al parque.' },
+    medio: { p: 'I ______ a film last night. (see)', pasos: ['«Last night»: ya pasó.', '«See» cambia entero: …'], ok: 'saw', no: ['see', 'sees', 'seeing'], oir: 'I saw a film last night.' },
+    pista: PASADO,
+    reto: fichas(`
+Did you ______ to the zoo? — Yes, and we ______ a lion. | go, saw | went, saw | go, see | went, see | Con «did» el verbo no cambia. En la respuesta, saw.
+She ______ a cake and we ______ it all. | made, ate | make, eat | made, eat | makes, ate | Make, made. Eat, ate.
+I didn't ______ milk, I ______ water. | drink, drank | drank, drink | drink, drink | drank, drank | Con «didn't» el verbo no cambia. Después, drank.`),
+  },
+  pasadoPlanes: {
+    idea: 'Preguntas en pasado: «did» y el verbo sin cambiar. Planes: «be going to». Much es para lo que no se cuenta y many para lo que se cuenta.',
+    ej: { p: '___ you ___ the film? (see)', pasos: ['Pregunta en pasado: «did».', 'Con «did» el verbo no cambia: see.'], r: 'Did you see the film?', es: '¿Viste la película?' },
+    medio: { p: 'How ______ books have you got?', pasos: ['Los libros se pueden contar: uno, dos, tres.', 'Con lo que se cuenta se usa…'], ok: 'many', no: ['much'], oir: 'How many books have you got?' },
+    pista: [[/^How/, '¿Se puede contar uno a uno, o no?'], [/^Did she|^We didn't/, 'Con «did» y «didn\'t» el pasado ya está dicho. ¿Cambia el verbo?'], [/going (to )?(play|_)/, 'Es un plan: am, is o are + going to + verbo tal cual.'], [/^______ you see/, 'La respuesta te da la pista: usa la misma palabra.'], [/because.*so|so.*because/, '¿Lo que falta dice el porqué, lo que pasó después o algo contrario?'], [/a mí|a ellos|mío/, 'Fíjate en el sitio: ¿va detrás del verbo o va solo, sin nombre detrás?'], [/well/, 'Dice cómo canta, no cómo es ella.'], [/enough/, 'No se la puede comer. ¿Está bien o se pasa?'], ['', 'Ya pasó. ¿El verbo lleva -ed o cambia entero?']],
+    reto: fichas(`
+I ______ going to swim because it ______ too cold. | am not, is | not, is | am not, are | don't, was | Plan en negativo: am not going to.
+How ______ milk and how ______ eggs do we need? | much, many | many, much | much, much | many, many | La leche no se cuenta. Los huevos, sí.
+He was tired, ______ he went to bed, ______ he didn't sleep. | so, but | but, so | because, so | so, because | So da el resultado y but, lo contrario.`),
+  },
+  frases5: {
+    idea: 'Mira el verbo para saber cuándo pasa: went ya pasó, going to es un plan, is es ahora.',
+    ej: { p: '«I am going to visit my cousins.»', pasos: ['«I am going to» es voy a.', '«Visit my cousins» es visitar a mis primos.'], r: 'I am going to visit my cousins.', es: 'Voy a visitar a mis primos.' },
+    medio: { p: "¿Qué significa «We didn't go to the beach»?", pasos: ["«Didn't» es no, en pasado.", '«Go to the beach» es ir a la playa.'], ok: 'No fuimos a la playa.', no: ['No vamos a ir a la playa.', 'Fuimos a la playa.', 'No nos gusta la playa.'], oir: "We didn't go to the beach." },
+    pista: 'Mira si habla de ayer, de ahora o de un plan. Eso descarta alguna opción.', quita: true,
+    reto: fichas(`
+Your friend speaks too fast and you don't understand. | Could you repeat that, please? | It's too expensive. | We had a great time. | Be careful! | Le pides que lo repita.
+A child is running near the swimming pool. | Be careful! | You are right. | I forgot my homework. | It's too expensive. | Le avisas de un peligro.
+Your friend asks: "How was your holiday?" | We had a great time. | I am going to swim. | There aren't many chairs. | Yes, I am. | Cuentas cómo fue.`),
+  },
+  futuro: {
+    idea: '«Will» es para lo que pasará. «Should» es para dar consejos. Because dice el porqué y so, lo que pasó por eso.',
+    ej: { p: 'You look tired. You ___ rest.', pasos: ['Es un consejo.', 'Los consejos se dan con «should».'], r: 'You should rest.', es: 'Deberías descansar.' },
+    medio: { p: 'Tomorrow it ______ be sunny.', pasos: ['«Tomorrow» es mañana.', 'Para lo que pasará se usa…'], ok: 'will', no: ['was', 'did', 'should'], oir: 'Tomorrow it will be sunny.' },
+    pista: [[/tea ______ milk/, 'Te dan a elegir.'], [/while|While/, 'Las dos cosas pasan a la vez.'], [/doing when|phone rang|started to/, 'Estaba pasando algo cuando pasó otra cosa. Mira quién lo hacía.'], [/open the window/, 'Preguntas si es buena idea hacerlo.'], [/shouldn't|Should/, 'Es un consejo. ¿Es bueno o malo hacerlo?'], [/because/, '¿Lo que falta dice el porqué, el resultado o algo contrario?'], [/Then/, 'Está contando en orden lo que hicieron.'], [/ago/, 'Busca la palabra que quiere decir «hace» y va al final.'], ['', 'Busca la palabra que dice cuándo. ¿Ya pasó o va a pasar?']],
+    reto: fichas(`
+It ______ rain tomorrow, ______ take your coat. | will, so | will, because | was, so | should, but | Lo de mañana, will. El resultado, so.
+You ______ go to bed late ______ you have an exam tomorrow. | shouldn't, because | should, because | shouldn't, but | will, so | Es un mal plan: shouldn't. El porqué: because.
+We ______ playing in the park when it ______ to rain. | were, started | was, started | were, starting | are, started | Lo que duraba: were playing. Lo que pasó de repente: started.`),
+  },
+  frases6: {
+    idea: 'Hay frases hechas que no se traducen palabra por palabra. Piensa en qué momento las dirías.',
+    ej: { p: "«Don't give up!»", pasos: ['No es «no des arriba».', 'Se dice a alguien que está a punto de dejarlo.'], r: "Don't give up!", es: '¡No te rindas!' },
+    medio: { p: '¿Qué significa «You should sleep more»?', pasos: ['«Should» da un consejo: deberías.', '«Sleep more» es dormir más.'], ok: 'Deberías dormir más.', no: ['Dormirás más.', 'Has dormido más.', '¿Quieres dormir más?'], oir: 'You should sleep more.' },
+    pista: 'Busca una palabra que conozcas y piensa en qué momento se diría.', quita: true,
+    reto: fichas(`
+Your friend lost the match and is sad. | Don't give up! | It is made of wood. | It will be sunny. | I have already finished. | Le das ánimos.
+"I'm sorry, I broke your pencil." | It doesn't matter. | I was sleeping. | That is the boy. | I will be ten. | Quitas importancia.
+Your teacher asks: "Where is your homework?" | I haven't finished it yet. | I'm looking forward to it. | It will be sunny. | Have you ever ridden a horse? | «Not… yet» es «todavía no».`),
+  },
+  lectura4: {
+    idea: 'En los textos largos, lee primero la pregunta. Después busca el dato y comprueba que tu respuesta encaja con todo el texto.',
+    ej: { p: 'What does «huge» mean? «The whale was huge, longer than a bus.»', pasos: ['No conoces «huge», pero hay una ayuda al lado.', '«Longer than a bus»: más larga que un autobús.'], r: 'The whale was huge.', es: 'La ballena era enorme.' },
+    medio: { p: '«Nora put on her boots and took her umbrella.» What was the weather like?', pasos: ['No lo dice directamente.', 'Botas y paraguas: piensa cuándo se usan.'], ok: 'Rainy', no: ['Sunny', 'Hot', 'Windy'], oir: 'Nora put on her boots and took her umbrella.' },
+    pista: 'Vuelve al texto y lee la frase de antes y la de después.',
+  },
+};

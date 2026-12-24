@@ -4,20 +4,20 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const mem = new Map();
 globalThis.localStorage = { getItem: k => mem.has(k) ? mem.get(k) : null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) };
-const { TEMARIO, learnState, startLevel, topeNivel, paraRepasar, preguntaNueva, huella, temaDe, entrada, clave } = await import('../js/subjects.js');
+const { TEMARIO, learnState, startLevel, topeNivel, paraRepasar, preguntaNueva, huella, temaDe, entrada, clave, retirada } = await import('../js/subjects.js');
 const { figura, figuraOk } = await import('../js/temario/figuras.js');
 const { cursoPalabra, PALABRAS_CON_CURSO, elegirPalabras, enIngles } = await import('../js/temario/ingles.js');
 const { cursoActual, guardarCurso } = await import('../js/progress.js');
 const { es } = await import('../js/temario/util.js');
 const words = [...new Map(fs.readdirSync('data').flatMap(f => JSON.parse(fs.readFileSync(`data/${f}`, 'utf8')).words).map(w => [w.en, w])).values()];
 
-for (const [materia, niveles] of Object.entries(TEMARIO)) test(`${materia}: 12 niveles; cada pregunta tiene 4 opciones distintas, la correcta, explicación, y se puede guardar`, () => {
+for (const [materia, niveles] of Object.entries(TEMARIO)) test(`${materia}: 12 niveles; cada pregunta tiene de 2 a 4 opciones distintas, la correcta, explicación, y se puede guardar`, () => {
   assert.equal(niveles.length, 12);
   niveles.forEach((n, i) => {
     const distintas = new Set();
     for (const [tema, f] of n.temas) for (let k = 0; k < 250; k++) {
       const q = { ...f(), tema }, d = `${materia} ${i + 1} ${tema}: ${JSON.stringify(q)}`;
-      assert.equal(q.options.length, 4, d); assert.equal(new Set(q.options).size, 4, d);
+      assert.ok(q.options.length >= 2 && q.options.length <= 4, d); assert.equal(new Set(q.options.map(String)).size, q.options.length, d); assert.ok(!retirada(q.prompt), d);
       assert.ok(q.options.includes(q.correct) && q.why && q.prompt, d);
       assert.doesNotMatch(JSON.stringify(q), /undefined|NaN|\[object/, d);
       if (q.fig) assert.match(figura(q.fig), /^<svg.*<\/svg>$/s, d);
@@ -79,4 +79,29 @@ test('inglés: las palabras de la misión son del curso o de antes', () => {
   const viejas = Object.fromEntries(words.map(w => [w.en, { level: 1, due: 0 }])); delete viejas.dog; delete viejas.cat;
   assert.ok(elegirPalabras(words, viejas, 1, 10).some(w => w.en === 'dog'), 'el repaso deja sitio a lo nuevo');
   assert.equal(enIngles(40), 'forty'); assert.equal(enIngles(100), 'one hundred'); assert.equal(enIngles(57), 'fifty-seven');
+});
+
+test('v3.22: el progreso guardado con la 3.21 conserva niveles, historial y repasos, y olvida las preguntas retiradas', () => {
+  mem.clear(); guardarCurso('4');
+  const ops = { options: ['a', 'b', 'c', 'd'], correct: 'a', why: 'x' };
+  const viejas = { lengua: ['¿Cuál está bien escrita?', '¿Qué clase de palabra es «mesa»?'], medio: ['¿Cuál es la capital de Francia?', '¿Qué tira a un imán?', '¿En qué comunidad autónoma está la provincia de Soria?'], maths: ['¿Qué número, multiplicado por sí mismo, da 16? (√16)'], ingles: ['¿Cuál es el pasado de «go» (ir)?', 'He ______ music every day.', 'Look! I ______ TV now.'] };
+  const buena = { prompt: '¿Dónde empieza un río?', ...ops };
+  const learn = { niv: { 4: { maths: 8, lengua: 7, medio: 9, ingles: 8 }, 3: { medio: 6 } }, hist: { '2026-12-20': 3 }, vis: { maths: [1, 2] }, n: 12, day: '2026-12-20', miss: { medio: ['§capitales de Europa§¿Cuál es la capital de Francia?|París', '§ríos§¿Dónde empieza un río?|En el nacimiento'] }, rep: Object.fromEntries(Object.entries(viejas).map(([m, l]) => [m, [buena, ...l.map(prompt => ({ prompt, ...ops }))]])) };
+  const S = learnState({ learn });
+  assert.deepEqual(S.niv, learn.niv); assert.deepEqual(S.hist, learn.hist); assert.deepEqual(S.vis, learn.vis); assert.equal(S.n, 12);
+  assert.deepEqual(S.miss.medio, [learn.miss.medio[1]]);
+  for (const m of Object.keys(viejas)) assert.deepEqual(S.rep[m].map(q => q.prompt), [buena.prompt], m);
+});
+
+test('v3.22: cada contenido está en su ciclo', () => {
+  const nivel = (m, tema) => TEMARIO[m].findIndex(n => n.temas.some(t => t[0] === tema)) + 1, curso = (m, t) => Math.ceil(nivel(m, t) / 2);
+  assert.equal(curso('medio', 'ecosistemas'), 4); assert.equal(curso('medio', 'el Sistema Solar'), 5); assert.equal(curso('medio', 'la Edad Media'), 5); assert.equal(curso('medio', 'la energía'), 6);
+  assert.ok(nivel('ingles', 'rutinas (-s)') < nivel('ingles', 'lo que pasa ahora (-ing)'));
+  const temas = Object.values(TEMARIO).flat().flatMap(n => n.temas.map(t => t[0]));
+  for (const x of ['provincias', 'capitales de Europa', 'capitales del mundo', 'voz activa y pasiva']) assert.ok(!temas.includes(x), x);
+});
+
+test('v3.22: en un pasado irregular no se enseñan formas inventadas y la frase dice cuándo pasó', () => {
+  const f = TEMARIO.ingles[8].temas.find(t => t[0] === 'pasados irregulares')[1];
+  for (let i = 0; i < 300; i++) { const q = f(); assert.match(q.prompt, /yesterday|last|ago|this morning/); assert.ok(!q.options.some(o => /^(goed|eated|seed|haved|maked|comed|taked|writed|drinked|runned|buyed|getted)$/.test(o)), q.options.join()); }
 });

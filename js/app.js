@@ -13,11 +13,11 @@ import { inglesGame, mathsGame, lenguaGame, medioGame, learnState, startLevel, T
 import { copaScreen } from './copa.js';
 import { caminoHtml, caminoActivo, familyReport, consejo } from './camino.js';
 import { icon } from './art.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.21.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.23.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 
-const APP_VERSION = '3.21.0';
+const APP_VERSION = '3.23.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',

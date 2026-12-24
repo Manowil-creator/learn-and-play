@@ -3,28 +3,24 @@ import { rnd, pick, pares, may, mc, banco } from './util.js';
 
 const CLASE = { mamífero: 'tiene pelo y da leche a sus crías', ave: 'tiene plumas y pico y pone huevos', reptil: 'tiene la piel con escamas', anfibio: 'de pequeño vive en el agua y de mayor también en tierra', pez: 'vive en el agua y respira por branquias', insecto: 'tiene seis patas' };
 const ANI = pares('perro,mamífero;águila,ave;serpiente,reptil;rana,anfibio;atún,pez;abeja,insecto;delfín,mamífero;pingüino,ave;cocodrilo,reptil;salamandra,anfibio;tiburón,pez;mariposa,insecto;murciélago,mamífero;tortuga,reptil;sapo,anfibio;avestruz,ave;hormiga,insecto;ballena,mamífero;gallina,ave;lagartija,reptil;sardina,pez;mosca,insecto;caballo,mamífero;búho,ave;tritón,anfibio;escarabajo,insecto;foca,mamífero;trucha,pez');
-const animal = () => { const [x, c] = pick(ANI); return mc(`¿Qué tipo de animal es: ${x}?`, may(c), Object.keys(CLASE).map(may), `${may(x)} es ${c}: ${CLASE[c]}.`); };
+const animal = () => { const [x, c] = pick(ANI); return mc(`¿Qué tipo de animal es: ${x}?`, may(c), Object.keys(CLASE).map(may), `${may(x)} es ${c}: ${/^(ballena|delfín)$/.test(x) ? 'respira con pulmones y da leche a sus crías' : CLASE[c]}.`); };
 const COME = pares('león,carnívoro;vaca,herbívoro;oso pardo,omnívoro;conejo,herbívoro;lobo,carnívoro;cerdo,omnívoro;jirafa,herbívoro;águila,carnívoro;tiburón blanco,carnívoro;oveja,herbívoro;ser humano,omnívoro;caballo,herbívoro');
 const comida = () => { const [a, c] = pick(COME); return mc(`Por lo que come, el animal «${a}» es…`, may(c), ['Carnívoro', 'Herbívoro', 'Omnívoro', 'Vegetal'], `${{ carnívoro: 'Come otros animales', herbívoro: 'Come plantas', omnívoro: 'Come plantas y animales' }[c]}: es ${c}.`); };
 const CUE = pares('el corazón,bombea la sangre;los pulmones,permiten respirar;el estómago,digiere los alimentos;el cerebro,controla el cuerpo y piensa;los huesos,sostienen el cuerpo;los riñones,limpian la sangre;los ojos,permiten ver;los oídos,permiten oír;la piel,protege el cuerpo y siente el tacto;los músculos,mueven el cuerpo');
 const cuerpo = () => { const [o, f] = pick(CUE); return Math.random() < .5 ? mc(`¿Qué hace${/^los/.test(o) ? 'n' : ''} ${o}?`, may(f), CUE.map(x => may(x[1])), `${may(o)} ${f}.`) : mc(`¿Qué parte del cuerpo hace esto: ${f.replace('sostienen', 'sostener').replace('bombea', 'bombear').replace('permiten', 'permitir').replace('digiere', 'digerir').replace('controla el cuerpo y piensa', 'controlar el cuerpo y pensar').replace('limpian', 'limpiar').replace('protege el cuerpo y siente', 'proteger el cuerpo y sentir').replace('mueven', 'mover')}?`, may(o), CUE.map(x => may(x[0])), `${may(o)} ${f}.`); };
 const PLA = pares('La raíz,absorbe el agua del suelo;El tallo,sostiene la planta y lleva el agua a las hojas;Las hojas,fabrican el alimento con la luz;La flor,sirve para que la planta tenga semillas;El fruto,protege las semillas');
 const planta = () => { const [n, f] = pick(PLA); return mc(`¿Qué parte de la planta hace esto? «${may(f)}».`, n, [...PLA.map(x => x[0]), 'La maceta'], `${n} ${f}.`); };
-const PLN = ['Mercurio', 'Venus', 'Tierra', 'Marte', 'Júpiter', 'Saturno', 'Urano', 'Neptuno'];
-const planeta = () => { const i = rnd(0, 7), j = rnd(0, 6), l = `El orden desde el Sol es: ${PLN.join(', ')}.`; return Math.random() < .5 ? mc(`¿Qué planeta es el número ${i + 1} contando desde el Sol?`, PLN[i], PLN, l) : mc(`¿Qué planeta va justo después de ${PLN[j]}, alejándose del Sol?`, PLN[j + 1], PLN.filter(x => x !== PLN[j]), l); };
-const CAP = pares('Andalucía,Sevilla;Aragón,Zaragoza;Asturias,Oviedo;Cantabria,Santander;Castilla y León,Valladolid;Castilla-La Mancha,Toledo;Cataluña,Barcelona;Extremadura,Mérida;Galicia,Santiago de Compostela;La Rioja,Logroño;Navarra,Pamplona;País Vasco,Vitoria-Gasteiz;Islas Baleares,Palma;Comunidad Valenciana,Valencia;Región de Murcia,Murcia;Comunidad de Madrid,Madrid');
-const parejas = (l, a, b, why) => () => { const [x, y] = pick(l); return Math.random() < .5 ? mc(a(x), y, l.map(z => z[1]), why(x, y)) : mc(b(y), x, l.map(z => z[0]), why(x, y)); };
-const comunidad = parejas(CAP.slice(0, 14), x => `¿Cuál es la capital de ${x}?`, y => `¿De qué comunidad autónoma es capital ${y}?`, (x, y) => `La capital de ${x} es ${y}${x === 'Castilla y León' ? ' (es la sede de su gobierno)' : ''}.`);
-const PROV = pares('Cádiz,Andalucía;Jaén,Andalucía;Huesca,Aragón;Teruel,Aragón;León,Castilla y León;Soria,Castilla y León;Segovia,Castilla y León;Cuenca,Castilla-La Mancha;Albacete,Castilla-La Mancha;Girona,Cataluña;Tarragona,Cataluña;Cáceres,Extremadura;Badajoz,Extremadura;Lugo,Galicia;Pontevedra,Galicia;Bizkaia,País Vasco;Alicante,Comunidad Valenciana;Castellón,Comunidad Valenciana;Las Palmas,Canarias;Almería,Andalucía');
-const provincia = () => { const [p, c] = pick(PROV); return mc(`¿En qué comunidad autónoma está la provincia de ${p}?`, c, PROV.map(x => x[1]), `${p} está en ${c}.`); };
-const EUR = pares('Francia,París;Portugal,Lisboa;Italia,Roma;Alemania,Berlín;Grecia,Atenas;Irlanda,Dublín;Bélgica,Bruselas;Austria,Viena;Polonia,Varsovia;Suecia,Estocolmo;Noruega,Oslo;Finlandia,Helsinki;Dinamarca,Copenhague;Hungría,Budapest;Suiza,Berna;Reino Unido,Londres;Rumanía,Bucarest;Croacia,Zagreb');
-const MUN = pares('Marruecos,Rabat;Estados Unidos,Washington D. C.;México,Ciudad de México;Argentina,Buenos Aires;Perú,Lima;Colombia,Bogotá;Chile,Santiago;Brasil,Brasilia;Canadá,Ottawa;Japón,Tokio;China,Pekín;India,Nueva Delhi;Egipto,El Cairo;Australia,Canberra;Cuba,La Habana;Ecuador,Quito;Senegal,Dakar;Kenia,Nairobi');
-const capital = l => parejas(l, x => `¿Cuál es la capital de ${x}?`, y => `¿De qué país es capital ${y}?`, (x, y) => `La capital de ${x} es ${y}.`);
-const CONT = pares('Kenia,África;Egipto,África;Senegal,África;Japón,Asia;India,Asia;China,Asia;Brasil,América;México,América;Canadá,América;Perú,América;España,Europa;Suecia,Europa;Italia,Europa;Australia,Oceanía;Nueva Zelanda,Oceanía;Marruecos,África;Vietnam,Asia;Cuba,América;Polonia,Europa');
-const continente = () => { const [p, c] = pick(CONT); return mc(`¿En qué continente está ${p}?`, c, ['Europa', 'África', 'Asia', 'América', 'Oceanía'], `${p} está en ${c}.`); };
-const EDAD = pares('las pinturas de Altamira,Prehistoria;el descubrimiento del fuego,Prehistoria;los dólmenes,Prehistoria;el acueducto de Segovia,Edad Antigua;los gladiadores,Edad Antigua;las pirámides de Egipto,Edad Antigua;los castillos con foso,Edad Media;la Mezquita de Córdoba,Edad Media;el Cid,Edad Media;la llegada de Colón a América,Edad Moderna;la primera vuelta al mundo,Edad Moderna;Velázquez,Edad Moderna;la máquina de vapor en las fábricas y el tren,Edad Contemporánea;el teléfono móvil,Edad Contemporánea;la llegada a la Luna,Edad Contemporánea');
+// Se pregunta por la sede del gobierno, que es lo que dice la ley en todas: Castilla y León no tiene capital oficial
+const CAP = pares('Andalucía,Sevilla;Aragón,Zaragoza;Asturias,Oviedo;Cantabria,Santander;Castilla y León,Valladolid;Castilla-La Mancha,Toledo;Cataluña,Barcelona;Extremadura,Mérida;Galicia,Santiago de Compostela;La Rioja,Logroño;Navarra,Pamplona;País Vasco,Vitoria-Gasteiz;Islas Baleares,Palma;Comunidad Valenciana,Valencia;Región de Murcia,Murcia');
+const DE = x => /^(Comunidad|Región)/.test(x) ? 'la ' + x : /^Islas/.test(x) ? 'las ' + x : x, del = x => x.startsWith('País') ? 'del País Vasco' : 'de ' + DE(x);
+const comunidad = () => {
+  if (Math.random() < .08) return mc('El gobierno de Canarias se turna entre dos ciudades. ¿Cuáles son?', 'Las Palmas y Santa Cruz de Tenerife', ['Las Palmas y Arrecife', 'La Laguna y Santa Cruz de Tenerife', 'Arrecife y Puerto del Rosario'], 'Canarias comparte la capital entre las dos ciudades.');
+  const [x, y] = pick(CAP), why = `El gobierno ${del(x)} está en ${y}.${x === 'Región de Murcia' ? ' Su parlamento, la Asamblea Regional, está en Cartagena.' : ''}`;
+  return Math.random() < .5 || /Valencia|Murcia/.test(x) ? mc(`¿En qué ciudad está el gobierno ${del(x)}?`, y, x === 'Región de Murcia' ? ['Cartagena', 'Lorca', 'Albacete'] : x === 'Comunidad Valenciana' ? ['Alicante', 'Castellón', 'Elche'] : CAP.map(z => z[1]), why) : mc(`¿De qué comunidad autónoma es el gobierno que está en ${y}?`, x, CAP.map(z => z[0]), why);
+};
+const EDAD = pares('las pinturas de Altamira,Prehistoria;el descubrimiento del fuego,Prehistoria;los dólmenes,Prehistoria;las herramientas de piedra tallada,Prehistoria;las primeras aldeas de agricultores,Prehistoria;el acueducto de Segovia,Edad Antigua;los gladiadores,Edad Antigua;las pirámides de Egipto,Edad Antigua;el teatro romano de Cartagena,Edad Antigua;la Dama de Elche,Edad Antigua;los castillos con foso,Edad Media;la Mezquita de Córdoba,Edad Media;el Cid,Edad Media;los monjes que copiaban libros a mano,Edad Media;la llegada de Colón a América,Edad Moderna;la primera vuelta al mundo,Edad Moderna;Velázquez,Edad Moderna;la máquina de vapor en las fábricas y el tren,Edad Contemporánea;el teléfono móvil,Edad Contemporánea;la llegada a la Luna,Edad Contemporánea');
 const ED = ['Prehistoria', 'Edad Antigua', 'Edad Media', 'Edad Moderna', 'Edad Contemporánea'];
-const edad = () => { const [c, e] = pick(EDAD); return mc(`¿De qué época es esto: ${c}?`, e, ED, `Es de la ${e}. El orden es: ${ED.join(', ')}.`); };
+const edad = (...es) => () => { const [c, e] = pick(es.length ? EDAD.filter(x => es.includes(x[1])) : EDAD); return mc(`¿De qué época es esto: ${c}?`, e, ED, `Es de la ${e}. El orden es: ${ED.join(', ')}.`); };
 
 const SENT = banco(`
 ¿Con qué sentido olemos una flor? | El olfato | La vista | El oído | El gusto | Olemos con la nariz.
@@ -63,10 +59,10 @@ const TIEMPO1 = banco(`
 ¿Qué vemos en el cielo de noche? | La Luna y las estrellas | El Sol | El arcoíris | Las flores | De noche no vemos el Sol.
 ¿Qué te pones si hace mucho frío? | Un abrigo y un gorro | Un bañador | Unas sandalias | Una camiseta sin mangas | La ropa de abrigo guarda el calor.`);
 const VIDA = banco(`
-¿Cuándo pueden cruzar los peatones? | Con el muñeco verde | Con el muñeco rojo | Cuando quieran | Con los ojos cerrados | El muñeco verde da paso. Aun así, hay que mirar.
+¿Cuándo pueden cruzar los peatones? | Con el muñeco verde | Con el muñeco rojo | Cuando no haya policía | Si van corriendo | El muñeco verde da paso. Aun así, hay que mirar.
 ¿Por dónde se cruza la calle? | Por el paso de peatones | Entre dos coches | Por una curva | Por la autopista | Las rayas blancas avisan a los coches.
 ¿Por dónde caminamos en la ciudad? | Por la acera | Por la carretera | Por la vía del tren | Por el carril bici | La acera es para los peatones.
-¿Qué hay que ponerse en el coche? | El cinturón | El bañador | Los patines | El paraguas | Y los niños pequeños, también su sillita.
+¿Cómo viajas seguro en el coche? | En mi silla y bien abrochado | Solo con el cinturón, sin silla | En brazos de un adulto | De pie entre los asientos | La silla es obligatoria hasta que mides 135 centímetros. Después, el cinturón siempre.
 ¿Qué es mejor comer cada día? | Fruta | Caramelos | Patatas fritas | Helado | La fruta tiene vitaminas.
 ¿Qué es mejor beber cuando tienes sed? | Agua | Refresco | Batido | Zumo con azúcar | El agua es la mejor bebida.
 ¿Quién apaga los incendios? | Los bomberos | Los médicos | Los panaderos | Los maestros | Van en un camión con agua y escaleras.
@@ -80,15 +76,15 @@ const AGUA = banco(`
 ¿En qué se convierte el agua al hervir? | En vapor | En hielo | En nieve | En sal | Con calor, el agua líquida pasa a gas.
 ¿Qué está en estado sólido? | El hielo | La lluvia | El vapor | El aire | Los sólidos tienen forma propia.
 ¿Qué está en estado líquido? | La leche | Una piedra | El humo | El hielo | Los líquidos toman la forma del vaso.
-¿Qué tira a un imán? | Un clavo de hierro | Un lápiz de madera | Un vaso de cristal | Una goma | Los imanes atraen el hierro.
-¿De qué material es una ventana, para ver a través? | De vidrio | De madera | De metal | De cartón | El vidrio es transparente.
+¿Qué objeto atrae un imán? | Un clavo de hierro | Un lápiz de madera | Un vaso de vidrio | Una goma de borrar | Los imanes atraen el hierro.
+¿Qué material deja ver a través de la ventana? | El vidrio | La madera | El metal | El cartón | El vidrio es transparente.
 ¿De dónde sale el papel? | De los árboles | De las rocas | De las ovejas | Del petróleo | Se hace con la madera de los árboles.
 ¿Qué material es bueno para un chubasquero? | Plástico | Papel | Lana | Cartón | No deja pasar el agua.
 ¿Qué flota en el agua? | Un corcho | Una piedra | Una moneda | Una llave | El corcho pesa poco para su tamaño.`);
 const RECI = banco(`
 ¿En qué contenedor va una botella de plástico? | Amarillo | Azul | Verde | Marrón | Al amarillo van envases de plástico, latas y briks.
 ¿En qué contenedor va un periódico? | Azul | Amarillo | Verde | Marrón | Al azul van el papel y el cartón.
-¿En qué contenedor va un tarro de cristal? | Verde | Azul | Amarillo | Marrón | Al verde van los envases de vidrio.
+¿En qué contenedor va un tarro de vidrio? | Verde | Azul | Amarillo | Marrón | Al verde van botellas y tarros de vidrio. Las copas y los vasos de cristal no: van a un punto limpio.
 ¿En qué contenedor va una piel de plátano? | Marrón | Azul | Amarillo | Verde | Al marrón van los restos de comida.
 ¿En qué contenedor va una lata? | Amarillo | Azul | Verde | Marrón | Las latas son envases de metal.
 ¿Dónde se llevan las pilas gastadas? | A un punto especial de recogida | Al contenedor azul | Al río | A la basura normal | Contaminan mucho y no se pueden mezclar.
@@ -113,13 +109,13 @@ Si miras al norte, ¿qué queda detrás de ti? | El sur | El este | El oeste | E
 ¿Dónde empieza un río? | En el nacimiento | En la desembocadura | En el mar | En el afluente | Y acaba en la desembocadura.
 ¿Cómo se llama un río que va a parar a otro río? | Afluente | Lago | Cauce | Orilla | Por ejemplo, el Jarama es afluente del Tajo.`);
 const CUIDA3 = banco(`
-¿Qué tienen los animales vertebrados? | Huesos y columna | Concha | Seis patas | Hojas | Mamíferos, aves, reptiles, anfibios y peces.
+¿Qué tienen los animales vertebrados? | Columna vertebral | Concha | Seis patas | Antenas | Son los mamíferos, las aves, los reptiles, los anfibios y los peces.
 ¿Qué animal es invertebrado? | La araña | La rana | El pez | El gorrión | No tiene columna vertebral.
 ¿Cuántas patas tiene una araña? | Ocho | Seis | Cuatro | Diez | Por eso no es un insecto: los insectos tienen seis.
-¿Cómo se llaman los animales que nacen de huevos? | Ovíparos | Vivíparos | Mamíferos | Herbívoros | Como las aves y casi todos los reptiles.
+¿Cómo se llaman los animales que nacen de huevos? | Ovíparos | Vivíparos | Mamíferos | Herbívoros | Como las aves y muchos reptiles.
 ¿Cómo se llaman los animales que nacen del vientre de su madre? | Vivíparos | Ovíparos | Insectos | Reptiles | Como los perros o las personas.
 ¿Cómo respiran los peces? | Por branquias | Por pulmones | Por la piel | Por las hojas | Las branquias toman el oxígeno del agua.
-¿Qué nace de un renacuajo? | Una rana | Un pez | Una serpiente | Un cangrejo | Ese cambio se llama metamorfosis.
+¿En qué se convierte un renacuajo? | En una rana | En un pez | En una serpiente | En un cangrejo | Ese cambio se llama metamorfosis.
 ¿Qué era antes una mariposa? | Una oruga | Una araña | Un gusano de tierra | Una hormiga | Huevo, oruga, crisálida y mariposa.
 ¿Qué alimento tiene muchas proteínas? | El pescado | La lechuga | El azúcar | El agua | Las proteínas ayudan a crecer.
 ¿Qué alimentos dan energía para mucho rato? | Pan, pasta y arroz | Lechuga y pepino | Agua | Sal | Tienen hidratos de carbono.
@@ -144,27 +140,46 @@ const ECO = banco(`
 En una cadena, ¿quién come primero la hierba? | El conejo | El zorro | El águila | El lobo | El herbívoro es el consumidor primario.
 ¿Qué hacen los hongos y las bacterias del suelo? | Descomponen restos | Cazan | Hacen la fotosíntesis | Ponen huevos | Devuelven los nutrientes a la tierra.
 ¿Qué gas toman las plantas para la fotosíntesis? | Dióxido de carbono | Oxígeno | Humo | Helio | Y sueltan oxígeno.
-¿Qué gas sueltan las plantas al hacer la fotosíntesis? | Oxígeno | Dióxido de carbono | Vapor de gasolina | Helio | Es el gas que necesitamos al respirar.
+¿Qué gas sueltan las plantas al hacer la fotosíntesis? | Oxígeno | Dióxido de carbono | Nitrógeno | Helio | Es el gas que necesitamos al respirar.
 ¿Qué es un ecosistema? | Los seres vivos y el lugar donde viven | Solo los animales | Solo el agua | Un tipo de roca | Un bosque, una charca, un desierto…
-Si desaparecen los lobos, ¿qué pasará con los ciervos? | Habrá más | Habrá menos | No cambia nada | Se harán carnívoros | Nadie los caza, así que aumentan.
-¿Qué animal está en peligro y vive en España? | El lince ibérico | La paloma | El oso panda | El tigre | Gracias a su cría y protección hay cada vez más.
+Si desaparecen los lobos, ¿qué pasará con los ciervos? | Habrá más | Habrá menos | No cambia nada | Se harán carnívoros | Aumentan y pueden acabar con las plantas. En un ecosistema todo está unido.
+¿Qué felino estuvo a punto de desaparecer en España? | El lince ibérico | El gato montés | El tigre | El leopardo | En 2002 quedaban menos de 100. Con cría y protección ya hay más de 2000, aunque aún es una especie vulnerable.
+¿De qué vive el conejo en un ecosistema? | De las plantas | De otros animales | De la luz del Sol | De restos muertos | Por eso es un consumidor primario.
+¿Qué pasa en un ecosistema si se secan las charcas? | Los anfibios se quedan sin sitio para criar | Las ranas ponen los huevos en los árboles | Nacen más peces | No cambia nada | Las ranas y los sapos ponen sus huevos en el agua.
+¿Qué es el Mar Menor, en la Región de Murcia? | Una laguna de agua salada | Un río | Un lago de montaña | Un pantano | Una franja de arena, La Manga, lo separa casi del todo del Mediterráneo.
+¿Qué daña a un ecosistema como el Mar Menor? | Los abonos que llegan al agua | La sal del agua | Los caballitos de mar | La luz del Sol | Los abonos hacen crecer demasiadas algas y el agua se queda sin oxígeno.`);
+const APARATOS = banco(`
 ¿Qué aparato lleva la sangre por el cuerpo? | El circulatorio | El digestivo | El respiratorio | El locomotor | Corazón, venas y arterias.
 ¿Qué aparato saca lo útil de los alimentos? | El digestivo | El circulatorio | El respiratorio | El excretor | Boca, esófago, estómago e intestinos.
 ¿Dónde pasan los nutrientes a la sangre? | En el intestino delgado | En la boca | En los pulmones | En el estómago | El intestino delgado mide varios metros.
 ¿Qué aparato elimina las sustancias que sobran de la sangre? | El excretor | El digestivo | El reproductor | El locomotor | Los riñones forman la orina.
-¿Qué une un hueso con otro? | Las articulaciones | Las venas | Los nervios | Los pulmones | Como la rodilla o el codo.`);
-const ENER = banco(`
-¿Qué energía es renovable? | La del viento | El petróleo | El carbón | El gas natural | El viento no se gasta.
-¿Qué energía NO es renovable? | El carbón | La solar | La del viento | La del agua | El carbón tarda millones de años en formarse.
-¿Qué usan los paneles solares? | La luz del Sol | El viento | El agua | El carbón | La convierten en electricidad.
-¿Qué energía aprovecha un aerogenerador? | La eólica | La solar | La hidráulica | La nuclear | Eólica viene de Eolo, dios del viento.
-¿Qué energía usa una presa? | La hidráulica | La eólica | La solar | La química | La fuerza del agua que cae.
+¿Qué une un hueso con otro? | Las articulaciones | Las venas | Los nervios | Los pulmones | Como la rodilla o el codo.
+¿Qué hace el aire al llegar a los pulmones? | Deja oxígeno en la sangre | Se convierte en comida | Va al estómago | Se convierte en agua | La sangre reparte ese oxígeno por todo el cuerpo.
+¿Por qué late más deprisa el corazón al correr? | Los músculos necesitan más oxígeno | El cuerpo tiene frío | El estómago está lleno | Los huesos pesan más | Más latidos llevan más sangre y más oxígeno.
+¿Qué hacen juntos los huesos, los músculos y las articulaciones? | Mover el cuerpo | Digerir | Respirar | Limpiar la sangre | Forman el aparato locomotor.
+¿Qué órgano recibe lo que ven los ojos y lo entiende? | El cerebro | El corazón | El hígado | El pulmón | Los nervios le llevan el mensaje.`);
+const FUERZAS = banco(`
 ¿Qué mide el volumen de un objeto? | El espacio que ocupa | Lo que pesa | Su color | Su temperatura | La masa es otra cosa: la cantidad de materia.
 ¿Qué fuerza nos atrae hacia el suelo? | La gravedad | El magnetismo | El rozamiento | La electricidad | Por eso las cosas caen.
 ¿Qué fuerza frena una pelota que rueda por la hierba? | El rozamiento | La gravedad | El magnetismo | La luz | La hierba la va frenando.
 ¿Qué objeto es transparente? | Un cristal limpio | Una puerta | Un ladrillo | Un cartón | Deja pasar la luz y se ve a través.
 ¿Qué va más rápido? | La luz | El sonido | Un avión | Un coche | Por eso vemos el rayo antes de oír el trueno.
-¿Por dónde NO viaja el sonido? | Por el vacío del espacio | Por el agua | Por el aire | Por una pared | El sonido necesita materia para moverse.`);
+¿Por dónde NO viaja el sonido? | Por el vacío del espacio | Por el agua | Por el aire | Por una pared | El sonido necesita materia para moverse.
+Una bici va a 20 km por hora. ¿Qué dice ese dato? | Su velocidad | Su peso | Su fuerza | Su tamaño | La distancia que recorre en un tiempo.
+Empujas igual una caja llena y otra vacía. ¿Cuál se mueve más? | La vacía | La llena | Las dos igual | Ninguna | Cuanta más masa, más fuerza hace falta.
+¿Qué le pasa a un muelle si lo estiras y lo sueltas? | Vuelve a su forma | Se queda estirado | Desaparece | Se derrite | Es un material elástico. La plastilina, en cambio, se queda deformada.
+¿Dónde resbalas más, en el hielo o en el asfalto? | En el hielo | En el asfalto | Igual en los dos | En ninguno | En el hielo hay menos rozamiento.`);
+const RENOV = banco(`
+¿Qué energía es renovable? | La del viento | El petróleo | El carbón | El gas natural | El viento no se gasta.
+¿Qué energía NO es renovable? | El carbón | La solar | La del viento | La del agua | El carbón tarda millones de años en formarse.
+¿Qué usan los paneles solares? | La luz del Sol | El viento | El agua | El carbón | La convierten en electricidad.
+¿Qué energía aprovecha un aerogenerador? | La eólica | La solar | La hidráulica | La nuclear | Eólica viene de Eolo, dios del viento.
+¿Qué energía usa una presa? | La hidráulica | La eólica | La solar | La química | La fuerza del agua que cae.
+¿Qué problema tiene quemar petróleo y carbón? | Suelta gases que calientan el planeta | Gasta el viento | Enfría el mar | Hace más oxígeno | Por eso se buscan energías limpias.
+¿Cuándo produce menos un panel solar? | En un día muy nublado | En un día soleado | En verano a mediodía | Cuando hace viento | Necesita la luz del Sol.
+En una bombilla, la electricidad se transforma en… | Luz y calor | Comida | Viento | Agua | La energía no desaparece: cambia de forma.
+¿Qué energía guarda una pila? | Química | Eólica | Solar | Hidráulica | Dentro de la pila se convierte en electricidad.
+¿Cómo se ahorra más energía en casa? | Apagando lo que no se usa | Abriendo la nevera | Dejando la tele encendida | Poniendo la calefacción con la ventana abierta | La energía más limpia es la que no se gasta.`);
 const RELIEVE = banco(`
 ¿Cuál es el río más largo de la península ibérica? | El Tajo | El Ebro | El Duero | El Guadalquivir | Pasa por Toledo y acaba en Lisboa.
 ¿Qué río pasa por Zaragoza? | El Ebro | El Tajo | El Duero | El Miño | Es el más caudaloso de España.
@@ -178,8 +193,9 @@ const RELIEVE = banco(`
 ¿Cuántas provincias tiene España? | 50 | 17 | 52 | 40 | Hay 50 provincias repartidas en 17 comunidades.
 ¿Qué océano baña las Islas Canarias? | El Atlántico | El Índico | El Pacífico | El Ártico | Están frente a la costa de África.
 ¿Qué mar baña las Islas Baleares? | El Mediterráneo | El Cantábrico | El Caribe | El Báltico | Mallorca, Menorca, Ibiza y Formentera.
+¿Qué río pasa por la ciudad de Murcia? | El Segura | El Ebro | El Tajo | El Guadalquivir | Riega la huerta y acaba en el Mediterráneo, en Guardamar.
 ¿Con qué país limita España al oeste? | Con Portugal | Con Francia | Con Italia | Con Marruecos | Comparten la península ibérica.`);
-const HIST = banco(`
+const HIST_A = banco(`
 ¿Con qué empieza la Historia y termina la Prehistoria? | Con la escritura | Con el fuego | Con la rueda | Con el hierro | Desde entonces hay textos que cuentan lo que pasó.
 ¿En qué vivían primero las personas de la Prehistoria? | En cuevas y chozas | En castillos | En pisos | En villas romanas | Cazaban y se iban moviendo.
 ¿Qué cambió en el Neolítico? | Empezaron la agricultura y la ganadería | Se inventó la imprenta | Llegaron los trenes | Se hicieron castillos | Dejaron de moverse y nacieron las aldeas.
@@ -187,10 +203,19 @@ const HIST = banco(`
 ¿Qué lengua trajeron los romanos a Hispania? | El latín | El griego | El árabe | El inglés | De ella viene el castellano.
 ¿Para qué servía un acueducto? | Para llevar agua | Para ver luchas | Para rezar | Para guardar trigo | El de Segovia tiene unos 2000 años.
 ¿Cómo llamaban los romanos a la península ibérica? | Hispania | Al-Ándalus | Castilla | Galia | De ahí viene «España».
+¿Qué ciudad de la Región de Murcia se llamó Carthago Nova? | Cartagena | Lorca | Murcia | Caravaca | Los romanos construyeron allí un gran teatro que se puede visitar.
+¿Por qué se quedaron a vivir en un sitio en el Neolítico? | Para cuidar los cultivos y los animales | Porque no sabían andar | Para ver el mar | Porque había castillos | Con la agricultura ya no hacía falta moverse para buscar comida.
+¿Cómo sabemos cómo vivían en la Prehistoria, si no escribían? | Por los restos que encontramos | Por sus libros | Por sus cartas | Por las fotos | Herramientas, huesos y pinturas son fuentes históricas.`);
+const HIST_M = banco(`
 ¿En qué año llegaron los musulmanes a la península? | En el 711 | En el 1492 | En el 1812 | En el 100 | Llamaron Al-Ándalus a su territorio.
 ¿Qué construyeron los musulmanes en Granada? | La Alhambra | El acueducto | El Escorial | La Sagrada Familia | Es un palacio y una fortaleza.
 ¿Quién trabajaba la tierra del señor en la Edad Media? | Los campesinos | Los caballeros | Los obispos | Los reyes | Le daban parte de la cosecha.
-¿Qué camino recorrían muchos peregrinos en la Edad Media? | El de Santiago | El de la Seda | El Transcantábrico | El de la Plata al mar | Termina en Santiago de Compostela.`);
+¿Qué camino recorrían muchos peregrinos en la Edad Media? | El de Santiago | El de la Seda | El Transcantábrico | El Camino del Cid | Termina en Santiago de Compostela.
+¿Para qué se construían los castillos? | Para defenderse | Para guardar barcos | Para dar clase | Para ver teatro | Tenían murallas, torres y a veces foso.
+¿Quiénes copiaban los libros a mano en la Edad Media? | Los monjes y monjas | Los campesinos | Los soldados | Los comerciantes | Aún no había imprenta en Europa.
+¿Qué tres religiones convivieron en ciudades como Toledo? | Cristiana, judía y musulmana | Cristiana, budista e hindú | Judía, griega y romana | Musulmana, egipcia y romana | Compartieron conocimientos de ciencia, medicina y arte.
+¿Qué cultivos y técnicas mejoraron los musulmanes en la huerta de Murcia? | El riego con acequias | El cultivo del maíz | Los tractores | Los invernaderos de plástico | Muchas acequias siguen llevando agua del Segura.
+¿Qué reino terminó en 1492 con la llegada de los Reyes Católicos? | El reino nazarí de Granada | El Imperio romano | El reino de Portugal | El reino de Francia | Fue el último territorio de Al-Ándalus.`);
 const CONST5 = banco(`
 ¿Cuál es la ley más importante de España? | La Constitución | El Código de Circulación | El Estatuto del colegio | El Quijote | Se aprobó en 1978.
 ¿En qué año se aprobó la Constitución española actual? | 1978 | 1812 | 1939 | 2002 | Cada 6 de diciembre se celebra.
@@ -199,6 +224,7 @@ const CONST5 = banco(`
 ¿A qué edad se puede votar en España? | A los 18 | A los 16 | A los 21 | A los 14 | Es la mayoría de edad.
 ¿Qué clima tiene inviernos suaves y veranos secos y calurosos? | El mediterráneo | El oceánico | El de montaña | El polar | Es el de casi toda la costa este y sur.
 ¿Qué clima tiene lluvias todo el año y temperaturas suaves? | El oceánico | El mediterráneo | El desértico | El de montaña | Es el del norte de España.
+¿Cómo es el clima del sureste, en Murcia y Almería? | Muy seco, casi semidesértico | Lluvioso todo el año | Frío y con nieve | Suave y muy húmedo | Se llama semiárido: es la zona de España donde menos llueve.
 ¿Cuál es el océano más grande? | El Pacífico | El Atlántico | El Índico | El Ártico | Ocupa casi un tercio del planeta.
 ¿Cuál es el continente más grande? | Asia | África | América | Europa | Allí vive más de la mitad de la población mundial.
 ¿Qué línea divide la Tierra en norte y sur? | El ecuador | El meridiano de Greenwich | El trópico | El eje | Es una línea imaginaria.
@@ -217,6 +243,40 @@ Agua con azúcar disuelta es una mezcla… | Homogénea | Heterogénea | Sólida
 ¿Cómo separas clavos de hierro y serrín? | Con un imán | Evaporando | Con agua caliente | Con una lupa | El imán atrae el hierro.
 ¿Qué gas forma la mayor parte del aire? | El nitrógeno | El oxígeno | El dióxido de carbono | El helio | Un 78 % es nitrógeno y un 21 % oxígeno.
 ¿Qué pasa en la polinización? | El polen llega de una flor a otra | Cae la hoja | Nace la raíz | Se seca el tallo | A menudo lo llevan las abejas.`);
+const SOLAR = banco(`
+¿Qué es el Sistema Solar? | El Sol y lo que gira a su alrededor | La Tierra y la Luna | Todas las estrellas | Solo los planetas | Planetas, satélites, asteroides y cometas.
+¿Cuál es el planeta más grande? | Júpiter | La Tierra | Marte | Mercurio | Dentro cabrían más de mil Tierras.
+Si la Tierra fuera una canica, ¿cómo sería el Sol? | Una bola de más de un metro | Otra canica igual | Una pelota de tenis | Una naranja | El Sol es unas 109 veces más ancho que la Tierra.
+El Sol y la Luna parecen iguales de grandes en el cielo. ¿Por qué? | La Luna está mucho más cerca | Miden lo mismo | El Sol se encoge | La Luna crece | Lo que está cerca parece más grande.
+¿Por qué hace tanto frío en Neptuno? | Está muy lejos del Sol | Está cubierto de árboles | Es muy pequeño | No gira | Le llega muy poca luz y calor.
+¿Cuál tarda más en dar la vuelta al Sol? | Neptuno | La Tierra | Marte | Mercurio | Cuanto más lejos del Sol, más largo es el camino y más despacio va.
+¿Qué planeta tiene suelo de roca, como la Tierra? | Marte | Júpiter | Saturno | Neptuno | Los otros tres son gigantes de gas o de hielo.
+Observas la Luna un mes. ¿Por qué cambia de forma? | Vemos más o menos parte iluminada | Se rompe y se arregla | La tapan las nubes | Cambia de tamaño | Son las fases de la Luna.
+¿Cuánto tarda en repetirse la luna llena? | Casi un mes | Un día | Una semana | Un año | Unos 29 días y medio.
+¿Qué pasa en un eclipse de Sol? | La Luna tapa el Sol | El Sol se apaga | La Tierra tapa el Sol | Una nube tapa el Sol | La Luna se pone entre el Sol y la Tierra. No se mira nunca sin protección.
+¿Por qué hay verano e invierno? | La Tierra gira inclinada | La Tierra se acerca al Sol en verano | El Sol calienta menos en invierno | La Luna da frío | Según la época, el Sol nos da más de frente o más de lado.
+¿Cuánto tarda en llegarnos la luz del Sol? | Unos 8 minutos | Un segundo | Un día | Un año | La luz va rapidísimo, pero el Sol está a 150 millones de kilómetros.
+¿Con qué se ven mejor los anillos de Saturno? | Con un telescopio | Con un microscopio | Con una lupa | A simple vista | El telescopio sirve para mirar lo que está muy lejos.`);
+// Situarse y orientarse en el mapa, en vez de listas de capitales
+const MAPA = banco(`
+Viajas de Madrid a Lisboa. ¿Hacia dónde vas? | Hacia el oeste | Hacia el este | Hacia el norte | Hacia el sur | Portugal está al oeste de España, y Lisboa es su capital.
+Viajas de Madrid a Londres. ¿Hacia dónde vas? | Hacia el norte | Hacia el sur | Hacia el oeste | Hacia el este | Londres es la capital del Reino Unido, al norte de España.
+Viajas en barco de Barcelona a Roma. ¿Qué mar cruzas? | El Mediterráneo | El Cantábrico | El mar del Norte | El mar Negro | Roma es la capital de Italia.
+Cruzas los Pirineos hacia el norte. ¿A qué país llegas? | A Francia | A Portugal | A Marruecos | A Italia | Su capital es París.
+Cruzas el estrecho de Gibraltar hacia el sur. ¿A qué continente llegas? | A África | A Asia | A América | A Oceanía | Llegas a Marruecos, a solo 14 kilómetros.
+¿Qué países tocan con España en la península ibérica o los Pirineos? | Portugal, Francia y Andorra | Italia, Francia y Suiza | Portugal, Irlanda y Bélgica | Francia, Alemania y Andorra | En África, Ceuta y Melilla limitan con Marruecos.
+Vuelas de España a México. ¿Qué océano cruzas? | El Atlántico | El Pacífico | El Índico | El Ártico | México está en América del Norte.
+¿Qué océano hay entre Asia y América? | El Pacífico | El Atlántico | El Índico | El Antártico | Es el más grande del mundo.
+¿En qué continente están Kenia, Egipto y Senegal? | En África | En Asia | En América | En Europa | África está al sur de Europa.
+¿En qué continente están Japón, India y China? | En Asia | En África | En América | En Oceanía | Asia está al este de Europa.
+¿En qué continente están Brasil, Perú y Canadá? | En América | En África | En Asia | En Europa | América está al oeste, al otro lado del Atlántico.
+¿En qué continente están Australia y Nueva Zelanda? | En Oceanía | En Asia | En América | En África | Allí es verano cuando aquí es invierno.
+En un mapa, 1 cm son 100 km. Dos ciudades están a 5 cm. ¿A cuántos kilómetros están? | 500 | 5 | 50 | 105 | 5 × 100 = 500 kilómetros en línea recta.
+¿Para qué sirve la leyenda de un mapa? | Para saber qué significa cada símbolo | Para contar una historia antigua | Para saber quién lo dibujó | Para medir distancias | Las distancias se miden con la escala.
+Sales de la Región de Murcia hacia el oeste. ¿A qué comunidad llegas? | A Andalucía | A Cataluña | A Galicia | A Aragón | Granada y Almería están al oeste de Murcia.
+Sales de la Región de Murcia hacia el norte. ¿A qué comunidad llegas? | A Castilla-La Mancha | A Andalucía | A Extremadura | A Cataluña | Al norte está la provincia de Albacete.
+¿Qué mar baña la costa de la Región de Murcia? | El Mediterráneo | El Cantábrico | El Atlántico | El mar del Norte | Es la costa sureste de España.
+Quieres ver nieve en agosto. ¿Hacia dónde viajas? | Al sur de Argentina | Al sur de Italia | A Cuba | A Marruecos | En el hemisferio sur es invierno cuando aquí es verano.`);
 const HIST6 = banco(`
 ¿En qué año llegó Colón a América? | 1492 | 1808 | 711 | 1978 | Partió de Palos de la Frontera, en Huelva.
 ¿Quiénes apoyaron el viaje de Colón? | Los Reyes Católicos | Los romanos | Napoleón | Felipe VI | Isabel de Castilla y Fernando de Aragón.
@@ -233,7 +293,7 @@ const HIST6 = banco(`
 ¿En qué ciudad está la sede principal de la Comisión Europea? | Bruselas | Madrid | Roma | Viena | Está en Bélgica.
 ¿Quién ganó dos premios Nobel por investigar la radiactividad y sus elementos? | Marie Curie | Isaac Newton | Ada Lovelace | Santiago Ramón y Cajal | Uno de Física y otro de Química.`);
 const CUERPO6 = banco(`
-¿Qué célula transmite los mensajes del cerebro? | La neurona | El glóbulo rojo | La plaqueta | El músculo | Las estudió Santiago Ramón y Cajal.
+¿Qué célula transmite los mensajes del cerebro? | La neurona | El glóbulo rojo | El óvulo | El glóbulo blanco | Las estudió Santiago Ramón y Cajal.
 ¿Qué transportan los glóbulos rojos? | Oxígeno | Comida | Orina | Aire frío | Lo llevan de los pulmones a todo el cuerpo.
 ¿Qué nos defiende de los microbios? | Los glóbulos blancos | Los glóbulos rojos | Los huesos | El pelo | Forman parte de las defensas del cuerpo.
 ¿Cómo se llaman los vasos que salen del corazón? | Arterias | Venas | Nervios | Bronquios | Las venas llevan la sangre de vuelta.
@@ -244,7 +304,7 @@ const CUERPO6 = banco(`
 ¿Dónde se cambia el oxígeno por dióxido de carbono? | En los alvéolos | En el estómago | En el corazón | En la tráquea | Son bolsitas diminutas de los pulmones.
 ¿Cómo se llama la etapa en que el cuerpo pasa de niño a adulto? | Pubertad | Vejez | Infancia | Gestación | Cada persona la vive a su ritmo.`);
 const FIS6 = banco(`
-¿Qué hace falta para que se encienda una bombilla? | Un circuito cerrado | Un circuito abierto | Un imán suelto | Un cable de plástico | Si se corta el camino, no pasa la corriente.
+¿Qué hace falta para que se encienda una bombilla? | Un circuito cerrado con una pila | Un circuito abierto con una pila | Un circuito cerrado sin pila | Una pila suelta | Si se corta el camino, no pasa la corriente.
 ¿Qué material conduce bien la electricidad? | El cobre | El plástico | La madera | El vidrio | Por eso los cables son de cobre por dentro.
 ¿Qué material es aislante? | El plástico | El hierro | El cobre | El aluminio | Por eso los cables van forrados de plástico.
 ¿Qué hace un interruptor? | Abre o cierra el circuito | Da energía | Mide la luz | Calienta el cable | La energía la da la pila o el enchufe.
@@ -254,7 +314,7 @@ Romper un vaso es un cambio… | Físico | Químico | De estado | Vivo | Sigue s
 Un clavo que se oxida sufre un cambio… | Químico | Físico | De forma | De estado | El hierro se convierte en óxido.
 ¿Cómo se llama el paso de sólido a líquido? | Fusión | Solidificación | Evaporación | Condensación | Como un helado al sol.
 ¿Cómo se llama el paso de líquido a sólido? | Solidificación | Fusión | Condensación | Evaporación | Como el agua en el congelador.
-Una bici va a 20 km por hora. ¿Qué dice ese dato? | Su velocidad | Su peso | Su fuerza | Su masa | La distancia que recorre en un tiempo.`);
+¿Por qué los cables llevan plástico por fuera? | Para que no nos dé la corriente | Para que pesen más | Para que vaya más rápido | Para que brillen | El plástico es aislante.`);
 const PLANETA6 = banco(`
 ¿Cómo se llama la capa exterior y sólida de la Tierra? | Corteza | Manto | Núcleo | Atmósfera | Debajo están el manto y el núcleo.
 ¿Cómo se llama el centro de la Tierra? | Núcleo | Manto | Corteza | Magma | Está formado sobre todo por hierro.
@@ -266,20 +326,21 @@ const PLANETA6 = banco(`
 ¿Qué ayuda a frenar el cambio climático? | Usar energías renovables | Quemar más carbón | Talar bosques | Usar más el coche | Así se emiten menos gases.
 ¿Qué es la biodiversidad? | La variedad de seres vivos | El número de ríos | El clima de un lugar | Un tipo de roca | Cuanta más hay, más fuerte es el ecosistema.
 ¿Cómo se llama una roca que viene de lava enfriada? | Volcánica | Sedimentaria | Caliza | Arcilla | Como el basalto.
-¿Qué son los fósiles? | Restos o huellas de seres vivos antiguos | Piedras preciosas | Huesos de juguete | Rocas volcánicas | Nos cuentan cómo era la vida hace mucho.
+¿Qué son los fósiles? | Restos o huellas de seres vivos antiguos | Piedras preciosas | Piedras con forma rara | Rocas volcánicas | Nos cuentan cómo era la vida hace mucho.
 ¿En qué galaxia estamos? | En la Vía Láctea | En Andrómeda | En Orión | En Marte | Tiene miles de millones de estrellas.`);
 
+// Cada tema: [nombre, preguntas, su guía en js/guias/]
 export const MEDIO = [
-  { nombre: 'Mi cuerpo y los seres vivos', temas: [['los sentidos y el cuerpo', SENT], ['los seres vivos', VIVOS], ['las estaciones y el calendario', TIEMPO1]] },
-  { nombre: 'Vida diaria, familia y seguridad', temas: [['vida diaria', VIDA], ['las estaciones y el calendario', TIEMPO1], ['los seres vivos', VIVOS]] },
-  { nombre: 'Tipos de animales y plantas', temas: [['los animales', animal], ['qué comen los animales', comida], ['las plantas', planta], ['vida diaria', VIDA]] },
-  { nombre: 'Agua, materiales y reciclaje', temas: [['agua y materiales', AGUA], ['reciclaje y oficios', RECI], ['los animales', animal]] },
-  { nombre: 'Cuerpo humano y planetas', temas: [['el cuerpo humano', cuerpo], ['el espacio', planeta], ['la Tierra y el paisaje', TIERRA], ['los animales y la salud', CUIDA3]] },
-  { nombre: 'Municipio, trabajos y agua', temas: [['el municipio y los trabajos', PUEBLO], ['la Tierra y el paisaje', TIERRA], ['los animales y la salud', CUIDA3], ['las plantas', planta]] },
-  { nombre: 'Comunidades y ecosistemas', temas: [['comunidades y capitales', comunidad], ['ecosistemas y aparatos', ECO], ['ríos y montañas', RELIEVE]] },
-  { nombre: 'Energía, provincias e historia', temas: [['energía y fuerzas', ENER], ['provincias', provincia], ['las edades de la historia', edad], ['ríos y montañas', RELIEVE]] },
-  { nombre: 'Europa, Roma y Edad Media', temas: [['capitales de Europa', capital(EUR)], ['historia', HIST], ['las edades de la historia', edad], ['células y mezclas', CEL]] },
-  { nombre: 'Gobierno, climas y continentes', temas: [['leyes, climas y geografía', CONST5], ['continentes', continente], ['células y mezclas', CEL], ['capitales de Europa', capital(EUR)]] },
-  { nombre: 'Historia moderna y cuerpo', temas: [['historia moderna', HIST6], ['el cuerpo por dentro', CUERPO6], ['capitales del mundo', capital(MUN)]] },
-  { nombre: 'Electricidad y planeta', temas: [['electricidad y cambios', FIS6], ['la Tierra por dentro y el clima', PLANETA6], ['capitales del mundo', capital(MUN)], ['historia moderna', HIST6]] },
+  { nombre: 'Mi cuerpo y los seres vivos', temas: [['los sentidos y el cuerpo', SENT, 'sentidos'], ['los seres vivos', VIVOS, 'vivos'], ['las estaciones y el calendario', TIEMPO1, 'estaciones']] },
+  { nombre: 'Vida diaria, familia y seguridad', temas: [['vida diaria', VIDA, 'diaria'], ['las estaciones y el calendario', TIEMPO1, 'estaciones'], ['los seres vivos', VIVOS, 'vivos']] },
+  { nombre: 'Tipos de animales y plantas', temas: [['los animales', animal, 'animales'], ['qué comen los animales', comida, 'comida'], ['las plantas', planta, 'plantas'], ['vida diaria', VIDA, 'diaria']] },
+  { nombre: 'Agua, materiales y reciclaje', temas: [['agua y materiales', AGUA, 'agua'], ['reciclaje y oficios', RECI, 'reciclaje'], ['los animales', animal, 'animales']] },
+  { nombre: 'Cuerpo humano, la Tierra y el paisaje', temas: [['el cuerpo humano', cuerpo, 'cuerpo'], ['la Tierra y el paisaje', TIERRA, 'tierra'], ['los animales y la salud', CUIDA3, 'salud']] },
+  { nombre: 'Municipio, trabajos y agua', temas: [['el municipio y los trabajos', PUEBLO, 'municipio'], ['la Tierra y el paisaje', TIERRA, 'tierra'], ['los animales y la salud', CUIDA3, 'salud'], ['las plantas', planta, 'plantas']] },
+  { nombre: 'Comunidades, ríos y ecosistemas', temas: [['comunidades autónomas', comunidad, 'comunidades'], ['ecosistemas', ECO, 'ecosistemas'], ['ríos y montañas', RELIEVE, 'relieve']] },
+  { nombre: 'Fuerzas, Prehistoria y Roma', temas: [['fuerzas, luz y sonido', FUERZAS, 'fuerzas'], ['Prehistoria y Edad Antigua', HIST_A, 'antigua'], ['las edades de la historia', edad('Prehistoria', 'Edad Antigua'), 'edades'], ['ríos y montañas', RELIEVE, 'relieve']] },
+  { nombre: 'Sistema Solar, el cuerpo y Edad Media', temas: [['el Sistema Solar', SOLAR, 'solar'], ['los aparatos del cuerpo', APARATOS, 'aparatos'], ['la Edad Media', HIST_M, 'media'], ['células y mezclas', CEL, 'celulas']] },
+  { nombre: 'Gobierno, climas y mapas', temas: [['leyes, climas y geografía', CONST5, 'gobierno'], ['orientarse en el mapa', MAPA, 'mapa'], ['las edades de la historia', edad('Edad Antigua', 'Edad Media', 'Edad Moderna'), 'edades'], ['células y mezclas', CEL, 'celulas']] },
+  { nombre: 'Historia moderna y cuerpo', temas: [['historia moderna', HIST6, 'moderna'], ['el cuerpo por dentro', CUERPO6, 'cuerpo6'], ['las edades de la historia', edad(), 'edades']] },
+  { nombre: 'Electricidad, energía y planeta', temas: [['electricidad y cambios', FIS6, 'electricidad'], ['la energía', RENOV, 'energia'], ['la Tierra por dentro y el clima', PLANETA6, 'planeta'], ['historia moderna', HIST6, 'moderna'], ['orientarse en el mapa', MAPA, 'mapa']] },
 ];

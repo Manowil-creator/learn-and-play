@@ -14,7 +14,7 @@ export function caminoHtml(p, curso, subj) {
   return `<div class="nivel-ahora"><div><small>Ahora te toca</small><b>${nodes[cur - 1]}</b><small>${cursoDeNivel(cur)}.º de primaria</small></div><button class="play-big" data-l="${cur}">▶ Empezar</button></div>
   <h3>Todos tus niveles</h3><ol class="cm-path">${nodes.map((label, i) => { const n = i + 1, st = n < cur ? 'done' : n === cur ? 'now' : 'lock';
     return `${i % 2 ? '' : `<li class="cm-curso${cursoDeNivel(n) === +curso ? ' tuyo' : ''}">${cursoDeNivel(n)}.º de primaria${cursoDeNivel(n) === +curso ? ' · tu curso' : ''}</li>`}<li class="${st}" style="--o:${[0, 1, 2, 1, 0, -1, -2, -1][i % 8]}"><button data-l="${n}" ${st === 'lock' ? 'disabled' : ''} aria-label="${label}">${st === 'done' ? icon('star') : st === 'now' ? '▶' : icon('lock')}</button><div><b>${label}</b><small>${st === 'now' ? 'Tu nivel: ¡a por él!' : st === 'done' ? 'Toca para practicar' : n <= tope ? 'Se desbloquea al subir de nivel' : 'De un curso más alto'}</small></div></li>`; }).join('')}</ol>
-  <p class="hint">El nivel sube cuando aciertas 5 seguidas, uno por lección, y baja si fallas 2. Practicar un nivel anterior no cambia tu nivel.</p>`;
+  <p class="hint">El nivel sube cuando ya has visto todos sus temas y aciertas 5 seguidas a la primera. Baja si fallas 2 seguidas, incluso con pista. Practicar un nivel anterior no cambia tu nivel.</p>`;
 }
 // launch(level|null): level = practicar ese nivel; null = lección normal en tu nivel actual
 export function caminoActivo(caja, subj, curso, launch) {

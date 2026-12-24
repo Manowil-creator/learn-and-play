@@ -4,7 +4,8 @@ import { conVoz, avisa } from './voz.js';
 import { icon, wordArt } from './art.js';
 import { elegirPalabras, cursoPalabra } from './temario/ingles.js';
 import { figura } from './temario/figuras.js';
-import { learnState, startLevel, preguntaNueva, anotaVistas, anotaRepaso, huella, clave, entrada, enunciado, paraDecir, largas } from './subjects.js';
+import { learnState, startLevel, preguntaVista, porEnsenar, anotaGuias, anotaVistas, anotaRepaso, huella, clave, entrada, enunciado, paraDecir, largas } from './subjects.js';
+import { guia, nombreGuia, medioDe, pistaDe, conMarca, sobra, pasosHtml, ejemploVoz, temaNuevoHtml } from './guias/index.js';
 import { isMuted } from './audio.js';
 
 const shuffle = a => [...a].sort(() => Math.random() - 0.5);
@@ -19,17 +20,20 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
   const total = age === '7-8' ? 8 : age === '11-12' ? 12 : 10;
   const L = learnState(load()), nivel = L.lvl.ingles || startLevel('ingles', curso), tipos = TYPES[Math.min(3, n)];
   const palabras = elegirPalabras(all, load().mastery || {}, n, total - FRASES[n]).map((word, i) => ({ word, type: tipos[i % tipos.length] }));
-  const frases = [];
-  for (let i = 0; i < FRASES[n]; i++) { const vistas = [...(L.vis.ingles || []), ...frases.map(x => huella(x.q))]; frases.push({ type: 'frase', q: preguntaNueva('ingles', nivel, vistas, frases.length ? frases[i - 1].q.tema : '') }); }
+  // Las frases son de lo que ya se ha explicado y, si queda algo nuevo en su nivel, un tema: antes se enseña su ejemplo
+  const frases = [], sabe = L.guias.ingles || [], nueva = porEnsenar(L, 'ingles', nivel)[0], conNueva = nueva ? [...sabe, nueva] : sabe;
+  for (let i = 0; i < FRASES[n]; i++) { const medio = !i && nueva && medioDe('ingles', nueva, nombreGuia('ingles', nueva)); if (medio) { frases.push({ type: 'frase', q: medio, ensena: nueva }); continue; } const vistas = [...(L.vis.ingles || []), ...frases.map(x => huella(x.q))]; frases.push({ type: 'frase', q: preguntaVista('ingles', nivel, conNueva, vistas, frases.length ? frases[i - 1].q.tema : '') }); }
   // Una frase cada dos o tres palabras, para que la misión vaya variando
   const exercises = [], cada = Math.ceil(palabras.length / frases.length);
   palabras.forEach((x, i) => { exercises.push(x); if (i % cada === cada - 1 && frases.length) exercises.push(frases.shift()); });
   exercises.push(...frases);
-  const deFrases = exercises.filter(x => x.q).map(x => x.q);
+  const deFrases = exercises.filter(x => x.q && !x.q.guiada).map(x => x.q);
+  // Palabras que nunca ha visto: se presentan de tres en tres, justo antes de preguntarlas
+  const nuevas = palabras.filter(x => !(load().mastery || {})[x.word.en]).map(x => x.word), presentadas = new Set();
   const objective = `${{ '7-8': 6, '9-10': 8, '11-12': 10 }[age]} aciertos`;
   const micro = localStorage.getItem('lp-micro') === '1' && !!(window.SpeechRecognition || window.webkitSpeechRecognition); // solo si un adulto lo activa en Familia
   const voz = conVoz(), presentados = new Set(); // con voz, la primera vez que sale cada tipo de ejercicio se dice qué hay que hacer
-  let index = 0, score = 0, hearts = 3, answered = false;
+  let index = 0, score = 0, hearts = 3, answered = false, ayuda = false;
   const vidas = () => icon('heart').repeat(hearts) + icon('heartWhite').repeat(3 - hearts);
   const may = s => s[0].toUpperCase() + s.slice(1), en = s => `<em lang="en">${s}</em>`;
 
@@ -70,13 +74,32 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     else if (type === 'sentence') decir([voz && 'Casi. La frase es:', ingles(word.example)]);
     else decir([voz && 'Casi.', ingles(word.en), voz && type !== 'spelling' && `es ${word.es}.`]);
   }
+  // Primer fallo: una pista y otro intento, sin perder corazón. Devuelve falso si no hay pista que dar (dos opciones, decir en voz alta)
+  function daPista(boton) {
+    const { word, type, q } = exercises[index], botones = [...el.querySelectorAll('.answer[data-ok]')];
+    let texto, quita = false, marca = false;
+    if (q) { if (q.options.length < 3) return false; ({ texto, quita, marca } = pistaDe('ingles', q)); }
+    else if (type === 'spelling') texto = `Lleva estas letras: ${[...word.en.toLowerCase().replace(/ /g, '')].sort().join(', ')}.`;
+    else if (type === 'sentence') texto = `Empieza por ${en(word.example.split(' ')[0])}.`;
+    else if (botones.length < 3) return false;
+    else if (type === 'listen') { texto = 'Te quito una. Escúchala otra vez.'; quita = true; }
+    else if (type === 'picture') texto = `En español empieza por «${word.es[0]}».`;
+    else texto = `Empieza por «${word.en[0]}» y tiene ${word.en.replace(/ /g, '').length} letras.`;
+    ayuda = true;
+    const dejar = botones.filter(b => b !== boton && b.dataset.ok !== 'true'), fuera = quita && dejar.length > 1 ? shuffle(dejar)[0] : null;
+    [boton, fuera].forEach(b => { if (b) { b.disabled = true; b.classList.add('fuera'); } });
+    if (marca) el.querySelector('.lee').innerHTML = conMarca(q);
+    const msg = el.querySelector('#feedback'); msg.className = 'fb pista'; msg.innerHTML = `${icon('bulb')} <span><b>Casi. Una pista:</b> ${texto}</span>`; msg.scrollIntoView({ block: 'nearest' });
+    if (type === 'listen' || type === 'picture') decir([voz && 'Casi. Una pista.', voz && paraVoz(texto), [word.en, 'en-GB']]); else avisa(['Casi. Una pista.', paraVoz(texto)]);
+    return true;
+  }
   function answer(ok, boton) {
-    if (answered) return; answered = true;
-    const ej = exercises[index], { word, q, repite } = ej;
-    if (word) recordAnswer(word.en, ok);
-    if (q && !repite) { const p = load(), S = learnState(p); if (ok) { S.miss.ingles = (S.miss.ingles || []).filter(x => x !== entrada(q)); anotaRepaso(S, 'ingles', [], new Set([clave(q)])); } else { S.miss.ingles = [...new Set([...(S.miss.ingles || []), entrada(q)])].slice(-20); anotaRepaso(S, 'ingles', [q]); } p.learn = S; save(p); }
-    if (ok) { if (!repite) score++; else if (hearts < 3) hearts++; }
-    else {
+    if (answered || (!ok && !ayuda && daPista(boton))) return; answered = true;
+    const ej = exercises[index], { word, q, repite } = ej, ala = ok && !ayuda; // ala: a la primera, sin pista
+    if (word && (ala || !ok)) recordAnswer(word.en, ok); // con pista, ni sube ni baja: volverá a salir
+    if (q && !q.guiada && !repite) { const p = load(), S = learnState(p); if (ala) { S.miss.ingles = (S.miss.ingles || []).filter(x => x !== entrada(q)); anotaRepaso(S, 'ingles', [], new Set([clave(q)])); } else { S.miss.ingles = [...new Set([...(S.miss.ingles || []), entrada(q)])].slice(-20); anotaRepaso(S, 'ingles', [q]); } p.learn = S; save(p); }
+    if (ala) { if (!repite) score++; else if (hearts < 3) hearts++; }
+    else if (!ok) {
       hearts = Math.max(0, hearts - 1);
       if (exercises.length < total + 4) exercises.push(q ? { type: 'frase', q, repite: true } : { word, type: 'translate', repite: true });
       if (boton) boton.classList.add('bad');
@@ -97,13 +120,32 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     shell(`<p class="exercise-kind">${word.themeTitle}</p><h2>${prompt}</h2><div class="answers">${options(word).map(o => `<button class="answer" data-ok="${o.en === word.en}">${renderOption(o)}</button>`).join('')}</div>${FB}`);
     activa();
   }
+  function palabrasNuevas() {
+    const l = exercises.slice(index).map(x => x.word).filter((w, i, a) => w && nuevas.includes(w) && !presentadas.has(w) && a.indexOf(w) === i).slice(0, 3);
+    l.forEach(w => presentadas.add(w));
+    const titulo = l.length > 1 ? 'Palabras nuevas' : 'Palabra nueva';
+    shell(`<h2>${titulo}</h2><p class="hint">Toca cada una para escucharla.</p><div class="nuevas">${l.map((w, i) => `<button data-w="${i}">${wordArt(w)}<span><b lang="en">${w.en}</b><small>${w.es}</small></span>${icon('speaker')}</button>`).join('')}</div><button class="seguir">Ahora tú</button>`);
+    el.querySelectorAll('[data-w]').forEach(b => { b.onclick = () => { const w = l[+b.dataset.w]; decir([[w.en, 'en-GB'], w.es, [w.example, 'en-GB']]); }; });
+    el.querySelector('.seguir').onclick = render;
+    if (!isMuted()) decir([voz && titulo + '.', ...l.flatMap(w => [[w.en, 'en-GB'], w.es])]);
+  }
+  function temaNuevo(id) {
+    presentadas.add(id);
+    shell(`<div class="lesson leccion-nueva">${temaNuevoHtml('ingles', id)}<div class="row"><button class="hear">${icon('speaker')} Escuchar</button><button class="seguir">Ahora tú</button></div></div>`);
+    const di = () => decir(ejemploVoz(guia('ingles', id)));
+    el.querySelector('.hear').onclick = di; el.querySelector('.seguir').onclick = render;
+    const p = load(), S = learnState(p); anotaGuias(S, 'ingles', [id]); p.learn = S; save(p);
+    avisa(ejemploVoz(guia('ingles', id)));
+  }
   function render() {
-    answered = false;
+    answered = false; ayuda = false;
     if (index >= exercises.length) return finish();
-    const { word, type, q } = exercises[index];
+    const { word, type, q, ensena } = exercises[index];
+    if (ensena && !presentadas.has(ensena)) return temaNuevo(ensena);
+    if (word && nuevas.includes(word) && !presentadas.has(word)) return palabrasNuevas();
     if (type === 'frase') {
       const opts = shuffle(q.options);
-      shell(`<p class="exercise-kind">${q.tema}</p>${q.lee ? `<p class="lee">${q.lee}</p>` : ''}<h2>${enunciado(q)}</h2>${figura(q.fig)}${q.decir && !q.alFinal ? `<button class="hear">${icon('speaker')} Escuchar</button>` : ''}<div class="answers${largas(opts)}">${opts.map(o => `<button class="answer" data-ok="${o === q.correct}">${o}</button>`).join('')}</div>${FB}`);
+      shell(`<p class="exercise-kind">${q.tema}</p>${q.lee ? `<p class="lee">${q.lee}</p>` : ''}<h2>${enunciado(q)}</h2>${figura(q.fig)}${q.pasos ? pasosHtml(q.pasos) : ''}${q.decir && !q.alFinal ? `<button class="hear">${icon('speaker')} Escuchar</button>` : ''}<div class="answers${largas(opts)}">${opts.map(o => `<button class="answer" data-ok="${o === q.correct}">${o}</button>`).join('')}</div>${FB}`);
       const oir = el.querySelector('.hear'); if (oir) oir.onclick = () => speak(paraDecir(q));
       if (q.oir && !isMuted()) speak(q.decir);
       if (voz && !oir) { const b = document.createElement('button'); b.className = 'hear'; b.innerHTML = icon('speaker') + ' Escuchar'; b.onclick = () => /[a-z]/i.test(q.prompt) && !/[áéíóúñ¿¡]/i.test(q.prompt) ? decir([q.lee && [q.lee, 'en-GB'], [paraVoz(q.prompt), 'en-GB']]) : decir([q.lee && [q.lee, 'en-GB'], paraVoz(q.prompt)]); el.querySelector('h2').after(b); }
@@ -129,7 +171,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
       const hint = word.en[0] + ' _'.repeat(Math.max(0, word.en.length - 1));
       shell(`<p class="exercise-kind">${word.themeTitle}</p><h2>Escribe en inglés: ${wordArt(word)} ${word.es}</h2><p class="hint">Pista: ${hint}</p><div class="row"><input id="spell" class="spell-input" autocomplete="off" autocapitalize="none" placeholder="Escribe aquí"><button id="check-spell">Comprobar</button><button id="hear-spell" aria-label="Escuchar la palabra">${icon('speaker')}</button></div>${FB}`);
       el.querySelector('#hear-spell').onclick = () => speak(word.en);
-      const check = () => { const x = el.querySelector('#spell'), ok = igual(x.value, word.en); if (!x.value.trim()) return; x.classList.add(ok ? 'ok' : 'bad'); answer(ok); };
+      const check = () => { const x = el.querySelector('#spell'), ok = igual(x.value, word.en); if (!x.value.trim()) return; answer(ok); if (answered) x.classList.add(ok ? 'ok' : 'bad'); else x.select(); };
       el.querySelector('#check-spell').onclick = check;
       el.querySelector('#spell').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); check(); } };
       el.querySelector('#spell').focus();
@@ -155,7 +197,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
       el.querySelectorAll('.word-chip').forEach(ch => ch.onclick = () => {
         if (answered) return; picked.push(ch.textContent); ch.disabled = true;
         el.querySelector('#built').textContent = picked.join(' ');
-        if (picked.length === target.length) { const ok = picked.join(' ') === target.join(' '); el.querySelector('#built').classList.add(ok ? 'ok' : 'bad'); answer(ok); }
+        if (picked.length === target.length) { const ok = picked.join(' ') === target.join(' '); answer(ok); if (answered) el.querySelector('#built').classList.add(ok ? 'ok' : 'bad'); else { picked = []; el.querySelector('#built').textContent = ''; el.querySelectorAll('.word-chip').forEach(x => { x.disabled = false; }); } }
       });
       if (voz) enunciar(type, 'Ordena la frase.', [[word.en, 'en-GB'], word.es]);
     }

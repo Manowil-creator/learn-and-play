@@ -53,8 +53,8 @@ test('repaso: lo fallado se guarda, se quita al acertarlo y no admite HTML impor
 });
 
 test('informe: dice temas, sin código ni preguntas sueltas', () => {
-  const html = familyReport({ learn: { miss: { maths: ['<img class="art-icon" src="x.svg"> Hay 3 cajas con 3 lápices cada una.', '54 − 39 = ?', '32 − 13 = ?'], lengua: ['¿Cuál está bien escrita?'] } } });
-  assert.match(html, /Restas/); assert.match(html, /Problemas/); assert.match(html, /Ortografía/);
+  const html = familyReport({ learn: { miss: { maths: ['<img class="art-icon" src="x.svg"> Hay 3 cajas con 3 lápices cada una.', '54 − 39 = ?', '32 − 13 = ?'], lengua: ['El plural de «pez» es…'] } } });
+  assert.match(html, /Restas/); assert.match(html, /Problemas/); assert.match(html, /Plurales/);
   assert.doesNotMatch(html, /&#60;|54 −/);
 });
 
