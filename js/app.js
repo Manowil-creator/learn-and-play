@@ -2,20 +2,24 @@ import { listenGame } from './games/listen.js';
 import { memoryGame } from './games/memory.js';
 import { sentenceGame } from './games/sentence.js';
 import { balloonsGame, catcherGame } from './games/arcade.js';
-import { load, save, cursoActual, guardarCurso, masteryStats, parseProgress, localDay, fsSaveKey } from './progress.js';
+import { load, save, cursoActual, guardarCurso, masteryStats, parseProgress, localDay, rachaActual, perfiles, perfilActual, elegirPerfil } from './progress.js';
 import { sessionGame } from './session.js';
-import { LEVELS, CHARACTERS, characterArt } from './characters.js';
+import { characterArt } from './characters.js';
+import { panelHtml, panelActivo, quienJuega, ficha, personajeDe, CURSOS, medallaSVG } from './panel.js';
+import { medallas, siguientes, MATERIAS } from './logros.js';
+import { learnState } from './subjects.js';
+import { speak } from './speech.js';
 import { storyGame, phonicsGame } from './stories.js';
 import { inglesGame, mathsGame, lenguaGame, medioGame } from './subjects.js';
 import { cursoTema } from './temario/ingles.js';
 import { copaScreen } from './copa.js';
-import { caminoScreen, familyReport } from './camino.js';
+import { caminoScreen, familyReport, consejo } from './camino.js';
 import { icon, wordArt } from './art.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.18.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.19.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 
-const APP_VERSION = '3.18.0';
+const APP_VERSION = '3.19.0';
 const app = document.getElementById('app');
 const THEMES = [
   { id: 'animals', icon: 'lion', color: 'green', mission: 'Safari de palabras' },
@@ -44,16 +48,12 @@ const THEMES = [
   { id: 'opposites', icon: 'opposites', color: 'purple', mission: 'Opuestos' },
   { id: 'life', icon: 'seedling', color: 'green', mission: 'The Three Life Processes' },
 ];
-const CURSOS = [
-  { id: '1', label: '1º', note: '6-7 años · primer ciclo' }, { id: '2', label: '2º', note: '7-8 años · primer ciclo' },
-  { id: '3', label: '3º', note: '8-9 años · segundo ciclo' }, { id: '4', label: '4º', note: '9-10 años · segundo ciclo' },
-  { id: '5', label: '5º', note: '10-11 años · tercer ciclo' }, { id: '6', label: '6º', note: '11-12 años · tercer ciclo' },
-];
 const ageOf = c => +c <= 2 ? '7-8' : +c <= 4 ? '9-10' : '11-12'; // los juegos y las sesiones de inglés usan 3 tramos
 let curso = cursoActual();
 let age = ageOf(curso);
-let character = localStorage.getItem('learn-and-play-character') || 'captain';
-let view = 'home';
+let view = 'home', pestana = 'medallas';
+
+const ajuste = k => localStorage.getItem('lp-' + k) === '1';
 
 async function loadTheme(name) {
   const res = await fetch(`data/${name}.json`);
@@ -66,28 +66,44 @@ function gruposTemas(themes) {
   return [[`Para ${c}.º`, l.filter(x => x[2] <= c && x[2] >= c - (c === 6 ? 2 : 1))], ['Para repasar', l.filter(x => x[2] < c - (c === 6 ? 2 : 1))], ['Para más adelante', l.filter(x => x[2] > c)]].filter(x => x[1].length);
 }
 
-const heroSvg = () => characterArt(character, 'hero-art');
+const JUEGAS = { ingles: ['Inglés', inglesGame], maths: ['Mates', mathsGame], lengua: ['Lengua', lenguaGame], medio: ['Medio', medioGame] };
+// Un solo botón grande en Inicio con lo que toca ahora: misión, lección de la materia menos practicada, premio o juegos
+function siguientePaso(p) {
+  const hoy = localDay(), min = Math.ceil(p.playMinutes || 0);
+  if (p.lastSessionDay !== hoy) return { t: 'Hoy te espera una misión de inglés.', b: '▶ Empezar misión', ir: 'mision' };
+  if (!(learnState(p).hist[hoy] > 0)) { const s = [...MATERIAS].sort((a, b) => (p.played[a] || 0) - (p.played[b] || 0))[0]; return { t: `¡Misión hecha! ¿Y una lección de ${JUEGAS[s][0]}?`, b: `▶ Lección de ${JUEGAS[s][0]}`, ir: 'materia:' + s }; }
+  if (min > 0 && p.lastFsDay !== hoy) return { t: `¡Qué bien! Has ganado ${min} ${min === 1 ? 'minuto' : 'minutos'} de Friends Stars.`, b: '▶ Ver mi premio', ir: 'reward' };
+  return { t: '¡Ya lo has hecho todo por hoy! Ahora, a jugar.', b: '▶ Ir a los juegos', ir: 'games' };
+}
+let temas = null;
 
 async function home() {
-  const p = load();
-  const themes = await Promise.all(THEMES.map(t => loadTheme(t.id)));
+  const p = load(), jugadores = perfiles(), yo = jugadores.find(x => x.id === perfilActual()), nombre = yo.nombre, personaje = personajeDe(p), hoy = localDay();
+  const paso = siguientePaso(p), nuevas = medallas(p).filter(m => m.nueva).length, prox = siguientes(p, 1)[0], racha = rachaActual(p), hechoIngles = p.lastSessionDay === hoy, hechaLeccion = learnState(p).hist[hoy] > 0, hechoPremio = p.lastFsDay === hoy;
+  const themes = temas = temas || await Promise.all(THEMES.map(t => loadTheme(t.id)));
   app.innerHTML = `
-    <div class="topbar"><strong>${icon('star')} Learn and Play</strong><span>${icon('star')} ${p.stars}</span><span>${icon('fire')} ${p.streak||0}</span><span>${icon('stopwatch')} ${Math.ceil(p.playMinutes||0)} min</span><select id="profile" aria-label="Perfil">${['','perfil-2','perfil-3'].map((v,i)=>`<option value="${v}" ${localStorage.getItem('learn-and-play-profile')===v||(!localStorage.getItem('learn-and-play-profile')&&v==='')?'selected':''}>Niño ${i+1}</option>`).join('')}</select></div>
-    <header data-view="home" class="hero">
-      <div class="hero-copy"><p class="eyebrow">English adventure</p><h1>Learn<br>and Play</h1><p>Aprende inglés con misiones, dibujos y juegos arcade.</p><div class="hero-badges"><span>${icon('star')} ${p.stars} estrellas</span><span>${icon('fire')} Racha ${p.streak || 0}</span><span>${icon('rocket')} ${p.sessions || 0} misiones</span></div></div>
-      <div class="hero-scene"><span class="cloud c1"></span><span class="cloud c2"></span>${heroSvg()}<span class="speech">Let's play!</span></div>
+    <div class="topbar"><button id="jugador" aria-label="${nombre}. Cambiar de jugador">${characterArt(personaje, 'mini')}<b>${nombre}</b><i>▼</i></button><span title="Estrellas">${icon('star','art-icon','Estrellas')} ${p.stars}</span><span title="Días seguidos">${icon('fire','art-icon','Días seguidos')} ${racha}</span><span title="Minutos de premio">${icon('stopwatch','art-icon','Minutos de premio')} ${Math.ceil(p.playMinutes||0)}</span></div>
+    <header data-view="home" class="hero saludo">
+      <div class="hero-copy"><p class="eyebrow">Learn and Play</p><h1>${yo.conNombre ? `¡Hola, ${nombre}!` : '¡Hola!'}</h1><p class="paso">${paso.t} <button id="oir-paso" aria-label="Escuchar">${icon('speaker')}</button></p><button class="play-big" data-ir="${paso.ir}">${paso.b}</button></div>
+      <div class="hero-scene"><span class="cloud c1"></span><span class="cloud c2"></span>${characterArt(personaje, 'hero-art')}<span class="speech">Let's play!</span></div>
     </header>
-    <section data-view="home" class="unified"><h2>${icon('target')} Objetivos de hoy</h2><div class="objective-grid">
-      ${(() => { const today=localDay(); let fs={}; try{fs=JSON.parse(localStorage.getItem(fsSaveKey())||'{}')}catch{}; const sDone=p.lastSessionDay===today, fDone=p.lastFsDay===today; return `
-      <div class="objective ${sDone?'done':''}"><span>${icon(sDone?'check':'rocket')}</span><strong>Sesión de inglés</strong><small>${sDone?'Hecha hoy':'Gana créditos y minutos de premio'}</small></div>
-      <div class="objective ${fDone?'done':''}"><span>${icon(fDone?'check':'star')}</span><strong>Premio Friends Stars</strong><small>${Math.ceil(p.playMinutes||0)} min ganados</small></div>
-      <div class="objective ${sDone&&fDone?'done':''}"><span>${icon(sDone&&fDone?'rainbow':'lock')}</span><strong>Día completo</strong><small>Inglés + arena = +10 ${icon('star')}</small></div>
-      <div class="objective wallet"><span>${icon('coin')}</span><strong>${fs.coins||0} monedas · ${icon('trophy')} ${fs.trophies||0}</strong><small>${fs.wins||0} victorias en la arena</small></div>`; })()}
-    </div><p class="exchange">Aprender da créditos y tiempo: 1 acierto = 2 créditos + 1 minuto de Friends Stars</p></section>
-    <section data-view="home" class="daily-mission"><div><p class="eyebrow dark">Misión de hoy</p><h2>${icon('rocket')} Sesión completa</h2><p>Ejercicios mezclados de todos los temas: escuchar, traducir, dibujos, verdadero o falso y frases. Objetivo, corazones, estrellas y premios.</p></div><button id="start-session">▶ Empezar misión</button></section>
-    <p class="rotate-hint">${icon('mobile')} Gira el móvil o la tablet: Learn and Play se juega mejor en horizontal.</p>
-    <section data-view="learn" class="age-picker" aria-label="Elige tu curso"><h2>¿En qué curso estás?</h2><div class="row">${CURSOS.map(a => `<button class="age ${curso === a.id ? 'selected' : ''}" data-curso="${a.id}"><strong>${a.label}</strong><span>${a.note}</span></button>`).join('')}</div></section>
-    <section data-view="learn"><h2 class="section-title">${icon('map')} Mapa de misiones</h2>${gruposTemas(themes).map(([titulo, lista]) => `<h3 class="grupo-temas">${titulo}</h3><div class="mission-grid">
+    <button data-view="home" data-ir="logros" class="aviso-logros ${nuevas ? 'hay' : ''}">${nuevas ? `${icon('gift')}<span><b>${nuevas === 1 ? '¡Tienes una medalla nueva!' : `¡Tienes ${nuevas} medallas nuevas!`}</b><small>Toca para recoger tu premio</small></span>` : prox ? `${medallaSVG(prox, prox.rango + 1)}<span><b>Tu próxima medalla: ${prox.n}</b><small>${prox.texto} · llevas ${prox.valor} de ${prox.meta}</small><span class="barra"><i style="width:${prox.pct}%"></i></span></span>` : `${icon('trophy')}<span><b>¡Tienes todas las medallas!</b></span>`}<em>▶</em></button>
+    <section data-view="home" class="unified hoy"><h2>${icon('target')} Hoy</h2><div class="objective-grid">
+      <button class="objective ${hechoIngles?'done':''}" id="start-session"><span>${icon(hechoIngles?'check':'rocket')}</span><strong>Misión de inglés</strong><small>${hechoIngles?'¡Hecha! Puedes repetir':'Escucha, elige y gana'}</small></button>
+      <button class="objective ${hechaLeccion?'done':''}" data-ir="learn"><span>${icon(hechaLeccion?'check':'backpack')}</span><strong>Lección de tu curso</strong><small>${hechaLeccion?'¡Hecha! ¿Otra?':'Mates, Lengua, Medio…'}</small></button>
+      <button class="objective ${hechoPremio?'done':''}" data-ir="reward"><span>${icon(hechoPremio?'check':'star')}</span><strong>Friends Stars</strong><small>${Math.ceil(p.playMinutes||0)} min de premio</small></button>
+    </div><p class="exchange">${hechoIngles&&hechoPremio?`¡Día completo! +10 ${icon('star')}`:`Misión + Friends Stars en el mismo día = +10 ${icon('star')}`}</p></section>
+    <section data-view="home" class="atajos" aria-label="Más cosas para hacer">${[['games','game','Juegos'],['copa','trophy','Campeonatos'],['stories','book','Historias'],['logros','medal','Mis logros']].map(([d,ic,t])=>`<button data-ir="${d}">${icon(ic)}<b>${t}</b></button>`).join('')}</section>
+    <section data-view="reward" class="friends-stars"><div><p class="eyebrow">Tu premio por aprender</p><h2>${icon('star')} Friends Stars</h2><p>Este juego es tu premio. Cada respuesta que aciertas te da créditos y minutos para jugar.</p><p class="time-bank">${icon('stopwatch')} Te quedan ${Math.ceil(p.playMinutes||0)} minutos de premio</p></div><a class="play-big" href="friends-stars/">▶ Jugar a Friends Stars</a></section>
+    <details data-view="learn" class="age-picker"><summary>${icon('school')} Estás en <b>${curso}.º</b> <span>Cambiar curso</span></summary><div class="row">${CURSOS.map(([c, e]) => `<button class="age ${curso === c ? 'selected' : ''}" data-curso="${c}"><strong>${c}.º</strong><span>${e}</span></button>`).join('')}</div></details>
+    <section data-view="learn" class="subjects"><h2>${icon('backpack')} Lecciones de tu curso</h2><p>Preguntas de ${curso}.º. Cada curso tiene dos niveles por materia y los aciertos dan créditos y minutos de Friends Stars.</p><button id="path-open" class="copa-banner">${icon('map')} <b>Mi camino</b><small>Tus niveles, de 1.º a 6.º, en las cuatro materias</small></button>
+    <div class="mission-grid">
+      <article class="mission-card blue"><div class="mission-icon">${icon('letters','art-icon','Inglés')}</div><h3>Inglés</h3><p>Frases, diálogos y lecturas</p><button id="ingles">Jugar</button></article>
+      <article class="mission-card green"><div class="mission-icon">${icon('numbers','art-icon','Matemáticas')}</div><h3>Matemáticas</h3><p>Cálculo, problemas y geometría</p><button id="maths">Jugar</button></article>
+      <article class="mission-card orange"><div class="mission-icon">${icon('books','art-icon','Lengua')}</div><h3>Lengua</h3><p>Ortografía, gramática y lectura</p><button id="lengua">Jugar</button></article>
+      <article class="mission-card purple"><div class="mission-icon">${icon('globe','art-icon','Medio')}</div><h3>Medio</h3><p>Naturaleza, mapas e historia</p><button id="medio">Jugar</button></article></div></section>
+    <section data-view="learn" id="historias" class="reading-zone"><div><h2>${icon('book')} Historias y sonidos</h2><p>Lee cuentos cortos tocando cada palabra para escucharla, responde la pregunta final y practica sonidos del inglés como sh, ch y ee.</p></div><div class="row"><button id="stories">${icon('book')} Leer historias</button><button id="phonics">${icon('letters')} Sonidos</button></div></section>
+    <section data-view="learn"><h2 class="section-title">${icon('map')} Palabras de inglés por temas</h2>${gruposTemas(themes).map(([titulo, lista]) => `<h3 class="grupo-temas">${titulo}</h3><div class="mission-grid">
       ${lista.map(([t, i]) => `<article class="mission-card ${THEMES[i].color}"><div class="mission-icon">${icon(THEMES[i].icon,'art-icon',t.title_es)}</div><h3>${t.title_es}</h3><p>${THEMES[i].mission}</p><div class="game-buttons">
         <button data-game="listen" data-theme="${t.theme}">${icon('headphone')} Escucha</button>
         <button data-game="memory" data-theme="${t.theme}">${icon('brain')} Memoria</button>
@@ -96,19 +112,7 @@ async function home() {
         <button data-game="catcher" data-theme="${t.theme}">${icon('joystick')} Arcade</button>
       </div></article>`).join('')}
     </div>`).join('')}</section>
-    <section data-view="home" class="path-card" aria-label="Camino de héroes"><h2>${icon('rainbow')} Camino de héroes</h2>
-      ${(() => { const cur=[...LEVELS].reverse().find(l=>p.stars>=l.stars)||LEVELS[0]; const next=LEVELS.find(l=>l.stars>p.stars); const pct=next?Math.min(100,Math.round((p.stars-cur.stars)/(next.stars-cur.stars)*100)):100; return `<p class="path-now">Estás en <strong>${icon(cur.icon)} ${cur.name}</strong>${next?` · Te faltan <strong>${next.stars-p.stars} ${icon('star')}</strong> para ${icon(next.icon)} ${next.name}`:' · ¡Camino completado!'}</p><div class="path-track"><span style="width:${pct}%"></span></div>`; })()}
-      <ol class="path-nodes">${LEVELS.map(l=>`<li class="${p.stars>=l.stars?'done':''}"><span>${icon(p.stars>=l.stars?l.icon:'lock')}</span><strong>${l.name}</strong><small>${l.stars} ${icon('star')}</small></li>`).join('')}</ol>
-      <h3>Elige tu personaje</h3><div class="character-grid">${CHARACTERS.map(c=>{const unlocked=p.stars>=c.stars; return `<button class="character ${character===c.id?'selected':''}" data-character="${c.id}" ${unlocked?'':'disabled'}>${unlocked?characterArt(c.id):`<span class="lock">${icon('lock')}</span>`}<strong>${c.name}</strong><small>${unlocked?(character===c.id?'¡Eres tú!':'Tócame'):c.stars+' estrellas'}</small></button>`;}).join('')}</div></section>
-    <section data-view="home" class="rewards"><h2>${icon('medal')} Tus premios</h2><div class="badge-shelf">${(p.badges && p.badges.length) ? p.badges.map(b => `<span>${({ 'first-mission':icon('rocket')+' Primera misión','perfect':icon('trophy')+' Sesión perfecta','hero-50':icon('hero')+' Héroe de 50 estrellas','streak-3':icon('fire')+' Racha de 3 días','explorer':icon('map')+' Explorador de temas','day-complete':icon('rainbow')+' Día completo' })[b] || b}</span>`).join('') : `<span>${icon('seedling')} Completa tu primera misión para ganar un premio</span>`}</div></section>
-    <section data-view="stories" class="reading-zone"><div><h2>${icon('book')} Historias y sonidos</h2><p>Lee cuentos cortos tocando cada palabra para escucharla, responde la pregunta final y practica sonidos del inglés como sh, ch y ee.</p></div><div class="row"><button id="stories">${icon('book')} Leer historias</button><button id="phonics">${icon('letters')} Sonidos</button></div></section>
-    <section data-view="reward" class="friends-stars"><div><p class="eyebrow">Tu premio por aprender</p><h2>${icon('star')} Friends Stars</h2><p>Friends Stars no es una lección: es tu premio. Gana créditos y minutos completando misiones de inglés y úsalos en la arena.</p><p class="time-bank">${icon('stopwatch')} Te quedan ${Math.ceil(p.playMinutes||0)} minutos de premio</p></div><a class="play-big" href="friends-stars/">▶ Jugar a Friends Stars</a></section>
-    <section data-view="learn" class="subjects"><h2>${icon('backpack')} Lecciones de tu curso</h2><p>Preguntas de ${curso}.º. Cada curso tiene dos niveles por materia y los aciertos dan créditos y minutos de Friends Stars.</p><button id="path-open" class="copa-banner">${icon('map')} <b>Mi camino</b><small>Tus niveles, de 1.º a 6.º, en las cuatro materias</small></button>
-    <div class="mission-grid">
-      <article class="mission-card blue"><div class="mission-icon">${icon('letters','art-icon','Inglés')}</div><h3>Inglés</h3><p>Frases, diálogos y lecturas</p><button id="ingles">Jugar</button></article>
-      <article class="mission-card green"><div class="mission-icon">${icon('numbers','art-icon','Matemáticas')}</div><h3>Matemáticas</h3><p>Cálculo, problemas y geometría</p><button id="maths">Jugar</button></article>
-      <article class="mission-card orange"><div class="mission-icon">${icon('books','art-icon','Lengua')}</div><h3>Lengua</h3><p>Ortografía, gramática y lectura</p><button id="lengua">Jugar</button></article>
-      <article class="mission-card purple"><div class="mission-icon">${icon('globe','art-icon','Medio')}</div><h3>Medio</h3><p>Naturaleza, mapas e historia</p><button id="medio">Jugar</button></article></div></section>
+    ${view === 'logros' ? panelHtml(p, nombre, pestana) : ''}
     <section data-view="games" class="subjects"><button id="copa-open" class="copa-banner">${icon('trophy')} <b>Campeonatos</b><small>7 trofeos y 41 rivales: copas, liga y torneo relámpago</small></button><h2>${icon('game')} Zona de juegos <span class="version">v${APP_VERSION} </span></h2><p>Juegos para divertirse y aprender: cada partida lleva retos de tu curso. Dan estrellas de héroe. Entre partida y partida, un ejercicio rápido.</p><div class="mission-grid">
       <article class="mission-card blue"><div class="mission-icon">${icon('ajedrez','art-icon','Ajedrez')}</div><h3>Ajedrez</h3><p>Aprende paso a paso, resuelve retos y gana a 5 rivales</p><button id="fun-ajedrez">Jugar</button></article>
       <article class="mission-card purple"><div class="mission-icon">${icon('damas','art-icon','Damas')}</div><h3>Damas</h3><p>Piensa, salta y corona. 5 rivales, lecciones y 2 jugadores</p><button id="fun-damas">Jugar</button></article>
@@ -125,16 +129,24 @@ async function home() {
       <article class="mission-card green"><div class="mission-icon">${icon('bubbles','art-icon','Burbujas')}</div><h3>Burbujas</h3><p>Explota la burbuja con la respuesta</p><button id="fun-bubbles">Jugar</button></article></div></section>
     <section data-view="learn" class="arcade-banner"><div><h2>${icon('joystick')} Zona Arcade</h2><p>Explota globos, atrapa palabras y gana puntos de héroe. Cada partida dura menos de un minuto.</p></div><div class="arcade-icons">${icon('balloon')} ${icon('star')} ${icon('hero')}</div></section>
     <section data-view="family" class="parents"><h2>${icon('family')} Para familias</h2>
-      ${familyReport(p)}
-      ${(() => { const m = masteryStats(); return `<p>Palabras vistas: <strong>${m.seen}</strong> · Dominadas: <strong>${m.mastered}</strong> · Para repasar hoy: <strong>${m.due}</strong> · Sesiones: <strong>${p.sessions || 0}</strong></p>`; })()}
-      ${(() => { const weak = Object.entries(p.mastery || {}).filter(([,m]) => m.level < 3).sort((a,b) => a[1].level - b[1].level).slice(0,6).map(([en]) => en); return weak.length ? `<p>Palabras a reforzar: <strong>${weak.join(', ')}</strong>. Siguiente objetivo: completar una sesión y repasarlas en voz alta.</p>` : '<p>Siguiente objetivo: completar la primera sesión para ver aquí las palabras a reforzar.</p>'; })()}
-      <p>Materias jugadas: ${icon('numbers')} Matemáticas <strong>${p.played?.maths || 0}</strong> · ${icon('books')} Lengua <strong>${p.played?.lengua || 0}</strong> · ${icon('globe')} Medio <strong>${p.played?.medio || 0}</strong> · Tiempo de premio: <strong>${Math.ceil(p.playMinutes || 0)} min</strong></p>
-      <p>${icon('microphone')} <b>Micrófono: ${localStorage.getItem('lp-micro') === '1' ? 'activado' : 'apagado'}.</b> Sirve para comprobar la pronunciación en inglés. Al usarlo, algunos navegadores envían la voz a un servicio externo para reconocerla. <button id="toggle-mic">${localStorage.getItem('lp-micro') === '1' ? 'Apagar' : 'Activar (adultos)'}</button></p>
-      <p>Learn and Play no pide cuentas: el progreso vive solo en este navegador. El modo online y la cuenta de Friends Stars piden el código de adultos: úsalos con supervisión y sin compartir datos personales. Recomendamos sesiones de 10-15 minutos y una pausa activa entre partidas.</p>
-      <div class="row"><button id="toggle-motion">Reducir movimiento</button><button id="toggle-text">Texto más grande</button><button id="print-sheet">${icon('printer')} Ficha imprimible</button><button id="export-progress">${icon('export')} Exportar progreso</button><label class="import-label">${icon('import')} Importar<input id="import-progress" type="file" accept="application/json" hidden></label><button id="delete-progress">${icon('trash')} Borrar datos</button></div><p><button id="share-app">${icon('share')} Compartir con otra familia</button></p><p><a href="privacidad.html">Privacidad y seguridad para familias</a> · <a href="terminos.html">Condiciones de uso</a></p></section>
-    <nav class="bottom-nav" aria-label="Navegación principal">${[['home','home','Inicio'],['learn','rocket','Aprender'],['games','game','Juegos'],['stories','book','Historias'],['reward','star','Premio'],['family','family','Familia']].map(([id,ic,label])=>`<button data-nav="${id}" class="${view===id?'active':''}" aria-current="${view===id}"><span>${icon(ic)}</span>${label}</button>`).join('')}</nav>
-    <footer><p>Sin cuentas ni publicidad: tu progreso se guarda solo en este navegador.</p><p class="version">Learn and Play v${APP_VERSION}</p><p>Arte: Fluent Emoji de Microsoft (MIT), sprites de Kenney (CC0) y dibujos propios · <a href="creditos.html">Créditos y licencias</a></p></footer>`;
-  app.querySelector('#profile').onchange=e=>{localStorage.setItem('learn-and-play-profile',e.target.value);curso=cursoActual();age=ageOf(curso);home();};
+      <div class="hijos" role="group" aria-label="Elige de quién quieres ver el progreso">${jugadores.filter(x=>x.usado||x.id===yo.id).map(x=>`<button data-hijo="${x.id}" aria-pressed="${x.id===yo.id}">${characterArt(personajeDe(x.p, x.id ? 'captain' : undefined),'mini')} ${x.nombre}</button>`).join('')}<button id="hijo-mas">${icon('pencil')} Cambiar nombre o curso</button>${jugadores.some(x=>!x.usado&&x.id!==yo.id)?'<button id="hijo-otro">+ Añadir otro niño o niña</button>':''}</div>
+      ${consejo(p, nombre)}
+      <details open><summary>${icon('target')} Cómo va ${nombre}</summary>${familyReport(p)}
+      ${(() => { const m = masteryStats(), weak = Object.entries(p.mastery || {}).filter(([,m]) => m.level < 3).sort((a,b) => a[1].level - b[1].level).slice(0,6).map(([en]) => en); return `<p>Palabras de inglés: <strong>${m.mastered}</strong> aprendidas de ${m.seen} vistas · <strong>${m.due}</strong> para repasar hoy</p>${weak.length ? `<p>Palabras a reforzar: <strong lang="en">${weak.join(', ')}</strong></p>` : ''}`; })()}
+      <div class="row"><button id="print-sheet">${icon('printer')} Ficha para imprimir</button></div></details>
+      <details ${p.sessions ? '' : 'open'}><summary>${icon('bulb')} Cómo funciona</summary><ol class="como"><li><b>Aprende.</b> Cada día hay una misión de inglés y lecciones de Mates, Lengua, Medio e Inglés de su curso.</li><li><b>Gana.</b> Cada acierto a la primera da 1 estrella, 2 créditos y 1 minuto de premio. Las medallas dan más créditos.</li><li><b>Juega.</b> Los créditos y los minutos se gastan en Friends Stars. Los demás juegos no gastan minutos.</li></ol><p>Recomendamos 10-15 minutos de aprendizaje al día y una pausa entre partidas. Lo que falla vuelve a salir otro día.</p></details>
+      <details><summary>${icon('muscle')} Ajustes</summary><div class="row"><button id="toggle-text" aria-pressed="${ajuste('texto')}">Texto grande: ${ajuste('texto') ? 'sí' : 'no'}</button><button id="toggle-motion" aria-pressed="${ajuste('quieto')}">Menos movimiento: ${ajuste('quieto') ? 'sí' : 'no'}</button><button id="toggle-mic" aria-pressed="${localStorage.getItem('lp-micro') === '1'}">${icon('microphone')} Micrófono: ${localStorage.getItem('lp-micro') === '1' ? 'sí' : 'no'}</button></div>
+      <p class="nota">El micrófono comprueba la pronunciación en inglés. Al usarlo, algunos navegadores envían la voz a un servicio externo para reconocerla. Activarlo pide el código de adultos.</p></details>
+      <details><summary>${icon('lock')} Datos y copia de seguridad</summary><p>Learn and Play no pide cuentas: el progreso vive solo en este navegador. Si cambias de móvil, guarda una copia y ábrela en el nuevo.</p><div class="row"><button id="export-progress">${icon('export')} Guardar copia de ${nombre}</button><label class="import-label">${icon('import')} Abrir una copia<input id="import-progress" type="file" accept="application/json" hidden></label><button id="delete-progress">${icon('trash')} Borrar datos de ${nombre}</button></div><p class="nota">Abrir una copia y borrar piden el código de adultos. El modo online y la cuenta de Friends Stars también.</p></details>
+      <p class="row"><button id="share-app">${icon('share')} Compartir con otra familia</button></p><p><a href="privacidad.html">Privacidad y seguridad para familias</a> · <a href="terminos.html">Condiciones de uso</a></p></section>
+    <nav class="bottom-nav" aria-label="Navegación principal">${[['home','home','Inicio'],['learn','rocket','Aprender'],['games','game','Juegos'],['logros','medal','Logros'],['reward','star','Premio'],['family','family','Familia']].map(([id,ic,label])=>`<button data-nav="${id}" class="${view===id?'active':''}" aria-current="${view===id}"><span>${icon(ic)}</span>${label}${id==='logros'&&nuevas?`<i class="punto" aria-label="${nuevas} por recoger">${nuevas}</i>`:''}</button>`).join('')}</nav>
+    <footer data-view="family"><p>Sin cuentas ni publicidad: tu progreso se guarda solo en este navegador.</p><p class="version">Learn and Play v${APP_VERSION}</p><p>Arte: Fluent Emoji de Microsoft (MIT), sprites de Kenney (CC0) y dibujos propios · <a href="creditos.html">Créditos y licencias</a></p></footer>`;
+  const cambia = () => { curso = cursoActual(); age = ageOf(curso); home(); };
+  app.querySelector('#jugador').onclick = () => quienJuega(app, () => { view = 'home'; cambia(); }, home);
+  app.querySelectorAll('[data-hijo]').forEach(b => b.onclick = () => { elegirPerfil(b.dataset.hijo); cambia(); });
+  app.querySelector('#hijo-mas').onclick = () => ficha(app, yo.id, cambia, home);
+  const otro = app.querySelector('#hijo-otro'); if (otro) otro.onclick = () => ficha(app, jugadores.find(x => !x.usado && x.id !== yo.id).id, cambia, home);
+  app.querySelector('#oir-paso').onclick = () => speak(paso.t, 'es-ES');
   app.querySelectorAll('[data-view]').forEach(el=>{el.style.display = el.dataset.view===view ? '' : 'none';});
   app.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{view=b.dataset.nav;home();window.scrollTo({top:0});});
   app.querySelector('#ingles').onclick=()=>inglesGame(app,home,curso);
@@ -144,6 +156,20 @@ async function home() {
   const openPath=(s='ingles')=>caminoScreen(app,home,curso,s,(s2,l)=>({ingles:inglesGame,maths:mathsGame,lengua:lenguaGame,medio:medioGame}[s2])(app,()=>openPath(s2),curso,l));
   app.querySelector('#path-open').onclick=()=>openPath();
   const backGames=()=>{view='games';home();};
+  const mision = () => { sessionGame(app, themes, home, curso); window.scrollTo({ top: 0 }); };
+  // Destinos de los botones «ir a…» de Inicio y del panel
+  const ir = d => {
+    const [a, b] = d.split(':');
+    if (a === 'mision') return mision();
+    if (a === 'materia') return JUEGAS[b][1](app, home, curso);
+    if (a === 'copa') return copaScreen(app, LAUNCH, home);
+    if (a === 'ajedrez') return ajedrez(app, home);
+    if (a === 'damas') return damas(app, home);
+    if (a === 'stories') return storyGame(app, home);
+    view = a; home(); window.scrollTo({ top: 0 });
+  };
+  if (view === 'logros') panelActivo(app, { ir, materia: s => openPath(s), pinta: home, editar: () => ficha(app, yo.id, cambia, home), pestana: t => { pestana = t; const y = window.scrollY; home().then(() => { window.scrollTo(0, y); app.querySelector(`[data-pestana=${t}]`).focus({ preventScroll: true }); }); } });
+  else app.querySelectorAll('[data-ir]').forEach(b => { b.onclick = () => ir(b.dataset.ir); });
   const LAUNCH={fruit:fruitSlice,bubbles,memory:emojiMemory,simon,rope:cutRope,sort:ballSort,g2048:game2048,penalties,moto:hillMoto,traffic,bridge:bridgeRace,damas};
   app.querySelector('#copa-open').onclick=()=>copaScreen(app,LAUNCH,backGames);
     app.querySelector('#fun-fruit').onclick=()=>fruitSlice(app,backGames);
@@ -161,16 +187,15 @@ async function home() {
   app.querySelector('#fun-bridge').onclick=()=>bridgeRace(app,backGames);
     app.querySelector('#stories').onclick=()=>storyGame(app,home);
   app.querySelector('#phonics').onclick=()=>phonicsGame(app,home);
-  app.querySelector('#toggle-motion').onclick=()=>document.body.classList.toggle('reduce-motion');
+  app.querySelector('#toggle-motion').onclick=()=>cambiaAjuste('quieto');
   app.querySelector('#toggle-mic').onclick=async()=>{if(localStorage.getItem('lp-micro')==='1')localStorage.removeItem('lp-micro');else if(await window.LPPadres.pedir('Vas a activar el micrófono para practicar la pronunciación. Algunos navegadores envían la voz a un servicio externo para reconocerla.'))localStorage.setItem('lp-micro','1');else return;home();};
-  app.querySelector('#toggle-text').onclick=()=>document.body.classList.toggle('big-text');
+  app.querySelector('#toggle-text').onclick=()=>cambiaAjuste('texto');
   app.querySelector('#print-sheet').onclick=async()=>{const all=themes.flatMap(t=>t.words);const w=window.open('','_blank');w.document.write(`<title>Ficha Learn and Play</title><h1>Learn and Play — Repaso de inglés</h1><p>Nombre: ____________ Fecha: ____________</p>${all.slice(0,24).map(x=>`<p style="font-size:20px">${wordArt(x)} <b>${x.en}</b> = ${x.es} · <i>${x.example}</i></p>`).join('')}<script>print()<\/script>`);w.document.close();};
   app.querySelector('#share-app').onclick=async()=>{const data={title:'Learn and Play',text:'Inglés, Matemáticas, Lengua y Medio para niños, sin cuentas ni publicidad. El juego es el premio por aprender.',url:location.href.split('#')[0]};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(data.url);alert('Enlace copiado');}}catch{}};
   app.querySelector('#export-progress').onclick=()=>{const key='learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):'');const blob=new Blob([localStorage.getItem(key)||'{}'],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='learn-and-play-progreso.json';a.click();};
-  app.querySelector('#import-progress').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{save(parseProgress(t));home();}).catch(()=>alert('Archivo no válido'));};
-  app.querySelector('#delete-progress').onclick=()=>{if(confirm('¿Borrar todo el progreso de este perfil? No se puede deshacer.')){const key='learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):'');localStorage.removeItem(key);home();}};
-  app.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{character=b.dataset.character;localStorage.setItem('learn-and-play-character',character);home();});
-  app.querySelector('#start-session').onclick = () => { sessionGame(app, themes, home, curso); window.scrollTo({top:0,behavior:'smooth'}); };
+  app.querySelector('#import-progress').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(async t=>{const copia=parseProgress(t);if(await window.LPPadres.pedir(`Vas a cambiar el progreso de ${nombre} por el de la copia.`)){save(copia);home();}}).catch(()=>alert('Archivo no válido'));e.target.value='';};
+  app.querySelector('#delete-progress').onclick=async()=>{if(await window.LPPadres.pedir(`Vas a borrar las estrellas, medallas y trofeos de ${nombre}. No se puede deshacer.`)){const key='learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):'');localStorage.removeItem(key);home();}};
+  app.querySelector('#start-session').onclick = mision;
   app.querySelectorAll('[data-curso]').forEach(b => b.onclick = () => { curso = b.dataset.curso; age = ageOf(curso); guardarCurso(curso); localStorage.setItem('learn-and-play-age', age); home(); });
   app.querySelectorAll('button[data-game]').forEach(b => b.onclick = () => {
     const theme = themes.find(t => t.theme === b.dataset.theme);
@@ -179,4 +204,13 @@ async function home() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 }
-home();
+// Ajustes del dispositivo: se recuerdan al volver a abrir la app
+function pintaAjustes() { document.body.classList.toggle('big-text', ajuste('texto')); document.body.classList.toggle('reduce-motion', ajuste('quieto')); }
+function cambiaAjuste(k) { localStorage.setItem('lp-' + k, ajuste(k) ? '0' : '1'); pintaAjustes(); home(); }
+
+// Primera vez: apodo y curso. Con varios jugadores se pregunta quién juega, una vez por visita.
+pintaAjustes();
+const usados = perfiles().filter(x => x.usado).length, arranca = () => { sessionStorage.setItem('lp-quien', '1'); curso = cursoActual(); age = ageOf(curso); home(); };
+if (!usados) ficha(app, perfilActual(), arranca, null, true);
+else if (usados > 1 && sessionStorage.getItem('lp-quien') !== '1') quienJuega(app, arranca);
+else arranca();

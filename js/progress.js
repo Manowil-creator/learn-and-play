@@ -1,6 +1,6 @@
 const KEY = () => 'learn-and-play-progress' + (localStorage.getItem('learn-and-play-profile') ? '-' + localStorage.getItem('learn-and-play-profile') : '');
 export const SCHEMA = 1; // sube este número y añade una migración en sanitize() si cambia la forma de los datos
-const defaults = () => ({ v: SCHEMA, stars: 0, played: {}, sessions: 0, badges: [], bestSession: 0, lastSessionDay: '', lastLearnDay: '', streak: 0, fsGames: 0, lastFsDay: '', comboDays: 0, lastComboDay: '', mastery: {}, minutesToday: 0, playDay: '', playMinutes: 5, creditsEarned: 0 });
+const defaults = () => ({ v: SCHEMA, stars: 0, played: {}, sessions: 0, badges: [], bestSession: 0, lastSessionDay: '', lastLearnDay: '', streak: 0, bestStreak: 0, fsGames: 0, lastFsDay: '', comboDays: 0, lastComboDay: '', mastery: {}, minutesToday: 0, playDay: '', playMinutes: 5, creditsEarned: 0 });
 // Cartera de Friends Stars por perfil. Niño 1 (perfil '') conserva la clave de siempre, 'fs_save',
 // así que no hace falta migrar nada; Niño 2 y 3 usan 'fs_save-perfil-2' y 'fs_save-perfil-3'.
 export function fsSaveKey() {
@@ -25,7 +25,7 @@ export function sanitize(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return d;
   const p = { ...d };
   for (const [k, v] of Object.entries(raw)) if (!(k in d) && !BAD_KEYS.has(k)) p[k] = v;
-  for (const k of ['stars', 'sessions', 'bestSession', 'streak', 'fsGames', 'comboDays', 'minutesToday', 'creditsEarned', 'playMinutes']) p[k] = num(raw[k], d[k]);
+  for (const k of ['stars', 'sessions', 'bestSession', 'streak', 'bestStreak', 'fsGames', 'comboDays', 'minutesToday', 'creditsEarned', 'playMinutes']) p[k] = num(raw[k], d[k]);
   for (const k of ['lastSessionDay', 'lastFsDay', 'lastComboDay', 'playDay']) p[k] = day(raw[k]);
   p.lastLearnDay = day(raw.lastLearnDay) || p.lastSessionDay; // antes la racha solo contaba las sesiones de inglés
   p.badges = Array.isArray(raw.badges) ? raw.badges.filter(b => typeof b === 'string' && /^[\w-]{1,40}$/.test(b)).slice(0, 100) : [];
@@ -59,6 +59,19 @@ export function cursoActual() {
 }
 export const guardarCurso = c => localStorage.setItem(cursoKey(), c);
 
+// Los tres jugadores del dispositivo. El apodo y el personaje van dentro del progreso: se exportan y se borran con él.
+export const PERFILES = ['', 'perfil-2', 'perfil-3'];
+export const perfilActual = () => { const p = localStorage.getItem('learn-and-play-profile') || ''; return PERFILES.includes(p) ? p : ''; };
+export const elegirPerfil = id => localStorage.setItem('learn-and-play-profile', id);
+export const limpiaNombre = v => typeof v === 'string' ? v.replace(/[<>&"'`\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14) : '';
+export function perfiles() {
+  return PERFILES.map((id, i) => {
+    let raw = null; try { raw = JSON.parse(localStorage.getItem('learn-and-play-progress' + (id && '-' + id))); } catch {}
+    const p = sanitize(raw);
+    return { id, p, nombre: limpiaNombre(p.nombre) || `Jugador ${i + 1}`, conNombre: !!limpiaNombre(p.nombre), usado: !!(p.listo || p.nombre || p.stars || p.sessions || Object.keys(p.played).length) };
+  });
+}
+
 export function load() {
   try { return sanitize(JSON.parse(localStorage.getItem(KEY()))); }
   catch { return defaults(); }
@@ -70,7 +83,10 @@ export function marcarDia(p) {
   const today = localDay();
   if (p.lastLearnDay !== today) p.streak = p.lastLearnDay === localDay(-1) ? p.streak + 1 : 1;
   p.lastLearnDay = today;
+  p.bestStreak = Math.max(num(p.bestStreak), p.streak); // para la medalla de la racha
 }
+// Racha de verdad a día de hoy: si ayer no se hizo nada, ya se ha cortado aunque el número siga guardado
+export const rachaActual = p => p.lastLearnDay && p.lastLearnDay >= localDay(-1) ? p.streak || 0 : 0;
 // Créditos de Friends Stars. Si aún no se ha abierto el juego no hay cartera: quedan apuntados y el juego los suma al arrancar.
 export const pendientesKey = () => fsSaveKey().replace('fs_save', 'fs_pendiente');
 export function sumarCreditos(n) {

@@ -9,7 +9,8 @@ Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años
 - Retos dentro de los 11 juegos de acción (`js/retos.js`): preguntas cortas del curso de cada niño que forman parte de la partida
 - Campeonatos: cinco copas con historia, Liga de las Estrellas y Copa Relámpago, con 41 rivales dibujados (`js/campeonatos.js`, `js/copa.js`, `js/rivales.js`)
 - Damas españolas y ajedrez, con lecciones, rivales por niveles y dos jugadores en el mismo dispositivo
-- Perfiles locales por niño, sin cuentas ni datos de menores
+- Panel de cada niño (`js/panel.js`, `js/logros.js`): 15 medallas de bronce, plata y oro, trofeos, materias y personaje. Se calculan con el progreso ya guardado
+- Hasta tres jugadores locales con apodo, curso y personaje propios, sin cuentas; nada sale del dispositivo
 - Instalable y sin conexión (PWA), panel familiar con ficha imprimible
 - Exportar/importar progreso y borrado de datos desde la pestaña Familia
 - Sin publicidad, sin compras, sin azar: premios seguros ligados a objetivos

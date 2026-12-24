@@ -1,5 +1,6 @@
 // "Mi camino" (mapa de niveles por asignatura, estilo Duolingo) e informe para familias. Todo local: no sale nada del dispositivo.
-import { load, localDay } from './progress.js';
+import { load, localDay, rachaActual } from './progress.js';
+import { medallas } from './logros.js';
 import { learnState, startLevel, temaDe, TEMARIO, topeNivel, cursoDeNivel } from './subjects.js';
 import { juegos } from './retos.js';
 import { icon } from './art.js';
@@ -28,9 +29,21 @@ export function familyReport(p) {
     const n = {}; for (const x of L.miss[id] || []) { const t = temaDe(id, x); n[t] = (n[t] || 0) + 1; }
     return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([t]) => `<li>${icon(ic)} ${esc(t[0].toUpperCase() + t.slice(1))}</li>`);
   });
-  return `<div class="fam-grid"><div><b>${p.streak || 0}</b><small>días seguidos ${icon('fire')}</small></div><div><b>${week}</b><small>lecciones esta semana</small></div><div><b>${p.stars || 0}</b><small>estrellas ${icon('star')}</small></div></div>
+  return `<div class="fam-grid"><div><b>${rachaActual(p)}</b><small>días seguidos ${icon('fire')}</small></div><div><b>${week}</b><small>lecciones esta semana</small></div><div><b>${medallas(p).reduce((s, m) => s + m.rango, 0)}</b><small>medallas ${icon('medal')}</small></div></div>
   <div class="fam-bars" role="img" aria-label="Lecciones de los últimos 7 días">${vals.map((v, i) => `<i title="${days[i]}: ${v}" style="height:${8 + v / max * 42}px"></i>`).join('')}</div><p class="hint">Lecciones de los últimos 7 días</p>
   <p><b>Por dónde va:</b></p><ul class="fam-temas">${SUBJ.map(([id, ic, n]) => `<li>${icon(ic)} ${n}: <b>${lv(id)}</b></li>`).join('')}</ul>
   ${(j => { const l = SUBJ.filter(([id]) => j[id]); return l.length ? `<p><b>Retos dentro de los juegos:</b></p><ul class="fam-temas">${l.map(([id, ic, n]) => `<li>${icon(ic)} ${n}: <b>${j[id].ok}</b> aciertos de ${j[id].n}</li>`).join('')}</ul>` : ''; })(juegos(p))}
   ${weak.length ? `<p><b>Le conviene practicar:</b></p><ul class="fam-temas">${weak.join('')}</ul><p class="hint">Las preguntas que falla vuelven a salir en su próxima lección.</p>` : ''}`;
+}
+
+// Una sola recomendación para la familia, según lo que ha hecho esta semana
+export function consejo(p, nombre) {
+  const L = learnState(p), semana = [...Array(7)].map((_, i) => L.hist[localDay(-i)] || 0), lecciones = semana.reduce((a, b) => a + b, 0), dias = semana.filter(Boolean).length;
+  const flojos = SUBJ.map(([id, , n]) => { const c = {}; for (const x of L.miss[id] || []) { const t = temaDe(id, x); c[t] = (c[t] || 0) + 1; } const m = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return m && { n, t: m[0], k: m[1] }; }).filter(Boolean).sort((a, b) => b.k - a.k), sin = SUBJ.find(([id]) => !p.played?.[id]);
+  const t = !lecciones && p.lastSessionDay !== localDay() ? `Esta semana ${nombre} aún no ha hecho lecciones. Con una al día, de unos 5 minutos, basta para empezar.`
+    : flojos[0] && flojos[0].k > 1 ? `Lo que más le cuesta ahora es ${esc(flojos[0].t.toLowerCase())} (${flojos[0].n}). Volverá a salir en su próxima lección: podéis hacerla juntos.`
+    : sin ? `Aún no ha probado ${sin[2]}. Proponle una lección corta.`
+    : dias < 3 ? `Ha practicado ${dias} ${dias === 1 ? 'día' : 'días'} esta semana. Un poco cada día funciona mejor que mucho de golpe.`
+    : `¡Buen ritmo! Ha practicado ${dias} días esta semana. Pídele que te enseñe sus medallas.`;
+  return `<p class="consejo">${icon('bulb')} <span><b>Consejo:</b> ${t}</span></p>`;
 }

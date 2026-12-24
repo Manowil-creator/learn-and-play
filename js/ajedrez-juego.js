@@ -1,6 +1,6 @@
 // Ajedrez en pantalla: tablero en canvas, lecciones, retos de mate, rivales y dos jugadores. Las reglas y el rival están en ajedrez.js.
 import { load, save, addStars as sumaEstrellas } from './progress.js';
-import { shell, text, fxMake, bucle, nota, addStars } from './fun.js?v=3.18.0';
+import { shell, text, fxMake, bucle, nota, addStars } from './fun.js?v=3.19.0';
 import { sfx, haptic, isMuted } from './audio.js';
 import { speak } from './speech.js';
 import { icon } from './art.js';

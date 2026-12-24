@@ -1,6 +1,6 @@
 // Learn and Play — modo sin conexión para la parte de aprendizaje.
 // Friends Stars queda fuera: tiene su propio service worker y su online.
-const CACHE = "learn-and-play-v3.18.0";
+const CACHE = "learn-and-play-v3.19.0";
 const CORE = [
   "./",
   "./index.html",
@@ -67,6 +67,8 @@ const CORE = [
   "./js/moto.js",
   "./js/moto-escena.js",
   "./js/art.js",
+  "./js/logros.js",
+  "./js/panel.js",
   "./js/kenney-animals.js",
   "./js/kenney-games.js",
   "./creditos.html",
@@ -398,7 +400,7 @@ self.addEventListener("fetch", (event) => {
 
   // Red primero para que las novedades lleguen al instante; caché como respaldo sin conexión.
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: "no-cache" }) // pregunta siempre al servidor: así no se mezclan archivos de dos versiones
       .then((response) => {
         if (response.ok) {
           const copy = response.clone();
