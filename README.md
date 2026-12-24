@@ -13,6 +13,8 @@ Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años
 - Hasta tres jugadores locales con apodo, curso y personaje propios, sin cuentas; nada sale del dispositivo
 - Instalable y sin conexión (PWA), panel familiar con ficha imprimible
 - Exportar/importar progreso y borrado de datos desde la pestaña Familia
+- Plan de hoy: una misión de inglés y una lección, la única meta diaria (`planHoy` en `js/progress.js`)
+- Voz en los menús para 1.º y 2.º (`js/voz.js`), y ficha para imprimir con lo que cada niño tiene pendiente (`js/ficha-imprimir.js`)
 - Sin publicidad, sin compras, sin azar: premios seguros ligados a objetivos
 
 Web: https://manowil-creator.github.io/learn-and-play/

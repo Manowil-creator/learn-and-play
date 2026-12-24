@@ -1,6 +1,7 @@
 // Ajedrez en pantalla: tablero en canvas, lecciones, retos de mate, rivales y dos jugadores. Las reglas y el rival están en ajedrez.js.
 import { load, save, addStars as sumaEstrellas } from './progress.js';
-import { shell, text, fxMake, bucle, nota, addStars } from './fun.js?v=3.19.0';
+import { ponVoz } from './voz.js';
+import { shell, text, fxMake, bucle, nota, addStars } from './fun.js?v=3.20.0';
 import { sfx, haptic, isMuted } from './audio.js';
 import { speak } from './speech.js';
 import { icon } from './art.js';
@@ -63,6 +64,7 @@ export function ajedrez(app, back) {
     abrir(`<h3>${icon('ajedrez')} Ajedrez</h3><div class="damas-modos"><button data-lec>${icon('books')} <span><b>Aprende paso a paso</b><small>${todas ? 'Completado. Repásalo cuando quieras' : `${d.lec.length} de ${LECCIONES.length} lecciones`}</small></span></button>
       <button data-reto>${icon('brain')} <span><b>Retos de mate</b><small>${d.ret >= RETOS.length ? '¡Todos resueltos! Repítelos' : `Reto ${d.ret + 1} de ${RETOS.length}`}</small></span></button><button data-dos>${icon('busts')} <span><b>Dos jugadores</b><small>En el mismo móvil o tablet</small></span></button></div>
       <p>Elige rival</p><div class="damas-rivales">${NIVELES.map((r, i) => `<button data-i="${i}" class="${i === sig ? 'sig' : ''}">${d.w[i] ? `<em>${icon('trophy', 'art-icon', 'Ganado')}</em>` : ''}${rivalSVG(r.id, 72, d.w[i] ? 'sad' : 'smirk')}<b>${r.nombre}</b><small>${r.nivel} · ${r.estrellas} ${icon('star', 'art-icon', 'estrellas')}</small></button>`).join('')}</div>`);
+    ponVoz(panel);
     panel.querySelector('[data-lec]').onclick = () => { sfx('click'); lecciones(); };
     panel.querySelector('[data-reto]').onclick = () => ir({ tipo: 'reto', i: d.ret % RETOS.length, serie: 0 });
     panel.querySelector('[data-dos]').onclick = () => ir({ tipo: 'dos' });
@@ -71,6 +73,7 @@ export function ajedrez(app, back) {
   function lecciones() {
     const d = datos(load()), sig = porHacer(d), todas = d.lec.length === LECCIONES.length;
     abrir(`<h3>${icon('books')} Lecciones</h3><div class="aj-lecciones">${LECCIONES.map((l, i) => `<button data-l="${i}" class="${!todas && i === sig ? 'sig' : ''}">${d.lec.includes(l.id) ? `<em>${icon('check', 'art-icon', 'Hecha')}</em>` : ''}${l.v ? piezaSVG(l.v, 46) : `<i class="aj-tablero" aria-hidden="true"></i>`}<b>${i + 1}. ${l.titulo}</b><small lang="en">${l.en}</small></button>`).join('')}</div><button class="aj-volver">Volver</button>`);
+    ponVoz(panel);
     panel.querySelectorAll('[data-l]').forEach(b => b.onclick = () => ir({ tipo: 'leccion', i: +b.dataset.l, e: 0 }));
     panel.querySelector('.aj-volver').onclick = () => { sfx('click'); menu(); };
     panel.querySelector('.sig')?.scrollIntoView({ block: 'center' });

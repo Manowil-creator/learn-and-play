@@ -4,6 +4,7 @@ import { medallas } from './logros.js';
 import { learnState, startLevel, temaDe, TEMARIO, topeNivel, cursoDeNivel } from './subjects.js';
 import { juegos } from './retos.js';
 import { icon } from './art.js';
+import { ponVoz } from './voz.js';
 
 const SUBJ = [['ingles', 'letters', 'Inglés'], ['maths', 'numbers', 'Mates'], ['lengua', 'books', 'Lengua'], ['medio', 'globe', 'Medio']];
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -17,6 +18,7 @@ export function caminoScreen(app, back, curso, subj, launch) {
     return `${i % 2 ? '' : `<li class="cm-curso${cursoDeNivel(n) === +curso ? ' tuyo' : ''}">${cursoDeNivel(n)}.º de primaria${cursoDeNivel(n) === +curso ? ' · tu curso' : ''}</li>`}<li class="${st}" style="--o:${[0, 1, 2, 1, 0, -1, -2, -1][i % 8]}"><button data-l="${n}" ${st === 'lock' ? 'disabled' : ''} aria-label="${label}">${st === 'done' ? icon('star') : st === 'now' ? '▶' : icon('lock')}</button><div><b>${label}</b><small>${st === 'now' ? 'Tu nivel: ¡a por él!' : st === 'done' ? 'Toca para practicar' : n <= tope ? 'Se desbloquea al subir de nivel' : 'De un curso más alto'}</small></div></li>`; }).join('')}</ol>
   <p class="hint">El nivel sube cuando aciertas 5 seguidas, uno por lección, y baja si fallas 2. Practicar un nivel anterior no cambia tu nivel.</p></section>`;
   const ahora = app.querySelector('.cm-path .now'); if (ahora && ahora.scrollIntoView) ahora.scrollIntoView({ block: 'center' });
+  ponVoz(app);
   app.querySelector('#cm-x').onclick = back;
   app.querySelectorAll('.cm-tab').forEach(b => b.onclick = () => caminoScreen(app, back, curso, b.dataset.s, launch));
   app.querySelectorAll('.cm-path button:not([disabled])').forEach(b => b.onclick = () => launch(subj, +b.dataset.l === cur ? null : +b.dataset.l));
@@ -40,7 +42,7 @@ export function familyReport(p) {
 export function consejo(p, nombre) {
   const L = learnState(p), semana = [...Array(7)].map((_, i) => L.hist[localDay(-i)] || 0), lecciones = semana.reduce((a, b) => a + b, 0), dias = semana.filter(Boolean).length;
   const flojos = SUBJ.map(([id, , n]) => { const c = {}; for (const x of L.miss[id] || []) { const t = temaDe(id, x); c[t] = (c[t] || 0) + 1; } const m = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return m && { n, t: m[0], k: m[1] }; }).filter(Boolean).sort((a, b) => b.k - a.k), sin = SUBJ.find(([id]) => !p.played?.[id]);
-  const t = !lecciones && p.lastSessionDay !== localDay() ? `Esta semana ${nombre} aún no ha hecho lecciones. Con una al día, de unos 5 minutos, basta para empezar.`
+  const t = !lecciones && p.lastSessionDay !== localDay() ? `Esta semana ${nombre} aún no ha hecho lecciones. Empezad por el plan de hoy: una misión de inglés y una lección, unos 10 minutos.`
     : flojos[0] && flojos[0].k > 1 ? `Lo que más le cuesta ahora es ${esc(flojos[0].t.toLowerCase())} (${flojos[0].n}). Volverá a salir en su próxima lección: podéis hacerla juntos.`
     : sin ? `Aún no ha probado ${sin[2]}. Proponle una lección corta.`
     : dias < 3 ? `Ha practicado ${dias} ${dias === 1 ? 'día' : 'días'} esta semana. Un poco cada día funciona mejor que mucho de golpe.`

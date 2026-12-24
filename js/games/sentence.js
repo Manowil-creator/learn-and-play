@@ -17,7 +17,7 @@ export function sentenceGame(el, theme, back) {
       el.querySelector('#built').textContent = picked.join(' ');
       if (picked.length === target.length) {
         if (picked.join(' ') === item.frase) { score++; el.querySelector('#msg').textContent = '¡Perfecto!'; speak(item.example); setTimeout(() => { round++; render(); }, 1400); }
-        else { el.querySelector('#msg').textContent = 'Casi… inténtalo otra vez.'; setTimeout(render, 1200); }
+        else { el.querySelector('#msg').textContent = 'Casi. Inténtalo otra vez.'; setTimeout(render, 1200); }
       }
     });
   }

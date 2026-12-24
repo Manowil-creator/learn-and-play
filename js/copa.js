@@ -1,7 +1,8 @@
 // Campeonatos en pantalla: índice con trofeos, copas con historia, Liga de las Estrellas y Copa Relámpago.
 // Reutilizan los juegos de fun.js: copaHook avisa de las estrellas de cada partida. Datos y reglas, en campeonatos.js.
 import { load, save } from './progress.js';
-import { copaHook } from './fun.js?v=3.19.0';
+import { ponVoz } from './voz.js';
+import { copaHook } from './fun.js?v=3.20.0';
 import { icon } from './art.js';
 import { rivalSVG, trofeoSVG } from './rivales.js';
 import { COPAS, JUEGOS, DIVISIONES, JORNADAS, FASES, copaDe, rival, avance, apuntar, objetivo, meta, paso, marca, trofeos,
@@ -25,6 +26,7 @@ export function copaScreen(app, L, back) {
     <h3>Torneos con rivales de todas las copas</h3><div class="camps">
       ${tarjeta('liga', 'Liga de las Estrellas', `División ${DIVISIONES[l.div].n}`, '5 partidos, puntos y clasificación', l.empezada && l.j ? (l.j >= JORNADAS ? 'Liga terminada: mira cómo has quedado' : `Jornada ${l.j + 1} de ${JORNADAS}`) : 'Cada liga trae rivales nuevos', 100 * (l.empezada ? l.j : 0) / JORNADAS)}
       ${tarjeta('rayo', 'Copa Relámpago', 'Rápida', 'Solo 3 partidos hasta la final', t.empezada && !t.fin ? FASES[t.fase] : 'Cada torneo es distinto', t.empezada && !t.fin ? 100 * t.fase / 3 : 0)}</div></section>`;
+  ponVoz(app);
   app.querySelector('#copa-x').onclick = back;
   app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { ({ liga: ligaScreen, rayo: rayoScreen }[b.dataset.c] || ((a, j, m) => historia(a, j, m, b.dataset.c)))(app, L, menu); arriba(); });
 }

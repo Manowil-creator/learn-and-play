@@ -1,6 +1,7 @@
-import { load, save, localDay, marcarDia, sumarCreditos, cursoActual } from './progress.js';
+import { load, save, localDay, marcarDia, sumarCreditos, cursoActual, cierraPlan, textoPlan, resumen, PREMIO_PLAN } from './progress.js';
 import { icon as artIcon } from './art.js';
-import { speak } from './speech.js';
+import { speak, paraVoz } from './speech.js';
+import { conVoz, avisa } from './voz.js';
 import { isMuted } from './audio.js';
 import { shuffle, generador, NIVELES, nivelOk } from './temario/util.js';
 import { figura, figuraOk } from './temario/figuras.js';
@@ -32,8 +33,8 @@ function reward(score, subject) {
 
 // ---- Motor de lecciones (estilo Duolingo/Smartick) ----
 // Barra de progreso, respuesta con explicación y botón Continuar, los fallos vuelven a salir en la misma lección,
-// racha de aciertos, nivel adaptativo, repaso de lo fallado en la siguiente lección y meta diaria de 3 lecciones.
-const TOTAL = 10, GOAL = 3, SUBE = 5;
+// racha de aciertos, nivel adaptativo, repaso de lo fallado en la siguiente lección. Con la misión de inglés, una lección completa el plan de hoy.
+const TOTAL = 10, SUBE = 5;
 
 const sinHtml = s => String(s).replace(/<[^>]*>/g, '').trim();
 // Tema de una pregunta, para decir a la familia qué cuesta en vez de enseñar preguntas sueltas
@@ -91,7 +92,7 @@ export const largas = opts => opts.some(o => String(o).length > 14) ? ' largas' 
 // Sin voz en el navegador, las preguntas de escuchar enseñan el texto
 export const hayVoz = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 export const enunciado = q => q.oir && !hayVoz() ? q.prompt.replace('Escucha.', `«${q.decir}».`) : q.prompt;
-export const paraDecir = q => q.decir || [q.lee, sinHtml(q.prompt)].filter(Boolean).join(' ').replace(/ = \?/, '').replace(/−/g, ' menos ').replace(/×/g, ' por ').replace(/÷/g, ' entre ').replace(/_+/g, ' … ').replace(/[«»|]/g, '');
+export const paraDecir = q => q.decir || paraVoz([q.lee, q.prompt].filter(Boolean).join(' '));
 
 // Estado de aprendizaje guardado en el progreso (se valida: puede venir de un archivo importado)
 export function learnState(p) {
@@ -132,7 +133,7 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
     const q = nextQ();
     if (!q) return finish();
     const opts = shuffle(q.options), teclado = q.escribir && n >= 3 && !q.retry && Math.random() < .4; // a veces se escribe el resultado: así no vale acertar por descarte
-    const oir = q.decir ? !q.alFinal : big;
+    const oir = q.decir ? !q.alFinal : conVoz();
     el.innerHTML = `<section class="game-screen lesson${big ? ' big' : ''}"><div class="hud"><span>${artIcon(iconKey)} ${title} · ${cursoDeNivel(lvl)}.º</span><span>${run >= 3 ? artIcon('fire') + ' x' + run + ' · ' : ''}${artIcon('star')} ${firstTry}</span></div><div class="lbar"><i style="width:${Math.round(solved / TOTAL * 100)}%"></i></div>${q.retry ? `<p class="hint">${artIcon('repeat')} Vamos a repetir esta, ¡tú puedes!</p>` : q.otroDia ? `<p class="hint">${artIcon('repeat')} Esta te costó otro día. ¡Seguro que ahora sale!</p>` : ''}${q.lee ? `<p class="lee">${q.lee}</p>` : ''}<h2>${enunciado(q)}</h2>${figura(q.fig)}${oir ? `<button id="say" class="say" aria-label="Escuchar">${artIcon('speaker')} Escuchar</button>` : ''}${teclado ? `<div class="teclado"><input id="num" inputmode="none" autocomplete="off" aria-label="Escribe el resultado" placeholder="Escribe el resultado"><div>${[...'1234567890,'].map(t => `<button data-t="${t}">${t}</button>`).join('')}<button data-t="x" aria-label="Borrar">⌫</button></div><button id="ok">Comprobar</button></div>` : `<div class="answers${largas(opts)}">${opts.map((o, k) => `<button class="answer" data-i="${k}">${o}</button>`).join('')}</div>`}<div id="feedback" class="fb" role="status" aria-live="polite"></div></section>`;
     const decir = () => speak(paraDecir(q), q.idioma || 'es-ES');
     const sy = el.querySelector('#say'); if (sy) sy.onclick = decir;
@@ -149,9 +150,10 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
         if ((q.tries || 0) >= 2) solved++; else retries.push({ q: { ...q, retry: true, tries: (q.tries || 0) + 1 }, at: asked + 2 });
       }
       if (q.alFinal && q.decir && !isMuted()) decir();
+      else if (!q.idioma) avisa([paraVoz(`${ok ? '¡Eso es!' : `Casi. La respuesta es ${sinPunto(q.correct)}.`} ${q.why || ''}`)]);
       const fb = el.querySelector('#feedback');
       fb.className = 'fb ' + (ok ? 'good' : 'bad');
-      fb.innerHTML = `<b>${ok ? '¡Correcto!' : 'Casi…'}</b> ${ok ? '' : `La respuesta es <b>${sinPunto(q.correct)}</b>. `}${q.why || ''}<button id="next">Continuar</button>`;
+      fb.innerHTML = `<b>${ok ? '¡Eso es!' : 'Casi.'}</b> ${ok ? '' : `La respuesta es <b>${sinPunto(q.correct)}</b>. `}${q.why || ''}<button id="next">Continuar</button>`;
       el.querySelector('.lbar i').style.width = Math.round(solved / TOTAL * 100) + '%';
       const nx = el.querySelector('#next'); nx.onclick = render; nx.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest' });
     };
@@ -169,13 +171,15 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
     S.miss[subject] = [...new Set([...(S.miss[subject] || []).filter(x => !okFirst.has(x)), ...wrong])].slice(-20);
     anotaRepaso(S, subject, falladas, okClaves);
     anotaVistas(S, subject, salidas);
-    if (S.day !== today) { S.day = today; S.n = 0; }
-    S.n++; S.hist[today] = (S.hist[today] || 0) + 1; Object.keys(S.hist).sort().slice(0, -14).forEach(k => delete S.hist[k]);
-    p.learn = S; save(p);
+    S.hist[today] = (S.hist[today] || 0) + 1; Object.keys(S.hist).sort().slice(0, -14).forEach(k => delete S.hist[k]);
+    p.learn = S;
+    const plan = cierraPlan(p); save(p);
     const lvlLine = `<p>${artIcon('map')} ${cursoDeNivel(lvl)}.º: ${TEMARIO[subject][lvl - 1].nombre}${lvl > startLvl ? ' · ¡Subes de nivel!' : lvl < startLvl ? ' · Practicamos un poco más' : ''}</p>`;
-    const review = wrong.length ? `<p class="hint">Otro día repasaremos: ${[...new Set(wrong.map(x => temaDe(subject, x)))].join(' · ')}</p>` : '';
-    el.innerHTML = `<section class="game-screen celebration"><div class="burst">${artIcon(iconKey)}</div><h2>¡${title} completado!</h2><p class="big-score">${firstTry} de ${TOTAL} a la primera</p><p>${artIcon('star')} +${firstTry} · ${artIcon('coin')} +${firstTry * 2} créditos · ${artIcon('stopwatch')} +${Math.min(10, firstTry)} min de Friends Stars</p>${lvlLine}<p>${artIcon('target')} Meta diaria: ${Math.min(S.n, GOAL)}/${GOAL} lecciones${S.n >= GOAL ? ' · ¡conseguida!' : ''}</p>${review}<button id="back">Volver</button></section>`;
+    const review = wrong.length ? `<p class="hint">Para repasar: ${[...new Set(wrong.map(x => temaDe(subject, x)))].join(' · ')}</p>` : '';
+    el.innerHTML = `<section class="game-screen celebration"><div class="burst">${artIcon(iconKey)}</div><h2>¡Lección terminada!</h2><p class="resumen">${resumen(TOTAL, firstTry)}</p>${lvlLine}${review}<p class="plan-linea">${artIcon('target')} ${textoPlan(p)}${plan ? ` +${PREMIO_PLAN} ${artIcon('star')}` : ''}</p><p>${artIcon('star')} +${firstTry} · ${artIcon('coin')} +${firstTry * 2} créditos · ${artIcon('stopwatch')} +${Math.min(10, firstTry)} min de Friends Stars</p><button id="back">Volver</button></section>`;
     el.querySelector('#back').onclick = back;
+    window.scrollTo({ top: 0 });
+    avisa([resumen(TOTAL, firstTry), textoPlan(p)]);
   }
   render();
 }

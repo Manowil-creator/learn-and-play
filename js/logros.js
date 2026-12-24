@@ -28,7 +28,7 @@ export const MEDALLAS = [
   { id: 'tablero', g: 'Jugar', n: 'Cabeza de estratega', i: 'ajedrez', ir: 'ajedrez', m: [3, 12, 24], v: p => largo(obj(p.ajedrez).lec) + largo(obj(p.damas).lec), t: n => `Supera ${n} lecciones de ajedrez o damas` },
   { id: 'maestros', g: 'Jugar', n: 'Jaque a los maestros', i: 'damas', ir: 'damas', m: [1, 5, 10], v: p => ganados(obj(p.ajedrez).w) + ganados(obj(p.damas).w), t: n => n === 1 ? 'Gana a un rival de ajedrez o damas' : `Gana a ${n} rivales de ajedrez y damas` },
   { id: 'racha', g: 'Cada día', n: 'Racha de fuego', i: 'fire', ir: 'learn', m: [3, 7, 30], v: p => Math.max(nat(p.streak), nat(p.bestStreak)), t: n => `Aprende algo ${n} días seguidos` },
-  { id: 'completos', g: 'Cada día', n: 'Día completo', i: 'rainbow', ir: 'mision', m: [1, 7, 30], v: p => nat(p.comboDays), t: n => n === 1 ? 'Misión de inglés y Friends Stars el mismo día' : `Consigue ${n} días completos` },
+  { id: 'completos', g: 'Cada día', n: 'Plan completo', i: 'rainbow', ir: 'mision', m: [1, 7, 30], v: p => nat(p.comboDays), t: n => n === 1 ? 'Completa el plan de hoy' : `Completa el plan del día ${n} veces` },
   { id: 'estrellas', g: 'Cada día', n: 'Lluvia de estrellas', i: 'star', ir: 'games', m: [50, 250, 1000], v: p => nat(p.stars), t: n => `Consigue ${n} estrellas` },
 ];
 

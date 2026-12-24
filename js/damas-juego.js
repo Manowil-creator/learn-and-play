@@ -1,6 +1,7 @@
 // Damas en pantalla: tablero en canvas, menú de rivales, lecciones y dos jugadores. Las reglas y el rival están en damas.js.
 import { load, save } from './progress.js';
-import { shell, text, fxMake, bucle, nota, addStars } from './fun.js?v=3.19.0';
+import { ponVoz } from './voz.js';
+import { shell, text, fxMake, bucle, nota, addStars } from './fun.js?v=3.20.0';
 import { sfx, haptic } from './audio.js';
 import { icon } from './art.js';
 import { unidad, capa, escenaParque } from './escenarios.js';
@@ -41,7 +42,7 @@ export function damas(app, back, copa = null) {
     const d = datos(load()), sig = d.w.findIndex(x => !x);
     panel.innerHTML = `<h3>${icon('damas')} Damas</h3><div class="damas-modos"><button data-lec>${icon('books')} <span><b>Aprende a jugar</b><small>${d.lec >= LECCIONES.length ? 'Completado. Repásalo cuando quieras' : `Lección ${d.lec + 1} de ${LECCIONES.length}`}</small></span></button><button data-dos>${icon('busts')} <span><b>Dos jugadores</b><small>En el mismo móvil o tablet</small></span></button></div>
       <p>Elige rival</p><div class="damas-rivales">${NIVELES.map((r, i) => `<button data-i="${i}" class="${i === sig ? 'sig' : ''}">${d.w[i] ? `<em>${icon('trophy', 'art-icon', 'Ganado')}</em>` : ''}${rivalSVG(r.id, 72, d.w[i] ? 'sad' : 'smirk')}<b>${r.nombre}</b><small>${r.nivel} · ${r.estrellas} ${icon('star', 'art-icon', 'estrellas')}</small></button>`).join('')}</div>`;
-    panel.scrollTop = 0;
+    panel.scrollTop = 0; ponVoz(panel);
     // start.click() pasa por el ejercicio entre partidas y la pantalla completa, como en los demás juegos
     const ir = m => { modo = m; sfx('click'); start.click(); };
     panel.querySelector('[data-lec]').onclick = () => ir({ tipo: 'leccion', i: d.lec % LECCIONES.length });

@@ -15,8 +15,8 @@ export function listenGame(el, theme, back) {
     speak(word.en);
     el.querySelectorAll('.card').forEach(c => c.onclick = () => {
       const msg = el.querySelector('#msg');
-      if (c.dataset.en === word.en) { score++; msg.textContent = '¡Correcto! ' + word.example; speak(word.example); setTimeout(() => { round++; render(); }, 1400); }
-      else { msg.textContent = 'Casi… escucha otra vez.'; c.disabled = true; }
+      if (c.dataset.en === word.en) { score++; msg.textContent = '¡Eso es! ' + word.example; speak(word.example); setTimeout(() => { round++; render(); }, 1400); }
+      else { msg.textContent = 'Casi. Escucha otra vez.'; c.disabled = true; }
     });
   }
   render();

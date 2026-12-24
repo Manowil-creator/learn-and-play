@@ -5,7 +5,8 @@ import { learnState, startLevel, anotaRepaso, anotaVistas, preguntaNueva, huella
 import { figura } from './temario/figuras.js';
 import { cursoPalabra } from './temario/ingles.js';
 import { icon, wordArt } from './art.js';
-import { speak } from './speech.js';
+import { speak, paraVoz } from './speech.js';
+import { conVoz, avisa } from './voz.js';
 import { sfx, isMuted } from './audio.js';
 
 export const PREGUNTAS = 3;
@@ -120,7 +121,7 @@ export async function ejercicio(box, seguir, salir) {
     if (!q) return fin();
     const opts = shuffle(q.options), desde = performance.now();
     pinta(`${q.repite ? `<p class="entre-nota">${icon('repeat')} Vamos a repetir esta, ¡tú puedes!</p>` : hechas || fallos.length ? '' : '<p class="entre-nota">¡Un ejercicio rápido y sigues jugando!</p>'}
-      ${q.lee ? `<p class="lee">${q.lee}</p>` : ''}<h3>${enunciado(q)}</h3>${figura(q.fig)}${q.hint ? `<p class="entre-nota">${q.hint}</p>` : ''}${q.escuchar || q.oir || (q.lee && q.idioma === 'en-GB') || (materia !== 'ingles' && curso <= 2) ? `<button class="entre-oir">${icon('speaker')} Escuchar</button>` : ''}
+      ${q.lee ? `<p class="lee">${q.lee}</p>` : ''}<h3>${enunciado(q)}</h3>${figura(q.fig)}${q.hint ? `<p class="entre-nota">${q.hint}</p>` : ''}${q.escuchar || q.oir || (q.lee && q.idioma === 'en-GB') || (materia !== 'ingles' && conVoz()) ? `<button class="entre-oir">${icon('speaker')} Escuchar</button>` : ''}
       <div class="entre-ops">${opts.map((o, i) => `<button class="answer" data-i="${i}"${o.label ? ` aria-label="Dibujo ${i + 1}"` : ''}>${o.html}</button>`).join('')}</div><div class="fb" role="status" aria-live="polite"></div>`);
     const oir = d.querySelector('.entre-oir');
     if (oir) { oir.onclick = () => speak(q.decir, q.idioma); if ((q.escuchar || q.oir) && !isMuted()) speak(q.decir, q.idioma); }
@@ -132,13 +133,13 @@ export async function ejercicio(box, seguir, salir) {
       if (!ok) b.classList.add('bad');
       sfx(ok ? 'good' : 'bad');
       if (q.word && !q.repite) recordAnswer(q.word.en, ok);
-      if (!isMuted()) { if (q.word) speak(q.word.en); else if (q.alFinal && q.decir) speak(q.decir, q.idioma); }
+      if (!isMuted()) { if (q.word) speak(q.word.en); else if (q.alFinal && q.decir) speak(q.decir, q.idioma); else if (materia !== 'ingles') avisa([paraVoz(`${ok ? '¡Eso es!' : `Casi. La respuesta es ${sinPunto(q.correct)}.`} ${q.why || ''}`)]); }
       if (ok && !q.repite) aciertos++;
       if (!ok && !q.repite) { if (q.word) fallos.push(''); else { const original = { ...q, options: q.options.map(o => o.v) }; fallos.push(entrada(q)); falladas.push(original); } }
       if (ok || q.repite >= 2) hechas++; else cola.push({ ...q, repite: (q.repite || 0) + 1 });
       const fb = d.querySelector('.fb'), bien = opts.find(o => o.v === q.correct);
       fb.className = 'fb ' + (ok ? 'good' : 'bad');
-      fb.innerHTML = `<span><b>${ok ? '¡Correcto!' : 'Casi…'}</b> ${ok || bien.label ? '' : `La respuesta es <b>${sinPunto(q.correct)}</b>. `}${q.why || ''}</span><button>Continuar</button>`;
+      fb.innerHTML = `<span><b>${ok ? '¡Eso es!' : 'Casi.'}</b> ${ok || bien.label ? '' : `La respuesta es <b>${sinPunto(q.correct)}</b>. `}${q.why || ''}</span><button>Continuar</button>`;
       d.querySelector('.entre-pasos').outerHTML = cab().match(/<span class="entre-pasos"[\s\S]*<\/span>/)[0];
       const sig = fb.querySelector('button'); sig.onclick = pregunta; sig.focus({ preventScroll: true }); sig.scrollIntoView({ block: 'nearest' });
     });

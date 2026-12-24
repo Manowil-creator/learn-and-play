@@ -7,7 +7,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 
 function finish(el, title, score, back) {
   const stars = Math.floor(score / 10); addStars(stars, 'arcade');
-  el.innerHTML = `<section class="game-screen celebration"><div class="burst">${icon('star','art-icon','Estrella')}</div><h2>${title}</h2><p class="big-score">${score} puntos de héroe</p><p>${icon('star')} +${stars} estrellas para tu Camino de héroes</p><p>Great job! You are a super learner.</p><button id="back">Volver al mapa</button></section>`;
+  el.innerHTML = `<section class="game-screen celebration"><div class="burst">${icon('star','art-icon','Estrella')}</div><h2>${title}</h2><p class="big-score">${score} puntos</p><p>${icon('star')} +${stars} estrellas para tu Camino de héroes</p><button id="back">Volver</button></section>`;
   el.querySelector('#back').onclick = back;
 }
 
@@ -25,7 +25,7 @@ export function balloonsGame(el, theme, back, age = '9-10') {
     el.innerHTML = `<section class="game-screen sky"><div class="hud"><span>${icon('balloon')} ${round + 1}/${total}</span><span>${icon('star')} ${score}</span></div><h2>Explota el globo correcto</h2><p class="mission">Busca <strong>${word.es}</strong> ${wordArt(word)}</p><div class="balloons">${options.map((o, i) => `<button class="balloon b${i}" data-en="${o.en}"><span>${o.en}</span></button>`).join('')}</div><p id="msg" aria-live="polite"></p></section>`;
     speak(word.en);
     el.querySelectorAll('.balloon').forEach(b => b.onclick = () => {
-      if (b.dataset.en === word.en) { score += 10; b.classList.add('pop'); speak(word.en); el.querySelector('#msg').textContent = '¡POP! ¡Correcto!'; clearTimeout(timer); setTimeout(() => { round++; render(); }, 650); }
+      if (b.dataset.en === word.en) { score += 10; b.classList.add('pop'); speak(word.en); el.querySelector('#msg').textContent = '¡POP! ¡Eso es!'; clearTimeout(timer); setTimeout(() => { round++; render(); }, 650); }
       else { b.disabled = true; b.classList.add('wobble'); el.querySelector('#msg').textContent = 'Ese no… ¡tú puedes!'; }
     });
     timer = setTimeout(() => { round++; render(); }, speed + 3500);

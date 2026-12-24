@@ -7,6 +7,8 @@ import { trofeoSVG } from './rivales.js';
 import { LEVELS, CHARACTERS, characterArt } from './characters.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
+import { decir } from './speech.js';
+import { ponVoz } from './voz.js';
 
 export const CURSOS = [['1', '6-7 años'], ['2', '7-8 años'], ['3', '8-9 años'], ['4', '9-10 años'], ['5', '10-11 años'], ['6', '11-12 años']];
 const SUBJ = { ingles: ['letters', 'Inglés'], maths: ['numbers', 'Mates'], lengua: ['books', 'Lengua'], medio: ['globe', 'Medio'] };
@@ -80,6 +82,7 @@ export function quienJuega(app, sigue, volver) {
   const l = perfiles(), actual = perfilActual(), libre = l.find(x => !x.usado && x.id !== actual);
   app.innerHTML = `<section class="quien"><h1>¿Quién juega?</h1><div class="quien-l">${l.filter(x => x.usado || x.id === actual).map(x => `<button data-p="${x.id}" class="${x.id === actual ? 'yo' : ''}">${characterArt(personajeDe(x.p, x.id ? 'captain' : undefined))}<b>${x.nombre}</b><small>${icon('star')} ${miles(x.p.stars)}</small></button>`).join('')}${libre ? `<button data-nuevo="${libre.id}" class="mas"><span>+</span><b>Otro jugador</b><small>Con su propio progreso</small></button>` : ''}</div>
     ${volver ? '<button id="quien-x" class="ghost">Volver</button>' : ''}</section>`;
+  ponVoz(app);
   app.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { elegirPerfil(b.dataset.p); sigue(); }; });
   const n = app.querySelector('[data-nuevo]'); if (n) n.onclick = () => ficha(app, n.dataset.nuevo, sigue, () => quienJuega(app, sigue, volver));
   const x = app.querySelector('#quien-x'); if (x) x.onclick = volver;
@@ -89,7 +92,7 @@ export function quienJuega(app, sigue, volver) {
 export function ficha(app, id, sigue, volver, bienvenida = false) {
   const x = perfiles().find(q => q.id === id), antes = perfilActual(), nuevo = !x.usado;
   let curso = nuevo ? '' : cursoActual();
-  app.innerHTML = `<section class="quien ficha-n"><h1>${bienvenida ? '¡Hola!' : nuevo ? 'Nuevo jugador' : 'Tu ficha'}</h1>
+  app.innerHTML = `<section class="quien ficha-n"><h1>${bienvenida ? '¡Hola!' : nuevo ? 'Nuevo jugador' : 'Tu ficha'} <button id="ficha-oir" class="hear" aria-label="Escuchar">${icon('speaker')}</button></h1>
     <label for="apodo">¿Cómo te llamas?</label><input id="apodo" class="spell-input" maxlength="14" autocomplete="off" placeholder="Tu nombre o apodo" value="${x.conNombre ? x.nombre : ''}">
     <p id="curso-t">¿En qué curso estás?</p><div class="cursos" role="group" aria-labelledby="curso-t">${CURSOS.map(([c, e]) => `<button data-c="${c}" aria-pressed="${c === curso}"><b>${c}.º</b><small>${e}</small></button>`).join('')}</div>
     <p id="ficha-msg" role="alert"></p><button id="ficha-ok" class="grande-b">${nuevo ? '▶ ¡A jugar!' : 'Guardar'}</button>${volver ? '<button id="ficha-x" class="ghost">Volver</button>' : ''}
@@ -101,6 +104,7 @@ export function ficha(app, id, sigue, volver, bienvenida = false) {
     const p = load(), n = limpiaNombre(app.querySelector('#apodo').value); p.listo = true; if (n) p.nombre = n; else delete p.nombre;
     save(p); sigue();
   };
+  app.querySelector('#ficha-oir').onclick = () => decir(['¿Cómo te llamas? Escribe tu nombre.', '¿En qué curso estás? Toca tu curso.', `Después, toca el botón verde.`]);
   const v = app.querySelector('#ficha-x'); if (v) v.onclick = () => { elegirPerfil(antes); volver(); };
   window.scrollTo({ top: 0 });
 }

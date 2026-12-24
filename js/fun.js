@@ -24,7 +24,7 @@ export function shell(app,title,icon,back){
   <div style="position:relative;width:100%;height:min(74vh,660px);border-radius:1.5rem;overflow:hidden;box-shadow:0 18px 40px rgba(20,33,61,.25);background:#1d1440;touch-action:none;user-select:none;-webkit-user-select:none">
   <canvas id="cv" role="img" aria-label="${title}" style="width:100%;height:100%;display:block"></canvas>
   <div id="hud" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#1d1440;color:#ffd23f;font-family:'Lilita One',system-ui;font-size:1.25rem;padding:.4rem 1.1rem;border-radius:999px;border:3px solid #ffd23f;white-space:nowrap"></div>
-  <button id="start" style="position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);background:#4ee06b;color:#1d1440;border:4px solid #1d1440;border-radius:999px;font-family:'Lilita One',system-ui;font-size:1.8rem;white-space:nowrap;padding:.7rem 2.4rem;box-shadow:0 6px 0 #1d1440;cursor:pointer">▶ START</button>
+  <button id="start" style="position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);background:#4ee06b;color:#1d1440;border:4px solid #1d1440;border-radius:999px;font-family:'Lilita One',system-ui;font-size:1.8rem;white-space:nowrap;padding:.7rem 2.4rem;box-shadow:0 6px 0 #1d1440;cursor:pointer">▶ Empezar</button>
   <button id="exit-fs" aria-label="Salir del juego" style="position:absolute;top:12px;left:12px;z-index:6;min-width:52px;min-height:52px;border-radius:50%;background:rgba(29,20,64,.85);color:#ffd23f;border:3px solid #ffd23f;font-size:1.3rem;font-family:'Lilita One',system-ui;cursor:pointer">✕</button>
   </div></section>`;
   const box=app.querySelector('#cv').parentElement;box.classList.add('lp-fs');
@@ -59,7 +59,7 @@ export function shell(app,title,icon,back){
   app.querySelector('#exit-game').onclick=goBack;
   app.querySelector('#exit-fs').onclick=goBack;
   const startBtn=app.querySelector('#start');
-  // Entre partida y partida, un ejercicio: se intercepta START antes de que llegue al juego
+  // Entre partida y partida, un ejercicio: se intercepta el botón de empezar antes de que llegue al juego
   box.addEventListener('click',e=>{if(!startBtn.contains(e.target)||!hayEjercicio())return;e.stopPropagation();unlock();ejercicio(box,()=>startBtn.click(),goBack)},true);
   startBtn.addEventListener('click',()=>{
     const box=app.querySelector('#cv').parentElement; if(box.requestFullscreen)box.requestFullscreen().catch(()=>{});
@@ -188,7 +188,7 @@ export function fxMake(){const ps=[],D=()=>devicePixelRatio;return{
 // Un solo bucle por juego: también anima el escenario antes de empezar y al terminar. Se para solo al salir del juego.
 export function bucle(cv,paso){let u=performance.now();const tick=now=>{if(!cv.isConnected)return;const dt=Math.min(.04,Math.max(0,(now-u)/1000))*copaHook.vel;u=now;paso(dt,now);requestAnimationFrame(tick)};
   paso(0,u);requestAnimationFrame(tick);cv.addEventListener('lp-resize',()=>paso(0,performance.now()))}
-// Cartel de inicio y de fin, encima del botón START (que está al 62 % de la altura)
+// Cartel de inicio y de fin, encima del botón de empezar (que está al 62 % de la altura)
 function cartel(ctx,w,h,titulo,sub,now){const u=unidad(w,h),y=h*.5-62*u;ctx.fillStyle='rgba(29,20,64,.38)';ctx.fillRect(0,0,w,h);let s=50*u;ctx.font=`${s}px 'Lilita One',system-ui`;s*=Math.min(1,w*.9/ctx.measureText(titulo).width);
   ctx.save();ctx.translate(w/2,y);ctx.scale(1+Math.sin(now/420)*.025,1+Math.sin(now/420)*.025);text(ctx,titulo,0,0,s,'#ffd23f');ctx.restore();
   let z=21*u;ctx.font=`${z}px 'Lilita One',system-ui`;z*=Math.min(1,w*.94/ctx.measureText(sub).width);text(ctx,sub,w/2,y+34*u,z)}
@@ -814,7 +814,7 @@ export function hillMoto(app,back){
   const elige=[-1,1].map(q=>{const b=document.createElement('button');b.textContent='▶';b.setAttribute('aria-label',q<0?'Pantalla anterior':'Pantalla siguiente');
     b.style.cssText=`position:absolute;left:calc(50% + ${q}*min(170px,36vw));top:27%;transform:translate(-50%,-70%)${q<0?' scaleX(-1)':''};z-index:5;width:54px;height:54px;padding:0;border-radius:50%;border:3px solid #fff;background:rgba(29,20,64,.8);color:#ffd23f;font-size:1.3rem;touch-action:manipulation`;
     b.onclick=e=>{e.stopPropagation();sfx('click');fin=false;nivel=Math.max(1,Math.min(guardado.max,nivel+q));pon()};box.appendChild(b);return b});
-  function pon(){s=newMoto(nivel);escena.reset();start.style.top='56%';start.textContent='▶ START';elegir()}
+  function pon(){s=newMoto(nivel);escena.reset();start.style.top='56%';start.textContent='▶ Empezar';elegir()}
   function elegir(){elige.forEach((b,i)=>{b.style.display=!running&&!fin&&!copaHook.fn&&(i?nivel<guardado.max:nivel>1)?'block':'none'})}
   elegir();
   const KEYS={ArrowUp:'gas',w:'gas',ArrowLeft:'lean',a:'lean',ArrowRight:'fwd',d:'fwd',' ':'turbo'};

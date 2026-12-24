@@ -1,6 +1,7 @@
 import { speak } from './speech.js';
 import { addStars } from './progress.js';
 import { icon } from './art.js';
+import { ponVoz } from './voz.js';
 
 export const STORIES = [
   { id: 'fox', icon: 'fox', title: 'The Happy Fox', level: '7-8 años',
@@ -51,7 +52,8 @@ export const PHONICS = [
 ];
 
 export function storyGame(el, back) {
-  el.innerHTML = `<section class="game-screen"><h2>${icon('book')} Historias para leer</h2><p>Toca una historia. Puedes tocar cada frase para escucharla.</p><div class="mission-grid">${STORIES.map(s => `<article class="mission-card purple"><div class="mission-icon">${icon(s.icon,'art-icon',s.title)}</div><h3>${s.title}</h3><p>${s.level}</p><button data-story="${s.id}">Leer</button></article>`).join('')}</div><p><button id="back">Volver</button></p></section>`;
+  el.innerHTML = `<section class="game-screen"><h2 class="leer-esto">${icon('book')} Historias para leer</h2><p>Toca una historia. Puedes tocar cada frase para escucharla.</p><div class="mission-grid">${STORIES.map(s => `<article class="mission-card purple"><div class="mission-icon">${icon(s.icon,'art-icon',s.title)}</div><h3 lang="en">${s.title}</h3><p>${s.level}</p><button data-story="${s.id}">Leer</button></article>`).join('')}</div><p><button id="back">Volver</button></p></section>`;
+  ponVoz(el);
   el.querySelector('#back').onclick = back;
   el.querySelectorAll('[data-story]').forEach(b => b.onclick = () => read(STORIES.find(s => s.id === b.dataset.story)));
   function read(story) {
@@ -63,7 +65,7 @@ export function storyGame(el, back) {
         el.querySelectorAll('.answer').forEach(a => a.onclick = () => {
           const ok = +a.dataset.i === story.correct;
           if (ok) addStars(3, 'story');
-          el.querySelector('#feedback').innerHTML = ok ? `¡Correcto! ${icon('star')} +3 <button id="back">Volver</button>` : 'Casi… vuelve a leer la historia. <button id="again">Leer otra vez</button>';
+          el.querySelector('#feedback').innerHTML = ok ? `¡Eso es! ${icon('star')} +3 <button id="back">Volver</button>` : 'Casi. Vuelve a leer la historia. <button id="again">Leer otra vez</button>';
           const backBtn = el.querySelector('#back'); if (backBtn) backBtn.onclick = back;
           const again = el.querySelector('#again'); if (again) again.onclick = () => { page = 0; render(); };
         });
@@ -97,7 +99,7 @@ export function phonicsGame(el, back) {
     el.querySelectorAll('.answer').forEach(a => a.onclick = () => {
       const ok = a.dataset.sound === item.sound;
       if (ok) score++;
-      el.querySelector('#feedback').textContent = ok ? `¡Sí! ${item.words.join(', ')} tienen el sonido ${item.sound}.` : `Casi… es el sonido ${item.sound}: ${item.words.join(', ')}.`;
+      el.querySelector('#feedback').textContent = ok ? `¡Eso es! ${item.words.join(', ')} tienen el sonido ${item.sound}.` : `Casi. Es el sonido ${item.sound}: ${item.words.join(', ')}.`;
       el.querySelectorAll('.answer').forEach(x => x.disabled = true);
       setTimeout(() => { round++; render(); }, 1700);
     });

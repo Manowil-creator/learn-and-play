@@ -98,6 +98,21 @@ export function sumarCreditos(n) {
     return n;
   } catch { return 0; }
 }
+// Plan de hoy, la única meta diaria: la misión de inglés y una lección de cualquier materia
+export function planHoy(p) {
+  const hoy = localDay(), mision = p.lastSessionDay === hoy, leccion = (p.learn && p.learn.hist && p.learn.hist[hoy]) > 0;
+  return { mision, leccion, hecho: mision && leccion };
+}
+export const PREMIO_PLAN = 10;
+// Da el premio del plan una vez al día. Cambia p; quien llama lo guarda. Dice si se acaba de completar.
+export function cierraPlan(p) {
+  if (!planHoy(p).hecho || p.lastComboDay === localDay()) return false;
+  p.comboDays = (p.comboDays || 0) + 1; p.lastComboDay = localDay(); p.stars += PREMIO_PLAN;
+  return true;
+}
+export const textoPlan = p => { const { mision, hecho } = planHoy(p); return hecho ? '¡Plan de hoy hecho!' : mision ? 'Para acabar el plan de hoy, haz una lección.' : 'Para acabar el plan de hoy, haz la misión de inglés.'; };
+// Final de una misión o lección: primero lo aprendido, sin nota
+export const resumen = (hechas, bien) => bien >= hechas ? `Hoy has practicado ${hechas} y te han salido todas.` : bien ? `Hoy has practicado ${hechas}. Ya ${bien === 1 ? 'te sale 1' : `te salen ${bien}`} y otro día repasamos ${hechas - bien === 1 ? 'la otra' : 'las otras'}.` : `Hoy has practicado ${hechas}. Otro día las repasamos.`;
 export function completeSession(score, total) {
   const p = load();
   const today = localDay();
@@ -115,9 +130,9 @@ export function completeSession(score, total) {
   award('explorer', 'Explorador de temas', p.sessions >= 3);
   // Objetivo fusionado: las estrellas de inglés se convierten en monedas de Friends Stars (1 estrella = 2 monedas)
   const coins = sumarCreditos(score * 2), minutes = Math.min(12, score); p.playMinutes = (p.playMinutes || 0) + minutes;
-  if (p.lastFsDay === today && p.lastComboDay !== today) { p.comboDays += 1; p.lastComboDay = today; p.stars += 10; earned.push('Día completo: inglés + Friends Stars (+10 estrellas)'); }
+  const plan = cierraPlan(p);
   save(p);
-  p.creditsEarned = (p.creditsEarned || 0) + coins; save(p); return { progress: p, earned, coins, minutes };
+  p.creditsEarned = (p.creditsEarned || 0) + coins; save(p); return { progress: p, earned, coins, minutes, plan };
 }
 
 // Dominio por palabra: nivel 0-5 y fecha de repaso (repetición espaciada sencilla)
