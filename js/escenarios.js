@@ -277,6 +277,38 @@ export function porteria(ctx, gx, gy, gw, gh, u, golpe) {
   ctx.stroke(); const palo = (l, col) => { ctx.strokeStyle = col; ctx.lineWidth = l; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(gx, gy + gh); ctx.lineTo(gx, gy); ctx.lineTo(gx + gw, gy); ctx.lineTo(gx + gw, gy + gh); ctx.stroke(); }; palo(11 * u, '#8fa0b8'); palo(8 * u, '#fff');
 }
 
+// Portero de los penaltis: cabeza de Kenney (Toon Characters) y cuerpo propio, para que se estire hacia donde salta.
+// posePortero coloca el cuerpo detrás de las manos (hx, hy). H = altura de pie; e = 0 esperando, 1 estirado
+export function posePortero(hx, hy, x0, suelo, H, e) {
+  const dx = hx - x0, dy = suelo - hy, giro = Math.sign(dx) * Math.min(1.35, Math.atan2(Math.abs(dx), Math.max(H * .3, dy))) * e, ux = Math.sin(giro), uy = -Math.cos(giro);
+  const largo = H * 1.12, py = Math.min(suelo, hy - uy * largo), px = e ? x0 + (hx - ux * largo - x0) * e : x0; // pies: nunca por debajo del césped
+  return { hx, hy, px, py, ux, uy, giro, H, e, cx: px + ux * H * .4 };
+}
+export function tocaCuerpo(p, x, y, r) { // ¿da el balón en el cuerpo o la cabeza?
+  const L = p.H * .82, t = Math.max(0, Math.min(1, ((x - p.px) * p.ux + (y - p.py) * p.uy) / L)), a = x - p.px - p.ux * L * t, b = y - p.py - p.uy * L * t;
+  return Math.hypot(a, b) < p.H * .17 + r;
+}
+const guante = (c, x, y, r) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.lineWidth = r * .3; c.strokeStyle = '#1d1440'; c.stroke(); c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(x, y, r * .5, 0, 7); c.fill(); };
+const dosManos = p => { const s = p.H * (.42 - .31 * p.e), c = Math.cos(p.giro), q = Math.sin(p.giro); return [-1, 1].map(k => [p.hx + k * s * c, p.hy + k * s * q]); };
+export function guantes(ctx, p) { dosManos(p).forEach(([x, y]) => guante(ctx, x, y, p.H * .085)); }
+export function portero(ctx, p, cara, color, t) {
+  const H = p.H, bote = (1 - p.e) * Math.abs(Math.sin(t * 4.8)) * H * .03, linea = 'rgba(29,20,64,.75)';
+  ctx.save(); ctx.translate(p.px, p.py - bote); ctx.rotate(p.giro); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // Piernas y botas
+  [-1, 1].forEach(k => { const x = k * H * .09, pie = [k * H * (.13 + .03 * p.e), -H * .04 + (k === Math.sign(p.giro) ? -H * .07 * p.e : 0)]; [[.13, linea], [.095, '#efb48a']].forEach(([l, c]) => { ctx.strokeStyle = c; ctx.lineWidth = H * l; ctx.beginPath(); ctx.moveTo(x, -H * .2); ctx.lineTo(pie[0], pie[1] - H * .03); ctx.stroke(); }); ctx.fillStyle = '#fff'; ctx.strokeStyle = linea; ctx.lineWidth = H * .02; ctx.beginPath(); ctx.ellipse(pie[0] + k * H * .02, pie[1], H * .09, H * .05, 0, 0, 7); ctx.fill(); ctx.stroke(); });
+  // Pantalón y camiseta
+  ctx.strokeStyle = linea; ctx.lineWidth = H * .025; ctx.fillStyle = '#2b2d5b'; ctx.beginPath(); ctx.roundRect(-H * .16, -H * .3, H * .32, H * .15, H * .04); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(-H * .185, -H * .53, H * .37, H * .28, H * .07); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = `${H * .17}px 'Lilita One',system-ui`; ctx.textAlign = 'center'; ctx.fillText('1', 0, -H * .33);
+  // Cabeza: recorte del sprite; si aún no ha cargado, una sencilla
+  if (cara && cara.complete && cara.naturalWidth) ctx.drawImage(cara, 44, 62, 112, 106, -H * .24, -H * .96, H * .48, H * .454);
+  else { ctx.fillStyle = '#b87547'; ctx.beginPath(); ctx.arc(0, -H * .72, H * .2, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#3a3a3c'; ctx.beginPath(); ctx.arc(0, -H * .77, H * .2, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#1d1440'; [-1, 1].forEach(k => { ctx.beginPath(); ctx.arc(k * H * .07, -H * .7, H * .025, 0, 7); ctx.fill(); }); }
+  ctx.restore();
+  // Brazos: de los hombros a las manos, por delante del cuerpo
+  const c = Math.cos(p.giro), s = Math.sin(p.giro), M = dosManos(p); ctx.save(); ctx.lineCap = 'round';
+  [-1, 1].forEach((k, i) => { const a = k * H * .17, b = -H * .47, x = p.px + a * c - b * s, y = p.py - bote + a * s + b * c, [mx, my] = M[i]; [[.125, linea], [.09, color]].forEach(([l, q]) => { ctx.strokeStyle = q; ctx.lineWidth = H * l; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(mx, my); ctx.stroke(); }); });
+  ctx.restore(); guantes(ctx, p);
+}
+
 // ---------- Tráfico: carretera que cruza campo, ciudad, desierto y nieve ----------
 export const BIOMAS = [
   { n: 'Campo', a: '#6cc75b', b: '#5cb84d', arcen: '#c99a5b' }, { n: 'Ciudad', a: '#a9b4c2', b: '#9aa6b6', arcen: '#d7dde6' },

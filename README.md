@@ -48,7 +48,7 @@ Los conceptos que Fluent no tiene (espalda, rodilla, pijama, falda, jersey, fami
 granero, capa, mesa, pupitre, arena, faro, damas, ajedrez y días de la semana) son dibujos propios en
 `assets/own/`. Los juegos usan además sprites de Kenney (CC0): Animal Pack Remastered en
 Memoria de animales, Racing Pack en Esquiva el tráfico y Carrera de puentes, y Toon
-Characters en Penaltis, embebidos como data URI en `js/kenney-animals.js` y
+Characters en Penaltis (la cabeza del portero; el cuerpo es propio), embebidos como data URI en `js/kenney-animals.js` y
 `js/kenney-games.js` porque la publicación por snapshot solo admite texto. La rana, los
 corredores de puentes y los personajes son arte propio. Friends Stars
 queda fuera de este sistema: es el premio, no una lección. Créditos y licencias:

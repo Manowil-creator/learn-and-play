@@ -5,7 +5,7 @@
 // Por cada juego: [estrellas de una partida muy buena, cuántas hacen falta]. Sigue las cuentas de addStars en fun.js
 export const PIDE = {
   'Corta la fruta': [5, 5], 'Burbujas': [7, 5], 'Memoria de animales': [5, 5], 'Simón dice': [6, 5], 'Alimenta a la rana': [5, 15], 'Ordena las bolas': [6, 5],
-  '2048': [5, 5], 'Penaltis': [8, 5], 'Motocross': [5, 5], 'Esquiva el tráfico': [6, 5], 'Carrera de puentes': [6, 5],
+  '2048': [5, 5], 'Penaltis': [6, 5], 'Motocross': [5, 5], 'Esquiva el tráfico': [6, 5], 'Carrera de puentes': [6, 5],
 };
 // Guardado en p.experto[juego] = { n: partidas muy buenas, on: encendido } (se valida: puede venir de un archivo importado)
 function leer(p, juego) {

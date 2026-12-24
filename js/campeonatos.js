@@ -118,7 +118,7 @@ export function elegirRivales(n, azar = Math.random) { // sin repetir juego; las
   return out;
 }
 // Estrellas que hace el rival, según lo difícil que sea (0-3). Siempre se le puede ganar.
-export const MARCAS = { fruit: [2, 3, 4, 5], bubbles: [2, 3, 4, 5], memory: [3, 3, 4, 4], simon: [2, 3, 4, 5], rope: [2, 2, 3, 4], sort: [4, 4, 5, 5], g2048: [1, 1, 2, 3], penalties: [2, 2, 4, 6], moto: [1, 2, 3, 3], traffic: [2, 3, 5, 6], bridge: [2, 3, 4, 4] };
+export const MARCAS = { fruit: [2, 3, 4, 5], bubbles: [2, 3, 4, 5], memory: [3, 3, 4, 4], simon: [2, 3, 4, 5], rope: [2, 2, 3, 4], sort: [4, 4, 5, 5], g2048: [1, 1, 2, 3], penalties: [2, 2, 4, 4], moto: [1, 2, 3, 3], traffic: [2, 3, 5, 6], bridge: [2, 3, 4, 4] };
 export const marca = (id, nivel) => MARCAS[rival(id).g][Math.max(0, Math.min(3, nivel))];
 
 export const DIVISIONES = [{ n: 'Bronce', c: '#d08c4e', vel: 1 }, { n: 'Plata', c: '#b8c4d2', vel: 1 }, { n: 'Oro', c: '#ffc62e', vel: 1.08 }, { n: 'Diamante', c: '#6fe3ff', vel: 1.12 }];

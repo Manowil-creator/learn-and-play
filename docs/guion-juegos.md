@@ -20,7 +20,8 @@ Principio: cada juego dura 30-60 segundos, se entiende sin leer, premia con estr
 
 ## ⚽ Penaltis
 - Guion: estadio, portería con red, portero que se lanza a una zona, balón que vuela con estela; gol con confeti.
-- Jugabilidad: 5 tiros, el portero aprende tus esquinas favoritas.
+- Jugabilidad: 5 tiros, con 0,8 s para cada gesto y efecto limitado; el portero salta, atrapa y aprende tus esquinas favoritas.
+- Dos jugadores: rojo y azul se turnan para chutar y parar en la misma pantalla; 5 tiros cada uno y muerte súbita.
 
 ## 🏎️ Carrera de coches
 - Guion: carretera con perspectiva, líneas en movimiento, coche que se inclina al cambiar de carril, conos y monedas.

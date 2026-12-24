@@ -1,25 +1,30 @@
-// Física sencilla de los penaltis. Todo en píxeles de canvas; d = devicePixelRatio.
-// Objetivo del chut: donde levantas el dedo si queda por encima de la línea de gol (arriba = tiro alto); si lo levantas más abajo, el balón
-// sigue la dirección del trazo hasta la línea de gol (tiro raso). La curva dibujada se conserva (con tope de amplitud).
-export function buildShot(path, bx, by, floorY, topY = -Infinity, w = Infinity) {
-  const p0 = path[0], pe = path[path.length - 1], a = path[Math.max(0, path.length - 4)];
-  let dx = pe.x - a.x, dy = pe.y - a.y; const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m;
-  if (dy > -.2) { dx *= .4; dy = -1; const mm = Math.hypot(dx, dy); dx /= mm; dy /= mm; }
-  let T = { x: pe.x, y: pe.y };
-  if (pe.y > floorY) { const k = (pe.y - floorY) / -dy; T = { x: pe.x + dx * k, y: floorY }; }
-  T.y = Math.max(T.y, topY); T.x = Math.max(0, Math.min(w, T.x));
-  const cx = pe.x - p0.x, cy = pe.y - p0.y, c2 = cx * cx + cy * cy || 1, amp = .35 * Math.hypot(T.x - bx, T.y - by);
-  const r = [{ x: bx, y: by }], step = Math.max(1, Math.floor(path.length / 40)); let u0 = 0;
-  for (let i = step; i < path.length - 1; i += step) {
-    const q = path[i]; let u = ((q.x - p0.x) * cx + (q.y - p0.y) * cy) / c2; u = Math.max(u0, Math.min(1, u)); u0 = u;
-    let ex = q.x - (p0.x + u * cx), ey = q.y - (p0.y + u * cy); const em = Math.hypot(ex, ey);
-    if (em > amp) { ex *= amp / em; ey *= amp / em; }
-    const tp = 4 * u * (1 - u); // la curva se anula en el balón y en el objetivo
-    r.push({ x: bx + u * (T.x - bx) + ex * tp, y: by + u * (T.y - by) + ey * tp });
-  }
-  r.push(T);
+// Física sencilla de los penaltis, sin pantalla. El recorrido va en píxeles de canvas; la portería, en medidas propias
+// (X de -1 a 1 de palo a palo, Y de 0 en el césped a 1 en el larguero) para que sea igual de difícil en cualquier pantalla.
+
+export const TIEMPO_GESTO = .8; // segundos desde que tocas hasta que el balón sale solo, hayas levantado el dedo o no
+const tope = (v, a, b) => Math.max(a, Math.min(b, v));
+const campana = rnd => (rnd() + rnd() + rnd() - 1.5) * 2; // azar en forma de campana, desviación 1 aproximada
+
+// Potencia del chut (0-1) según lo rápido que deslizas. u = distancia del balón a la línea de gol
+export const potencia = (path, secs, u) => tope((Math.hypot(path[path.length - 1].x - path[0].x, path[path.length - 1].y - path[0].y) / Math.max(.05, secs) / u - 2.5) / 12.5, 0, 1);
+
+// Recorrido del balón. Por encima de la línea de gol va a donde acaba el dedo; si acaba más abajo, sigue la dirección hasta la línea (raso).
+// Del trazo solo cuenta hacia qué lado se abomba: un efecto suave y con tope. Ni eses ni bucles.
+// tiembla = {x, y, rnd}: cuánto se desvía el tiro, en píxeles
+export function buildShot(path, bx, by, floorY, topY = -Infinity, w = Infinity, tiembla = null) {
+  const p0 = path[0], pe = path[path.length - 1];
+  let dx = pe.x - p0.x, dy = pe.y - p0.y; const c = Math.hypot(dx, dy) || 1; dx /= c; dy /= c;
+  let desv = 0; for (const q of path) desv += (q.x - p0.x) * -dy + (q.y - p0.y) * dx;
+  desv = desv / path.length * 1.5;
+  if (dy > -.2) { dx *= .4; dy = -1; }
+  const T = { x: pe.x, y: pe.y };
+  if (pe.y > floorY) { T.x = pe.x + dx * (pe.y - floorY) / -dy; T.y = floorY; }
+  if (tiembla) { T.x += campana(tiembla.rnd) * tiembla.x; if (T.y < floorY) T.y = Math.min(floorY, T.y + campana(tiembla.rnd) * tiembla.y); }
+  T.y = Math.max(T.y, topY); T.x = tope(T.x, 0, w);
+  const L = Math.hypot(T.x - bx, T.y - by) || 1, nx = -(T.y - by) / L, ny = (T.x - bx) / L, a = tope(desv, -.09 * L, .09 * L), N = 24, r = [];
+  for (let i = 0; i <= N; i++) { const u = i / N, k = 4 * u * (1 - u) * a; r.push({ x: bx + u * (T.x - bx) + nx * k, y: by + u * (T.y - by) + ny * k }); }
   const cum = [0]; for (let i = 1; i < r.length; i++) cum.push(cum[i - 1] + Math.hypot(r[i].x - r[i - 1].x, r[i].y - r[i - 1].y));
-  return { r, cum, len: cum[cum.length - 1], T };
+  return { r, cum, len: cum[N], T };
 }
 export function routePos(R, s) {
   s = Math.max(0, Math.min(s, R.len)); let i = 1; while (i < R.cum.length - 1 && R.cum[i] < s) i++;
@@ -34,8 +39,35 @@ export function classify(x, y, gx, gy, gw, gh, d) {
   if (x < gx || x > gx + gw) return 'ancho';
   return y < gy ? 'alto' : 'gol';
 }
-// Alcance del portero: elipse alrededor de su cuerpo (más ancha si se lanza). Las esquinas altas quedan fuera de su alcance.
-export function keeperSaves(x, y, kx, lineY, d, diving) {
-  const ax = (74 + (diving ? 20 : 0)) * d, ay = 96 * d, cy = lineY - 62 * d, dx = (x - kx) / ax, dy = (y - cy) / ay;
-  return dx * dx + dy * dy < 1;
+
+// ---------- Portero ----------
+export const REPOSO = .3; // altura de las manos cuando espera
+// Lo que tarda el balón en llegar, según la potencia. Con dos jugadores va algo más lento, para que dé tiempo a reaccionar
+export const vuelo = (pot, dos = false) => dos ? 1 - .25 * pot : .82 - .32 * pot;
+export const lejos = (a, b) => Math.hypot((a.X - b.X) * 1.5, a.Y - b.Y); // en alturas de portería (una de verdad mide 3 x 1)
+export const VEL = 1.9, VEL_DOS = 4; // rapidez de las manos, en alturas de portería por segundo
+// Cuánto del salto lleva hecho a los t segundos de saltar
+export const salto = (t, dist, vel = VEL) => { const q = tope(t * vel / Math.max(.25, dist), 0, 1); return 1 - Math.pow(1 - q, 1.4); };
+export const manos = (x0, obj, e) => ({ X: x0 + (obj.X - x0) * e, Y: REPOSO + (obj.Y - REPOSO) * e });
+// 'atrapa' (se queda el balón) | 'despeja' | null (no llega). Un chut muy fuerte se le escapa de las manos
+export function parada(balon, m, pot = 0, alcance = .2) {
+  const q = lejos(balon, m); return q > alcance ? null : q < alcance * .7 && pot < .8 ? 'atrapa' : 'despeja';
+}
+// Zona de la portería: 0-2 abajo, 3-5 arriba (izquierda, centro, derecha)
+export const zonaDe = b => tope(Math.floor((b.X + 1) * 1.5), 0, 2) + (b.Y > .5 ? 3 : 0);
+// Decide el salto del portero automático. previas = zonas de los tiros anteriores: si repites sitio, se lo aprende.
+// reto: true = respuesta correcta (se tira a otro lado), false = incorrecta (casi siempre adivina), null = sin retos
+export function planPortero(b, { tiros = 0, previas = [], reto = null, rnd = Math.random } = {}) {
+  const veces = previas.filter(z => z === zonaDe(b)).length;
+  const lee = reto === true ? 0 : reto === false ? .9 : Math.min(.88, .4 + tiros * .05 + veces * .13);
+  const espera = .08 + rnd() * .08;
+  if (rnd() < lee) return { espera, X: tope(b.X + campana(rnd) * .07, -.95, .95), Y: tope(b.Y + campana(rnd) * .1, .06, 1), lee: true };
+  const lado = reto === true || rnd() < .6 ? (b.X > 0 ? -1 : 1) : rnd() < .5 ? -1 : 1;
+  return { espera, X: lado * (.35 + rnd() * .5), Y: .1 + rnd() * .8, lee: false };
+}
+// Turnos con dos jugadores: r = [goles y fallos de cada uno]. 5 tiros por cabeza; si empatan, muerte súbita (hasta 5 rondas más)
+export function marcador(r) {
+  const g = r.map(l => l.filter(Boolean).length), n = r[0].length, igual = n === r[1].length;
+  const fin = igual && n >= 5 && (g[0] !== g[1] || n >= 10);
+  return { g, turno: igual ? 0 : 1, fin, subita: !fin && n >= 5 && (igual || n > 5), gana: fin && g[0] !== g[1] ? (g[0] > g[1] ? 0 : 1) : null };
 }

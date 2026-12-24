@@ -156,6 +156,9 @@ h2 .art-icon{width:1.1em;height:1.1em}
 .lp-experto{position:absolute;z-index:5;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);min-height:44px;margin:0;padding:.3rem 1.1rem;border-radius:999px;border:3px solid #fff;background:rgba(29,20,64,.85);color:#fff;font-size:1rem;white-space:nowrap;box-shadow:none}
 .lp-experto[aria-pressed=true]{background:#ffd23f;color:#1d1440}.lp-experto[hidden],#start[style*="display: none"]~.lp-experto{display:none}
 @media(orientation:portrait){.lp-experto{bottom:calc(126px + env(safe-area-inset-bottom))}}
+.lp-dos{position:absolute;z-index:5;left:50%;top:calc(62% + 66px);transform:translate(-50%,-50%);min-height:46px;margin:0;padding:.35rem 1.3rem;border-radius:999px;border:3px solid #1d1440;background:#ffd23f;color:#1d1440;font-family:'Lilita One',system-ui;font-weight:400;font-size:1.2rem;white-space:nowrap;box-shadow:0 4px 0 #1d1440}
+.lp-dos[hidden],#start[style*="display: none"]~.lp-dos{display:none}
+@media(max-height:350px){.lp-dos{left:calc(50% + 200px);top:62%}}
 
 /* Rivales de la Copa */
 .rv svg{display:block;margin:auto;animation:rvbob 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 0 rgba(29,20,64,.18))}.copa-list .ci svg{animation:none;filter:none}.copa-vs span img,.copa-vs span.rv svg{display:block;margin:auto}
