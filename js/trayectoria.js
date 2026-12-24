@@ -42,15 +42,17 @@ export function classify(x, y, gx, gy, gw, gh, d) {
 
 // ---------- Portero ----------
 export const REPOSO = .3; // altura de las manos cuando espera
-// Lo que tarda el balón en llegar, según la potencia. Con dos jugadores va algo más lento, para que dé tiempo a reaccionar
-export const vuelo = (pot, dos = false) => dos ? 1 - .25 * pot : .82 - .32 * pot;
+// Lo que tarda el balón en llegar, según la potencia
+export const vuelo = pot => .82 - .32 * pot;
 export const lejos = (a, b) => Math.hypot((a.X - b.X) * 1.5, a.Y - b.Y); // en alturas de portería (una de verdad mide 3 x 1)
-export const VEL = 1.9, VEL_DOS = 4; // rapidez de las manos, en alturas de portería por segundo
+export const VEL = 1.9; // rapidez de las manos, en alturas de portería por segundo
+// Lo que cubre el portero alrededor de las manos. Con dos jugadores es más: elige sitio sin ver el tiro y se le enseña al marcar
+export const ALCANCE = .2, ALCANCE_DOS = .4;
 // Cuánto del salto lleva hecho a los t segundos de saltar
 export const salto = (t, dist, vel = VEL) => { const q = tope(t * vel / Math.max(.25, dist), 0, 1); return 1 - Math.pow(1 - q, 1.4); };
 export const manos = (x0, obj, e) => ({ X: x0 + (obj.X - x0) * e, Y: REPOSO + (obj.Y - REPOSO) * e });
 // 'atrapa' (se queda el balón) | 'despeja' | null (no llega). Un chut muy fuerte se le escapa de las manos
-export function parada(balon, m, pot = 0, alcance = .2) {
+export function parada(balon, m, pot = 0, alcance = ALCANCE) {
   const q = lejos(balon, m); return q > alcance ? null : q < alcance * .7 && pot < .8 ? 'atrapa' : 'despeja';
 }
 // Zona de la portería: 0-2 abajo, 3-5 arriba (izquierda, centro, derecha)

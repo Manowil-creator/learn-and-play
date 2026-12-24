@@ -30,7 +30,7 @@ test('el efecto es suave y con tope; ni eses ni bucles', () => {
 });
 test('chutar más fuerte llega antes', () => {
   const lento = P.potencia(line(400, 700, 400, 300), .8, 300), rapido = P.potencia(line(400, 700, 400, 300), .08, 300);
-  assert.ok(lento < .1 && rapido > .9); assert.ok(P.vuelo(rapido) < P.vuelo(lento)); assert.ok(P.vuelo(1, true) > P.vuelo(0) - .1, 'con dos jugadores da tiempo a reaccionar');
+  assert.ok(lento < .1 && rapido > .9); assert.ok(P.vuelo(rapido) < P.vuelo(lento));
 });
 test('el portero llega arriba y atrapa; un tiro fuerte se le escapa y uno lejano no lo toca', () => {
   const alto = { X: .4, Y: .9 }, t = P.vuelo(.3) - .1, m = P.manos(0, alto, P.salto(t, P.lejos({ X: 0, Y: P.REPOSO }, alto)));
@@ -57,4 +57,9 @@ test('dos jugadores: turnos, victoria, muerte súbita y empate', () => {
   assert.deepEqual([M([si(5), si(5)]).fin, M([si(5), si(5)]).subita], [false, true]);
   assert.equal(M([si(6), si(5)]).fin, false); assert.equal(M([si(6), [...si(5), false]]).gana, 0);
   assert.deepEqual([M([si(10), si(10)]).fin, M([si(10), si(10)]).gana], [true, null]);
+});
+test('dos jugadores: es parada si el tiro va a donde marcó el portero, y gol si va a otro lado', () => {
+  for (const X of [-.7, 0, .7]) for (const Y of [.2, .75]) {
+    assert.ok(P.parada({ X: X + .1, Y: Y + .1 }, { X, Y }, 1, P.ALCANCE_DOS)); assert.equal(P.parada({ X: X > 0 ? X - 1 : X + 1, Y }, { X, Y }, 0, P.ALCANCE_DOS), null);
+  }
 });

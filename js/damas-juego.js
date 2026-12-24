@@ -1,7 +1,7 @@
 // Damas en pantalla: tablero en canvas, menú de rivales, lecciones y dos jugadores. Las reglas y el rival están en damas.js.
 import { load, save } from './progress.js';
 import { ponVoz } from './voz.js';
-import { shell, text, fxMake, bucle, nota, addStars } from './fun.js?v=3.33.0';
+import { shell, text, fxMake, bucle, nota, addStars } from './fun.js?v=3.34.0';
 import { sfx, haptic } from './audio.js';
 import { icon } from './art.js';
 import { unidad, capa, escenaParque } from './escenarios.js';

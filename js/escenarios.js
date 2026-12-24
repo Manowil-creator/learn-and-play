@@ -277,36 +277,87 @@ export function porteria(ctx, gx, gy, gw, gh, u, golpe) {
   ctx.stroke(); const palo = (l, col) => { ctx.strokeStyle = col; ctx.lineWidth = l; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(gx, gy + gh); ctx.lineTo(gx, gy); ctx.lineTo(gx + gw, gy); ctx.lineTo(gx + gw, gy + gh); ctx.stroke(); }; palo(11 * u, '#8fa0b8'); palo(8 * u, '#fff');
 }
 
-// Portero de los penaltis: cabeza de Kenney (Toon Characters) y cuerpo propio, para que se estire hacia donde salta.
+// Portero de los penaltis, dibujo propio: se estira hacia donde salta, provoca mientras espera, celebra las paradas y lamenta los goles.
 // posePortero coloca el cuerpo detrás de las manos (hx, hy). H = altura de pie; e = 0 esperando, 1 estirado
 export function posePortero(hx, hy, x0, suelo, H, e) {
   const dx = hx - x0, dy = suelo - hy, giro = Math.sign(dx) * Math.min(1.35, Math.atan2(Math.abs(dx), Math.max(H * .3, dy))) * e, ux = Math.sin(giro), uy = -Math.cos(giro);
   const largo = H * 1.12, py = Math.min(suelo, hy - uy * largo), px = e ? x0 + (hx - ux * largo - x0) * e : x0; // pies: nunca por debajo del césped
-  return { hx, hy, px, py, ux, uy, giro, H, e, cx: px + ux * H * .4 };
+  return { hx, hy, px, py, ux, uy, giro, H, e, en_pie: 0, cx: px + ux * H * .4 };
+}
+// Del suelo a ponerse en pie y celebrarlo (v de 0 a 1), sin moverse de donde ha caído
+export function levanta(p, suelo, v) {
+  const m = (a, b) => a + (b - a) * v, giro = m(p.giro, 0), ux = Math.sin(giro), uy = -Math.cos(giro), px = p.px + p.ux * p.H * .3 * v;
+  return { ...p, px, py: m(p.py, suelo), hx: m(p.hx, px), hy: m(p.hy, suelo - p.H * 1.2), giro, ux, uy, e: m(p.e, 0), en_pie: v, cx: px + ux * p.H * .4 };
 }
 export function tocaCuerpo(p, x, y, r) { // ¿da el balón en el cuerpo o la cabeza?
   const L = p.H * .82, t = Math.max(0, Math.min(1, ((x - p.px) * p.ux + (y - p.py) * p.uy) / L)), a = x - p.px - p.ux * L * t, b = y - p.py - p.uy * L * t;
   return Math.hypot(a, b) < p.H * .17 + r;
 }
-const guante = (c, x, y, r) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.lineWidth = r * .3; c.strokeStyle = '#1d1440'; c.stroke(); c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(x, y, r * .5, 0, 7); c.fill(); };
-const dosManos = p => { const s = p.H * (.42 - .31 * p.e), c = Math.cos(p.giro), q = Math.sin(p.giro); return [-1, 1].map(k => [p.hx + k * s * c, p.hy + k * s * q]); };
-export function guantes(ctx, p) { dosManos(p).forEach(([x, y]) => guante(ctx, x, y, p.H * .085)); }
-export function portero(ctx, p, cara, color, t) {
-  const H = p.H, bote = (1 - p.e) * Math.abs(Math.sin(t * 4.8)) * H * .03, linea = 'rgba(29,20,64,.75)';
-  ctx.save(); ctx.translate(p.px, p.py - bote); ctx.rotate(p.giro); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  // Piernas y botas
-  [-1, 1].forEach(k => { const x = k * H * .09, pie = [k * H * (.13 + .03 * p.e), -H * .04 + (k === Math.sign(p.giro) ? -H * .07 * p.e : 0)]; [[.13, linea], [.095, '#efb48a']].forEach(([l, c]) => { ctx.strokeStyle = c; ctx.lineWidth = H * l; ctx.beginPath(); ctx.moveTo(x, -H * .2); ctx.lineTo(pie[0], pie[1] - H * .03); ctx.stroke(); }); ctx.fillStyle = '#fff'; ctx.strokeStyle = linea; ctx.lineWidth = H * .02; ctx.beginPath(); ctx.ellipse(pie[0] + k * H * .02, pie[1], H * .09, H * .05, 0, 0, 7); ctx.fill(); ctx.stroke(); });
-  // Pantalón y camiseta
-  ctx.strokeStyle = linea; ctx.lineWidth = H * .025; ctx.fillStyle = '#2b2d5b'; ctx.beginPath(); ctx.roundRect(-H * .16, -H * .3, H * .32, H * .15, H * .04); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(-H * .185, -H * .53, H * .37, H * .28, H * .07); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = `${H * .17}px 'Lilita One',system-ui`; ctx.textAlign = 'center'; ctx.fillText('1', 0, -H * .33);
-  // Cabeza: recorte del sprite; si aún no ha cargado, una sencilla
-  if (cara && cara.complete && cara.naturalWidth) ctx.drawImage(cara, 44, 62, 112, 106, -H * .24, -H * .96, H * .48, H * .454);
-  else { ctx.fillStyle = '#b87547'; ctx.beginPath(); ctx.arc(0, -H * .72, H * .2, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#3a3a3c'; ctx.beginPath(); ctx.arc(0, -H * .77, H * .2, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#1d1440'; [-1, 1].forEach(k => { ctx.beginPath(); ctx.arc(k * H * .07, -H * .7, H * .025, 0, 7); ctx.fill(); }); }
-  ctx.restore();
-  // Brazos: de los hombros a las manos, por delante del cuerpo
-  const c = Math.cos(p.giro), s = Math.sin(p.giro), M = dosManos(p); ctx.save(); ctx.lineCap = 'round';
-  [-1, 1].forEach((k, i) => { const a = k * H * .17, b = -H * .47, x = p.px + a * c - b * s, y = p.py - bote + a * s + b * c, [mx, my] = M[i]; [[.125, linea], [.09, color]].forEach(([l, q]) => { ctx.strokeStyle = q; ctx.lineWidth = H * l; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(mx, my); ctx.stroke(); }); });
-  ctx.restore(); guantes(ctx, p);
+// Dónde va cada guante. Mientras espera va cambiando: en guardia, da palmas y pide el balón con la mano
+export function guantesEn(p, t) {
+  const H = p.H, s = H * (.44 - .31 * p.e), c = Math.cos(p.giro), q = Math.sin(p.giro), M = [-1, 1].map(k => [p.hx + k * s * c, p.hy + k * s * q]);
+  if (p.en_pie) { const v = p.en_pie, sube = Math.abs(Math.sin(t * 9)) * H * .06 * v; return [[M[0][0] + (p.px - H * .3 - M[0][0]) * v, M[0][1] + (p.py - H * .3 - M[0][1]) * v], [M[1][0] + (p.px + H * .3 - M[1][0]) * v, M[1][1] + (p.py - H * 1.06 - M[1][1]) * v - sube]]; }
+  if (p.e > 0) return M;
+  const z = t % 7, dentro = (a, b) => Math.max(0, Math.min(1, (z - a) * 6, (b - z) * 6)), palmas = dentro(2.4, 3.9), ven = dentro(5, 6.5), pecho = p.py - H * .42;
+  return M.map(([x, y], i) => { const k = i ? 1 : -1; let a = x, b = y; a += (p.px + k * H * (.09 + .1 * Math.abs(Math.sin(t * 11))) - a) * palmas; b += (pecho - b) * palmas; if (i) { a += (p.px + H * .4 - a) * ven; b += (p.py - H * (.62 + .07 * Math.sin(t * 13)) - b) * ven; } return [a, b]; });
+}
+const TINTA = '#1d1440';
+function guanteDe(c, x, y, r, ang, color, izq) { // apunta hacia arriba con ang = 0
+  c.save(); c.translate(x, y); c.rotate(ang); if (izq) c.scale(-1, 1); c.lineWidth = r * .2; c.strokeStyle = TINTA; c.lineJoin = 'round'; c.fillStyle = '#fff';
+  c.beginPath(); c.ellipse(-r * .92, r * .05, r * .3, r * .55, -.55, 0, 7); c.fill(); c.stroke();
+  [-.6, -.2, .2, .6].forEach((k, i) => { c.beginPath(); c.roundRect(k * r - r * .23, -r * (i % 3 ? 1.38 : 1.2), r * .46, r * 1.1, r * .22); c.fill(); c.stroke(); });
+  c.beginPath(); c.roundRect(-r * .85, -r * .55, r * 1.7, r * 1.35, r * .42); c.fill(); c.stroke();
+  c.fillStyle = color; c.beginPath(); c.roundRect(-r * .5, -r * .32, r, r * .66, r * .24); c.fill(); c.fillStyle = TINTA; c.beginPath(); c.roundRect(-r * .72, r * .55, r * 1.44, r * .42, r * .14); c.fill(); c.restore();
+}
+export function guantes(c, p, color, t) {
+  const h = [p.px + p.ux * p.H * .47, p.py + p.uy * p.H * .47];
+  guantesEn(p, t).forEach(([x, y], i) => { const a = Math.atan2(x - h[0], h[1] - y), arriba = p.e > .3 || p.en_pie > .5 && i; guanteDe(c, x, y, p.H * .092, arriba ? a : a * .35, color, !i); });
+}
+// animo: 'listo' | 'vuela' | 'para' | 'gol'
+export function portero(c, p, color, t, animo = 'listo') {
+  const H = p.H, quieto = 1 - Math.max(p.e, 0), bote = quieto * Math.abs(Math.sin(t * (p.en_pie ? 9 : 4.8))) * H * (p.en_pie ? .06 : .03), G = guantesEn(p, t), oscuro = 'rgba(20,10,60,.28)', linea = H * .024;
+  const cuerpo = (x, y) => { const s = Math.sin(p.giro), k = Math.cos(p.giro); return [p.px + x * k - y * s, p.py - bote + x * s + y * k]; };
+  c.save(); c.translate(p.px, p.py - bote); c.rotate(p.giro); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = TINTA;
+  // Piernas: muslo, media de color con raya y bota. En guardia, abiertas; volando, una encogida
+  [-1, 1].forEach(k => {
+    const enc = k === Math.sign(p.giro) ? p.e : 0, x = k * H * .09, px = k * H * (.15 + .03 * p.e), py = -H * .045 - H * .09 * enc, rx = (x + px) / 2 + k * H * .015, ry = -H * .135 - H * .03 * enc;
+    const tramo = (a, b, d, e, l, col) => { c.strokeStyle = TINTA; c.lineWidth = l + linea * 2; c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.stroke(); c.strokeStyle = col; c.lineWidth = l; c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.stroke(); };
+    tramo(x, -H * .22, rx, ry, H * .085, '#e9a877'); tramo(rx, ry, px, py - H * .02, H * .085, color); c.strokeStyle = '#fff'; c.lineWidth = H * .022; c.beginPath(); c.moveTo(rx - H * .035, ry + H * .02); c.lineTo(rx + H * .035, ry + H * .02); c.stroke();
+    c.strokeStyle = TINTA; c.lineWidth = linea; c.fillStyle = '#d7ff3e'; c.beginPath(); c.roundRect(px - H * .075 + k * H * .025, py - H * .035, H * .15, H * .08, H * .035); c.fill(); c.stroke();
+  });
+  // Pantalón
+  c.strokeStyle = TINTA; c.lineWidth = linea; c.fillStyle = '#23264f'; c.beginPath(); c.moveTo(-H * .155, -H * .32); c.lineTo(H * .155, -H * .32); c.lineTo(H * .175, -H * .18); c.lineTo(H * .02, -H * .18); c.lineTo(0, -H * .22); c.lineTo(-H * .02, -H * .18); c.lineTo(-H * .175, -H * .18); c.closePath(); c.fill(); c.stroke();
+  // Camiseta: hombros anchos, rayo cruzado, cuello y dorsal
+  const camiseta = () => { c.beginPath(); c.moveTo(-H * .15, -H * .29); c.quadraticCurveTo(-H * .16, -H * .42, -H * .215, -H * .5); c.quadraticCurveTo(-H * .17, -H * .56, -H * .07, -H * .565); c.lineTo(H * .07, -H * .565); c.quadraticCurveTo(H * .17, -H * .56, H * .215, -H * .5); c.quadraticCurveTo(H * .16, -H * .42, H * .15, -H * .29); c.closePath(); };
+  camiseta(); c.fillStyle = color; c.fill(); c.save(); c.clip(); c.fillStyle = oscuro; c.beginPath(); c.moveTo(-H * .25, -H * .6); c.lineTo(-H * .06, -H * .6); c.lineTo(-H * .1, -H * .46); c.lineTo(-H * .04, -H * .45); c.lineTo(-H * .2, -H * .25); c.lineTo(-H * .25, -H * .25); c.fill(); c.beginPath(); c.moveTo(H * .25, -H * .6); c.lineTo(H * .06, -H * .6); c.lineTo(H * .1, -H * .46); c.lineTo(H * .04, -H * .45); c.lineTo(H * .2, -H * .25); c.lineTo(H * .25, -H * .25); c.fill(); c.restore(); camiseta(); c.stroke();
+  c.font = `${H * .16}px 'Lilita One',system-ui`; c.textAlign = 'center'; c.lineWidth = H * .03; c.strokeText('1', 0, -H * .33); c.fillStyle = '#fff'; c.fillText('1', 0, -H * .33);
+  // Cabeza
+  c.lineWidth = linea; c.fillStyle = '#d99563'; c.beginPath(); c.roundRect(-H * .05, -H * .6, H * .1, H * .07, H * .02); c.fill();
+  c.fillStyle = '#e9a877'; [-1, 1].forEach(k => { c.beginPath(); c.arc(k * H * .185, -H * .73, H * .038, 0, 7); c.fill(); c.stroke(); });
+  c.beginPath(); c.moveTo(-H * .18, -H * .82); c.quadraticCurveTo(-H * .19, -H * .64, -H * .1, -H * .59); c.quadraticCurveTo(0, -H * .555, H * .1, -H * .59); c.quadraticCurveTo(H * .19, -H * .64, H * .18, -H * .82); c.closePath(); c.fill(); c.stroke();
+  // Pelo de punta y cinta
+  const aire = Math.sin(t * 5) * .008 + p.e * -.02; c.fillStyle = '#3a2418'; c.beginPath(); c.moveTo(-H * .195, -H * .74); c.lineTo(-H * .215, -H * .9);
+  [[-.15, -1.0], [-.1, -.93], [-.03, -1.07], [.03, -.95], [.12, -1.05], [.14, -.93], [.225, -.96]].forEach(([x, y]) => c.lineTo(H * (x + aire), H * y)); c.lineTo(H * .195, -H * .74); c.lineTo(H * .165, -H * .8); c.lineTo(-H * .165, -H * .8); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = color; c.beginPath(); c.roundRect(-H * .195, -H * .845, H * .39, H * .062, H * .02); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, -H * .814, H * .017, 0, 7); c.fill();
+  // Cara: mira hacia donde va
+  const mira = Math.sign(p.giro) * p.e * H * .012 || quieto * Math.sin(t * .9) * H * .012, parpadeo = animo === 'listo' && t % 3.1 < .12, triste = animo === 'gol', feliz = animo === 'para';
+  [-1, 1].forEach(k => {
+    const x = k * H * .08, y = -H * .715; c.lineWidth = H * .026; c.strokeStyle = TINTA;
+    if (feliz || parpadeo) { c.beginPath(); if (feliz) c.arc(x, y + H * .02, H * .035, Math.PI * 1.1, Math.PI * 1.9); else { c.moveTo(x - H * .035, y); c.lineTo(x + H * .035, y); } c.stroke(); }
+    else { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x, y, H * .043, H * .046, 0, 0, 7); c.fill(); c.fillStyle = TINTA; c.beginPath(); c.arc(x + mira, y + (triste ? H * .014 : 0), H * .025, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x + mira - H * .008, y - H * .009, H * .008, 0, 7); c.fill(); }
+    const dentro = triste ? -.79 : feliz ? -.78 : -.75, fuera = triste ? -.755 : feliz ? -.78 : -.785; c.strokeStyle = '#3a2418'; c.lineWidth = H * .032; c.beginPath(); c.moveTo(k * H * .038, H * dentro); c.lineTo(k * H * .13, H * fuera); c.stroke();
+  });
+  c.strokeStyle = TINTA; c.lineWidth = H * .02;
+  if (animo === 'listo') { c.beginPath(); c.moveTo(-H * .045, -H * .635); c.quadraticCurveTo(H * .02, -H * .61, H * .065, -H * .65); c.stroke(); }
+  else if (triste) { c.beginPath(); c.arc(0, -H * .605, H * .04, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); }
+  else { c.fillStyle = '#7f1d3a'; c.beginPath(); if (feliz) { c.moveTo(-H * .07, -H * .662); c.lineTo(H * .07, -H * .662); c.quadraticCurveTo(H * .05, -H * .59, 0, -H * .588); c.quadraticCurveTo(-H * .05, -H * .59, -H * .07, -H * .662); } else c.ellipse(0, -H * .635, H * .032, H * .03, 0, 0, 7); c.fill(); c.stroke(); if (feliz) { c.fillStyle = '#fff'; c.fillRect(-H * .053, -H * .655, H * .106, H * .018); } }
+  c.restore();
+  // Brazos con codo: de los hombros a los guantes, por delante del cuerpo; brazalete de capitán en el izquierdo
+  c.save(); c.lineCap = 'round'; [-1, 1].forEach((k, i) => {
+    const [x, y] = cuerpo(k * H * .18, -H * .49), [mx, my] = G[i], [ox, oy] = cuerpo(k * H * (.36 - .12 * p.e), -H * .4), f = 1 - p.e * .8, ax = (x + mx) / 2 + (ox - (x + mx) / 2) * f * .6, ay = (y + my) / 2 + (oy - (y + my) / 2) * f * .6;
+    const linea2 = (l, q) => { c.strokeStyle = q; c.lineWidth = l; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(ax, ay, mx, my); c.stroke(); }; linea2(H * .148, TINTA); linea2(H * .1, color);
+    if (!i) { const u = .3, bx = (1 - u) * (1 - u) * x + 2 * u * (1 - u) * ax + u * u * mx, by = (1 - u) * (1 - u) * y + 2 * u * (1 - u) * ay + u * u * my, tx = ax - x, ty = ay - y, n = Math.hypot(tx, ty) || 1; c.lineCap = 'butt'; c.strokeStyle = '#ffd23f'; c.lineWidth = H * .1; c.beginPath(); c.moveTo(bx - tx / n * H * .025, by - ty / n * H * .025); c.lineTo(bx + tx / n * H * .025, by + ty / n * H * .025); c.stroke(); c.lineCap = 'round'; }
+  }); c.restore(); guantes(c, p, color, t);
 }
 
 // ---------- Tráfico: carretera que cruza campo, ciudad, desierto y nieve ----------

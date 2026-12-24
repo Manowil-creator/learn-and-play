@@ -158,6 +158,12 @@ h2 .art-icon{width:1.1em;height:1.1em}
 @media(orientation:portrait){.lp-experto{bottom:calc(126px + env(safe-area-inset-bottom))}}
 .lp-dos{position:absolute;z-index:5;left:50%;top:calc(62% + 66px);transform:translate(-50%,-50%);min-height:46px;margin:0;padding:.35rem 1.3rem;border-radius:999px;border:3px solid #1d1440;background:#ffd23f;color:#1d1440;font-family:'Lilita One',system-ui;font-weight:400;font-size:1.2rem;white-space:nowrap;box-shadow:0 4px 0 #1d1440}
 .lp-dos[hidden],#start[style*="display: none"]~.lp-dos{display:none}
+.lp-turno{position:absolute;z-index:5;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);box-sizing:border-box;width:min(94%,640px);display:flex;align-items:center;gap:.8rem;padding:.6rem .8rem .6rem 1.1rem;border-radius:1.2rem;border:4px solid #fff;background:var(--eq);color:#fff;box-shadow:0 6px 0 rgba(29,20,64,.5)}
+.lp-turno[hidden]{display:none}.lp-turno p{flex:1;margin:0;font-size:1.05rem;line-height:1.3;text-align:left}.lp-turno h3{margin:0;font-family:'Lilita One',system-ui;font-weight:400;font-size:clamp(2rem,5vw,3.4rem);color:#fff}
+.lp-turno button{margin:0;min-height:54px;padding:.4rem 1.4rem;border-radius:999px;border:4px solid #1d1440;background:#4ee06b;color:#1d1440;font-family:'Lilita One',system-ui;font-weight:400;font-size:1.35rem;box-shadow:0 4px 0 #1d1440}.lp-turno button:disabled{opacity:.45}
+.lp-turno.pasa{inset:0;width:auto;transform:none;flex-direction:column;justify-content:center;gap:1.1rem;padding:70px 1.2rem 1.2rem;border:0;border-radius:0;text-align:center}.lp-turno.pasa p{flex:none;text-align:center;font-size:clamp(1.15rem,2.4vw,1.6rem)}
+@media(orientation:portrait){.lp-turno.marca{flex-direction:column;padding:.9rem 1rem 1rem}.lp-turno.marca p{text-align:center}}
+@media(max-height:350px){.lp-turno.marca{padding:.35rem .6rem .35rem .9rem}.lp-turno.marca p{font-size:.95rem}.lp-turno.marca button{min-height:46px}}
 @media(max-height:350px){.lp-dos{left:calc(50% + 200px);top:62%}}
 
 /* Rivales de la Copa */
