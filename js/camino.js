@@ -1,7 +1,8 @@
 // Camino de niveles de cada materia e informe para familias. Todo local: no sale nada del dispositivo.
-import { load, localDay, rachaActual } from './progress.js';
+import { load, localDay, diasDe } from './progress.js';
+import { temasDeNivel, estadoTema, cuantosSabe, cuantosSeguros, aprendido } from './dominio.js';
 import { medallas } from './logros.js';
-import { learnState, startLevel, temaDe, TEMARIO, topeNivel, cursoDeNivel } from './subjects.js';
+import { learnState, startLevel, temaHtml, temaDe, TEMARIO, topeNivel, cursoDeNivel } from './subjects.js';
 import { juegos } from './retos.js';
 import { icon } from './art.js';
 
@@ -10,11 +11,13 @@ const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'
 
 // Camino de una materia: arriba, su nivel de ahora con el botón para empezar; debajo, todos los niveles
 export function caminoHtml(p, curso, subj) {
-  const L = learnState(p), cur = L.lvl[subj] || startLevel(subj, curso), nodes = TEMARIO[subj].map(x => x.nombre), tope = topeNivel(curso);
+  const L = learnState(p), cur = L.lvl[subj] || startLevel(subj, curso), nodes = TEMARIO[subj].map(x => x.nombre), tope = topeNivel(curso), suyos = temasDeNivel(subj, cur), sabe = suyos.filter(x => aprendido(L.dom, subj, x)).length;
   return `<div class="nivel-ahora"><div><small>Ahora te toca</small><b>${nodes[cur - 1]}</b><small>${cursoDeNivel(cur)}.º de primaria</small></div><button class="play-big" data-l="${cur}">▶ Empezar</button></div>
+  <h3>Temas de este nivel: ${sabe} de ${suyos.length}</h3><div class="van">${suyos.map(x => temaHtml(x.nombre, estadoTema(L.dom, subj, x), (L.guias[subj] || []).includes(x.id))).join('')}</div>
+  <p class="hint">Cuando aprendas todos, subes de nivel.</p>
   <h3>Todos tus niveles</h3><ol class="cm-path">${nodes.map((label, i) => { const n = i + 1, st = n < cur ? 'done' : n === cur ? 'now' : 'lock';
     return `${i % 2 ? '' : `<li class="cm-curso${cursoDeNivel(n) === +curso ? ' tuyo' : ''}">${cursoDeNivel(n)}.º de primaria${cursoDeNivel(n) === +curso ? ' · tu curso' : ''}</li>`}<li class="${st}" style="--o:${[0, 1, 2, 1, 0, -1, -2, -1][i % 8]}"><button data-l="${n}" ${st === 'lock' ? 'disabled' : ''} aria-label="${label}">${st === 'done' ? icon('star') : st === 'now' ? '▶' : icon('lock')}</button><div><b>${label}</b><small>${st === 'now' ? 'Tu nivel: ¡a por él!' : st === 'done' ? 'Toca para practicar' : n <= tope ? 'Se desbloquea al subir de nivel' : 'De un curso más alto'}</small></div></li>`; }).join('')}</ol>
-  <p class="hint">El nivel sube cuando ya has visto todos sus temas y aciertas 5 seguidas a la primera. Baja si fallas 2 seguidas, incluso con pista. Practicar un nivel anterior no cambia tu nivel.</p>`;
+  <p class="hint">Un tema se aprende al acertar a la primera las 5 primeras preguntas u 8 de 10. Otro día te lo volvemos a preguntar. Practicar un nivel anterior no cambia el tuyo y da menos estrellas.</p>`;
 }
 // launch(level|null): level = practicar ese nivel; null = lección normal en tu nivel actual
 export function caminoActivo(caja, subj, curso, launch) {
@@ -29,19 +32,19 @@ export function familyReport(p) {
     const n = {}; for (const x of L.miss[id] || []) { const t = temaDe(id, x); n[t] = (n[t] || 0) + 1; }
     return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([t]) => `<li>${icon(ic)} ${esc(t[0].toUpperCase() + t.slice(1))}</li>`);
   });
-  return `<div class="fam-grid"><div><b>${rachaActual(p)}</b><small>días seguidos ${icon('fire')}</small></div><div><b>${week}</b><small>lecciones esta semana</small></div><div><b>${medallas(p).reduce((s, m) => s + m.rango, 0)}</b><small>medallas ${icon('medal')}</small></div></div>
+  return `<div class="fam-grid"><div><b>${diasDe(p).filter(d => d >= days[0]).length}</b><small>de los últimos 7 días</small></div><div><b>${week}</b><small>lecciones esta semana</small></div><div><b>${medallas(p).reduce((s, m) => s + m.rango, 0)}</b><small>medallas ${icon('medal')}</small></div></div>
   <div class="fam-bars" role="img" aria-label="Lecciones de los últimos 7 días">${vals.map((v, i) => `<i title="${days[i]}: ${v}" style="height:${8 + v / max * 42}px"></i>`).join('')}</div><p class="hint">Lecciones de los últimos 7 días</p>
-  <p><b>Por dónde va:</b></p><ul class="fam-temas">${SUBJ.map(([id, ic, n]) => `<li>${icon(ic)} ${n}: <b>${lv(id)}</b></li>`).join('')}</ul>
+  <p><b>Por dónde va:</b></p><ul class="fam-temas">${SUBJ.map(([id, ic, n]) => `<li>${icon(ic)} ${n}: <b>${lv(id)}</b>${cuantosSabe(L.dom, id) ? ` · ${cuantosSabe(L.dom, id)} ${cuantosSabe(L.dom, id) === 1 ? 'tema aprendido' : 'temas aprendidos'}${cuantosSeguros(L.dom, id) ? `, ${cuantosSeguros(L.dom, id)} ya recordados días después` : ''}` : ''}</li>`).join('')}</ul>
   ${(j => { const l = SUBJ.filter(([id]) => j[id]); return l.length ? `<p><b>Retos dentro de los juegos:</b></p><ul class="fam-temas">${l.map(([id, ic, n]) => `<li>${icon(ic)} ${n}: <b>${j[id].ok}</b> aciertos de ${j[id].n}</li>`).join('')}</ul>` : ''; })(juegos(p))}
-  ${weak.length ? `<p><b>Le conviene practicar:</b></p><ul class="fam-temas">${weak.join('')}</ul><p class="hint">Las preguntas que falla vuelven a salir en su próxima lección.</p>` : ''}`;
+  ${weak.length ? `<p><b>Le conviene practicar:</b></p><ul class="fam-temas">${weak.join('')}</ul><p class="hint">Lo que falla vuelve a salir al día siguiente, y otra vez a los 4 y a los 10 días.</p>` : ''}`;
 }
 
 // Una sola recomendación para la familia, según lo que ha hecho esta semana
 export function consejo(p, nombre) {
   const L = learnState(p), semana = [...Array(7)].map((_, i) => L.hist[localDay(-i)] || 0), lecciones = semana.reduce((a, b) => a + b, 0), dias = semana.filter(Boolean).length;
   const flojos = SUBJ.map(([id, , n]) => { const c = {}; for (const x of L.miss[id] || []) { const t = temaDe(id, x); c[t] = (c[t] || 0) + 1; } const m = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return m && { n, t: m[0], k: m[1] }; }).filter(Boolean).sort((a, b) => b.k - a.k), sin = SUBJ.find(([id]) => !p.played?.[id]);
-  const t = !lecciones && p.lastSessionDay !== localDay() ? `Esta semana ${nombre} aún no ha hecho lecciones. Empezad por el plan de hoy: una misión de inglés y una lección, unos 10 minutos.`
-    : flojos[0] && flojos[0].k > 1 ? `Lo que más le cuesta ahora es ${esc(flojos[0].t.toLowerCase())} (${flojos[0].n}). Volverá a salir en su próxima lección: podéis hacerla juntos.`
+  const t = !lecciones && p.lastSessionDay !== localDay() ? `Esta semana ${nombre} aún no ha hecho lecciones. Empezad por el plan de hoy, unos 10 minutos.`
+    : flojos[0] && flojos[0].k > 1 ? `Lo que más le cuesta ahora es ${esc(flojos[0].t.toLowerCase())} (${flojos[0].n}). Volverá a salir en su próximo repaso: podéis hacerlo juntos.`
     : sin ? `Aún no ha probado ${sin[2]}. Proponle una lección corta.`
     : dias < 3 ? `Ha practicado ${dias} ${dias === 1 ? 'día' : 'días'} esta semana. Un poco cada día funciona mejor que mucho de golpe.`
     : `¡Buen ritmo! Ha practicado ${dias} días esta semana. Pídele que te enseñe sus medallas.`;

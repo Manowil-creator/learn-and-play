@@ -6,7 +6,7 @@ const mem = new Map();
 globalThis.localStorage = { getItem: k => mem.has(k) ? mem.get(k) : null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) };
 const { estado, siguienteMateria, hayEjercicio, dejarEjercicio, guardarEjercicio, preguntaIngles } = await import('../js/entre.js');
 const { load, save } = await import('../js/progress.js');
-const { guiasDeNivel } = await import('../js/guias/index.js');
+const { learnState } = await import('../js/subjects.js'), { temasDeNivel } = await import('../js/dominio.js');
 
 test('salen las tres materias antes de repetir y nunca dos veces seguidas la misma', () => {
   mem.clear();
@@ -24,14 +24,13 @@ test('salen las tres materias antes de repetir y nunca dos veces seguidas la mis
   for (let i = 1; i < 60; i++) assert.notEqual(orden[i], orden[i - 1]);
 });
 
-test('premio y nivel: perfecto sube sin salir de su curso, uno o ninguno baja, y siempre entre 1 y 12', () => {
-  mem.clear();
-  guardarEjercicio('maths', 7, 3, []); assert.equal(load().learn.lvl.maths, 7); // aún hay temas de este nivel sin explicar: no sube
-  save({ ...load(), stars: 0, learn: { ...load().learn, guias: { maths: [7, 8].flatMap(n => guiasDeNivel('maths', n)) } } });
-  guardarEjercicio('maths', 7, 3, []); assert.equal(load().learn.lvl.maths, 8); assert.equal(load().stars, 3);
-  guardarEjercicio('maths', 8, 3, []); assert.equal(load().learn.lvl.maths, 8); // 8 es el final de 4.º: no pasa a 5.º con tres preguntas
-  guardarEjercicio('maths', 4, 2, []); assert.equal(load().learn.lvl.maths, 4);
-  guardarEjercicio('maths', 1, 0, ['x']); assert.equal(load().learn.lvl.maths, 1);
+test('premio y nivel: sube al completar los temas del nivel, sin salir de su curso, y tres preguntas nunca bajan', () => {
+  mem.clear(); localStorage.setItem('learn-and-play-curso', '4');
+  const sabe = (...niveles) => { const p = load(), L = learnState(p); for (const n of niveles) for (const x of temasDeNivel('maths', n)) L.dom.maths[x.clave] = { n: 1, dia: '2999-01-01', v: 9, r: [] }; p.learn = L; save(p); };
+  guardarEjercicio('maths', 7, 3, []); assert.equal(load().learn.lvl.maths, 7); assert.equal(load().stars, 3); // acertar tres no basta
+  sabe(7); guardarEjercicio('maths', 7, 0, ['x']); assert.equal(load().learn.lvl.maths, 8);
+  sabe(8); guardarEjercicio('maths', 8, 3, []); assert.equal(load().learn.lvl.maths, 8); // 8 es el final de 4.º
+  guardarEjercicio('maths', 4, 0, []); assert.equal(load().learn.lvl.maths, 4);
   assert.deepEqual(load().learn.miss.maths, ['x']);
 });
 

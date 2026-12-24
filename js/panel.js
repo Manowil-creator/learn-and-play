@@ -1,10 +1,11 @@
 // Panel de cada niño («Mis logros»), elección de jugador y ficha con apodo y curso. Todo se queda en el dispositivo.
-import { load, save, perfiles, perfilActual, elegirPerfil, limpiaNombre, guardarCurso, cursoActual, rachaActual, sumarCreditos, fsSaveKey, pendientesKey } from './progress.js';
+import { load, save, perfiles, perfilActual, elegirPerfil, limpiaNombre, guardarCurso, cursoActual, sumarCreditos } from './progress.js';
 import { medallas, siguientes, recoger, RANGOS, MATERIAS } from './logros.js';
 import { trofeos, COPAS, avance } from './campeonatos.js';
-import { learnState, startLevel, TEMARIO } from './subjects.js';
+import { learnState, startLevel, superados, TEMARIO } from './subjects.js';
+import { sabidos } from './dominio.js';
 import { trofeoSVG } from './rivales.js';
-import { LEVELS, CHARACTERS, characterArt } from './characters.js';
+import { CHARACTERS, characterArt } from './characters.js';
 import { icon, wordArt } from './art.js';
 import { sfx } from './audio.js';
 import { decir } from './speech.js';
@@ -21,49 +22,39 @@ export function personajeDe(p, antes = localStorage.getItem('learn-and-play-char
   const vale = id => CHARACTERS.some(c => c.id === id && (p.stars || 0) >= c.stars);
   return vale(p.personaje) ? p.personaje : vale(antes) ? antes : 'captain';
 }
-export const nivelHeroe = p => {
-  const cur = [...LEVELS].reverse().find(l => p.stars >= l.stars) || LEVELS[0], next = LEVELS.find(l => l.stars > p.stars);
-  return { cur, next, pct: next ? Math.min(100, Math.round((p.stars - cur.stars) / (next.stars - cur.stars) * 100)) : 100 };
-};
-export function hucha() { // créditos de Friends Stars; si aún no se ha abierto el juego están apuntados aparte
-  try { const fs = JSON.parse(localStorage.getItem(fsSaveKey()) || 'null'); return Math.max(0, Math.floor(Number(fs ? fs.coins : localStorage.getItem(pendientesKey())) || 0)); } catch { return 0; }
+// El siguiente personaje que se abre con estrellas, y cuánto falta
+export function proximoPersonaje(p) {
+  const next = CHARACTERS.find(c => c.stars > p.stars), antes = Math.max(0, ...CHARACTERS.filter(c => c.stars <= p.stars).map(c => c.stars));
+  return next && { ...next, faltan: next.stars - p.stars, pct: Math.min(100, Math.round((p.stars - antes) / (next.stars - antes) * 100)) };
 }
 export const medallaSVG = (m, r = m.rango) => `<span class="medalla r${r}">${icon(m.i)}</span>`;
 
 // ---------- Panel ----------
 export const PESTANAS = [['sabe', 'bulb', 'Lo que ya sé'], ['medallas', 'medal', 'Medallas'], ['trofeos', 'trophy', 'Trofeos'], ['heroe', 'hero', 'Mi héroe']];
-// Niveles que ha pasado en la app: los que hay entre el primero de cada curso y el que tiene ahora
-export function superados(L, s) {
-  const l = new Set();
-  for (const c of Object.keys(L.niv)) for (let n = startLevel(s, c); n < (L.niv[c][s] || 0); n++) l.add(n);
-  return [...l].sort((a, b) => a - b);
-}
 // Palabras que ya domina, primero las últimas; palabras: las de los temas, con su dibujo
 export function palabrasSabidas(p, palabras) {
   const M = p.mastery || {}, vistas = new Set();
   return palabras.filter(w => M[w.en] && M[w.en].level >= 4 && !vistas.has(w.en) && vistas.add(w.en)).sort((a, b) => M[b.en].due - M[a.en].due);
 }
 export function panelHtml(p, nombre, pestana, palabras = []) {
-  const curso = cursoActual(), L = learnState(p), lista = medallas(p), nuevas = lista.filter(m => m.nueva), { cur, next, pct } = nivelHeroe(p), racha = rachaActual(p);
-  const mejor = Math.max(p.bestStreak || 0, p.streak || 0), dominadas = Object.values(p.mastery || {}).filter(m => m.level >= 4).length;
+  const curso = cursoActual(), L = learnState(p), lista = medallas(p), nuevas = lista.filter(m => m.nueva), next = proximoPersonaje(p);
+  const insignias = INSIGNIAS.filter(([id]) => p.badges.includes(id)), dominadas = Object.values(p.mastery || {}).filter(m => m.level >= 4).length;
   const cuerpo = {
     sabe: () => {
       const sabidas = palabrasSabidas(p, palabras);
-      return `<div class="materias">${MATERIAS.map(s => { const n = L.lvl[s] || startLevel(s, curso), [ic, t] = SUBJ[s], ya = superados(L, s); return `<button data-materia="${s}">${icon(ic)}<span><b>${t}</b>${ya.length ? `<ul class="ya">${ya.slice(-3).map(k => `<li>${TEMARIO[s][k - 1].nombre}</li>`).join('')}</ul>` : ''}<small>${ya.length ? 'Ahora' : 'Estás aprendiendo'}: ${TEMARIO[s][n - 1].nombre}</small></span><em>▶</em></button>`; }).join('')}</div>
+      return `<div class="materias">${MATERIAS.map(s => { const n = L.lvl[s] || startLevel(s, curso), [ic, t] = SUBJ[s], ya = sabidos(L.dom, s); return `<button data-materia="${s}">${icon(ic)}<span><b>${t}</b>${ya.length ? `<ul class="ya">${ya.slice(0, 4).map(x => `<li>${x.nombre[0].toUpperCase() + x.nombre.slice(1)}</li>`).join('')}</ul>${ya.length > 4 ? `<small>Y ${ya.length - 4} ${ya.length === 5 ? 'tema' : 'temas'} más</small>` : ''}` : ''}<small>${ya.length ? 'Ahora' : 'Estás aprendiendo'}: ${TEMARIO[s][n - 1].nombre}</small></span><em>▶</em></button>`; }).join('')}</div>
       <h3>Palabras en inglés: ${dominadas}</h3>${sabidas.length ? `<ul class="sabidas">${sabidas.slice(0, 12).map(w => `<li>${wordArt(w)}<b lang="en">${w.en}</b><small>${w.es}</small></li>`).join('')}</ul>${sabidas.length > 12 ? `<p class="hint">Y ${sabidas.length - 12} más.</p>` : ''}` : '<p class="hint">Haz la misión de inglés y aquí saldrán tus palabras.</p>'}`;
     },
-    medallas: () => `<div class="datos"><div>${icon('star')}<b>${miles(p.stars)}</b><small>estrellas</small></div><div>${icon('fire')}<b>${racha}</b><small>${racha === 1 ? 'día seguido' : 'días seguidos'}${mejor > racha ? ` · récord ${mejor}` : ''}</small></div><div>${icon('letters')}<b>${dominadas}</b><small>palabras aprendidas</small></div><div>${icon('medal')}<b>${lista.reduce((s, m) => s + m.rango, 0)}</b><small>medallas de ${lista.length * 3}</small></div></div>
-      <a class="hucha" data-ir="reward" href="#">${icon('coin')} <b>${miles(hucha())}</b> créditos · ${icon('stopwatch')} <b>${Math.ceil(p.playMinutes || 0)}</b> min para Friends Stars</a>
+    medallas: () => `<div class="datos tres"><div>${icon('star')}<b>${miles(p.stars)}</b><small>estrellas: abren personajes</small></div><div>${icon('medal')}<b>${lista.reduce((s, m) => s + m.rango, 0)}</b><small>medallas: tus metas grandes</small></div><div>${icon('stopwatch')}<b>${Math.ceil(p.playMinutes || 0)}</b><small>minutos: para Friends Stars</small></div></div>
       <h3>A por la siguiente</h3><div class="proximas">${siguientes(p).map(m => `<button class="proxima" data-ir="${m.ir}">${medallaSVG(m, m.rango + 1)}<span><b>${m.n}</b><small>${m.texto}</small>${barra(m.pct, m.n)}<small>Llevas ${miles(m.valor)} de ${miles(m.meta)}</small></span><em>Ir ▶</em></button>`).join('')}</div>
       ${['Aprender', 'Jugar', 'Cada día'].map(g => `<h3>${g}</h3><ul class="medallero">${lista.filter(m => m.g === g).map(m => `<li class="${m.nueva ? 'nueva' : ''}">${m.nueva ? '<em>¡Nueva!</em>' : ''}${medallaSVG(m)}<b>${m.n}</b><small class="rango">${m.rango ? 'Medalla de ' + RANGOS[m.rango].n.toLowerCase() : 'Por ganar'}</small><small>${m.meta ? m.texto : '¡La tienes toda!'}</small>${m.meta ? barra(m.pct, m.n) + `<small>${miles(m.valor)} de ${miles(m.meta)}</small>` : ''}</li>`).join('')}</ul>`).join('')}
-      <h3>Insignias especiales</h3><div class="badge-shelf">${INSIGNIAS.map(([id, ic, t]) => `<span class="${p.badges.includes(id) ? '' : 'falta'}">${icon(p.badges.includes(id) ? ic : 'lock')} ${t}</span>`).join('')}</div>`,
+      ${insignias.length ? `<h3>También ganaste</h3><div class="badge-shelf">${insignias.map(([, ic, t]) => `<span>${icon(ic)} ${t}</span>`).join('')}</div>` : ''}`,
     trofeos: () => `<div class="vitrina grande"><b>Tus trofeos</b><div>${trofeos(p).map(x => `<span>${trofeoSVG(x.id, 92, x.ganado > 0)}${x.ganado > 1 ? `<i>x${x.ganado}</i>` : ''}<small>${x.n}${x.ganado ? '' : ' · por ganar'}</small></span>`).join('')}</div></div>
       <h3>Cómo van tus copas</h3><ul class="filas">${COPAS.map(c => { const a = avance(p, c.id), n = c.rondas.length; return `<li><b>${c.nombre}</b>${barra(Math.round(100 * a.cur / n), c.nombre)}<small>${a.campeon ? '¡Copa ganada!' : `${a.w.filter(Boolean).length} de ${n} rivales`}</small></li>`; }).join('')}</ul><button class="grande-b" data-ir="copa">${icon('trophy')} Ir a los campeonatos</button>`,
-    heroe: () => `<h3>Elige tu personaje</h3><div class="character-grid">${CHARACTERS.map(c => { const ok = p.stars >= c.stars, yo = personajeDe(p) === c.id; return `<button class="character ${yo ? 'selected' : ''}" data-character="${c.id}" ${ok ? '' : 'disabled'}>${ok ? characterArt(c.id) : `<span class="lock">${icon('lock')}</span>`}<strong>${c.name}</strong><small>${ok ? (yo ? '¡Eres tú!' : 'Tócame') : `Con ${c.stars} estrellas`}</small></button>`; }).join('')}</div>
-      <h3>Camino de héroes</h3><ol class="path-nodes">${LEVELS.map(l => `<li class="${p.stars >= l.stars ? 'done' : ''}"><span>${icon(p.stars >= l.stars ? l.icon : 'lock')}</span><strong>${l.name}</strong><small>${l.stars} ${icon('star')}</small></li>`).join('')}</ol>`,
+    heroe: () => `<h3>Elige tu personaje</h3><div class="character-grid">${CHARACTERS.map(c => { const ok = p.stars >= c.stars, yo = personajeDe(p) === c.id; return `<button class="character ${yo ? 'selected' : ''}" data-character="${c.id}" ${ok ? '' : 'disabled'}>${ok ? characterArt(c.id) : `<span class="lock">${icon('lock')}</span>`}<strong>${c.name}</strong><small>${ok ? (yo ? '¡Eres tú!' : 'Tócame') : `Con ${c.stars} estrellas`}</small></button>`; }).join('')}</div>`,
   };
   return `<section class="panel">
-    <div class="ficha"><div class="ficha-cara">${characterArt(personajeDe(p))}</div><div class="ficha-txt"><h2>${nombre}</h2><p>${curso}.º de primaria · ${icon(cur.icon)} ${cur.name}</p>${barra(pct, 'Camino de héroes')}<p class="ficha-falta">${next ? `Te faltan ${next.stars - p.stars} ${icon('star')} para ser ${next.name}` : '¡Has completado el Camino de héroes!'}</p></div><button id="editar" class="ghost">${icon('pencil')} Cambiar nombre</button></div>
+    <div class="ficha"><div class="ficha-cara">${characterArt(personajeDe(p))}</div><div class="ficha-txt"><h2>${nombre}</h2><p>${curso}.º de primaria </p>${next ? barra(next.pct, 'Próximo personaje') : ''}<p class="ficha-falta">${next ? `${next.faltan === 1 ? 'Te falta 1' : `Te faltan ${next.faltan}`} ${icon('star')} para abrir a ${next.name}` : '¡Has abierto todos los personajes!'}</p></div><button id="editar" class="ghost">${icon('pencil')} Cambiar nombre</button></div>
     ${nuevas.length ? `<button id="recoger" class="recoger">${icon('gift')}<span><b>${nuevas.length === 1 ? '¡Tienes una medalla nueva!' : `¡Tienes ${nuevas.length} medallas nuevas!`}</b><small>Tócame para recoger tu premio</small></span></button>` : ''}
     <div class="pestanas" role="tablist">${PESTANAS.map(([id, ic, t]) => `<button role="tab" data-pestana="${id}" aria-selected="${id === pestana}">${icon(ic)} ${t}</button>`).join('')}</div>
     <div role="tabpanel">${cuerpo[pestana]()}</div></section>`;
@@ -84,7 +75,7 @@ export function panelActivo(app, acciones) {
     sfx('win');
     const d = document.createElement('div'); d.className = 'premio'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Medallas nuevas');
     d.innerHTML = `<div class="confeti" aria-hidden="true">${Array.from({ length: 30 }, (_, i) => `<i style="left:${i * 29 % 100}%;background:${['#ffd23f', '#ff5d6c', '#3fa7ff', '#5fd068', '#b67bff'][i % 5]};--t:${2.4 + i % 5 * .4}s;--d:-${i % 7 * .5}s"></i>`).join('')}</div>
-      <div class="premio-caja"><h2>¡Enhorabuena!</h2><ul>${nuevas.map(m => `<li>${medallaSVG(m)}<b>${m.n}</b><small>${RANGOS[m.rango].n}</small></li>`).join('')}</ul><p>${icon('coin')} +${creditos} créditos para Friends Stars</p><button id="premio-ok">¡Genial!</button></div>`;
+      <div class="premio-caja"><h2>¡Enhorabuena!</h2><ul>${nuevas.map(m => `<li>${medallaSVG(m)}<b>${m.n}</b><small>${RANGOS[m.rango].n}</small></li>`).join('')}</ul><p>${icon('gift')} Tienes un regalo en Friends Stars.</p><button id="premio-ok">¡Genial!</button></div>`;
     document.body.append(d);
     const fuera = () => { d.remove(); acciones.pinta(); };
     d.onkeydown = e => { if (e.key === 'Escape') fuera(); };

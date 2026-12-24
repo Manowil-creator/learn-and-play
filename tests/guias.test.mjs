@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 const mem = new Map();
 globalThis.localStorage = { getItem: k => mem.has(k) ? mem.get(k) : null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) };
 const S = await import('../js/subjects.js'), X = await import('../js/guias/index.js'), { figura } = await import('../js/temario/figuras.js'), { deTema } = await import('../js/temario/util.js');
+const { temasDeNivel, nivelHecho } = await import('../js/dominio.js');
 const { TEMARIO } = S, RAROS = /undefined|NaN|\[object|null|Infinity/;
 const todas = Object.keys(TEMARIO).flatMap(m => TEMARIO[m].flatMap((n, i) => n.temas.map(t => [m, i + 1, t])));
 const cuenta = x => Function(`return ${x.replace(/\u00a0/g, '').replace(/,/g, '.').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/')}`)();
@@ -62,9 +63,9 @@ test('lección: diez pasos, primero lo nuevo con su ejemplo y como mucho dos tem
     for (let v = 0; v < 20 && S.porEnsenar(L, m, n).length; v++) {
       const { pasos, nuevas } = S.planLeccion(L, m, n, curso);
       assert.equal(pasos.length, 10); assert.ok(nuevas.length >= 1 && nuevas.length <= (curso <= 2 ? 1 : 2));
-      assert.equal(pasos[0].id, nuevas[0]); S.anotaGuias(L, m, nuevas);
+      assert.equal(pasos[0].id, nuevas[0]); S.anotaGuias(L, m, nuevas); for (const x of temasDeNivel(m, n)) if (nuevas.includes(x.id)) L.dom[m][x.clave] = { n: 1, dia: '2999-01-01', v: 5, r: [] };
     }
-    assert.deepEqual(S.porEnsenar(L, m, n), []);
+    assert.deepEqual(S.porEnsenar(L, m, n), []); assert.ok(nivelHecho(L.dom, m, n));
     const { pasos, nuevas } = S.planLeccion(L, m, n, curso); assert.equal(pasos.length, 10); assert.equal(nuevas.length, 0); assert.equal(pasos[0].tipo, 'tema');
   }
 });

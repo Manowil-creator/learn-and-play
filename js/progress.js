@@ -44,7 +44,7 @@ export function sanitize(raw) {
 }
 // Para importar un archivo: lanza error si no es JSON, es demasiado grande o no es un objeto.
 export function parseProgress(text) {
-  if (typeof text !== 'string' || text.length > 200000) throw new Error('Archivo demasiado grande');
+  if (typeof text !== 'string' || text.length > 500000) throw new Error('Archivo demasiado grande');
   const raw = JSON.parse(text);
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Formato no válido');
   if (Number.isFinite(raw.v) && raw.v > SCHEMA) throw new Error('Archivo de una versión más nueva de la app');
@@ -78,15 +78,27 @@ export function load() {
 }
 export function save(p) { localStorage.setItem(KEY(), JSON.stringify(p)); }
 export function addStars(n, game) { const p = load(); p.stars += n; p.played[game] = (p.played[game] || 0) + 1; save(p); return p; }
-// Racha: cuenta el día con una sesión de inglés o una lección de cualquier materia. Cambia p; quien llama lo guarda.
-export function marcarDia(p) {
-  const today = localDay();
-  if (p.lastLearnDay !== today) p.streak = p.lastLearnDay === localDay(-1) ? p.streak + 1 : 1;
-  p.lastLearnDay = today;
-  p.bestStreak = Math.max(num(p.bestStreak), p.streak); // para la medalla de la racha
+// Días en los que ha aprendido algo: los últimos (para «Esta semana») y el total (para su medalla). Un día sin entrar no quita nada.
+// Hasta la v3.23 se guardaba una racha: de ella y del historial salen los primeros días.
+export function diasDe(p) {
+  if (Array.isArray(p.dias)) return [...new Set(p.dias.filter(d => day(d)))].sort().slice(-28);
+  const l = new Set(Object.entries((p.learn && p.learn.hist) || {}).filter(([d, n]) => day(d) && n > 0).map(([d]) => d)), ult = day(p.lastLearnDay);
+  if (ult) { const [a, m, d] = ult.split('-').map(Number), n = Math.min(28, Math.max(1, num(p.streak))); for (let i = 0; i < n; i++) l.add(localDay(-i, new Date(a, m - 1, d))); }
+  return [...l].sort().slice(-28);
 }
-// Racha de verdad a día de hoy: si ayer no se hizo nada, ya se ha cortado aunque el número siga guardado
-export const rachaActual = p => p.lastLearnDay && p.lastLearnDay >= localDay(-1) ? p.streak || 0 : 0;
+export const totalDias = p => Math.max(Math.floor(num(p.diasTotal)), num(p.streak), num(p.bestStreak), diasDe(p).length);
+// Cuenta el día con un repaso, una misión o una lección. Cambia p; quien llama lo guarda.
+export function marcarDia(p) {
+  const hoy = localDay(), dias = diasDe(p), total = totalDias(p), nuevo = !dias.includes(hoy);
+  p.dias = nuevo ? [...dias, hoy].slice(-28) : dias;
+  p.diasTotal = total + (nuevo ? 1 : 0);
+  p.lastLearnDay = hoy;
+}
+// De lunes a domingo: [letra, si ese día aprendió algo, si es hoy]
+export function semana(p) {
+  const hoy = localDay(), lunes = -((new Date().getDay() + 6) % 7), dias = diasDe(p);
+  return [...'LMXJVSD'].map((l, i) => { const d = localDay(lunes + i); return [l, dias.includes(d), d === hoy]; });
+}
 // Créditos de Friends Stars. Si aún no se ha abierto el juego no hay cartera: quedan apuntados y el juego los suma al arrancar.
 export const pendientesKey = () => fsSaveKey().replace('fs_save', 'fs_pendiente');
 export function sumarCreditos(n) {
@@ -98,10 +110,13 @@ export function sumarCreditos(n) {
     return n;
   } catch { return 0; }
 }
-// Plan de hoy, la única meta diaria: la misión de inglés y una lección de cualquier materia
+// Plan de hoy, la única meta diaria: repasar si algo toca, la misión de inglés y una lección de cualquier materia.
+// Lo que toca repasar lo sabe subjects.js, que lo deja dicho aquí al cargarse
+let repasoDe = () => ({ toca: false, hecho: false });
+export const usaRepaso = f => { repasoDe = f; };
 export function planHoy(p) {
-  const hoy = localDay(), mision = p.lastSessionDay === hoy, leccion = (p.learn && p.learn.hist && p.learn.hist[hoy]) > 0;
-  return { mision, leccion, hecho: mision && leccion };
+  const hoy = localDay(), mision = p.lastSessionDay === hoy, leccion = (p.learn && p.learn.hist && p.learn.hist[hoy]) > 0, r = repasoDe(p);
+  return { conRepaso: r.toca, repaso: r.hecho || !r.toca, mision, leccion, hecho: p.lastComboDay === hoy || (mision && leccion && (r.hecho || !r.toca)) };
 }
 export const PREMIO_PLAN = 10;
 // Da el premio del plan una vez al día. Cambia p; quien llama lo guarda. Dice si se acaba de completar.
@@ -110,7 +125,7 @@ export function cierraPlan(p) {
   p.comboDays = (p.comboDays || 0) + 1; p.lastComboDay = localDay(); p.stars += PREMIO_PLAN;
   return true;
 }
-export const textoPlan = p => { const { mision, hecho } = planHoy(p); return hecho ? '¡Plan de hoy hecho!' : mision ? 'Para acabar el plan de hoy, haz una lección.' : 'Para acabar el plan de hoy, haz la misión de inglés.'; };
+export const textoPlan = p => { const { repaso, mision, leccion, hecho } = planHoy(p), falta = [!repaso && 'el repaso', !mision && 'la misión de inglés', !leccion && 'una lección'].filter(Boolean); return hecho ? '¡Plan de hoy hecho!' : `Para acabar el plan de hoy, haz ${falta.join(', ').replace(/, ([^,]*)$/, ' y $1')}.`; };
 // Final de una misión o lección: primero lo aprendido, sin nota
 export const resumen = (hechas, bien) => bien >= hechas ? `Hoy has practicado ${hechas} y te han salido todas.` : bien ? `Hoy has practicado ${hechas}. Ya ${bien === 1 ? 'te sale 1' : `te salen ${bien}`} y otro día repasamos ${hechas - bien === 1 ? 'la otra' : 'las otras'}.` : `Hoy has practicado ${hechas}. Otro día las repasamos.`;
 export function completeSession(score, total) {
@@ -121,18 +136,11 @@ export function completeSession(score, total) {
   p.sessions += 1;
   p.bestSession = Math.max(p.bestSession, score);
   p.stars += score;
-  const earned = [];
-  const award = (id, label, condition) => { if (condition && !p.badges.includes(id)) { p.badges.push(id); earned.push(label); } };
-  award('first-mission', 'Primera misión', p.sessions >= 1);
-  award('perfect', 'Sesión perfecta', score === total);
-  award('hero-50', 'Héroe de 50 estrellas', p.stars >= 50);
-  award('streak-3', 'Racha de 3 días', p.streak >= 3);
-  award('explorer', 'Explorador de temas', p.sessions >= 3);
   // Objetivo fusionado: las estrellas de inglés se convierten en monedas de Friends Stars (1 estrella = 2 monedas)
   const coins = sumarCreditos(score * 2), minutes = Math.min(12, score); p.playMinutes = (p.playMinutes || 0) + minutes;
   const plan = cierraPlan(p);
   save(p);
-  p.creditsEarned = (p.creditsEarned || 0) + coins; save(p); return { progress: p, earned, coins, minutes, plan };
+  p.creditsEarned = (p.creditsEarned || 0) + coins; save(p); return { progress: p, coins, minutes, plan };
 }
 
 // Dominio por palabra: nivel 0-5 y fecha de repaso (repetición espaciada sencilla)
@@ -143,6 +151,8 @@ export function recordAnswer(en, ok) {
   m.due = Date.now() + days * 86400000;
   p.mastery[en] = m; save(p); return m;
 }
+// Decir una palabra en voz alta sin que nada lo compruebe es práctica: la palabra ya no es nueva, pero no sube
+export function recordPractice(en) { const p = load(); if (!p.mastery[en]) { p.mastery[en] = { level: 0, ok: 0, ko: 0, due: Date.now() }; save(p); } }
 export function masteryStats() {
   const p = load(); const vals = Object.values(p.mastery);
   return { seen: vals.length, mastered: vals.filter(m => m.level >= 4).length, due: vals.filter(m => m.due <= Date.now()).length };

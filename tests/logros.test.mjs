@@ -34,11 +34,11 @@ test('siguientes: primero la más cercana y nunca una ya completa', () => {
   assert.equal(s[0].id, 'estrellas'); assert.equal(s.length, 3); assert.ok(s.every(m => m.meta && m.id !== 'misiones'));
 });
 
-test('racha: se corta si ayer no se hizo nada y se guarda el récord', () => {
-  const p = P.sanitize({ streak: 6, lastLearnDay: P.localDay(-3) });
-  assert.equal(P.rachaActual(p), 0); assert.equal(P.rachaActual({ streak: 6, lastLearnDay: P.localDay(-1) }), 6);
-  P.marcarDia(p); assert.equal(p.streak, 1);
-  const q = P.sanitize({ streak: 6, lastLearnDay: P.localDay(-1) }); P.marcarDia(q); assert.equal(q.bestStreak, 7);
+test('días: un día sin entrar no quita nada, y quien tenía una racha conserva su medalla', () => {
+  const p = P.sanitize({ streak: 1, bestStreak: 7, lastLearnDay: P.localDay(-3) }), rango = x => G.medallas(x).find(m => m.id === 'racha').rango;
+  assert.equal(rango(p), 2); P.marcarDia(p); assert.equal(P.totalDias(p), 8); assert.equal(rango(p), 2);
+  assert.ok(P.semana(p).some(([, si, hoy]) => si && hoy)); assert.equal(P.semana(p).length, 7);
+  assert.deepEqual(P.diasDe({ dias: ['<b>', 4, P.localDay()] }), [P.localDay()]);
 });
 
 test('jugadores: cada uno con su nombre; los datos importados no pueden meter HTML', () => {

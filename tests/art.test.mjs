@@ -6,7 +6,6 @@ import { KENNEY_ANIMALS } from '../js/kenney-animals.js';
 import { KENNEY_GAMES } from '../js/kenney-games.js';
 import { STORIES, PHONICS } from '../js/stories.js';
 import { RONDAS } from '../js/copa.js';
-import { LEVELS } from '../js/characters.js';
 
 const root = new URL('..', import.meta.url).pathname;
 const read = f => readFileSync(`${root}${f}`, 'utf8');
@@ -36,7 +35,6 @@ test('icon(): claves semánticas de interfaz, Copa, niveles, historias y phonics
   assert.match(icon('family'), /assets\/own\/family\.svg/);
   assert.match(icon('raccoon'), /assets\/fluent\/raccoon\.svg/);
   for (const r of RONDAS) assert.ok(hasArt(r.i), `rival ${r.n} sin arte (${r.i})`);
-  for (const l of LEVELS) assert.ok(hasArt(l.icon), `nivel ${l.name} sin arte`);
   for (const s of STORIES) {
     assert.ok(hasArt(s.icon), `historia ${s.id} sin arte`);
     for (const o of s.options) assert.ok(hasArt(o.art), `opción de ${s.id} sin arte (${o.art})`);
@@ -71,12 +69,12 @@ test('Kenney: sprites PNG embebidos como data URI (animales y juegos)', () => {
   }
 });
 
-test('versión v3.23.0 y precarga PWA completa', () => {
-  assert.match(read('js/app.js'), /APP_VERSION = '3.23.0'/);
-  assert.match(read('js/app.js'), /fun\.js\?v=3.23.0/);
-  assert.match(read('js/copa.js'), /fun\.js\?v=3.23.0/);
+test('versión v3.24.0 y precarga PWA completa', () => {
+  assert.match(read('js/app.js'), /APP_VERSION = '3.24.0'/);
+  assert.match(read('js/app.js'), /fun\.js\?v=3.24.0/);
+  assert.match(read('js/copa.js'), /fun\.js\?v=3.24.0/);
   const sw = read('sw.js');
-  assert.match(sw, /learn-and-play-v3.23.0/);
+  assert.match(sw, /learn-and-play-v3.24.0/);
   for (const f of ['./js/art.js', './js/voz.js', './js/games/mezcla.js', './js/zona-ingles.js', './js/ficha-imprimir.js', './js/logros.js', './js/panel.js', './js/campeonatos.js', './js/entre.js', './js/temario/util.js', './js/temario/figuras.js', './js/temario/mates.js', './js/temario/lengua.js', './js/temario/medio.js', './js/temario/ingles.js', './js/damas.js', './js/damas-juego.js', './js/ajedrez.js', './js/ajedrez-juego.js', './js/padres.js', './js/escenarios.js', './js/rana.js', './js/moto.js', './js/moto-escena.js', './js/kenney-animals.js', './js/kenney-games.js', './creditos.html']) {
     assert.ok(sw.includes(`"${f}"`), `sw.js no precarga ${f}`);
   }

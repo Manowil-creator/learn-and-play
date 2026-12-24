@@ -44,13 +44,13 @@ export function lecturas(texto) {
   return f;
 }
 
-// Pregunta de un tema del temario: [nombre, función, guía]
-export const deTema = ([tema, f, guia]) => ({ ...f(), tema, guia });
+// Pregunta de un tema del temario: [nombre, función, guía]. nivel: de cuál de los 12 sale, para saber qué tema se está aprendiendo
+export const deTema = ([tema, f, guia], nivel) => ({ ...f(), tema, guia, ...(nivel ? { nivel } : {}) });
 // De un temario (12 niveles, dos por curso) saca una pregunta: casi siempre del nivel y a veces repasa los dos anteriores.
 export const NIVELES = 12;
 export const nivelOk = n => Math.max(1, Math.min(NIVELES, Math.round(n) || 1));
 export const generador = temario => (lvl, estricto = false) => {
   let n = nivelOk(lvl);
   if (!estricto && n > 1 && Math.random() < .25) n = Math.max(1, n - rnd(1, 2));
-  return deTema(pick(temario[n - 1].temas));
+  return deTema(pick(temario[n - 1].temas), n);
 };

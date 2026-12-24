@@ -1,7 +1,8 @@
 // Ejercicio entre partidas: al terminar un juego queda pendiente un ejercicio corto (inglés, mates o lengua)
 // y hay que hacerlo para empezar la siguiente partida. Nunca bloquea: lo fallado se explica y se repite.
 import { load, save, recordAnswer, sumarCreditos, cursoActual } from './progress.js';
-import { learnState, startLevel, anotaRepaso, anotaVistas, preguntaNueva, preguntaVista, porEnsenar, huella, entrada, enunciado, paraDecir, sinPunto } from './subjects.js';
+import { learnState, startLevel, anotaRepaso, anotaVistas, preguntaNueva, preguntaVista, porEnsenar, subeNivel, clave, huella, entrada, enunciado, paraDecir, sinPunto } from './subjects.js';
+import { anotaRespuesta } from './dominio.js';
 import { pistaDe, conMarca, sobra, guiasDeNivel } from './guias/index.js';
 import { figura } from './temario/figuras.js';
 import { cursoPalabra } from './temario/ingles.js';
@@ -82,19 +83,21 @@ async function palabras(curso) {
 }
 
 // Guarda el premio (igual que en las lecciones: 1 acierto a la primera = 1 estrella, 2 créditos y 1 minuto)
-export function guardarEjercicio(materia, nivel, aciertos, fallos, falladas = [], vistas = []) {
+// respuestas: { q, ala } de las preguntas del temario, para el dominio de cada tema (ala: a la primera y sin pista)
+export function guardarEjercicio(materia, nivel, aciertos, fallos, falladas = [], vistas = [], respuestas = []) {
   const p = load(), e = siguienteMateria(estado(p));
   p.stars += aciertos;
   p.playMinutes = (p.playMinutes || 0) + aciertos;
   p.played[materia] = (p.played[materia] || 0) + 1;
   p.entre = { pendiente: false, cola: e.cola.filter(m => m !== materia), ultima: materia };
   const L = learnState(p);
-  // Con tres preguntas solo se sube dentro del propio curso y con todo el nivel ya explicado; para lo demás están las lecciones
-  const c = +cursoActual() * 2, sube = aciertos === PREGUNTAS && nivel < c && !porEnsenar(L, materia, nivel).length, baja = aciertos <= 1;
-  L.lvl[materia] = Math.max(1, Math.min(12, nivel + (sube ? 1 : baja ? -1 : 0)));
+  // Lo acertado cuenta para aprender su tema. Si con eso se completa el nivel se sube, pero sin salir del propio curso; bajar, solo en las lecciones
+  L.lvl[materia] = Math.max(1, Math.min(12, nivel));
+  respuestas.forEach(({ q, ala }) => anotaRespuesta(L.dom, materia, q, ala, huella(q)));
+  subeNivel(L, materia, cursoActual(), +cursoActual() * 2);
   anotaVistas(L, materia, vistas);
   L.miss[materia] = [...new Set([...(L.miss[materia] || []), ...fallos.filter(Boolean)])].slice(-20);
-  anotaRepaso(L, materia, falladas); // volverán a salir en la próxima lección
+  anotaRepaso(L, materia, falladas, new Set(respuestas.filter(r => r.ala).map(r => clave(r.q)))); // volverán a salir otro día
   p.learn = L;
   save(p);
   sumarCreditos(aciertos * 2);
@@ -114,7 +117,7 @@ export async function ejercicio(box, seguir, salir) {
   if (!d.isConnected) return;
   const M = MATERIAS[materia], nivel = learnState(p).lvl[materia] || startLevel(materia, String(curso));
   const cola = preguntasDe(materia, curso, nivel, words, learnState(p).vis[materia] || [], learnState(p).guias[materia] || []), total = cola.length, vistas = cola.filter(q => !q.word);
-  let hechas = 0, aciertos = 0; const fallos = [], falladas = [];
+  let hechas = 0, aciertos = 0; const fallos = [], falladas = [], respuestas = [];
   const cab = () => `<div class="entre-cab"><button class="entre-x" aria-label="Salir del juego">✕</button><strong>${icon(M.icono)} ${M.nombre}</strong><span class="entre-pasos" role="img" aria-label="${hechas} de ${total}">${Array.from({ length: total }, (_, i) => `<i class="${i < hechas ? 'si' : ''}"></i>`).join('')}</span></div>`;
   const pinta = html => { d.innerHTML = `<div class="entre-caja">${cab()}${html}</div>`; d.scrollTop = 0; d.querySelector('.entre-x').onclick = salir; };
 
@@ -146,6 +149,7 @@ export async function ejercicio(box, seguir, salir) {
       sfx(ok ? 'good' : 'bad');
       if (q.word && !q.repite && (ala || !ok)) recordAnswer(q.word.en, ok); // con pista, ni sube ni baja
       if (!isMuted()) { if (q.word) speak(q.word.en); else if (q.alFinal && q.decir) speak(q.decir, q.idioma); else if (materia !== 'ingles') avisa([paraVoz(`${ok ? '¡Eso es!' : `Casi. La respuesta es ${sinPunto(q.correct)}.`} ${q.why || ''}`)]); }
+      if (!q.repite && !q.word) respuestas.push({ q: { ...q, options: q.options.map(o => o.v) }, ala });
       if (ala && !q.repite) aciertos++;
       if (!ala && !q.repite) { if (q.word) fallos.push(''); else { const original = { ...q, options: q.options.map(o => o.v) }; fallos.push(entrada(q)); falladas.push(original); } }
       if (ok || q.repite >= 2) hechas++; else cola.push({ ...q, repite: (q.repite || 0) + 1 });
@@ -157,7 +161,7 @@ export async function ejercicio(box, seguir, salir) {
     });
   }
   function fin() {
-    guardarEjercicio(materia, nivel, aciertos, fallos, falladas, vistas);
+    guardarEjercicio(materia, nivel, aciertos, fallos, falladas, vistas, respuestas);
     sfx('win');
     pinta(`<div class="entre-fin">${icon(aciertos === total ? 'trophy' : 'star')}<h3>${aciertos === total ? '¡Perfecto!' : aciertos ? '¡Muy bien!' : '¡Buen esfuerzo!'}</h3><p>${aciertos} de ${total} a la primera${aciertos ? ` · ${icon('star')} +${aciertos}` : ''}</p><button class="entre-go">▶ Seguir jugando</button></div>`);
     const go = d.querySelector('.entre-go'); go.onclick = () => { d.remove(); seguir(); }; go.focus({ preventScroll: true });

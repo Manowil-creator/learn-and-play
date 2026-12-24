@@ -30,9 +30,9 @@ test('camino: el nivel de ahora se puede empezar sin buscarlo', () => {
 
 test('lo que ya sé: solo cuenta los niveles pasados en la app, también los de otro curso', () => {
   mem.clear(); P.guardarCurso('4');
-  assert.deepEqual(Pa.superados(S.learnState(P.sanitize(null)), 'maths'), []);
+  assert.deepEqual(S.superados(S.learnState(P.sanitize(null)), 'maths'), []);
   const p = P.sanitize({ learn: { niv: { 3: { maths: 6 }, 4: { maths: 9, lengua: 6 } } }, mastery: { cat: { level: 5, due: 2 }, dog: { level: 3, due: 9 } } }), L = S.learnState(p);
-  assert.deepEqual(Pa.superados(L, 'maths'), [5, 7, 8]); assert.deepEqual(Pa.superados(L, 'lengua'), []);
+  assert.deepEqual(S.superados(L, 'maths'), [5, 7, 8]); assert.deepEqual(S.superados(L, 'lengua'), []);
   const palabras = temas.flatMap(t => t.words); assert.deepEqual(Pa.palabrasSabidas(p, palabras).map(w => w.en), ['cat']);
   assert.equal(Pa.PESTANAS[0][0], 'sabe'); assert.ok(!/undefined|NaN/.test(Pa.panelHtml(p, 'Ana', 'sabe', palabras)));
 });

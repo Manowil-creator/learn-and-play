@@ -1,10 +1,3 @@
-export const LEVELS = [
-  { name: 'Principiante', icon: 'seedling', stars: 0 },
-  { name: 'Explorador de palabras', icon: 'compass', stars: 20 },
-  { name: 'Héroe en prácticas', icon: 'muscle', stars: 50 },
-  { name: 'Gran hablante', icon: 'microphone', stars: 100 },
-  { name: 'Campeón de inglés', icon: 'trophy', stars: 180 },
-];
 export const CHARACTERS = [
   { id: 'captain', name: 'Captain Word', stars: 0 },
   { id: 'fox', name: 'Super Fox', stars: 25 },

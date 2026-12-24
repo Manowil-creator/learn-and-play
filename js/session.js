@@ -1,10 +1,11 @@
 import { speak, decir, paraVoz } from './speech.js';
-import { completeSession, recordAnswer, load, save, resumen, textoPlan, PREMIO_PLAN } from './progress.js';
+import { completeSession, recordAnswer, recordPractice, load, save, resumen, textoPlan, PREMIO_PLAN } from './progress.js';
 import { conVoz, avisa } from './voz.js';
 import { icon, wordArt } from './art.js';
 import { elegirPalabras, cursoPalabra } from './temario/ingles.js';
 import { figura } from './temario/figuras.js';
-import { learnState, startLevel, preguntaVista, porEnsenar, anotaGuias, anotaVistas, anotaRepaso, huella, clave, entrada, enunciado, paraDecir, largas } from './subjects.js';
+import { learnState, startLevel, subeNivel, preguntaVista, porEnsenar, anotaGuias, anotaVistas, anotaRepaso, huella, clave, entrada, enunciado, paraDecir, largas } from './subjects.js';
+import { anotaRespuesta } from './dominio.js';
 import { guia, nombreGuia, medioDe, pistaDe, conMarca, sobra, pasosHtml, ejemploVoz, temaNuevoHtml } from './guias/index.js';
 import { isMuted } from './audio.js';
 
@@ -33,14 +34,13 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
   const objective = `${{ '7-8': 6, '9-10': 8, '11-12': 10 }[age]} aciertos`;
   const micro = localStorage.getItem('lp-micro') === '1' && !!(window.SpeechRecognition || window.webkitSpeechRecognition); // solo si un adulto lo activa en Familia
   const voz = conVoz(), presentados = new Set(); // con voz, la primera vez que sale cada tipo de ejercicio se dice qué hay que hacer
-  let index = 0, score = 0, hearts = 3, answered = false, ayuda = false;
-  const vidas = () => icon('heart').repeat(hearts) + icon('heartWhite').repeat(3 - hearts);
+  let index = 0, score = 0, answered = false, ayuda = false;
   const may = s => s[0].toUpperCase() + s.slice(1), en = s => `<em lang="en">${s}</em>`;
 
   function shell(content) {
     const pct = Math.round(Math.min(index, total) / total * 100);
     el.innerHTML = `<section class="session-screen">
-      <div class="session-top"><button class="ghost" id="exit">✕</button><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><span id="vidas" aria-label="${hearts} corazones">${vidas()}</span><strong>${icon('star')} ${score}</strong></div>
+      <div class="session-top"><button class="ghost" id="exit">✕</button><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><strong>${icon('star')} ${score}</strong></div>
       <p class="objective">${icon('target')} Objetivo: ${objective}</p>${exercises[index].repite ? `<p class="hint">${icon('repeat')} Vamos a repetir esta, ¡tú puedes!</p>` : ''}${content}</section>`;
     el.querySelector('#exit').onclick = back;
     window.scrollTo({ top: 0 });
@@ -74,7 +74,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     else if (type === 'sentence') decir([voz && 'Casi. La frase es:', ingles(word.example)]);
     else decir([voz && 'Casi.', ingles(word.en), voz && type !== 'spelling' && `es ${word.es}.`]);
   }
-  // Primer fallo: una pista y otro intento, sin perder corazón. Devuelve falso si no hay pista que dar (dos opciones, decir en voz alta)
+  // Primer fallo: una pista y otro intento. Devuelve falso si no hay pista que dar (dos opciones, decir en voz alta)
   function daPista(boton) {
     const { word, type, q } = exercises[index], botones = [...el.querySelectorAll('.answer[data-ok]')];
     let texto, quita = false, marca = false;
@@ -93,20 +93,20 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     if (type === 'listen' || type === 'picture') decir([voz && 'Casi. Una pista.', voz && paraVoz(texto), [word.en, 'en-GB']]); else avisa(['Casi. Una pista.', paraVoz(texto)]);
     return true;
   }
-  function answer(ok, boton) {
+  // comprobado: falso cuando el niño dice que lo ha dicho y nada lo ha escuchado
+  function answer(ok, boton, comprobado = true) {
     if (answered || (!ok && !ayuda && daPista(boton))) return; answered = true;
     const ej = exercises[index], { word, q, repite } = ej, ala = ok && !ayuda; // ala: a la primera, sin pista
-    if (word && (ala || !ok)) recordAnswer(word.en, ok); // con pista, ni sube ni baja: volverá a salir
-    if (q && !q.guiada && !repite) { const p = load(), S = learnState(p); if (ala) { S.miss.ingles = (S.miss.ingles || []).filter(x => x !== entrada(q)); anotaRepaso(S, 'ingles', [], new Set([clave(q)])); } else { S.miss.ingles = [...new Set([...(S.miss.ingles || []), entrada(q)])].slice(-20); anotaRepaso(S, 'ingles', [q]); } p.learn = S; save(p); }
-    if (ala) { if (!repite) score++; else if (hearts < 3) hearts++; }
+    if (word && !comprobado) recordPractice(word.en);
+    else if (word && (ala || !ok)) recordAnswer(word.en, ok); // con pista, ni sube ni baja: volverá a salir
+    if (q && !q.guiada && !repite) { const p = load(), S = learnState(p); anotaRespuesta(S.dom, 'ingles', q, ala, huella(q)); if (ala) { S.miss.ingles = (S.miss.ingles || []).filter(x => x !== entrada(q)); anotaRepaso(S, 'ingles', [], new Set([clave(q)])); } else { S.miss.ingles = [...new Set([...(S.miss.ingles || []), entrada(q)])].slice(-20); anotaRepaso(S, 'ingles', [q]); } p.learn = S; save(p); }
+    if (ala) { if (!repite) score++; }
     else if (!ok) {
-      hearts = Math.max(0, hearts - 1);
       if (exercises.length < total + 4) exercises.push(q ? { type: 'frase', q, repite: true } : { word, type: 'translate', repite: true });
       if (boton) boton.classList.add('bad');
     }
     el.querySelectorAll('.answer').forEach(b => { b.disabled = true; if (b.dataset.ok === 'true') b.classList.add('ok'); });
     el.querySelectorAll('#spell,#check-spell,#said,#mic').forEach(x => { x.disabled = true; });
-    const v = el.querySelector('#vidas'); v.innerHTML = vidas(); v.setAttribute('aria-label', `${hearts} corazones`);
     const msg = el.querySelector('#feedback');
     msg.className = 'fb ' + (ok ? 'good' : 'bad');
     msg.innerHTML = `${mensaje(ok, ej)}<button class="seguir">Continuar</button>`;
@@ -178,7 +178,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     } else if (type === 'speaking') {
       shell(`<p class="exercise-kind">${word.themeTitle}</p><h2>${icon('microphone')} Di en voz alta: ${wordArt(word)} ${word.en}</h2><p class="hint">${word.example}</p><div class="row"><button id="hear-say">${icon('speaker')} Escuchar</button>${micro ? `<button id="mic">${icon('microphone')} Hablar</button>` : ''}<button id="said">Lo he dicho ${icon('check')}</button></div><div id="feedback" role="status" aria-live="polite">${micro ? 'Escucha, repite y toca «Hablar».' : 'Escucha, repite en voz alta y toca «Lo he dicho».'}</div>`);
       el.querySelector('#hear-say').onclick = () => speak(word.example);
-      el.querySelector('#said').onclick = () => answer(true);
+      el.querySelector('#said').onclick = () => answer(true, null, false);
       if (micro) el.querySelector('#mic').onclick = () => {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) { el.querySelector('#feedback').textContent = 'Este navegador no escucha la voz: repite en voz alta y toca «Lo he dicho».'; return; }
@@ -203,13 +203,13 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     }
   }
   function finish() {
-    const p = load(), S = learnState(p); anotaVistas(S, 'ingles', deFrases); p.learn = S; save(p);
-    const { progress, earned, coins, minutes, plan } = completeSession(score, total);
-    const sinVidas = hearts === 0, medal = icon(sinVidas ? 'seedling' : score === total ? 'trophy' : score >= total * 0.7 ? 'gold' : score >= total * 0.4 ? 'silver' : 'seedling','art-icon','Medalla');
-    el.innerHTML = `<section class="session-screen celebration"><div class="burst">${medal}</div><h2>¡Misión terminada!</h2><p class="resumen">${resumen(total, score)}</p>${sinVidas ? '<p>Esta misión era difícil. ¿La hacemos otra vez?</p>' : ''}<p class="plan-linea">${icon('target')} ${textoPlan(progress)}${plan ? ` +${PREMIO_PLAN} ${icon('star')}` : ''}</p>${score ? `<p>${icon('star')} +${score}${coins ? ` · ${icon('coin')} +${coins} créditos · ${icon('stopwatch')} +${minutes} min de Friends Stars` : ''}</p>` : ''}${earned.length ? `<div class="new-badges"><h3>¡Premios nuevos!</h3>${earned.map(b => `<span>${icon('medal')} ${b}</span>`).join('')}</div>` : ''}<div class="row"><button id="again">Otra misión</button><button id="back">${volver}</button></div></section>`;
+    const p = load(), S = learnState(p); anotaVistas(S, 'ingles', deFrases); const sube = subeNivel(S, 'ingles', curso); p.learn = S; save(p);
+    const { progress, minutes, plan } = completeSession(score, total);
+    const dificil = score < total * 0.4, medal = icon(score === total ? 'trophy' : score >= total * 0.7 ? 'gold' : score >= total * 0.4 ? 'silver' : 'seedling','art-icon','Medalla');
+    el.innerHTML = `<section class="session-screen celebration"><div class="burst">${medal}</div><h2>¡Misión terminada!</h2><p class="resumen">${resumen(total, score)}</p>${sube ? `<p>${icon('map')} <b>¡Subes de nivel en Inglés!</b></p>` : ''}${dificil ? '<p>Esta misión era difícil. ¿La hacemos otra vez?</p>' : ''}<p class="plan-linea">${icon('target')} ${textoPlan(progress)}${plan ? ` +${PREMIO_PLAN} ${icon('star')}` : ''}</p>${score ? `<p>${icon('star')} +${score} · ${icon('stopwatch')} +${minutes} min de Friends Stars</p>` : ''}<div class="row"><button id="again">Otra misión</button><button id="back">${volver}</button></div></section>`;
     el.querySelector('#back').onclick = back;
     window.scrollTo({ top: 0 });
-    avisa([resumen(total, score), sinVidas && 'Esta misión era difícil. ¿La hacemos otra vez?', textoPlan(progress)]);
+    avisa([resumen(total, score), sube && '¡Subes de nivel en Inglés!', dificil && 'Esta misión era difícil. ¿La hacemos otra vez?', textoPlan(progress)]);
     el.querySelector('#again').onclick = () => sessionGame(el, themes, back, curso, volver);
   }
   render();

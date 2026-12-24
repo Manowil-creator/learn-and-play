@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const mem = new Map();
 globalThis.localStorage = { getItem: k => mem.has(k) ? mem.get(k) : null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) };
-const { load, save, completeSession, sumarCreditos, marcarDia, sanitize, localDay } = await import('../js/progress.js');
+const { load, save, completeSession, sumarCreditos, marcarDia, totalDias, sanitize, localDay } = await import('../js/progress.js');
 const { inglesQ, mathQ, lenQ, medioQ, temaDe, learnState, anotaRepaso, paraRepasar, clave } = await import('../js/subjects.js');
 const { guardarEjercicio } = await import('../js/entre.js');
 const { familyReport } = await import('../js/camino.js');
@@ -30,16 +30,16 @@ test('créditos: sin haber abierto Friends Stars quedan apuntados y no se pierde
   assert.equal(mem.get('fs_pendiente'), '13');
 });
 
-test('racha: vale cualquier materia, una vez al día, y conserva la de versiones anteriores', () => {
+test('días: vale cualquier materia, una vez al día, y conserva los de versiones anteriores', () => {
   mem.clear();
   const p = sanitize({ streak: 4, lastSessionDay: localDay(-1) });
-  marcarDia(p); assert.equal(p.streak, 5);
-  marcarDia(p); assert.equal(p.streak, 5);
-  const q = sanitize({ streak: 4, lastSessionDay: localDay(-3) });
-  marcarDia(q); assert.equal(q.streak, 1);
+  assert.equal(totalDias(p), 4); marcarDia(p); assert.equal(p.diasTotal, 5);
+  marcarDia(p); assert.equal(p.diasTotal, 5);
+  const q = sanitize({ streak: 4, bestStreak: 9, lastSessionDay: localDay(-3) });
+  marcarDia(q); assert.equal(q.diasTotal, 10); // un hueco no quita nada
 });
 
-test('repaso: lo fallado se guarda, se quita al acertarlo y no admite HTML importado', () => {
+test('repaso: lo fallado se guarda, se quita al recordarlo tres días distintos y no admite HTML importado', () => {
   for (const [s, g] of [['ingles', inglesQ], ['maths', mathQ], ['lengua', lenQ], ['medio', medioQ]]) for (let l = 1; l <= 12; l++) for (let i = 0; i < 150; i++) {
     const q = g(l); assert.ok(paraRepasar(q), q.prompt); assert.ok(temaDe(s, q.prompt), q.prompt);
   }
@@ -47,7 +47,9 @@ test('repaso: lo fallado se guarda, se quita al acertarlo y no admite HTML impor
   const q = mathQ(6); guardarEjercicio('maths', 6, 2, [q.prompt], [q]);
   const L = learnState(load());
   assert.equal(L.rep.maths.length, 1); assert.equal(clave(L.rep.maths[0]), clave(q));
-  anotaRepaso(L, 'maths', [], new Set([clave(q)])); assert.equal(L.rep.maths.length, 0);
+  anotaRepaso(L, 'maths', [], new Set([clave(q)])); assert.equal(L.rep.maths.length, 1); // acertarla el mismo día no basta
+  for (let i = 0; i < 3; i++) { assert.equal(L.rep.maths.length, 1); L.rep.maths[0].dia = localDay(); anotaRepaso(L, 'maths', [], new Set([clave(q)])); }
+  assert.equal(L.rep.maths.length, 0);
   const malo = { prompt: 'a', correct: '<img src=x>', options: ['<img src=x>', 'b', 'c', 'd'], why: '' };
   assert.equal(learnState({ learn: { rep: { maths: [malo, null, 3] } } }).rep.maths.length, 0);
 });

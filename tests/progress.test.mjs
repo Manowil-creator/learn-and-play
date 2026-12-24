@@ -42,11 +42,11 @@ test('load sobrevive a datos corruptos', () => {
   assert.equal(load().stars, 0);
 });
 
-test('completeSession suma estrellas y racha', () => {
+test('completeSession suma estrellas y el día', () => {
   store.clear();
   const r = completeSession(5, 5);
   assert.equal(r.progress.stars >= 5, true);
-  assert.equal(r.progress.streak, 1);
+  assert.equal(r.progress.diasTotal, 1); assert.deepEqual(r.progress.dias, [localDay()]);
 });
 
 test('la cartera de Friends Stars es por perfil', async () => {

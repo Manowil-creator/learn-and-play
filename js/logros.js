@@ -2,6 +2,7 @@
 // Todas salen de datos que la app ya guardaba, así que quien llevaba tiempo jugando las encuentra ganadas al abrir el panel.
 import { avance, trofeos, COPAS } from './campeonatos.js';
 import { juegos } from './retos.js';
+import { totalDias } from './progress.js';
 
 export const RANGOS = [null, { n: 'Bronce', premio: 10 }, { n: 'Plata', premio: 20 }, { n: 'Oro', premio: 40 }]; // premio: créditos de Friends Stars
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
@@ -27,7 +28,7 @@ export const MEDALLAS = [
   { id: 'trofeos', g: 'Jugar', n: 'Vitrina llena', i: 'trophy', ir: 'copa', m: [1, 3, 7], v: p => trofeos(p).filter(x => x.ganado > 0).length, t: n => n === 1 ? 'Gana un campeonato' : `Gana ${n} campeonatos distintos` },
   { id: 'tablero', g: 'Jugar', n: 'Cabeza de estratega', i: 'ajedrez', ir: 'ajedrez', m: [3, 12, 24], v: p => largo(obj(p.ajedrez).lec) + largo(obj(p.damas).lec), t: n => `Supera ${n} lecciones de ajedrez o damas` },
   { id: 'maestros', g: 'Jugar', n: 'Jaque a los maestros', i: 'damas', ir: 'damas', m: [1, 5, 10], v: p => ganados(obj(p.ajedrez).w) + ganados(obj(p.damas).w), t: n => n === 1 ? 'Gana a un rival de ajedrez o damas' : `Gana a ${n} rivales de ajedrez y damas` },
-  { id: 'racha', g: 'Cada día', n: 'Racha de fuego', i: 'fire', ir: 'learn', m: [3, 7, 30], v: p => Math.max(nat(p.streak), nat(p.bestStreak)), t: n => `Aprende algo ${n} días seguidos` },
+  { id: 'racha', g: 'Cada día', n: 'Día a día', i: 'calendar', ir: 'learn', m: [3, 7, 30], v: totalDias, t: n => `Aprende algo en ${n} días distintos` },
   { id: 'completos', g: 'Cada día', n: 'Plan completo', i: 'rainbow', ir: 'mision', m: [1, 7, 30], v: p => nat(p.comboDays), t: n => n === 1 ? 'Completa el plan de hoy' : `Completa el plan del día ${n} veces` },
   { id: 'estrellas', g: 'Cada día', n: 'Lluvia de estrellas', i: 'star', ir: 'games', m: [50, 250, 1000], v: p => nat(p.stars), t: n => `Consigue ${n} estrellas` },
 ];
