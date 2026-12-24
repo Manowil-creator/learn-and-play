@@ -32,7 +32,7 @@ export function semanaDe(p) {
   const casi = SUBJ.flatMap(([mat]) => enMarcha(L.dom, mat).filter(t => t.avance >= 50 && !cuesta.some(c => c.mat === mat && c.id === t.id)).map(t => ({ mat, ...t, ...casaDe(mat, t.id) }))).sort((a, b) => b.avance - a.avance)[0] || null;
   const misiones = Math.max(suma(suyos, x => x.mision || 0), p.lastSessionDay >= dias[0] ? 1 : 0);
   return {
-    desde: dias[0], dias: diasDe(p).filter(d => d >= dias[0]).length, lecciones: suma(dias, d => L.hist[d] || 0), misiones, fs: Math.round(suma(suyos, x => x.fs || 0)), robot: suma(suyos, x => x.programar || 0), tienda: suma(suyos, x => x.dinero || 0),
+    desde: dias[0], dias: diasDe(p).filter(d => d >= dias[0]).length, lecciones: suma(dias, d => L.hist[d] || 0), misiones, fs: Math.round(suma(suyos, x => x.fs || 0)), robot: suma(suyos, x => x.programar || 0), tienda: suma(suyos, x => x.dinero || 0), enigmas: suma(suyos, x => x.enigmas || 0),
     materias: Object.fromEntries(SUBJ.map(([m]) => [m, suma(suyos, x => x[m] || 0)])), aprendidos, cuesta, casi,
     parcial: p.desde > dias[0] && diasDe(p).some(d => d < p.desde) ? p.desde : '', // actualizó hace menos de una semana: faltan los minutos de antes
   };
@@ -53,6 +53,7 @@ export function semanaHtml(p, nombre, consejo) {
     ${s.cuesta.length ? fila('target', 'Le cuesta', lista(s.cuesta.slice(0, VISTOS))) : s.dias ? fila('target', 'Le cuesta', '<p>Por ahora, nada en especial.</p>') : ''}
     ${s.robot ? fila('robot', 'Programando', `<p>Ha superado ${s.robot} ${s.robot === 1 ? 'nivel' : 'niveles'} del robot Tuerca. En casa, haced de robot por turnos: uno da las órdenes («dos pasos, gira a la derecha») y el otro las cumple al pie de la letra.</p>`) : ''}
     ${s.tienda ? fila('tienda', 'Con el dinero', `<p>Ha llevado su tienda ${s.tienda} ${s.tienda === 1 ? 'día' : 'días'} de juego. En casa, dejad que pague algo pequeño y cuente el cambio, o que compare dos precios en el supermercado.</p>`) : ''}
+    ${s.enigmas ? fila('enigmas', 'Con los enigmas', `<p>Ha resuelto ${s.enigmas} ${s.enigmas === 1 ? 'enigma' : 'enigmas'}. En casa, pedidle que os cuente cómo lo ha pensado, o jugad a adivinar un objeto con preguntas de sí o no.</p>`) : ''}
     ${fila('home', 'En casa', ayuda ? `<p>${ayuda.idea}</p>${ayuda === s.cuesta[0] ? `<p class="hint">Para practicar ${ayuda.que}.</p>` : `<p class="hint">Para ${ayuda === s.casi ? 'acabar de aprender' : 'que no se le olvide'}: ${ayuda.que}.</p>`}` : `<p>${consejo}</p>`)}</section>`;
 }
 
