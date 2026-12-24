@@ -1,7 +1,7 @@
 // Capa de arte v3.8.0: Fluent Emoji Flat (Microsoft, MIT) en assets/fluent/ para todo
 // Learn and Play, más arte propio en assets/own/ para los conceptos que Fluent no tiene
 // (espalda, rodilla, pijama, falda, jersey, familia, granero, capa, mesa, pupitre, arena,
-// faro, damas, ajedrez y días de la semana). Créditos y licencias: creditos.html
+// faro, damas, ajedrez, robot y días de la semana). Créditos y licencias: creditos.html
 // Uso: icon('star') para interfaz (clave semántica), wordArt(word) para vocabulario
 // (cada palabra de data/*.json lleva su campo art: slug Fluent u 'own:<slug>').
 const ART = {
@@ -25,7 +25,7 @@ const ART = {
   calendar: 'calendar', cow: 'cow', happy: 'smiling-face-with-smiling-eyes', guitar: 'guitar',
   dolphin: 'dolphin', christmas: 'christmas-tree', run: 'person-running', opposites: 'left-right-arrow',
   // Juegos
-  damas: 'own:damas', ajedrez: 'own:ajedrez', bulb: 'light-bulb',
+  damas: 'own:damas', ajedrez: 'own:ajedrez', robot: 'own:robot', rock: 'rock', pine: 'evergreen-tree', snowman: 'snowman', bulb: 'light-bulb',
   bridge: 'bridge-at-night', watermelon: 'watermelon', music: 'musical-note', candy: 'candy',
   tube: 'test-tube', moto: 'motorcycle', car: 'automobile', bubbles: 'bubbles', bomb: 'bomb',
   // Historias y phonics

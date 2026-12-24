@@ -12,7 +12,7 @@ export const cambiaVoz = () => localStorage.setItem(clave(), conVoz() ? '0' : '1
 export const avisa = partes => { if (conVoz() && !isMuted()) decir(partes); };
 
 // Lo que se puede escuchar en los menús. De cada uno se leen sus títulos y textos, en orden.
-const TARJETAS = '.materia,.paso-b,.tema,.juego,.fila-b,.nivel-ahora,.sabidas li,.copa-banner,.aviso-logros,.cm-path li:not(.cm-curso),.proxima,.recoger,.materias button,.medallero li,.camp,.quien-l button,.damas-modos button,.damas-rivales button,.aj-lecciones button';
+const TARJETAS = '.materia,.paso-b,.tema,.juego,.fila-b,.nivel-ahora,.sabidas li,.copa-banner,.aviso-logros,.cm-path li:not(.cm-curso),.proxima,.recoger,.materias button,.medallero li,.camp,.quien-l button,.damas-modos button,.damas-rivales button,.aj-lecciones button,.rb-sigue,.rb-mundo>summary,.rb-mios button';
 const TITULOS = '.titulo>h2,.titulo>h3,.friends-stars h2';
 const TEXTOS = 'h1,h2,h3,p,b,strong,small,.ya li';
 const trozo = x => [paraVoz(x.textContent.replace(/v\d+\.\d+\.\d+/, '')), x.lang === 'en' ? 'en-GB' : 'es-ES'];
