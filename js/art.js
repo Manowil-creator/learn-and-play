@@ -25,7 +25,8 @@ const ART = {
   calendar: 'calendar', cow: 'cow', happy: 'smiling-face-with-smiling-eyes', guitar: 'guitar',
   dolphin: 'dolphin', christmas: 'christmas-tree', run: 'person-running', opposites: 'left-right-arrow',
   // Juegos
-  damas: 'own:damas', ajedrez: 'own:ajedrez', robot: 'own:robot', rock: 'rock', pine: 'evergreen-tree', snowman: 'snowman', bulb: 'light-bulb',
+  damas: 'own:damas', ajedrez: 'own:ajedrez', robot: 'own:robot', tienda: 'convenience-store', limonada: 'cup-with-straw', cake: 'shortcake', tulip: 'tulip', cloud: 'cloud',
+  chico: 'boy', chica: 'girl', abuelo: 'old-man', farmer: 'farmer', pilot: 'pilot', singer: 'singer', firefighter: 'firefighter', cook: 'cook', rock: 'rock', pine: 'evergreen-tree', snowman: 'snowman', bulb: 'light-bulb',
   bridge: 'bridge-at-night', watermelon: 'watermelon', music: 'musical-note', candy: 'candy',
   tube: 'test-tube', moto: 'motorcycle', car: 'automobile', bubbles: 'bubbles', bomb: 'bomb',
   // Historias y phonics

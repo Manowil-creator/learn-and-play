@@ -11,7 +11,7 @@ const largo = v => Array.isArray(v) ? new Set(v).size : nat(v); // el ajedrez gu
 const ganados = v => Array.isArray(v) ? v.filter(x => nat(x)).length : 0;
 export const MATERIAS = ['ingles', 'maths', 'lengua', 'natura', 'sociales'];
 // Hasta la v3.24, Naturaleza y Sociales eran una sola materia, «medio»: sus lecciones siguen contando
-const DE_CLASE = new Set([...MATERIAS, 'medio', 'taller', 'programar', 'story', 'phonics', 'listen', 'memory', 'sentence', 'arcade']); // lo demás de p.played son partidas a los juegos
+const DE_CLASE = new Set([...MATERIAS, 'medio', 'taller', 'programar', 'dinero', 'story', 'phonics', 'listen', 'memory', 'sentence', 'arcade']); // lo demás de p.played son partidas a los juegos
 const jugadas = p => Object.entries(obj(p.played)).filter(([k, v]) => !DE_CLASE.has(k) && nat(v));
 const veces = (p, k) => nat(obj(p.played)[k]);
 // Lecciones hechas de una materia, contando las de «medio» para sus dos herederas
@@ -24,6 +24,7 @@ export const MEDALLAS = [
   { id: 'materias', g: 'Aprender', n: 'Todas las materias', i: 'books', ir: 'learn', m: [1, 5, 20], v: p => Math.min(...MATERIAS.map(k => lecciones(p, k))), t: n => n === 1 ? 'Haz una lección de cada materia' : `Haz ${n} lecciones de cada materia` },
   { id: 'palabras', g: 'Aprender', n: 'Coleccionista de palabras', i: 'letters', ir: 'mision', m: [10, 60, 200], v: p => Object.values(obj(p.mastery)).filter(m => m && m.level >= 4).length, t: n => `Apréndete ${n} palabras en inglés` },
   { id: 'programar', g: 'Aprender', n: 'Programador', i: 'robot', ir: 'programar', m: [5, 20, 48], v: p => Object.values(obj(obj(p.robot).n)).filter(v => v === 1 || v === 2).length, t: n => `Supera ${n} niveles del robot Tuerca` },
+  { id: 'dinero', g: 'Aprender', n: 'Mi negocio', i: 'tienda', ir: 'dinero', m: [1, 5, 10], v: p => Math.min(10, nat(obj(p.tienda).est)), t: n => n === 1 ? 'Ahorra para la primera mejora de tu tienda' : `Consigue ${n} mejoras para tu tienda` },
   { id: 'historias', g: 'Aprender', n: 'Cuentacuentos', i: 'book', ir: 'stories', m: [1, 6, 20], v: p => veces(p, 'story'), t: n => n === 1 ? 'Lee una historia y acierta la pregunta' : `Lee ${n} historias y acierta la pregunta` },
   { id: 'partidas', g: 'Jugar', n: 'Gran jugador', i: 'game', ir: 'games', m: [5, 40, 150], v: p => jugadas(p).reduce((s, [, v]) => s + nat(v), 0), t: n => `Termina ${n} partidas` },
   { id: 'variedad', g: 'Jugar', n: 'Lo pruebo todo', i: 'joystick', ir: 'games', m: [4, 8, 13], v: p => jugadas(p).length, t: n => `Juega a ${n} juegos distintos` },

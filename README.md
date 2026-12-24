@@ -18,7 +18,8 @@ Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años
 - Campeonatos: cinco copas con historia, Liga de las Estrellas y Copa Relámpago, con 41 rivales dibujados (`js/campeonatos.js`, `js/copa.js`, `js/rivales.js`)
 - Damas españolas y ajedrez, con lecciones, rivales por niveles y dos jugadores en el mismo dispositivo
 - Programar (`js/robot.js`, `js/robot-niveles.js`, `js/robot-juego.js`): el robot Tuerca, 48 niveles en seis mundos (secuencias, buscar errores, repetir, giros, decisiones y órdenes propias) y un creador de niveles. Es voluntario, sin preguntas, y no cuenta para el plan de hoy. Se guarda en `p.robot` con el id de cada nivel
-- Panel de cada niño (`js/panel.js`, `js/logros.js`): 16 medallas de bronce, plata y oro, trofeos, materias y personaje. Se calculan con el progreso ya guardado
+- Dinero (`js/tienda.js`, `js/tienda-juego.js`): «Mi tienda», comprar, poner precio, cobrar, dar el cambio y ahorrar para diez mejoras, con decisiones sobre gastos, préstamos y engaños. Voluntario, sin contar para el plan de hoy. La partida se guarda al acabar cada día en `p.tienda`, siempre en céntimos
+- Panel de cada niño (`js/panel.js`, `js/logros.js`): 17 medallas de bronce, plata y oro, trofeos, materias y personaje. Se calculan con el progreso ya guardado
 - Hasta tres jugadores locales con apodo, curso y personaje propios, sin cuentas; nada sale del dispositivo
 - Instalable y sin conexión (PWA), panel familiar con ficha imprimible
 - Exportar/importar progreso y borrado de datos desde Familia

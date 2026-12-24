@@ -44,5 +44,5 @@ test('el curso solo se cambia en Familia, y Familia pide el código', () => {
 });
 
 test('medallas: todos los botones «Ir» llevan a un sitio que existe', () => {
-  for (const m of MEDALLAS) assert.ok(['mision', 'learn', 'stories', 'games', 'copa', 'ajedrez', 'damas', 'programar'].includes(m.ir), m.ir);
+  for (const m of MEDALLAS) assert.ok(['mision', 'learn', 'stories', 'games', 'copa', 'ajedrez', 'damas', 'programar', 'dinero'].includes(m.ir), m.ir);
 });
