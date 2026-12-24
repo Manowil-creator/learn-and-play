@@ -102,8 +102,8 @@ export function semana(p) {
   return [...'LMXJVSD'].map((l, i) => { const d = localDay(lunes + i); return [l, dias.includes(d), d === hoy]; });
 }
 // ---- Diario: qué ha hecho cada día, para el resumen de la familia (v3.26) ----
-// { 'AAAA-MM-DD': { mision, repaso, entre, taller, programar, dinero, enigmas, <materia>: veces, fs: minutos jugados a Friends Stars } }. Se guardan 14 días y p.desde dice cuándo empezó
-const CLAVES = ['mision', 'repaso', 'entre', 'taller', 'programar', 'dinero', 'enigmas', 'ingles', 'maths', 'lengua', 'natura', 'sociales', 'fs'], DIAS_DIARIO = 14;
+// { 'AAAA-MM-DD': { mision, repaso, entre, taller, programar, dinero, enigmas, internet, <materia>: veces, fs: minutos jugados a Friends Stars } }. Se guardan 14 días y p.desde dice cuándo empezó
+const CLAVES = ['mision', 'repaso', 'entre', 'taller', 'programar', 'dinero', 'enigmas', 'internet', 'ingles', 'maths', 'lengua', 'natura', 'sociales', 'fs'], DIAS_DIARIO = 14;
 export function diario(p) {
   const o = p.diario && typeof p.diario === 'object' ? p.diario : {}, r = {};
   for (const d of Object.keys(o).filter(day).sort().slice(-DIAS_DIARIO)) if (o[d] && typeof o[d] === 'object') { r[d] = {}; for (const k of CLAVES) { const v = num(o[d][k], 0, 1440); if (v) r[d][k] = v; } }

@@ -15,14 +15,15 @@ import { copaScreen } from './copa.js';
 import { caminoHtml, caminoActivo, familyReport, consejo } from './camino.js';
 import { semanaHtml, limiteHtml, ponLimite } from './familia.js';
 import { icon } from './art.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.30.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.31.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 import { robotGame } from './robot-juego.js';
 import { tiendaGame } from './tienda-juego.js';
 import { enigmasGame } from './enigmas-juego.js';
+import { internetGame } from './internet-juego.js';
 
-const APP_VERSION = '3.30.0';
+const APP_VERSION = '3.31.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -57,6 +58,7 @@ const PENSAR = [
   ['programar', (el, back) => robotGame(el, back, curso), 'robot', 'El robot Tuerca', 'Programa su camino', 'teal'],
   ['dinero', (el, back) => tiendaGame(el, back, curso), 'tienda', 'Mi tienda', 'Compra, vende y ahorra', 'orange'],
   ['enigmas', (el, back) => enigmasGame(el, back, curso), 'enigmas', 'La mansión de los enigmas', 'Pistas, luces y misterios', 'purple'],
+  ['internet', (el, back) => internetGame(el, back, curso), 'escudo', 'Escudo en la red', 'Que no te líe el mapache', 'blue'],
   ['ajedrez', ajedrez, 'ajedrez', 'Ajedrez', 'Lecciones, retos y 5 rivales', 'blue'],
   ['damas', damas, 'damas', 'Damas', 'Piensa, salta y corona', 'purple'],
   ['2048', game2048, 'numbers', '2048', 'Suma iguales', 'green'],
@@ -109,8 +111,8 @@ function hoyHtml({ p, yo, nombre, personaje, paso, nuevas }) {
 
 function aprenderHtml({ p }) {
   const L = learnState(p);
-  return `<section class="aprender"><div class="titulo"><h2>¿Qué quieres aprender?</h2></div><div class="materias-8">${MATERIAS.map(s => { const n = L.lvl[s] || startLevel(s, curso), [t, , ic, , color] = JUEGAS[s];
-    return `<button class="materia ${color}" data-ir="camino:${s}">${icon(ic)}<b>${t}</b><small>${TEMARIO[s][n - 1].nombre}</small></button>`; }).join('')}<button class="materia robot" data-ir="programar">${icon('robot')}<b>Programar</b><small>Dale órdenes al robot Tuerca</small></button><button class="materia dinero" data-ir="dinero">${icon('tienda')}<b>Dinero</b><small>Lleva tu propia tienda</small></button><button class="materia enigmas" data-ir="enigmas">${icon('enigmas')}<b>Enigmas</b><small>Resuelve la mansión misteriosa</small></button></div></section>`;
+  return `<section class="aprender"><div class="titulo"><h2>¿Qué quieres aprender?</h2></div><div class="materias-9">${MATERIAS.map(s => { const n = L.lvl[s] || startLevel(s, curso), [t, , ic, , color] = JUEGAS[s];
+    return `<button class="materia ${color}" data-ir="camino:${s}">${icon(ic)}<b>${t}</b><small>${TEMARIO[s][n - 1].nombre}</small></button>`; }).join('')}<button class="materia robot" data-ir="programar">${icon('robot')}<b>Programar</b><small>Dale órdenes al robot Tuerca</small></button><button class="materia dinero" data-ir="dinero">${icon('tienda')}<b>Dinero</b><small>Lleva tu propia tienda</small></button><button class="materia enigmas" data-ir="enigmas">${icon('enigmas')}<b>Enigmas</b><small>Resuelve la mansión misteriosa</small></button><button class="materia internet" data-ir="internet">${icon('escudo')}<b>Internet</b><small>Esquiva las trampas</small></button></div></section>`;
 }
 function materiaHtml({ p, themes }) {
   const [, , ic, t] = JUEGAS[materia], ingles = materia === 'ingles', enCamino = !ingles || zona === 'camino';
@@ -190,6 +192,7 @@ async function home() {
     if (a === 'programar') return robotGame(app, vuelve, curso);
     if (a === 'dinero') return tiendaGame(app, vuelve, curso);
     if (a === 'enigmas') return enigmasGame(app, vuelve, curso);
+    if (a === 'internet') return internetGame(app, vuelve, curso);
     if (a === 'damas') return damas(app, vuelve);
     if (a === 'logros') { pestana = 'medallas'; return ve('yo'); }
     ve(a === 'reward' ? 'games' : a);
