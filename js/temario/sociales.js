@@ -1,5 +1,6 @@
 // Ciencias Sociales de 1.º a 6.º: 12 niveles, dos por curso. Hasta la v3.24 iba con Naturaleza en «Conocimiento del medio».
 import { rnd, pick, shuffle, pares, may, mc, banco } from './util.js';
+import { MIN, SOCIALES3, SOCIALES4, SOCIALES4B } from './segundo.js';
 
 // Se pregunta por la sede del gobierno, que es lo que dice la ley en todas: Castilla y León no tiene capital oficial
 const CAP = pares('Andalucía,Sevilla;Aragón,Zaragoza;Asturias,Oviedo;Cantabria,Santander;Castilla y León,Valladolid;Castilla-La Mancha,Toledo;Cataluña,Barcelona;Extremadura,Mérida;Galicia,Santiago de Compostela;La Rioja,Logroño;Navarra,Pamplona;País Vasco,Vitoria-Gasteiz;Islas Baleares,Palma;Comunidad Valenciana,Valencia;Región de Murcia,Murcia');
@@ -348,8 +349,8 @@ Un día de enero hace mucho frío. ¿Significa que no hay cambio climático? | N
 export const SOCIALES = [
   { nombre: 'Mi familia, las estaciones y la calle', temas: [['la familia y la clase', FAMILIA, 'familia'], ['las estaciones y el calendario', TIEMPO1, 'estaciones'], ['seguros por la calle', VIAL, 'vial']] },
   { nombre: 'Mi barrio y mi gente', temas: [['el barrio', BARRIO, 'barrio'], ['seguros por la calle', VIAL, 'vial'], ['las estaciones y el calendario', TIEMPO1, 'estaciones']] },
-  { nombre: 'Oficios, transportes, antes y ahora', temas: [['oficios y transportes', OFICIOS, 'oficios'], ['antes y ahora', ANTES, 'antes'], ['el barrio', BARRIO, 'barrio']] },
-  { nombre: 'Reciclar y de dónde vienen las cosas', temas: [['reciclaje y productos', RECI, 'reciclaje'], ['oficios y transportes', OFICIOS, 'oficios'], ['antes y ahora', ANTES, 'antes']] },
+  { nombre: 'Convivir, el cielo, oficios y antes y ahora', temas: [['oficios y transportes', OFICIOS, 'oficios', MIN], ['antes y ahora', ANTES, 'antes', MIN], ...SOCIALES3, ['el barrio', BARRIO, 'barrio', MIN]] },
+  { nombre: 'Paisajes, mi pueblo y reciclar', temas: [['reciclaje y productos', RECI, 'reciclaje', MIN], ...SOCIALES4, ['oficios y transportes', OFICIOS, 'oficios', MIN], ['antes y ahora', ANTES, 'antes', MIN], ...SOCIALES4B] },
   { nombre: 'La Tierra, los planos y el tiempo', temas: [['la Tierra y el paisaje', TIERRA, 'tierra'], ['planos y caminos', plano, 'planos'], ['el tiempo y el agua', TIEMPO5, 'tiempo']] },
   { nombre: 'El municipio, los trabajos y los planos', temas: [['el municipio y los trabajos', PUEBLO, 'municipio'], ['planos y caminos', plano, 'planos'], ['la Tierra y el paisaje', TIERRA, 'tierra'], ['el tiempo y el agua', TIEMPO5, 'tiempo']] },
   { nombre: 'España y la Región de Murcia', temas: [['comunidades autónomas', comunidad, 'comunidades'], ['la Región de Murcia', REGION, 'region'], ['ríos y montañas', RELIEVE, 'relieve']] },

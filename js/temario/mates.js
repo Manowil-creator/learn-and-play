@@ -1,6 +1,7 @@
 // Matemáticas de 1.º a 6.º: 12 niveles, dos por curso. Casi todo se genera con números al azar.
 import { rnd, pick, shuffle, es, mc, num, banco, may } from './util.js';
 import { NOMBRES_FORMA } from './figuras.js';
+import { MIN, DES, MATES3, MATES4, MATES4B } from './segundo.js';
 
 const N = ['Ana', 'Leo', 'Marta', 'Hugo', 'Lucía', 'Pablo', 'Sara', 'Iker', 'Nora', 'Omar'];
 const euros = c => c % 100 ? `${es(Math.floor(c / 100))},${String(c % 100).padStart(2, '0')} €` : `${es(c / 100)} €`;
@@ -137,12 +138,12 @@ const planas = ['círculo', 'cuadrado', 'rectángulo', 'triángulo'], planas2 = 
 
 const uno = (...f) => () => pick(f)(); // un solo tema con varios tipos de pregunta
 
-// Cada tema: [nombre, preguntas, su guía en js/guias/]
+// Cada tema: [nombre, preguntas, su guía en js/guias/]. Los de 2.º llevan además su objetivo (js/temario/segundo.js) y van primero los mínimos
 export const MATES = [
   { nombre: 'Contar, sumar y restar hasta 10', temas: [['sumas', suma(1, 9, 10), 'sumar10'], ['restas', resta(3, 10), 'restar10'], ['contar', contar, 'contar'], ['orden de los números', vecino(20), 'vecino'], ['figuras', forma(planas), 'formas']] },
   { nombre: 'Hasta 20, relojes y monedas', temas: [['sumas', suma(2, 18, 20), 'sumar20'], ['restas', resta(8, 20), 'restar20'], ['orden de los números', mayor(1, 40), 'mayor'], ['series', serie([1, 2], 24), 'serie'], ['el reloj', reloj([0]), 'reloj1'], ['el dinero', dinero([1, 2, 5], 3), 'dinero1'], ['problemas', probSR(2, 10), 'problemas1']] },
-  { nombre: 'Hasta 100, dobles y mitades', temas: [['sumas', suma(11, 88, 100), 'sumar100'], ['restas', resta(21, 99), 'restar100'], ['decenas y unidades', deci, 'decenas'], ['series', serie([2, 3, 5, 10], 100), 'serie'], ['dobles y mitades', doble, 'dobles'], ['el reloj', reloj([0, 30]), 'reloj2'], ['problemas', probSR(8, 50), 'problemas1'], ['figuras', lados, 'lados']] },
-  { nombre: 'Hasta 999, primeras tablas y dinero', temas: [['sumas y restas hasta 999', srFacil, 'hasta999'], ['valor de las cifras', posicion(3), 'cifras'], ['orden de los números', mayor(100, 999), 'mayor3'], ['tablas de multiplicar', tabla([2, 5, 10]), 'tabla1'], ['el dinero', dinero([.1, .2, .5, 1, 2], 4), 'dinero2'], ['el reloj', reloj([0, 15, 30, 45]), 'reloj3'], ['medidas', MEDIDAS2, 'medidas1'], ['gráficos', barras(false), 'barras']] },
+  { nombre: 'Hasta 100, medir y el calendario', temas: [['decenas y unidades', deci, 'decenas', MIN], ['sumas', suma(11, 88, 100), 'sumar100', MIN], ['restas', resta(21, 99), 'restar100', MIN], ['problemas', probSR(8, 50), 'problemas1', MIN], ['series', serie([2, 3, 5, 10], 100), 'serie', MIN], ['dobles y mitades', doble, 'dobles', MIN], ['el reloj', reloj([0, 30]), 'reloj2', MIN], ['figuras', lados, 'lados', MIN], ...MATES3] },
+  { nombre: 'Hasta 999, dinero y primeras tablas', temas: [['valor de las cifras', posicion(3), 'cifras', MIN], ['orden de los números', mayor(100, 999), 'mayor3', MIN], ['sumas y restas hasta 999', srFacil, 'hasta999', MIN], ['medidas', MEDIDAS2, 'medidas1', MIN], ['gráficos', barras(false), 'barras', MIN], ...MATES4, ['el reloj', reloj([0, 15, 30, 45]), 'reloj3', DES], ['el dinero', dinero([.1, .2, .5, 1, 2], 4), 'dinero2', DES], ['tablas de multiplicar', tabla([2, 5, 10]), 'tabla1', DES], ...MATES4B] },
   { nombre: 'Todas las tablas y dividir', temas: [['tablas de multiplicar', tabla([3, 4, 6, 7, 8, 9]), 'tablas'], ['sumas', suma(110, 780, 999), 'sumar999'], ['restas', resta(200, 999), 'restar999'], ['valor de las cifras', posicion(4), 'cifras'], ['divisiones', divi(9), 'dividir'], ['problemas', probMD, 'problemas2']] },
   { nombre: 'Multiplicar, fracciones y perímetro', temas: [['multiplicaciones', mult1(12, 99), 'multiplicar'], ['fracciones', fracVer, 'fraccion'], ['perímetro', perim, 'perimetro'], ['el reloj', reloj([5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]), 'reloj4'], ['cuerpos y rectas', uno(CUERPOS, CUERPOS, forma(solidas)), 'cuerpos'], ['medidas', convertir([LONG[0], LONG[1], PESO[0]]), 'medidas'], ['gráficos', barras(true), 'barras2'], ['problemas', prob2SR, 'problemas3']] },
   { nombre: 'Multiplicar y dividir números grandes', temas: [['multiplicaciones', mult1(112, 4999), 'multiplicar'], ['divisiones', divResto, 'divResto'], ['valor de las cifras', posicion(5), 'cifras'], ['fracciones', fracDe, 'fraccionDe'], ['ángulos', angulo, 'angulos'], ['redondeo', redondeo, 'redondeo'], ['problemas', prob2, 'problemas4']] },

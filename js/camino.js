@@ -1,6 +1,6 @@
 // Camino de niveles de cada materia e informe para familias. Todo local: no sale nada del dispositivo.
-import { load, localDay } from './progress.js';
-import { temasDeNivel, estadoTema, cuantosSabe, cuantosComprobados, cuantosSeguros, aprendido } from './dominio.js';
+import { load, localDay, cursoActual } from './progress.js';
+import { temasDeNivel, estadoTema, cuantosSabe, cuantosComprobados, cuantosSeguros, aprendido, objetivos } from './dominio.js';
 import { lecciones as hechas } from './logros.js';
 import { learnState, startLevel, temaHtml, temaDe, TEMARIO, topeNivel, cursoDeNivel } from './subjects.js';
 import { juegos } from './retos.js';
@@ -14,7 +14,7 @@ export function caminoHtml(p, curso, subj, extra = '') {
   const L = learnState(p), cur = L.lvl[subj] || startLevel(subj, curso), nodes = TEMARIO[subj].map(x => x.nombre), tope = topeNivel(curso), suyos = temasDeNivel(subj, cur), sabe = suyos.filter(x => aprendido(L.dom, subj, x)).length;
   return `<div class="nivel-ahora"><div><small>Ahora te toca</small><b>${nodes[cur - 1]}</b><small>${cursoDeNivel(cur)}.º de primaria</small></div><button class="play-big" data-l="${cur}">▶ Empezar</button></div>${extra}
   <h3>Temas de este nivel: ${sabe} de ${suyos.length}</h3><div class="van">${suyos.map(x => temaHtml(x.nombre, estadoTema(L.dom, subj, x), (L.guias[subj] || []).includes(x.id))).join('')}</div>
-  <p class="hint">Cuando aprendas todos, subes de nivel.</p>
+  <p class="hint">Cuando aprendas todos, subes de nivel.${(l => l.length ? ` Con estos basta con probarlos, son un extra: ${l.join(', ')}.` : '')(suyos.filter(x => x.t[3] === 'ext').map(x => x.nombre))}</p>
   <h3>Todos tus niveles</h3><ol class="cm-path">${nodes.map((label, i) => { const n = i + 1, st = n < cur ? 'done' : n === cur ? 'now' : 'lock';
     return `${i % 2 ? '' : `<li class="cm-curso${cursoDeNivel(n) === +curso ? ' tuyo' : ''}">${cursoDeNivel(n)}.º de primaria${cursoDeNivel(n) === +curso ? ' · tu curso' : ''}</li>`}<li class="${st}" style="--o:${[0, 1, 2, 1, 0, -1, -2, -1][i % 8]}"><button data-l="${n}" ${st === 'lock' ? 'disabled' : ''} aria-label="${label}">${st === 'done' ? icon('star') : st === 'now' ? '▶' : icon('lock')}</button><div><b>${label}</b><small>${st === 'now' ? 'Tu nivel: ¡a por él!' : st === 'done' ? 'Toca para practicar' : n <= tope ? 'Se desbloquea al subir de nivel' : 'De un curso más alto'}</small></div></li>`; }).join('')}</ol>
   <p class="hint">Un tema se aprende al acertar a la primera las 5 primeras preguntas u 8 de 10. Otro día te lo volvemos a preguntar. Practicar un nivel anterior no cambia el tuyo y da menos estrellas.</p>`;
@@ -41,6 +41,7 @@ export function familyReport(p) {
   const hayAntes = SUBJ.some(([id]) => cuantosSabe(L.dom, id) > cuantosComprobados(L.dom, id));
   return `<div class="fam-bars" role="img" aria-label="Lecciones de los últimos 7 días: ${vals.join(', ')}">${vals.map((v, i) => `<i title="${days[i]}: ${v}" style="height:${8 + v / max * 42}px"></i>`).join('')}</div><p class="hint">Lecciones de los últimos 7 días</p>
   <ul class="fam-materias">${SUBJ.map(fila).join('')}</ul>
+  ${(o => o ? `<p><b>Temas de ${cursoActual()}.º que ya sabe:</b></p><ul class="fam-temas">${[['min', 'Mínimos', 'lo básico del curso'], ['des', 'Deseables', 'lo que le conviene saber'], ['ext', 'Extra', 'para quien quiere más']].map(([k, n, q]) => `<li><b>${n}</b> (${q}): ${o[k][0]} de ${o[k][1]}</li>`).join('')}</ul>` : '')(objetivos(L.dom, +cursoActual()))}
   ${hayAntes ? '<p class="hint">«Por confirmar» son temas de niveles que pasó antes de que la app comprobara cada tema. Se los irá preguntando en los repasos.</p>' : ''}
   ${(j => { const l = [...SUBJ, ['medio', 'globe', 'Naturaleza y Sociales, cuando iban juntas']].filter(([id]) => j[id]); return l.length ? `<p><b>Retos dentro de los juegos:</b></p><ul class="fam-temas">${l.map(([id, ic, n]) => `<li>${icon(ic)} ${n}: <b>${j[id].ok}</b> aciertos de ${j[id].n}</li>`).join('')}</ul>` : ''; })(juegos(p))}
   ${weak.length ? `<p><b>Ha fallado hace poco en:</b></p><ul class="fam-temas">${weak.join('')}</ul><p class="hint">Lo que falla vuelve a salir al día siguiente, y otra vez a los 4 y a los 10 días.</p>` : ''}`;

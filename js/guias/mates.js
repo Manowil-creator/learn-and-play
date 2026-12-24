@@ -14,7 +14,9 @@ const o = (prompt, c, falsas, why, pista, extra = {}) => mc(prompt, c, falsas, w
 const FORMA = { Círculo: 'No tiene esquinas.', Cuadrado: 'Tiene 4 lados y todos miden igual.', Rectángulo: 'Tiene 4 lados: dos largos y dos cortos.', Triángulo: 'Cuenta sus lados: son 3.', Cubo: 'Todas sus caras son cuadrados.', Esfera: 'Es redonda por todas partes.', Cilindro: 'Tiene dos círculos iguales, arriba y abajo.', Cono: 'Tiene un círculo y acaba en punta.', Pirámide: 'Acaba en punta y sus lados son triángulos.' };
 const parte = x => x - x % 10; // 47 → 40
 
+import { MATES_2 } from './segundo.js';
 export const MATES = {
+  ...MATES_2,
   sumar10: {
     idea: 'Sumar es juntar. Empieza en el número más grande y cuenta los que faltan.',
     ej: { p: '2 + 6', fig: ['puntos', 8], pasos: ['El más grande es 6. Empieza ahí.', 'Cuenta 2 más: 7, 8.'], r: '2 + 6 = 8' },

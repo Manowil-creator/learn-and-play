@@ -191,11 +191,15 @@ const igual = (a, b) => String(a).replace(/[\s\u00a0]/g, '').replace('.', ',') =
 export function planLeccion(L, subject, lvl, curso, fixed = false) {
   const pasos = fixed ? [] : pendientes(L, subject).slice(0, 2), guias = L.guias[subject] || [], temas = temasDeNivel(subject, lvl), estado = x => estadoTema(L.dom, subject, x);
   // En marcha: explicados y aún sin aprender, también si quedó alguno del nivel anterior. Primero los más avanzados
-  const enMarcha = [...temas, ...(fixed || lvl < 2 ? [] : temasDeNivel(subject, lvl - 1).filter(x => estado(x).v))].filter(x => guias.includes(x.id) && !aprendido(L.dom, subject, x)).sort((a, b) => avanceTema(estado(b)) - avanceTema(estado(a)));
+  // Los temas de su curso que se añadieron cuando ya había pasado su nivel (los de 2.º, en la v3.35) también se explican, antes que los del nivel
+  const primero = startLevel(subject, String(curso)), anteriores = fixed ? [] : [...Array(Math.max(0, lvl - primero))].flatMap((_, i) => temasDeNivel(subject, primero + i));
+  const atras = anteriores.some(x => estado(x).n) ? anteriores.filter(x => x.t[3] && !estado(x).n && !guias.includes(x.id)) : [];
+  const enMarcha = [...temas, ...(fixed || lvl < 2 ? [] : [...new Set([...temasDeNivel(subject, lvl - 1), ...anteriores.filter(x => x.t[3])])].filter(x => estado(x).v && x.t[3] !== 'ext'))].filter(x => guias.includes(x.id) && !aprendido(L.dom, subject, x)).sort((a, b) => avanceTema(estado(b)) - avanceTema(estado(a)));
   // Nada nuevo mientras haya varios temas a medias: dos en 1.º y 2.º, cuatro en los demás
-  const [max, cupo] = curso <= 2 ? [1, 2] : [2, 4], nuevas = porEnsenar(L, subject, lvl).slice(0, Math.max(0, Math.min(max, cupo - enMarcha.length)));
-  nuevas.forEach(id => pasos.push({ tipo: guia(subject, id).medio ? 'medio' : 'tema', id }, { tipo: 'tema', id }, { tipo: 'tema', id }));
-  const turno = [...enMarcha.slice(0, 3).map(x => ({ tipo: 'tema', id: x.id, nivel: x.nivel })), ...nuevas.map(id => ({ tipo: 'tema', id }))];
+  const [max, cupo] = curso <= 2 ? [1, 2] : [2, 4], nuevas = [...new Set([...atras.map(x => x.id), ...porEnsenar(L, subject, lvl)])].slice(0, Math.max(0, Math.min(max, cupo - enMarcha.length)));
+  const deNueva = id => { const x = atras.find(y => y.id === id); return { tipo: 'tema', id, ...(x ? { nivel: x.nivel } : {}) }; };
+  nuevas.forEach(id => pasos.push(guia(subject, id).medio ? { tipo: 'medio', id } : deNueva(id), deNueva(id), deNueva(id)));
+  const turno = [...enMarcha.slice(0, 3).map(x => ({ tipo: 'tema', id: x.id, nivel: x.nivel })), ...nuevas.map(deNueva)];
   if (enMarcha.length) for (let i = 0; pasos.length < TOTAL - 1; i++) pasos.push(turno[i % turno.length]);
   else if (nuevas.length) for (let i = 0; pasos.length < TOTAL - 1; i++) pasos.push(i % 2 ? { tipo: 'mezcla' } : turno[(i / 2) % turno.length]);
   else { // todo aprendido: el tema del nivel que más cuesta y, si ninguno, uno al azar

@@ -44,7 +44,16 @@ const DIB = {
   // Plano de cuatro por cuatro: en qué casilla (0-15) están el colegio, el parque, el museo y la farmacia
   plano(...d) { const Q = [['#ff8c42', 'Cole'], ['#06b67f', 'Parque'], ['#8a63d2', 'Museo'], ['#ff4d6d', 'Farmacia']], X = i => 30 + i % 4 * 56, Y = i => 26 + Math.floor(i / 4) * 40;
     return svg(292, 192, [...Array(16)].map((_, i) => `<rect x="${X(i)}" y="${Y(i)}" width="56" height="40" fill="#f4f8ff" stroke="#9db4d0" stroke-width="2"/>`).join('') + [...'ABCD'].map((l, i) => txt(58 + i * 56, 18, l)).join('') + [1, 2, 3, 4].map(n => txt(15, 11 + n * 40, n)).join('') + d.map((c, i) => `<rect x="${X(c) + 3}" y="${Y(c) + 3}" width="50" height="34" rx="6" fill="${Q[i][0]}" fill-opacity=".35" stroke="${Q[i][0]}" stroke-width="2"/>${txt(X(c) + 28, Y(c) + 24, Q[i][1], i === 3 ? 10.5 : 12)}`).join('') + `<path d="M273 62V34M265 43l8-10 8 10" fill="none" stroke="#c22536" stroke-width="3"/>${txt(273, 78, 'N', 14)}`, 'Plano con columnas de la A a la D y filas del 1 al 4. ' + d.map((c, i) => `${Q[i][1]} en ${'ABCD'[c % 4]}${Math.floor(c / 4) + 1}`).join(', ')); },
+  // Las de 2.º (v3.35): regla con un lápiz, un mes del calendario, votos con círculos, figuras que se repiten, eje de simetría y robot en una cuadrícula
+  regla: n => svg(300, 96, `<path d="M15 20h${n * 22 - 14}l14 10-14 10H15z" fill="#ffb020" ${LINEA}/><rect x="5" y="50" width="290" height="40" rx="5" fill="#fff" ${LINEA}/>${[...Array(13)].map((_, i) => `<path d="M${15 + i * 22} 50v12" stroke="#17324f" stroke-width="2"/>${txt(15 + i * 22, 81, i, 13)}`).join('')}`, `Regla de 12 centímetros con un lápiz encima, del 0 al ${n}`),
+  mes: (ini, n) => svg(268, 24 + Math.ceil((ini + n) / 7) * 25 + 6, [...'LMXJVSD'].map((d, i) => txt(26 + i * 36, 18, d, 14).replace('fill="#17324f"', 'fill="#c22536"')).join('') + [...Array(n)].map((_, i) => { const k = ini + i, x = 26 + k % 7 * 36, y = 24 + Math.floor(k / 7) * 25; return `<rect x="${x - 17}" y="${y}" width="34" height="23" rx="4" fill="#eef5ff"/>${txt(x, y + 17, i + 1, 14)}`; }).join(''), `Calendario de un mes de ${n} días que empieza en ${['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'][ini]}`),
+  pictograma: (...d) => svg(290, d.length / 2 * 36 + 6, [...Array(d.length / 2)].map((_, i) => txt(6, 27 + i * 36, d[i * 2], 15, 'start') + [...Array(d[i * 2 + 1])].map((_, k) => `<circle cx="${88 + k * 24}" cy="${22 + i * 36}" r="10" fill="${COLS[i % 5]}"/>`).join('')).join(''), 'Votos: ' + [...Array(d.length / 2)].map((_, i) => `${d[i * 2]} ${d[i * 2 + 1]}`).join(', ')),
+  patron: (...d) => svg(d.length * 38 + 46, 48, d.map((f, i) => `<g transform="translate(${i * 38 + 1} 7) scale(.26)">${FORMAS[f].replace(RELLENO, `fill="${COLS[['círculo', 'cuadrado', 'triángulo'].indexOf(f)]}"`)}</g>`).join('') + txt(d.length * 38 + 24, 33, '?', 26), `Serie de figuras: ${d.join(', ')} y una que falta`),
+  simetria: (f, si) => svg(160, 130, `${FORMAS[f]}<path d="M${si ? 80 : 56} 2v126" stroke="#c22536" stroke-width="4" stroke-dasharray="8 6"/>`, `${f[0].toUpperCase() + f.slice(1)} con una línea de arriba abajo ${si ? 'por el centro' : 'más cerca de la izquierda que de la derecha'}`),
+  rejilla(r, ...d) { const X = k => 4 + k % 5 * 52, Y = k => 4 + Math.floor(k / 5) * 38, en = k => `columna ${k % 5 + 1}, fila ${Math.floor(k / 5) + 1}`, Q = [['#ff8c42', 'Casa'], ['#ff4d6d', 'Flor'], ['#ffd23f', 'Sol']];
+    return svg(268, 160, [...Array(20)].map((_, k) => `<rect x="${X(k)}" y="${Y(k)}" width="52" height="38" fill="#f4f8ff" stroke="#9db4d0" stroke-width="2"/>`).join('') + d.map((k, i) => `<rect x="${X(k) + 3}" y="${Y(k) + 3}" width="46" height="32" rx="6" fill="${Q[i][0]}" fill-opacity=".45"/>${txt(X(k) + 26, Y(k) + 24, Q[i][1], 14)}`).join('') + `<rect x="${X(r) + 10}" y="${Y(r) + 6}" width="32" height="26" rx="6" fill="#4361ee"/><circle cx="${X(r) + 20}" cy="${Y(r) + 17}" r="4" fill="#fff"/><circle cx="${X(r) + 32}" cy="${Y(r) + 17}" r="4" fill="#fff"/>`, `Cuadrícula de 5 columnas y 4 filas. Robot en ${en(r)}. ${d.map((k, i) => `${Q[i][1]} en ${en(k)}`).join('. ')}`); },
 };
+const PLANAS = ['triángulo', 'cuadrado', 'círculo', 'rectángulo', 'rombo', 'pentágono'], entero = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
 const NUMERICAS = { reloj: 2, puntos: 1, fraccion: 2, cuadricula: 2, angulo: 1, recta: 4, prisma: 3, circulo: 1 };
 const n01 = (x, max = 1000) => typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= max;
 export function figuraOk(f) {
@@ -55,6 +64,12 @@ export function figuraOk(f) {
   if (t === 'monedas') return d.every(x => n01(x, 500));
   if (t === 'barras') return d.length % 2 === 0 && d.every((x, i) => i % 2 ? n01(x) && x > 0 : typeof x === 'string' && /^[\p{L} ]{1,12}$/u.test(x));
   if (t === 'plano') return d.length === 4 && new Set(d).size === 4 && d.every(x => Number.isInteger(x) && x >= 0 && x < 16);
+  if (t === 'regla') return d.length === 1 && entero(d[0], 1, 12);
+  if (t === 'mes') return d.length === 2 && entero(d[0], 0, 6) && entero(d[1], 28, 31);
+  if (t === 'pictograma') return d.length % 2 === 0 && d.length <= 8 && d.every((x, i) => i % 2 ? entero(x, 1, 8) : typeof x === 'string' && /^[\p{L} ]{1,8}$/u.test(x));
+  if (t === 'patron') return d.length <= 8 && d.every(x => ['círculo', 'cuadrado', 'triángulo'].includes(x));
+  if (t === 'simetria') return d.length === 2 && PLANAS.includes(d[0]) && entero(d[1], 0, 1);
+  if (t === 'rejilla') return d.length === 4 && new Set(d).size === 4 && d.every(x => entero(x, 0, 19));
   if (d.length !== NUMERICAS[t] || !d.every(x => n01(x))) return false;
   return t === 'fraccion' ? d[1] >= 1 && d[1] <= 20 : t === 'cuadricula' ? d[0] * d[1] <= 200 && d[0] * d[1] > 0 : t === 'recta' ? d[2] >= 1 && d[2] <= 20 : true;
 }

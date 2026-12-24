@@ -1,4 +1,4 @@
-// Lecturas de Lengua: cuatro textos por nivel (dos niveles por curso, 48 en total), cada uno con preguntas de encontrar, de entender y de pensar.
+// Lecturas de Lengua: cuatro textos por nivel y ocho en los dos de 2.º (dos niveles por curso, 56 en total), cada uno con preguntas de encontrar, de entender y de pensar.
 // «# texto» y debajo sus preguntas. Si la respuesta está escrita, la explicación cita la frase entre «» y la pista la marca en el texto.
 import { lecturas } from './util.js';
 
@@ -56,7 +56,23 @@ export const LECTURAS = [
 # Querido abuelo: En el cole hemos hecho una huerta. Yo riego las lechugas los martes. Una ya es más grande que mi cabeza. Cuando vengas, te haré una ensalada. Un beso, Irene.
 ¿Quién escribe la carta? | Irene | El abuelo | La maestra | Una lechuga | Quien escribe firma al final.
 ¿Qué hace los martes? | Regar las lechugas | Comer ensalada | Ver al abuelo | Pintar | «Yo riego las lechugas los martes».
-¿Qué le promete al abuelo? | Una ensalada | Una tarta | Un dibujo | Una maceta | «Te haré una ensalada».`),
+¿Qué le promete al abuelo? | Una ensalada | Una tarta | Un dibujo | Una maceta | «Te haré una ensalada».
+# EXCURSIÓN AL MAR. Viernes 8 de mayo. Salimos del colegio a las 9. Hay que llevar gorra, agua y un bocadillo. Volvemos a las 4.
+¿Qué día es la excursión? | El viernes | El lunes | El sábado | El domingo | «Viernes 8 de mayo».
+¿Qué hay que llevar? | Gorra, agua y un bocadillo | Un abrigo | Los libros | Un balón | «Hay que llevar gorra, agua y un bocadillo».
+¿Para qué sirve este texto? | Para avisar de algo | Para hacer reír | Para enseñar a cocinar | Para contar un cuento | Dice cuándo, dónde y qué llevar.
+# Un ratón vivía en un piano. De día dormía sobre las teclas blancas. De noche corría de un lado a otro y sonaba una música rara. Los vecinos creían que era un fantasma.
+¿Dónde vivía el ratón? | En un piano | En una cueva | En un queso | En un zapato | «Un ratón vivía en un piano».
+¿Por qué sonaba música? | Porque corría sobre las teclas | Porque había una radio | Porque cantaba | Porque llamaban a la puerta | Al correr pisaba las teclas.
+¿Había un fantasma de verdad? | No, era el ratón | Sí, muy grande | Sí, y tocaba bien | No se sabe | Los vecinos no sabían que era el ratón.
+# Blanca por dentro, / verde por fuera. / Si quieres que te lo diga, / espera.
+¿Qué tipo de texto es? | Una adivinanza | Una receta | Una carta | Un aviso | Te da pistas para que adivines.
+¿De qué color es por fuera? | Verde | Blanca | Roja | Negra | «Verde por fuera».
+¿Cuál es la respuesta? Fíjate en el final. | La pera | La fresa | El plátano | La naranja | En «espera» se esconde «es pera».
+# El camaleón mueve cada ojo por su lado: puede mirar arriba y abajo a la vez. Caza insectos con una lengua larga y pegajosa. Anda muy despacio para que no lo vean.
+¿Con qué caza insectos? | Con la lengua | Con las patas | Con la cola | Con los ojos | «Una lengua larga y pegajosa».
+¿Por qué anda despacio? | Para que no lo vean | Porque está cansado | Porque tiene frío | Porque está enfermo | «Muy despacio para que no lo vean».
+¿Qué tienen de especial sus ojos? | Se mueven cada uno por su lado | Brillan de noche | Son de cristal | No ven | «Mueve cada ojo por su lado».`),
   // Nivel 4 (2.º)
   lecturas(`
 # En el campamento, Saúl no podía dormir. Oía «uh, uh» fuera de la tienda. Se tapó hasta los ojos. Su monitora encendió la linterna y señaló una rama: un búho los miraba muy tranquilo. Saúl se rio y le dio las buenas noches.
@@ -74,7 +90,23 @@ Es martes y son las 10 de la mañana. ¿Está abierta? | No, abre por la tarde |
 # La zorra vio unas uvas muy altas. Saltó una vez, dos veces, tres veces, y no llegó. Entonces se fue diciendo: «Bah, seguro que están verdes». Un cuervo que la miraba se echó a reír.
 ¿Por qué dijo que estaban verdes? | Porque no pudo cogerlas | Porque las probó | Porque las vio verdes de cerca | Porque se lo dijo el cuervo | Era una excusa: no llegaba.
 ¿Cuántas veces saltó? | Tres | Una | Dos | Diez | «Una vez, dos veces, tres veces».
-¿Por qué se rio el cuervo? | Porque vio que era una excusa | Porque quería uvas | Porque la zorra se cayó | Porque tenía frío | La había visto saltar sin llegar.`),
+¿Por qué se rio el cuervo? | Porque vio que era una excusa | Porque quería uvas | Porque la zorra se cayó | Porque tenía frío | La había visto saltar sin llegar.
+# Nadia encontró un guante rojo en el patio. Preguntó en su clase y nadie lo había perdido. Entonces hizo un cartel: «He encontrado un guante. Está en la clase de 2.º B». Al día siguiente vino un niño pequeño con una mano fría.
+¿Qué encontró Nadia? | Un guante | Un gorro | Un zapato | Un cartel | «Encontró un guante rojo».
+¿Para qué hizo el cartel? | Para encontrar al dueño | Para decorar | Para vender el guante | Para jugar | Quería que lo supiera quien lo había perdido.
+¿De quién era seguramente el guante? | Del niño pequeño | De Nadia | De la maestra | De nadie | Vino con una mano fría: le faltaba un guante.
+# CÓMO PLANTAR UNA JUDÍA. 1. Moja un trozo de algodón. 2. Mételo en un vaso. 3. Pon la judía encima. 4. Deja el vaso cerca de la ventana. 5. Echa un poco de agua cada dos días.
+¿Qué se moja primero? | El algodón | La judía | La ventana | La mano | «Moja un trozo de algodón».
+¿Por qué se deja cerca de la ventana? | Porque necesita luz | Para que se vea bonito | Para que se caiga | Porque huele | Las plantas necesitan luz para crecer.
+¿Cada cuánto se echa agua? | Cada dos días | Cada hora | Una vez al mes | Nunca | «Un poco de agua cada dos días».
+# Antes, en muchos pueblos no había agua en las casas. La gente iba a la fuente con cántaros. Allí hablaban y se contaban las noticias. Hoy abrimos el grifo y ya está.
+¿Adónde iban a por agua? | A la fuente | Al supermercado | Al mar | A la piscina | «La gente iba a la fuente».
+¿Qué más hacían en la fuente? | Hablar | Dormir | Cocinar | Ver la tele | «Allí hablaban y se contaban las noticias».
+¿De qué habla el texto? | De cómo se conseguía el agua antes | De cómo nadan los peces | De un viaje en barco | De una tormenta | Compara lo de antes con lo de hoy.
+# —¿Me dejas tu paraguas? —dijo la rana. / —¡Si a ti te gusta mojarte! —contestó el sapo. / —A mí sí, pero mi pastel se está deshaciendo.
+¿Quién pide el paraguas? | La rana | El sapo | El pastel | La lluvia | «Dijo la rana».
+¿Para qué lo quiere? | Para tapar el pastel | Para no mojarse | Para jugar | Para volar | «Mi pastel se está deshaciendo».
+¿Qué tiempo hace? | Está lloviendo | Hace sol | Está nevando | Hay niebla | Piden un paraguas y el pastel se moja.`),
   // Nivel 5 (3.º)
   lecturas(`
 # Tras la tormenta apareció un patito en la acequia. Aitana y su primo buscaron a la madre durante una hora. Al final oyeron un «cua» entre las cañas. Dejaron al patito en la orilla y se alejaron sin hacer ruido. La pata salió, lo miró y los dos se fueron nadando.

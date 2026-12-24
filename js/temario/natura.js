@@ -1,5 +1,6 @@
 // Ciencias de la Naturaleza de 1.º a 6.º: 12 niveles, dos por curso. Hasta la v3.24 iba con Sociales en «Conocimiento del medio».
 import { pick, pares, may, mc, banco } from './util.js';
+import { MIN, DES, NATURA3, NATURA3B, NATURA4, NATURA4B } from './segundo.js';
 
 const CLASE = { mamífero: 'tiene pelo y da leche a sus crías', ave: 'tiene plumas y pico y pone huevos', reptil: 'tiene la piel con escamas', anfibio: 'de pequeño vive en el agua y de mayor también en tierra', pez: 'vive en el agua y respira por branquias', insecto: 'tiene seis patas' };
 const ANI = pares('perro,mamífero;águila,ave;serpiente,reptil;rana,anfibio;atún,pez;abeja,insecto;delfín,mamífero;pingüino,ave;cocodrilo,reptil;salamandra,anfibio;tiburón,pez;mariposa,insecto;murciélago,mamífero;tortuga,reptil;sapo,anfibio;avestruz,ave;hormiga,insecto;ballena,mamífero;gallina,ave;lagartija,reptil;sardina,pez;mosca,insecto;caballo,mamífero;búho,ave;tritón,anfibio;escarabajo,insecto;foca,mamífero;trucha,pez');
@@ -277,8 +278,8 @@ const PLANETA6 = banco(`
 export const NATURA = [
   { nombre: 'Mi cuerpo y los seres vivos', temas: [['los sentidos y el cuerpo', SENT, 'sentidos'], ['los seres vivos', VIVOS, 'vivos'], ['hábitos sanos', HIGIENE, 'higiene']] },
   { nombre: 'Cuidarme y dónde viven los animales', temas: [['hábitos sanos', HIGIENE, 'higiene'], ['dónde viven los animales', CASAS, 'casas'], ['los seres vivos', VIVOS, 'vivos']] },
-  { nombre: 'Tipos de animales y plantas', temas: [['los animales', animal, 'animales'], ['qué comen los animales', comida, 'comida'], ['las plantas', planta, 'plantas']] },
-  { nombre: 'Agua, materiales y esqueletos', temas: [['agua y materiales', AGUA, 'agua'], ['animales con y sin huesos', VERT, 'vertebrados'], ['los animales', animal, 'animales']] },
+  { nombre: 'Animales, plantas y cuidarme', temas: [['los animales', animal, 'animales', MIN], ['las plantas', planta, 'plantas', MIN], ...NATURA3, ['qué comen los animales', comida, 'comida', DES], ...NATURA3B] },
+  { nombre: 'Materiales, luz, sonido y esqueletos', temas: [['animales con y sin huesos', VERT, 'vertebrados', MIN], ['agua y materiales', AGUA, 'agua', MIN], ...NATURA4, ['los animales', animal, 'animales', MIN], ...NATURA4B] },
   { nombre: 'Cuerpo humano, salud y reinos', temas: [['el cuerpo humano', cuerpo, 'cuerpo'], ['los animales y la salud', CUIDA3, 'salud'], ['los reinos y las plantas', REINOS, 'reinos']] },
   { nombre: 'Máquinas, imanes y seres vivos', temas: [['máquinas e imanes', MAQUINAS, 'maquinas'], ['los reinos y las plantas', REINOS, 'reinos'], ['los animales y la salud', CUIDA3, 'salud'], ['las plantas', planta, 'plantas']] },
   { nombre: 'Ecosistemas y calor', temas: [['ecosistemas', ECO, 'ecosistemas'], ['el calor y los cambios de estado', CALOR, 'calor'], ['los reinos y las plantas', REINOS, 'reinos']] },

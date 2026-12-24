@@ -1,6 +1,7 @@
 // Inglés de 1.º a 6.º: 12 niveles, dos por curso, con frases, diálogos, gramática y lecturas,
 // y el curso de cada una de las palabras de data/*.json.
 import { rnd, pick, shuffle, pares, may, mc, banco, lecturas } from './util.js';
+import { MIN, DES, EXT } from './segundo.js';
 
 // Curso en el que se presenta cada palabra (lo que no está en la lista es de 4.º)
 const CURSO_PALABRAS = {
@@ -361,11 +362,110 @@ What will happen if everyone does it? | There will be less rubbish | Shops will 
 What advice does the writer give? | Start with a small change | Stop eating | Buy more bags | Never go shopping | «You should start with one small change».`);
 
 // Cada tema: [nombre, preguntas, su guía en js/guias/]
+// Temas añadidos a 2.º en la v3.35
+const CLASE2 = frases(`
+Listen, please. | Escucha, por favor.
+Look at the board. | Mira la pizarra.
+Close the door. | Cierra la puerta.
+Put your hand up. | Levanta la mano.
+Write your name. | Escribe tu nombre.
+Colour the star. | Colorea la estrella.
+Come here, please. | Ven aquí, por favor.
+Line up. | Poneos en fila.
+Be quiet, please. | Silencio, por favor.
+Can I go to the toilet? | ¿Puedo ir al baño?
+I'm sorry. | Lo siento.
+I don't understand. | No lo entiendo.
+Can you repeat, please? | ¿Puedes repetir, por favor?`);
+const GUSTOS2 = fichas(`
+— Do you like apples? — Yes, I ______. | do | am | can | like | Se contesta con la misma palabra: do.
+— Do you like fish? — No, I ______. | don't | not | isn't | am not | Para decir que no: I don't.
+______ you like milk? | Do | Are | Is | Have | La pregunta empieza por Do.
+I ______ pizza. It's my favourite food! | like | don't like | am | can | Si es tu comida favorita, te gusta: like.
+I ______ carrots. Yuck! | don't like | like | am | can | «Yuck!» quiere decir «¡qué asco!».
+— What's your favourite colour? — ______ | It's blue. | It's a dog. | I'm seven. | Yes, I do. | Pregunta por un color.
+— What's your favourite food? — ______ | It's pizza. | It's green. | I'm fine. | It's Monday. | Pregunta por una comida.
+Can I have some ______, please? I'm thirsty. | water | bread | cheese | a book | Thirsty quiere decir que tienes sed.
+I'm hungry. Can I have a ______? | sandwich | pencil | chair | car | Hungry quiere decir que tienes hambre.
+Which one is a fruit? | banana | bread | milk | cheese | Banana es una fruta.
+Which one is a drink? | juice | cake | egg | rice | Juice es zumo: se bebe.`);
+const TIEMPOI = fichas(`
+— What's the weather like? — It's ______. (sol) | sunny | rainy | cold | snowy | Sun es sol y sunny, soleado.
+— What's the weather like? — It's ______. (lluvia) | rainy | sunny | hot | windy | Rain es lluvia y rainy, lluvioso.
+It's ______. Take your umbrella. | raining | sunny | hot | Monday | Umbrella es paraguas.
+It's very cold. Put on your ______. | coat | T-shirt | sunglasses | swimsuit | Coat es abrigo.
+It's very hot. Let's go to the ______! | beach | bed | snow | classroom | Beach es playa.
+In winter it is ______. | cold | hot | green | funny | Winter es invierno.
+In summer it is ______. | hot | cold | snowy | sad | Summer es verano.
+I sleep at ______. | night | morning | noon | lunch | At night quiere decir «por la noche».
+Good ______! It's 8 o'clock and I'm going to school. | morning | night | evening | bye | Por la mañana: good morning.
+There is white snow. I can make a ______. | snowman | sandcastle | cake | boat | Snowman es muñeco de nieve.
+It's dark and the moon is in the sky. It's ______. | night | day | morning | summer | La luna se ve sobre todo de noche.`);
+const DESCRIBE2 = fichas(`
+It's a ______. (una pelota roja) | red ball | ball red | red balls | ball | En inglés el color va delante.
+It's a ______. (un perro grande) | big dog | dog big | small dog | dogs big | En inglés, cómo es va delante: big dog.
+I've got ______. (ojos azules) | blue eyes | eyes blue | blues eyes | a blue eye | Blue va delante y no lleva -s.
+An elephant is ______. | big | small | a bird | blue | Los elefantes son grandes.
+A mouse is ______. | small | big | tall | a fish | Los ratones son pequeños.
+She's got ______. (pelo largo) | long hair | hair long | short hair | long hairs | Long es largo y va delante.
+One dog, two ______. | dogs | dog | doges | dogies | Para varios se añade -s.
+It's got four legs and it says «miaow». It's a ______. | cat | dog | bird | fish | Miaow es miau.
+It's yellow and it says «quack». It's a ______. | duck | cow | horse | cat | Los patos dicen quack.
+It's got two wings and it can fly. It's a ______. | bird | rabbit | horse | pig | Wings son alas.
+It's long and it's got no legs. It's a ______. | snake | cat | horse | chicken | Snake es serpiente.`);
+const RUTINA2 = frases(`
+I get up. | Me levanto.
+I have breakfast. | Desayuno.
+I brush my teeth. | Me cepillo los dientes.
+I wash my hands. | Me lavo las manos.
+I go to school. | Voy al colegio.
+I have lunch. | Como al mediodía.
+I play with my friends. | Juego con mis amigos.
+I do my homework. | Hago los deberes.
+I have dinner. | Ceno.
+I read a story. | Leo un cuento.
+I go to bed. | Me voy a la cama.`);
+const SONIDOS2 = banco(`
+Which word rhymes with «cat»? | hat | dog | cup | sun | Cat y hat acaban igual.
+Which word rhymes with «dog»? | frog | cat | pig | duck | Dog y frog acaban igual.
+Which word rhymes with «sun»? | run | sea | moon | sit | Sun y run acaban igual.
+Which word rhymes with «red»? | bed | blue | book | ball | Red y bed acaban igual.
+Which word rhymes with «car»? | star | cat | bus | train | Car y star acaban igual.
+Which word rhymes with «ten»? | pen | two | tin | nine | Ten y pen acaban igual.
+Which word rhymes with «big»? | pig | bag | dog | small | Big y pig acaban igual.
+Which word starts like «sun»? | sea | shoe | cat | zoo | Sun y sea empiezan con el mismo sonido.
+Which word starts like «fish»? | four | three | wish | dish | Fish y four empiezan con f.
+Which word starts like «ship»? | shoe | sun | car | chair | Ship y shoe empiezan con sh, como cuando pides silencio.
+Which word starts like «chair»? | cheese | shoe | car | key | Chair y cheese empiezan con ch.`);
+const sonidos2 = () => ({ ...SONIDOS2(), ...EN, oir: false });
+const NOTAS2 = fichas(`
+What do you write on a birthday card? | Happy birthday! | Good night! | Sit down! | I'm fine. | Es ¡feliz cumpleaños!
+What do people say on 25th December? | Merry Christmas! | Happy birthday! | Good morning! | Happy Halloween! | Es ¡feliz Navidad!
+What do children say on 31st October at the door? | Trick or treat! | Merry Christmas! | Good night! | Thank you! | Es «truco o trato», en Halloween.
+What do people say on 1st January? | Happy New Year! | Happy birthday! | Goodbye! | Happy Halloween! | Es ¡feliz año nuevo!
+How do you start a letter to Tom? | Dear Tom, | Bye, Tom | Love, Tom | I'm Tom | Dear quiere decir «querido».
+How do you finish a letter to your grandma? | Love, Ana | Dear Ana | Hello, Ana | What's Ana? | Love, al final, es «con cariño».
+«Milk, bread, eggs, apples.» What is it? | A shopping list | A birthday card | A story | A song | Shopping list es lista de la compra.
+«Party! Saturday, 5 o'clock. Please come!» What is it? | An invitation | A shopping list | A story | A menu | Te invitan a una fiesta: party.
+Where do many people speak English? | In the United Kingdom | In Portugal | In Italy | In France | También en Irlanda, Estados Unidos o Australia.
+«No running!» What can't you do? | Run | Walk | Sit | Listen | No running quiere decir «prohibido correr».`);
+const MESES2 = fichas(`
+Monday, Tuesday, ______. | Wednesday | Sunday | Friday | January | Lunes, martes, miércoles.
+Thursday, Friday, ______. | Saturday | Monday | Tuesday | March | Jueves, viernes, sábado.
+January, February, ______. | March | May | Sunday | July | Enero, febrero, marzo.
+April, May, ______. | June | August | Monday | January | Abril, mayo, junio.
+October, November, ______. | December | September | Friday | March | Octubre, noviembre, diciembre.
+Christmas is in ______. | December | August | June | April | Navidad es en diciembre.
+There is no school on Saturday and ______. | Sunday | Monday | Tuesday | May | El fin de semana son el sábado y el domingo.
+A ball is a ______. | sphere | square | cube | triangle | Sphere es esfera.
+It's got three sides. It's a ______. | triangle | circle | square | star | Sides son lados: el triángulo tiene tres.
+It's got four sides, all the same. It's a ______. | square | circle | triangle | star | Es el cuadrado.
+A clock is often a ______. | circle | triangle | star | month | Circle es círculo.`);
 export const INGLES = [
   { nombre: 'Saludos, colores y números', temas: [['frases útiles', F1, 'frases1'], ['saludos y preguntas', D1, 'saludos'], ['números', numeros(1, 10), 'numeros']] },
   { nombre: 'A, an y lo que me gusta', temas: [['a, an, me gusta', G1, 'aAn'], ['frases útiles', F1, 'frases1'], ['saludos y preguntas', D1, 'saludos'], ['números', numeros(1, 12), 'numeros']] },
-  { nombre: 'Am, is, are y can', temas: [['am, is, are', toBe, 'toBe'], ['can, there is, in/on', G2, 'puedoHay'], ['frases útiles', F2, 'frases2'], ['números', numeros(1, 20), 'numeros']] },
-  { nombre: 'Tengo, hay y dónde está', temas: [['have got', haveGot, 'haveGot'], ['can, there is, in/on', G2, 'puedoHay'], ['frases útiles', F2, 'frases2'], ['lectura', L2, 'lectura1']] },
+  { nombre: 'En clase, gustos, am, is, are', temas: [['frases útiles', F2, 'frases2', MIN], ['números', numeros(1, 20), 'numeros', MIN], ['en clase, en inglés', CLASE2, 'clase2', MIN], ['am, is, are', toBe, 'toBe', MIN], ['can, there is, in/on', G2, 'puedoHay', MIN], ['do you like…?', GUSTOS2, 'gustos2', MIN], ['mi día', RUTINA2, 'rutina2', MIN], ['rimas y sonidos', sonidos2, 'sonidos2', DES]] },
+  { nombre: 'Tengo, cómo es y el tiempo que hace', temas: [['have got', haveGot, 'haveGot', MIN], ['can, there is, in/on', G2, 'puedoHay', MIN], ['frases útiles', F2, 'frases2', MIN], ['big dog, blue eyes', DESCRIBE2, 'describe2', MIN], ['sol, lluvia, día y noche', TIEMPOI, 'tiempo2', MIN], ['lectura', L2, 'lectura1', MIN], ['días, meses y formas', MESES2, 'meses2', MIN], ['fiestas y notas', NOTAS2, 'notas2', MIN], ['números hasta 50', numeros(20, 50), 'numeros50', EXT]] },
   { nombre: 'Lo que hago cada día', temas: [['rutinas (-s)', presente, 'rutinas'], ['do, does, preguntas', G3, 'preguntas3'], ['frases útiles', F3, 'frases3'], ['números', numeros(20, 100), 'numeros100'], ['plurales', plural, 'plurales']] },
   { nombre: 'Lo que hago ahora y la hora', temas: [['lo que pasa ahora (-ing)', continuo, 'ahora'], ['la hora', hora, 'horas'], ['do, does, preguntas', G3, 'preguntas3'], ['frases útiles', F3, 'frases3'], ['lectura', L3, 'lectura2']] },
   { nombre: 'Más grande que y must', temas: [['comparar (-er, more)', comparativo, 'comparar'], ['must, was, -ed', G4, 'reglasPasado'], ['frases útiles', F4, 'frases4'], ['plurales', plural, 'plurales']] },

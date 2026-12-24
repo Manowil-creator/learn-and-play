@@ -3,6 +3,7 @@
 import { rnd, pick, shuffle, pares, may, mc, banco } from './util.js';
 import { LECTURAS } from './lecturas.js';
 import { ORDENAR } from './ordenar.js';
+import { MIN, DES, LENGUA3, LENGUA3B, LENGUA4, LENGUA4B } from './segundo.js';
 
 const SIL = 'sol;pan;flor;tren;ca-sa;me-sa;li-bro;pe-rro;ga-to;lu-na;que-so;ár-bol;pe-lo-ta;ven-ta-na;za-pa-to;ca-mi-no;ca-ba-llo;to-ma-te;pi-ra-ta;gui-ta-rra;co-ne-jo;pa-ra-guas;ma-ri-po-sa;e-le-fan-te;cho-co-la-te;bi-ci-cle-ta;co-co-dri-lo;or-de-na-dor;te-lé-fo-no;di-no-sau-rio;za-na-ho-ria;mur-cié-la-go;a-e-ro-puer-to;re-fri-ge-ra-dor;hi-po-pó-ta-mo'.split(';');
 const silabas = max => () => { const w = pick(SIL.filter(x => x.split('-').length <= max)), n = w.split('-').length; return mc(`¿Cuántas sílabas tiene «${w.replace(/-/g, '')}»?`, String(n), ['1', '2', '3', '4', '5'], `Da una palmada por sílaba: ${w}. Son ${n}.`); };
@@ -354,8 +355,8 @@ En España, ¿qué lengua es oficial también en el País Vasco, además del cas
 export const LENGUA = [
   { nombre: 'Letras, sílabas y contrarios', temas: [['sílabas', silabas(3), 'silabas'], ['letras', letra, 'letra'], ['contrarios', antonimo(ANT1), 'contrarios'], ['rimas', RIMA, 'rimas'], ['el, la, los, las', articulo, 'articulos'], ['lectura', LECTURAS[0], 'lectura']] },
   { nombre: 'Primeras frases y lectura', temas: [['la frase', MAYUS, 'mayusculas'], ['c, qu', CAQUI, 'caQui'], ['sílabas', silabas(5), 'silabas'], ['contrarios', antonimo(ANT1), 'contrarios'], ['construir frases', ORDENAR[0], 'ordenar'], ['lectura', LECTURAS[1], 'lectura']] },
-  { nombre: 'Plurales, c/z, g/gu y abecedario', temas: [['plurales', plurales, 'plurales'], ['c, z', CZ, 'cz'], ['g, gu', GU, 'gu'], ['orden alfabético', abecedario, 'alfabeto'], ['lectura', LECTURAS[2], 'lectura']] },
-  { nombre: 'Femeninos, sinónimos y signos', temas: [['femeninos', femenino, 'femeninos'], ['sinónimos', sinonimo(SIN2), 'sinonimos'], ['tipos de frase', FRASES, 'tiposFrase'], ['m, n', MB, 'mn'], ['r, rr', RR, 'rr'], ['construir frases', ORDENAR[1], 'ordenar'], ['lectura', LECTURAS[3], 'lectura']] },
+  { nombre: 'Frases, nombres, plurales y letras', temas: [['lectura', LECTURAS[2], 'lectura', MIN], ['plurales', plurales, 'plurales', MIN], ['c, z', CZ, 'cz', MIN], ['g, gu', GU, 'gu', MIN], ...LENGUA3, ['orden alfabético', abecedario, 'alfabeto', DES], ...LENGUA3B] },
+  { nombre: 'Decir cómo es, qué hace y cuándo', temas: [['lectura', LECTURAS[3], 'lectura', MIN], ['construir frases', ORDENAR[1], 'ordenar', MIN], ['tipos de frase', FRASES, 'tiposFrase', MIN], ['m, n', MB, 'mn', MIN], ['r, rr', RR, 'rr', MIN], ['femeninos', femenino, 'femeninos', MIN], ['sinónimos', sinonimo(SIN2), 'sinonimos', MIN], ...LENGUA4, ...LENGUA4B] },
   { nombre: 'Nombres, adjetivos y verbos', temas: [['clases de palabras', clase, 'clases'], ['la sílaba tónica', tonica, 'tonica'], ['g, j', GJ, 'gj'], ['familias de palabras', familia, 'familias'], ['el verbo', persona, 'persona'], ['lectura', LECTURAS[4], 'lectura']] },
   { nombre: 'Tiempos, b/v y lectura', temas: [['el verbo', tiempo, 'tiempos'], ['b, v', BV, 'bv'], ['nombres colectivos', colectivo, 'colectivos'], ['la h', H, 'h'], ['construir frases', ORDENAR[2], 'ordenar'], ['lectura', LECTURAS[5], 'lectura']] },
   { nombre: 'Prefijos, sufijos y pronombres', temas: [['prefijos y sufijos', PREFIJOS, 'prefijos'], ['gramática', PALABRAS4, 'determinantes'], ['ll, y', LLY, 'lly'], ['contrarios', antonimo(ANT4), 'contrarios'], ['lectura', LECTURAS[6], 'lectura']] },

@@ -1,7 +1,7 @@
 // Guías de Inglés: cómo se enseña cada tema antes de preguntar (el formato se explica en js/guias/mates.js).
 // La explicación va en español. r es lo que se escucha en inglés al ver el ejemplo; en medio, «oir» es la frase completa.
 import { fichas, numeros, enIngles } from '../temario/ingles.js';
-import { rnd, num } from '../temario/util.js';
+import { rnd, num, banco } from '../temario/util.js';
 
 const QUIEN = 'Mira quién lo hace. ¿Es I, es una sola persona o cosa (he, she, it) o son varias?';
 const PASADO = 'Fíjate en cuándo pasó. ¿Es de los verbos que cambian enteros?';
@@ -45,6 +45,95 @@ It is time to go to bed. What do you say? | Good night! | Good morning! | Hello!
 I like apples, but I ______ like bananas. | don't | not | am | an | «But» une dos ideas contrarias.
 It's ______ orange cat. | an | a | two | am | «Orange» va justo detrás y empieza con sonido de vocal.
 I've got ______ apple and ______ ball. | an, a | a, an | a, a | an, an | An apple, a ball.`),
+  },
+  // Temas añadidos a 2.º en la v3.35
+  clase2: {
+    idea: 'En clase se repiten las mismas órdenes. Busca la acción: listen es escuchar, look es mirar, write es escribir.',
+    ej: { p: '«Open your book, please.»', pasos: ['«Open» es abrir y «book» es libro.', '«Please» es por favor.'], r: 'Open your book, please.', es: 'Abre tu libro, por favor.' },
+    medio: { p: '¿Qué significa «Look at me»?', pasos: ['«Look» es mirar.', '«Me» quiere decir «a mí».'], ok: 'Mírame.', no: ['Escúchame.', 'Siéntate.', 'Ven aquí.'], oir: 'Look at me.' },
+    pista: 'Busca la palabra de la acción. ¿Qué te piden que hagas?', quita: true,
+    reto: fichas(`
+You don't understand your teacher. What do you say? | Can you repeat, please? | Goodbye! | Line up. | It's a star. | Pides que lo repita.
+The teacher says: «Put your hand up.» What do you do? | I raise my hand | I close the door | I sit down | I open my book | Hand es mano y up, arriba.
+The class is very noisy. What does the teacher say? | Be quiet, please. | Colour the star. | Write your name. | Come here. | Quiet quiere decir «en silencio».`),
+  },
+  gustos2: {
+    idea: 'Do you like…? pregunta si algo te gusta. Se contesta Yes, I do o No, I don\'t.',
+    ej: { p: '— Do you like bananas?', pasos: ['Pregunta si te gustan los plátanos.', 'Si te gustan: Yes, I do.'], r: 'Yes, I do. I like bananas.', es: 'Sí. Me gustan los plátanos.' },
+    medio: { p: '— Do you like milk? — No, I ______.', pasos: ['Dice que no: No.', 'Con do, el no se dice…'], ok: "don't", no: ['do', 'am', 'like'], oir: "Do you like milk? No, I don't." },
+    pista: [[/Do you like/, 'Mira si dice Yes o No.'], [/you like milk/, '¿Con qué palabra empiezan estas preguntas?'], [/favourite/, 'Favourite es favorito. Mira si habla de un color o de una comida.'], [/Yuck/, '«Yuck!» es lo que dices cuando algo te da asco.'], [/thirsty/, 'Thirsty es tener sed.'], [/hungry/, 'Hungry es tener hambre.'], ['', 'Piensa cuál se come como fruta y cuál se bebe.']],
+    reto: fichas(`
+Leo likes apples and bananas. What does Leo like? | Fruit | Fish | Meat | Milk | Apples y bananas son frutas.
+I don't like milk. I like water and juice. What don't I like? | Milk | Water | Juice | Fruit | I don't like quiere decir «no me gusta».
+— Can I have some bread, please? — ______ | Here you are. | I'm seven. | It's blue. | Good night. | Here you are es «aquí tienes».`),
+  },
+  sonidos2: {
+    idea: 'Dos palabras riman si acaban sonando igual, aunque se escriban distinto. Dilas en voz alta.',
+    ej: { p: 'Which word rhymes with «cake»? Snake, dog, milk', pasos: ['Di el final de cake.', 'Snake acaba igual.'], r: 'cake, snake', es: 'Tarta y serpiente riman en inglés.' },
+    medio: { p: 'Which word rhymes with «moon»?', pasos: ['Moon tiene un sonido largo, como una u.', 'Busca otra que acabe igual.'], ok: 'spoon', no: ['sun', 'man', 'star'], oir: 'moon, spoon' },
+    pista: q => /starts/.test(q.prompt) ? 'Starts es «empieza». Alarga el primer sonido de cada palabra.' : 'Rhymes es «rima». Di solo el final de cada palabra.',
+    reto: banco(`
+Which word does NOT rhyme with «cat»? | cake | hat | bat | rat | Cake acaba de otra manera.
+Which word rhymes with «blue»? | two | red | bus | blow | Se escriben distinto, pero suenan igual al final.
+Which word rhymes with «bear»? | chair | ear | beach | red | Bear y chair acaban igual al decirlas.`),
+  },
+  describe2: {
+    idea: 'En inglés, cómo es va delante de la cosa: a red ball, a big dog. Y nunca lleva -s: blue eyes.',
+    ej: { p: 'un gato pequeño', pasos: ['Pequeño es small y gato, cat.', 'Primero small y después cat.'], r: "It's a small cat.", es: 'Es un gato pequeño.' },
+    medio: { p: "It's a ______. (una casa verde)", pasos: ['Verde es green y casa, house.', 'El color va delante.'], ok: 'green house', no: ['house green', 'green houses', 'house'], oir: "It's a green house." },
+    pista: [[/\(/, 'Recuerda: primero cómo es, después qué es.'], [/An elephant|A mouse/, 'Imagina el animal a tu lado. ¿Es grande o pequeño?'], [/two/, 'Hay varios. ¿Qué letra se añade?'], ['', 'Busca una palabra que conozcas en la pista del animal: legs son patas y wings, alas.']],
+    reto: fichas(`
+Choose the correct one: (dos coches rojos) | two red cars | two reds cars | two cars red | two red car | La -s va solo en cars.
+It's big and grey. It's got a long nose. What is it? | An elephant | A mouse | A duck | A snake | Grey es gris y nose, nariz.
+It's small and green and it can jump. What is it? | A frog | A horse | A cow | A fish | Jump es saltar.`),
+  },
+  tiempo2: {
+    idea: 'What\'s the weather like? pregunta qué tiempo hace. Se contesta con It\'s: It\'s sunny, It\'s cold.',
+    ej: { p: "What's the weather like? (viento)", pasos: ['Viento es wind.', 'Con -y: windy.'], r: "It's windy.", es: 'Hace viento.' },
+    medio: { p: "What's the weather like? It's ______. (nubes)", pasos: ['Nube es cloud.', 'Se añade -y al final.'], ok: 'cloudy', no: ['sunny', 'rainy', 'hot'], oir: "What's the weather like? It's cloudy." },
+    pista: [[/winter|summer/, 'Winter es la estación del frío y summer, la de la playa.'], [/umbrella/, 'Umbrella es lo que te tapa cuando te mojas.'], [/snow/, 'Snow es nieve. ¿Qué haces con ella?'], [/morning|moon|sleep|night/, 'Piensa si pasa de día o de noche.'], [/Put on|go to/, 'Cold es frío y hot, calor.'], ['', 'Busca la palabra que se parece: sun, rain.']],
+    reto: fichas(`
+I'm wearing a coat, a hat and gloves. What's the weather like? | It's cold. | It's hot. | It's sunny. | It's Monday. | Abrigo, gorro y guantes: hace frío.
+It's sunny and hot. What do you need? | Sunglasses | An umbrella | Gloves | A coat | Son gafas de sol.
+Leaves are brown and fall from the trees. What season is it? | Autumn | Summer | Spring | Night | En otoño caen las hojas.`),
+  },
+  rutina2: {
+    idea: 'Para contar tu día se empieza por I: I get up, I have breakfast, I go to school.',
+    ej: { p: '«I have breakfast.»', pasos: ['«Breakfast» es el desayuno.', '«I have» aquí quiere decir «tomo».'], r: 'I have breakfast.', es: 'Desayuno.' },
+    medio: { p: '¿Qué significa «I wash my face»?', pasos: ['«Wash» es lavar.', '«Face» es la cara.'], ok: 'Me lavo la cara.', no: ['Me lavo las manos.', 'Me levanto.', 'Voy al colegio.'], oir: 'I wash my face.' },
+    pista: 'Busca una palabra que conozcas: school, teeth, hands, bed, friends…', quita: true,
+    reto: fichas(`
+What do you do first in the morning? | I get up. | I go to bed. | I have dinner. | I do my homework. | Lo primero es levantarse.
+What do you do after breakfast? | I brush my teeth. | I get up. | I go to bed. | I have dinner. | Después de desayunar te cepillas los dientes.
+What do you do last? | I go to bed. | I have lunch. | I go to school. | I have breakfast. | Last es «lo último».`),
+  },
+  meses2: {
+    idea: 'En inglés los días y los meses se escriben con mayúscula: Monday, January. Apréndelos en orden, como una canción.',
+    ej: { p: 'Sunday, Monday, ______.', pasos: ['Sunday es domingo y Monday, lunes.', 'Después del lunes va el martes.'], r: 'Sunday, Monday, Tuesday.', es: 'Domingo, lunes, martes.' },
+    medio: { p: 'June, July, ______.', pasos: ['June es junio y July, julio.', 'Después de julio va agosto, que es…'], ok: 'August', no: ['April', 'March', 'Monday'], oir: 'June, July, August.' },
+    pista: [[/Christmas/, 'Es el último mes del año.'], [/school/, 'Es el otro día del fin de semana.'], [/ball|sides|clock/, 'Dibújala. ¿Es redonda? ¿Cuántos lados tiene?'], ['', 'Di los días o los meses en orden, desde el principio.']],
+    reto: fichas(`
+Which month is before March? | February | April | May | January | Before es antes: enero, febrero, marzo.
+How many days are there in a week? | Seven | Five | Ten | Twelve | Una semana tiene siete días.
+How many months are there in a year? | Twelve | Ten | Seven | Four | Un año tiene doce meses.`),
+  },
+  notas2: {
+    idea: 'Cada fiesta y cada nota tiene sus frases: Happy birthday!, Merry Christmas!, Dear… para empezar una carta.',
+    ej: { p: 'Es el cumpleaños de una amiga', pasos: ['Birthday es cumpleaños.', 'Happy es feliz.'], r: 'Happy birthday!', es: '¡Feliz cumpleaños!' },
+    medio: { p: '«______ Ana, thank you for the book.» ¿Cómo empieza la carta?', pasos: ['Le escribes a Ana y quieres decir «querida».', 'En una carta en inglés eso es…'], ok: 'Dear', no: ['Bye', 'Love', 'Happy'], oir: 'Dear Ana, thank you for the book.' },
+    pista: [[/25th|31st|1st/, 'Mira la fecha. ¿Qué se celebra ese día?'], [/letter/, 'Start es empezar y finish, acabar.'], [/birthday card/, 'Una birthday card se da en un cumpleaños.'], [/running/, 'No running prohíbe algo. ¿Qué acción es?'], [/people speak/, 'Piensa en Londres.'], ['', 'Piensa para qué sirve ese papel.']],
+    reto: fichas(`
+«Happy birthday, Sara! Love, Tom.» Who writes the card? | Tom | Sara | Love | Happy | Quien escribe pone su nombre al final.
+«Party on Friday at 6. Bring a cake!» What do you bring? | A cake | A party | A Friday | A six | Bring es traer.
+Which day comes first in the year? | New Year's Day | Christmas Day | Halloween | New Year's Eve | Es el 1 de enero.`),
+  },
+  numeros50: {
+    idea: 'Twenty es 20, thirty es 30, forty es 40 y fifty es 50. Para los demás, une las dos partes: thirty-two.',
+    ej: { p: '¿Cómo se dice 43?', pasos: ['40 es forty.', '3 es three. Se unen: forty-three.'], r: 'forty-three', es: 'Es el 43.' },
+    medio: { p: '¿Qué número es «twenty-six»?', pasos: ['Twenty es 20.', 'Six es 6. Juntos son…'], ok: '26', no: ['62', '16', '36'], oir: 'twenty-six' },
+    pista: 'Escucha primero la decena: twenty, thirty, forty o fifty. Después la unidad.',
+    facil: numeros(20, 29),
+    reto: () => { const a = rnd(1, 4) * 10 + rnd(1, 4), b = 5; return num(`${enIngles(a)} + five = ?`, a + b, [a + b + 10, a + b - 1, a], `${a} + 5 = ${a + b}.`, { pista: 'Escribe primero el número con cifras.' }); },
   },
   toBe: {
     idea: 'El verbo «to be» cambia según quién: I am, he/she/it is, you/we/they are.',

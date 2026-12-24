@@ -12,4 +12,4 @@ export function decir(partes) {
 }
 export const speak = (texto, lang = 'en-GB') => decir([[texto, lang]]);
 // Texto de pantalla → texto para leer en voz alta: sin etiquetas y con los signos dichos con palabras
-export const paraVoz = s => String(s).replace(/<[^>]*>/g, ' ').replace(/ = \?/, '').replace(/−/g, ' menos ').replace(/×/g, ' por ').replace(/÷/g, ' entre ').replace(/(\d)\.º/g, (_, n) => ['', 'primero', 'segundo', 'tercero', 'cuarto', 'quinto', 'sexto'][n] || n).replace(/_+/g, ' … ').replace(/[«»|▶◀✕]/g, '').replace(/\s+/g, ' ').trim();
+export const paraVoz = s => String(s).replace(/<[^>]*>/g, ' ').replace(/ = \?/, '').replace(/−/g, ' menos ').replace(/×/g, ' por ').replace(/÷/g, ' entre ').replace(/≠/g, ' no es igual a ').replace(/＞/g, ' mayor que ').replace(/＜/g, ' menor que ').replace(/(\d)\.º/g, (_, n) => ['', 'primero', 'segundo', 'tercero', 'cuarto', 'quinto', 'sexto'][n] || n).replace(/_+/g, ' … ').replace(/[«»|▶◀✕]/g, '').replace(/\s+/g, ' ').trim();

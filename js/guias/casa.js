@@ -32,6 +32,15 @@ frases5 | distinguir pasado, presente y planes en inglés | Decidle una frase en
 lectura4 | leer textos largos en inglés | Que elija un tema que le guste y lea en inglés un párrafo cada día, sin traducir cada palabra.
 futuro | dar consejos y hablar del futuro en inglés | Contadle un problema sencillo y que os aconseje: «You should…».
 frases6 | las frases hechas en inglés | Elegid una expresión a la semana, como «Don't give up!», y usadla cuando venga bien.
+clase2 | las órdenes de clase en inglés | Jugad a «Simon says» con órdenes de clase: «Stand up», «Look at the door», «Put your hand up».
+gustos2 | decir en inglés qué comida le gusta | En la compra, preguntadle «Do you like…?» y que conteste «Yes, I do» o «No, I don't».
+sonidos2 | las rimas y los sonidos del inglés | Decid una palabra corta, como «cat», y buscad entre todos otras que acaben igual.
+describe2 | decir en inglés cómo es algo | Jugad al veo, veo: «It's a big red car», «It's a small dog».
+tiempo2 | el tiempo que hace, en inglés | Cada mañana, que mire por la ventana y diga «It's sunny» o «It's cold».
+rutina2 | contar su día en inglés | Mientras se prepara, que diga lo que hace: «I get up», «I brush my teeth».
+meses2 | los días, los meses y las formas en inglés | Que diga en inglés qué día es hoy y en qué mes cae el cumpleaños de cada uno.
+notas2 | las fiestas y las notas en inglés | Que escriba una tarjeta de cumpleaños o una nota corta en inglés para alguien de la familia.
+numeros50 | los números hasta 50 en inglés | Jugad al bingo cantando los números en inglés, del 20 al 50.
 `),
   maths: banco(`
 sumar10 | sumar hasta 10 | Al poner la mesa, preguntad: hay 4 tenedores y pongo 3 más, ¿cuántos hay?
@@ -113,6 +122,27 @@ probabilidad | la probabilidad | Meted en una bolsa 2 fichas rojas y 3 azules: q
 datos | la media, la moda y el rango | Que apunte los goles o los puntos de cinco partidos y saque la media y el que más se repite.
 angulosTri | los ángulos de un triángulo | Que recorte un triángulo de papel, le corte las tres puntas y las junte: forman una línea recta.
 mcmMcd | los múltiplos y divisores comunes | Si uno riega cada 4 días y otro cada 6, que calcule cuándo coincidiréis.
+mental | calcular de cabeza | De camino al cole, decid un número y que sume 10 o 9 sin escribir.
+leer100 | leer y escribir números hasta 100 | Que lea en voz alta los portales y luego escriba uno con letras.
+igualdad | comparar números y completar igualdades | Con garbanzos, poned montones a los dos lados de un folio y que los deje iguales.
+medir | medir con la regla | Medid juntos cinco cosas de casa. Primero, que diga cuánto cree que miden.
+calendario | usar el calendario | Que tache los días y cuente cuántos faltan para algo que espera con ganas.
+pictograma | leer un gráfico de dibujos | Votad la cena del viernes: un círculo por voto. Que cuente los votos y diga qué gana.
+patrones | seguir una serie de figuras | Haced un collar o una fila de cubiertos que se repita y que siga la serie.
+ordinales | primero, segundo, tercero… | En la cola del supermercado, preguntad en qué puesto vais y cuántos hay delante.
+centenas | los números hasta 999 | Buscad números de tres cifras en etiquetas y que diga centenas, decenas y unidades.
+llevar999 | sumar y restar llevando | Una suma al día con lápiz y papel, y que os explique qué hace con «la que se lleva».
+queCuenta | saber si un problema es de sumar o de restar | Contadle un problema con cosas de casa y que diga solo si suma o resta, y por qué.
+compras | pagar y contar el cambio | Dejad que pague algo pequeño con un billete y que diga antes cuánto le devolverán.
+cuerpos2 | los cuerpos: cubo, esfera, cilindro… | Buscad por la cocina un cilindro, una esfera y un cono.
+mover | seguir y dar indicaciones | Esconded algo y guiadle: «tres pasos adelante, gira a la derecha». Luego, al revés.
+medios | medio y cuarto, de litro y de kilo | Llenad una botella de un litro con vasos y que cuente cuántos caben.
+estimar | calcular más o menos | Antes de pagar, que diga más o menos cuánto costará todo.
+grupos | entender qué es multiplicar | Poned 3 platos con 4 galletas y que diga cuántas hay sin contarlas de una en una.
+azar | lo seguro, lo posible y lo imposible | Meted pinzas de dos colores en una bolsa y que diga cuál es más fácil que salga.
+simetria | las figuras que se doblan y coinciden | Doblad un papel, recortad una forma y abridlo.
+repartir | repartir a partes iguales | Que reparta las uvas o los cromos entre todos y diga si sobra alguno.
+dosPasos | los problemas con dos cuentas | Que os cuente con sus palabras qué pasa primero y qué pasa después, antes de calcular.
 `),
   lengua: banco(`
 silabas | separar en sílabas | Dad palmadas con los nombres de la familia: una por cada golpe de voz.
@@ -158,6 +188,19 @@ modos | los modos del verbo | Que diga algo que ha pasado, algo que desea con «
 oracion | las partes de la oración | Decid una frase y que responda: ¿qué?, ¿a quién?, ¿cuándo? y ¿dónde?
 conectores | unir ideas al escribir | Que explique por qué quiere algo usando «porque», «además» y «sin embargo».
 literatura | los tipos de textos literarios | Leed un poema y un trozo de teatro en voz alta y que diga en qué se notan.
+puntos | las mayúsculas y los puntos | Que escriba dos frases sobre su día y las repaséis juntos: mayúsculas y puntos.
+nombres | las palabras que nombran | Jugad a decir un nombre de persona, un animal, una cosa y un lugar con la misma letra.
+trabadas | palabras con pl, br, tr… | Buscad en casa cosas que lleven dos letras pegadas, como plato, libro o cuadro.
+escuchar | entender lo que oye | Leedle un cuento corto y preguntadle quién sale, qué pasa y cómo acaba.
+textos | para qué sirve cada texto | Buscad en casa una receta, una lista, una carta y un cartel, y que diga para qué son.
+campos | agrupar palabras | Decid tres palabras de un grupo y una que no pega. Que encuentre la intrusa.
+comoEs | describir | Que describa a alguien de la familia sin decir el nombre, y los demás adivinan.
+cuando | los verbos: ayer, hoy y mañana | En la cena, que cuente algo que hizo ayer y algo que hará mañana.
+enlaces | contar las cosas en orden | Que explique cómo se hace un bocadillo con «primero», «después» y «al final».
+hablar | escuchar y hablar con respeto | En la mesa, por turnos: uno habla y los demás escuchan sin interrumpir.
+cuentos | los cuentos, los poemas y el teatro | Inventad un cuento entre todos: uno el principio, otro el problema y otro el final.
+diminutivos | las palabras con -ito, -ico y -azo | Coged un objeto de la mesa y decidlo en pequeño y en grande: «platito», «platazo».
+dosSentidos | las palabras con dos significados | Buscad palabras con dos significados, como «banco» u «hoja», y haced un dibujo de cada uno.
 `),
   natura: banco(`
 sentidos | los cinco sentidos | Con los ojos tapados, que adivine un alimento por el olor, el tacto o el sabor.
@@ -185,6 +228,17 @@ cuerpo6 | el cuerpo por dentro y los cambios al crecer | Dejad claro que puede p
 electricidad | la electricidad y los cambios de la materia | Abrid juntos una linterna sin encender y que explique por dónde pasa la corriente. Los enchufes no se tocan.
 planeta | las capas de la Tierra y los volcanes | Con un huevo duro partido, que explique las tres capas de la Tierra.
 energia | las fuentes de energía | Que busque en casa qué gasta energía y diga de dónde puede venir.
+comer2 | comer, dormir y moverse bien | Que os ayude a preparar una cena con verdura, algo de proteína y fruta.
+emociones | poner nombre a lo que siente | Antes de dormir, contad cada uno un momento bueno y uno malo del día.
+adaptarse | cómo se adaptan los animales y cómo cuidarlos | En un paseo, elegid un animal y pensad para qué le sirve cada parte del cuerpo.
+cientifico | hacer un pequeño experimento | Con agua en un barreño, que diga qué cree que flotará, lo pruebe y lo apunte.
+arboles | distinguir árboles, arbustos y hierbas | En el parque, buscad un árbol, un arbusto y una hierba, y tocad el tallo.
+materiales | cómo son los materiales | Que busque en casa algo duro, algo flexible y algo transparente.
+mezclar | mezclar y separar cosas | Mezclad arroz y garbanzos y que piense cómo separarlos con lo que hay en la cocina.
+luzSonido | la luz, las sombras y el sonido | Con una linterna, haced sombras en la pared y mirad cuándo crecen.
+construir | construir cosas que aguanten | Haced un puente de papel entre dos libros y probad cuántas monedas aguanta.
+aparatos2 | los aparatos y usarlos con cuidado | Que haga una lista de lo que se enchufa en casa y acordad juntos los ratos de pantalla.
+crecer | cómo crecen los animales y las plantas | Mirad fotos de cuando era bebé y ordenadlas. También podéis plantar una lenteja.
 `),
   sociales: banco(`
 familia | la familia y las normas de clase | Dibujad juntos el árbol de la familia y que diga quién es hermano o abuela de quién.
@@ -213,6 +267,18 @@ moderna | la historia desde 1492 | Que elija un invento, como la imprenta o el t
 economia | en qué se trabaja en la Región de Murcia | Que mire tres etiquetas de la nevera y diga quién cultivó, quién fabricó y quién vendió.
 europa | la Unión Europea | Que busque en casa productos de otros países de Europa y los sitúe en el mapa.
 cambio | el cambio climático | Que proponga un cambio en casa para gastar menos energía y lo sigáis una semana.
+normas | las normas y los acuerdos | Decidid entre todos tres normas de casa y ponedlas en la nevera.
+cielo | el día, la noche y la Luna | Mirad la Luna varias noches seguidas y que dibuje cómo cambia.
+meteo | el tiempo que hace | Que apunte durante una semana el tiempo y la temperatura.
+senales | las señales y la calle | De camino al cole, que os diga qué significa cada señal y cuándo se puede cruzar.
+paisajes | los paisajes | Desde el coche o en un paseo, buscad tres cosas de la naturaleza y tres hechas por personas.
+pueblo2 | cómo funciona su pueblo o ciudad | Pasad por el ayuntamiento y que piense qué arreglaría si fuera alcalde o alcaldesa.
+cuidar | gastar menos y reutilizar | Buscad algo que ibais a tirar y convertidlo en otra cosa.
+orientarse | usar un plano | Dibujad juntos un plano de casa y esconded un tesoro marcado con una X.
+miRegion | la Región de Murcia | Buscad en un mapa vuestro pueblo, el río Segura y el Mar Menor.
+personas | personas importantes de la historia | Que pregunte a una persona mayor de la familia cómo era su escuela, y lo dibuje.
+mundo2 | su país y el mundo | Buscad en un mapa o en un globo España, Portugal y un país que le guste.
+huellas | lo que queda del pasado | Visitad un castillo o un museo cercano y que elija el objeto que más le guste.
 `),
 };
 export const casaDe = (materia, id) => (Object.hasOwn(CASA, materia) && Object.hasOwn(CASA[materia], id) && CASA[materia][id]) || null;

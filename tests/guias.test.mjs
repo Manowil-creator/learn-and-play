@@ -33,7 +33,7 @@ test('ejemplos a medias, refuerzos y retos: opciones distintas, con la correcta 
     const c = q.prompt.match(/^([\d\s,()+−×÷\u00a0]+) = \?/) || q.prompt.match(/: ([\d +]+) = \?$/);
     if (m === 'maths' && c && /\d.*[+−×÷]/.test(c[1])) assert.ok(Math.abs(cuenta(c[1]) - valor(q.correct)) < 1e-6, d);
     const h = q.prompt.match(/¿Qué número falta\? (.+)$/);
-    if (h && !h[1].includes('/')) { const [a, b] = h[1].split(' = '); assert.ok(Math.abs(cuenta(a.replace('___', q.correct)) - cuenta(b)) < 1e-6, d); }
+    if (h && !h[1].includes('/')) { const [a, b] = h[1].split(' = '); assert.ok(Math.abs(cuenta(a.replace('___', q.correct)) - cuenta(b.replace('___', q.correct))) < 1e-6, d); }
   }
 });
 
@@ -60,7 +60,7 @@ test('lección: diez pasos, primero lo nuevo con su ejemplo y como mucho dos tem
   mem.clear();
   for (const m of Object.keys(TEMARIO)) for (let n = 1; n <= 12; n++) {
     const L = S.learnState({}), curso = Math.ceil(n / 2);
-    for (let v = 0; v < 20 && S.porEnsenar(L, m, n).length; v++) {
+    for (let v = 0; v < 30 && S.porEnsenar(L, m, n).length; v++) {
       const { pasos, nuevas } = S.planLeccion(L, m, n, curso);
       assert.equal(pasos.length, 10); assert.ok(nuevas.length >= 1 && nuevas.length <= (curso <= 2 ? 1 : 2));
       assert.equal(pasos[0].id, nuevas[0]); S.anotaGuias(L, m, nuevas); for (const x of temasDeNivel(m, n)) if (nuevas.includes(x.id)) L.dom[m][x.clave] = { n: 1, dia: '2999-01-01', v: 5, r: [] };

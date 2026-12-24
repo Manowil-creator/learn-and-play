@@ -71,9 +71,15 @@ export function anotaRespuesta(D, m, q, bien, huella) {
   Object.assign(e, { n: 1, dia: localDay(RECUERDO[0]), a: hoy, r: [] });
   return 'aprendido';
 }
-// Un nivel está hecho con todos sus temas aprendidos. Si solo queda uno y ya se ha intentado mucho, se sigue adelante y ese tema continúa saliendo
+// Lo extra (solo en 2.º) no frena: basta con haberlo empezado. Un nivel está hecho con todos los demás temas aprendidos. Si solo queda uno y ya se ha intentado mucho, se sigue adelante y ese tema continúa saliendo
+// Objetivos de 2.º: cuántos temas distintos hay de cada clase y cuántos sabe ya. null en los cursos que aún no los tienen
+export function objetivos(D, curso) {
+  const n = { min: [0, 0], des: [0, 0], ext: [0, 0] };
+  for (const m of Object.keys(TEMARIO)) for (const x of new Map([curso * 2 - 1, curso * 2].flatMap(k => temasDeNivel(m, k)).map(x => [x.clave, x])).values()) if (x.t[3]) { n[x.t[3]][1]++; if (aprendido(D, m, x)) n[x.t[3]][0]++; }
+  return n.min[1] ? n : null;
+}
 export function nivelHecho(D, m, nivel) {
-  const faltan = temasDeNivel(m, nivel).filter(x => !aprendido(D, m, x));
+  const faltan = temasDeNivel(m, nivel).filter(x => !aprendido(D, m, x) && !(x.t[3] === 'ext' && estadoTema(D, m, x).v > 0));
   return !faltan.length || (faltan.length === 1 && estadoTema(D, m, faltan[0]).v >= ATASCO);
 }
 // Temas ya aprendidos, del último que se empezó al primero, sin repetir nombre
