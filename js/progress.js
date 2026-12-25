@@ -34,6 +34,8 @@ export function sanitize(raw) {
     for (const [k, v] of Object.entries(raw.played)) if (!BAD_KEYS.has(k) && k.length <= 40) p.played[k] = num(v);
   }
   if (!limiteFs(raw)) delete p.limiteFs;
+  p.alias = limpiaNombre(raw.alias); if (!p.alias) delete p.alias;
+  if (!EN_LINEA.includes(raw.online)) delete p.online;
   p.mastery = {};
   if (raw.mastery && typeof raw.mastery === 'object') {
     for (const [k, m] of Object.entries(raw.mastery)) {
@@ -121,6 +123,10 @@ export function sumaAciertos(p, n) { p.aciertos = Math.floor(num(p.aciertos)) + 
 
 // ---- Tiempo de Friends Stars: los minutos ganados y el límite diario que haya puesto la familia (0: sin límite) ----
 export const LIMITES = [0, 10, 15, 20, 30, 45, 60];
+// Partidas en línea de Friends Stars, por jugador. Las permite un adulto en Familia: 'no' (de serie), 'sala' (solo con el código de una sala) o 'todas'.
+// p.alias es el nombre que ven los demás. friends-stars/index.html lee los dos.
+export const EN_LINEA = ['no', 'sala', 'todas'];
+export const enLinea = p => p.alias && EN_LINEA.includes(p.online) ? p.online : 'no';
 export const limiteFs = p => LIMITES.includes(p.limiteFs) ? p.limiteFs : 0;
 // guardados: todos los que tiene; hoy: los que puede gastar hoy; tope: si lo que le para es el límite y no la falta de minutos
 export function tiempoFs(p) {

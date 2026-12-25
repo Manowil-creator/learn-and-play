@@ -102,7 +102,7 @@ export function ficha(app, id, sigue, volver, { bienvenida = false, conCurso = t
     <label for="apodo">¿Cómo te llamas?</label><input id="apodo" class="spell-input" maxlength="14" autocomplete="off" placeholder="Tu nombre o apodo" value="${x.conNombre ? x.nombre : ''}">
     ${conCurso ? `<p id="curso-t">¿En qué curso estás?</p><div class="cursos" role="group" aria-labelledby="curso-t">${CURSOS.map(([c, e]) => `<button data-c="${c}" aria-pressed="${c === curso}"><b>${c}.º</b><small>${e}</small></button>`).join('')}</div>` : ''}
     <p id="ficha-msg" role="alert"></p><button id="ficha-ok" class="grande-b">${nuevo ? '▶ ¡A jugar!' : 'Guardar'}</button>${volver ? '<button id="ficha-x" class="ghost">Volver</button>' : ''}
-    <p class="nota">El nombre se queda en este dispositivo. No se envía a nadie.</p>${bienvenida ? `<p class="nota">Para los mayores: con el botón Familia, arriba, veréis el progreso y los ajustes. · <a href="privacidad.html">Privacidad</a></p>` : ''}</section>`;
+    <p class="nota">El nombre se queda en este dispositivo. No se envía a nadie, salvo que un adulto lo use como alias para jugar en línea.</p>${bienvenida ? `<p class="nota">Para los mayores: con el botón Familia, arriba, veréis el progreso y los ajustes. · <a href="privacidad.html">Privacidad</a></p>` : ''}</section>`;
   app.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { curso = b.dataset.c; app.querySelectorAll('[data-c]').forEach(y => y.setAttribute('aria-pressed', y === b)); app.querySelector('#ficha-msg').textContent = ''; }; });
   app.querySelector('#ficha-ok').onclick = () => {
     if (!curso) { app.querySelector('#ficha-msg').textContent = 'Toca tu curso para empezar.'; return; }

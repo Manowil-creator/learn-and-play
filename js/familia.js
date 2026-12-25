@@ -1,5 +1,5 @@
 // Zona de familias (v3.26): la semana de cada niño en un vistazo y el límite diario de Friends Stars. Todo local: no sale nada del dispositivo.
-import { localDay, diario, diasDe, tiempoFs, limiteFs, LIMITES } from './progress.js';
+import { localDay, diario, diasDe, tiempoFs, limiteFs, LIMITES, EN_LINEA, enLinea, limpiaNombre } from './progress.js';
 import { learnState, temaDe } from './subjects.js';
 import { aprendidosDesde, enMarcha } from './dominio.js';
 import { idGuia } from './guias/index.js';
@@ -77,5 +77,22 @@ export function limiteHtml(p, nombre, abierto = false) {
     <p>Hoy ha jugado ${min(hoy)}. Tiene ${min(g)} ${g === 1 ? 'ganado' : 'ganados'} por aprender.</p>
     <div class="row limites" role="group" aria-label="Límite diario de Friends Stars">${LIMITES.map(n => `<button class="age ${n === t.limite ? 'selected' : ''}" data-limite="${n}" aria-pressed="${n === t.limite}"><strong>${n || 'Sin límite'}</strong>${n ? '<span>min</span>' : ''}</button>`).join('')}</div>
     <p class="nota">Es el límite de ${nombre}: cada jugador tiene el suyo. Los minutos que no gasta se guardan para otro día, y un minuto antes de parar el juego avisa. Los demás juegos no tienen límite.</p></details>`;
+}
+// Partidas en línea: quién las permite es un adulto, y los demás jugadores solo ven el alias
+const LINEA = { no: ['No', 'Juega solo contra la máquina'], sala: ['Con código', 'Solo en salas privadas, con quien tenga el código'], todas: ['Todas', 'También en salas públicas, con gente que no conoce'] };
+export function enLineaHtml(p, nombre, abierto = false) {
+  const m = enLinea(p);
+  return `<details id="en-linea" class="age-picker" ${abierto ? 'open' : ''}><summary>${icon('family')} Partidas en línea: <b>${m === 'no' ? 'no permitidas' : m === 'sala' ? 'con código' : 'todas'}</b> <span>Cambiar</span></summary>
+    <label for="alias">Alias de ${nombre} en Friends Stars</label><div class="row alias-f"><input id="alias" class="spell-input" maxlength="14" autocomplete="off" value="${p.alias || limpiaNombre(p.nombre)}"><button id="alias-ok" class="ghost">Guardar alias</button></div>
+    <p class="nota">Es lo que ven los demás en las partidas en línea. Mejor que no sea su nombre y apellidos.</p>
+    <p>¿Puede jugar por internet con otras personas?</p>
+    <div class="linea-o" role="group" aria-label="Partidas en línea de ${nombre}">${EN_LINEA.map(k => `<button data-linea="${k}" aria-pressed="${k === m}"><b>${LINEA[k][0]}</b><small>${LINEA[k][1]}</small></button>`).join('')}</div>
+    <p id="linea-msg" role="status" aria-live="polite"></p><p class="nota">Es el permiso de ${nombre}: cada jugador tiene el suyo. En Friends Stars no hay chat.</p></details>`;
+}
+// Devuelve false si falta el alias: sin él no se puede jugar en línea
+export function ponEnLinea(p, alias, modo = p.online) {
+  const a = limpiaNombre(alias); if (!a && modo && modo !== 'no') return false;
+  if (a) p.alias = a; else delete p.alias;
+  if (EN_LINEA.includes(modo)) p.online = modo; return true;
 }
 export function ponLimite(p, n) { if (LIMITES.includes(n) && n) p.limiteFs = n; else delete p.limiteFs; return limiteFs(p); }

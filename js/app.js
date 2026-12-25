@@ -13,10 +13,12 @@ import { inglesGame, mathsGame, lenguaGame, naturaGame, socialesGame, repasoGame
 import { tallerGame } from './taller.js';
 import { copaScreen } from './copa.js';
 import { caminoHtml, caminoActivo, familyReport, consejo } from './camino.js';
-import { semanaHtml, limiteHtml, ponLimite } from './familia.js';
+import { semanaHtml, limiteHtml, ponLimite, enLineaHtml, ponEnLinea } from './familia.js';
 import { pausas, borraPausas } from './pausa.js';
+import * as nube from './nube.js';
+import { cuentaHtml, cuentaActiva } from './cuenta.js';
 import { icon } from './art.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=3.43.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.0.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 import { robotGame } from './robot-juego.js';
@@ -25,7 +27,7 @@ import { enigmasGame } from './enigmas-juego.js';
 import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 
-const APP_VERSION = '3.43.0';
+const APP_VERSION = '4.0.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -147,16 +149,18 @@ function familiaHtml({ p, yo, nombre, jugadores }) {
       <div class="hijos" role="group" aria-label="Elige de quién quieres ver el progreso">${jugadores.filter(x=>x.usado||x.id===yo.id).map(x=>`<button data-hijo="${x.id}" aria-pressed="${x.id===yo.id}">${characterArt(personajeDe(x.p, x.id ? 'captain' : undefined),'mini')} ${x.nombre}</button>`).join('')}<button id="hijo-mas">${icon('pencil')} Cambiar nombre</button>${jugadores.some(x=>!x.usado&&x.id!==yo.id)?'<button id="hijo-otro">+ Añadir otro niño o niña</button>':''}</div>
       ${semanaHtml(p, nombre, consejo(p, nombre))}
       ${limiteHtml(p, nombre, limiteAbierto)}
+      ${enLineaHtml(p, nombre, lineaAbierta)}
       <details class="age-picker"><summary>${icon('school')} Curso de ${nombre}: <b>${curso}.º</b> <span>Cambiar</span></summary><div class="row">${CURSOS.map(([c, e]) => `<button class="age ${curso === c ? 'selected' : ''}" data-curso="${c}" aria-pressed="${curso === c}"><strong>${c}.º</strong><span>${e}</span></button>`).join('')}</div><p class="nota">Cada curso guarda su nivel: si vuelve a este, sigue donde estaba. Las estrellas y las medallas no cambian.</p></details>
       <details><summary>${icon('target')} ${nombre}, materia a materia</summary>${familyReport(p)}
       ${(() => { const m = masteryStats(), weak = Object.entries(p.mastery || {}).filter(([,m]) => m.level < 3).sort((a,b) => a[1].level - b[1].level).slice(0,6).map(([en]) => en); return `<p>Palabras de inglés: <strong>${m.mastered}</strong> ${m.mastered === 1 ? 'aprendida' : 'aprendidas'} de ${m.seen} vistas${m.porConfirmar ? ` · <strong>${m.porConfirmar}</strong> por confirmar` : ''} · <strong>${m.due}</strong> para repasar hoy</p>${weak.length ? `<p>Palabras a reforzar: <strong lang="en">${weak.join(', ')}</strong></p>` : ''}`; })()}
       <div class="row"><button id="print-sheet">${icon('printer')} Ficha para imprimir</button></div><p class="hint">Lleva lo que ${nombre} falló o le toca repasar, con soluciones.</p></details>
       <details ${p.sessions ? '' : 'open'}><summary>${icon('bulb')} Cómo funciona</summary><ol class="como"><li><b>Aprende.</b> El plan de cada día es un repaso corto si algo toca, una misión de inglés y una lección de la materia que elija. Son unos 10 minutos y, al completarlo, gana 10 estrellas. Puede parar cuando quiera con el botón de pausa: su sitio queda guardado tres días.</li><li><b>Recuerda.</b> Un tema está aprendido cuando acierta a la primera las 5 primeras preguntas u 8 de 10. La app lo vuelve a preguntar a los 2 días y después cada vez más tarde. Sube de nivel al aprender todos sus temas. Una palabra de inglés está aprendida cuando la acierta varias veces y en días distintos.</li><li><b>Gana.</b> Las estrellas muestran lo que practica y abren personajes: 1 por acierto a la primera, 2 si es de repaso y menos si repite un nivel ya pasado. Las medallas y los trofeos celebran metas grandes. Los minutos se gastan en Friends Stars, y los demás juegos no los gastan. Si queréis, podéis poner un límite al día.</li><li><b>Juega.</b> Con el plan de hoy hecho no hay más preguntas en todo el día. Si falta, salen dos cada cinco partidas; en ajedrez y damas, ninguna. Los juegos van sin cuentas ni preguntas: solo las llevan en su nivel experto, que se abre tras muchas partidas muy buenas y se puede apagar.</li></ol><p><b>Lo que la app no puede saber:</b> si alguien le ha ayudado, si tarda porque piensa o porque se ha distraído, cómo pronuncia cuando no usa el micrófono y si escribe bien los textos del taller.</p><p>Con el plan de hoy es suficiente. Lo que falla vuelve a salir otro día. En Lengua e Inglés hay además un taller para escribir y hablar: es voluntario, y la app no corrige la ortografía, así que conviene que leáis juntos sus textos. En Programar guía a un robot con bloques y aprende a ordenar pasos, repetir, decidir y buscar errores. En Dinero lleva una tienda: compra, pone precios, da el cambio, ahorra y aprende a distinguir lo necesario del capricho y a reconocer engaños. Las dos son voluntarias y no cuentan para el plan de hoy. Dentro de Friends Stars encontrará también créditos por lo que ha aprendido.</p></details>
+      ${cuentaHtml(cuentaAbierta)}
       <details ${ajustesAbiertos ? 'open' : ''}><summary>${icon('muscle')} Ajustes</summary><fieldset class="voz-n"><legend>${icon('speaker')} Cuánto lee la app en voz alta</legend>${NIVELES_VOZ.map(([n, t], i) => `<button data-voz="${i}" aria-pressed="${nivelVoz() === i}"><b>${n}</b><small>${t}</small></button>`).join('')}</fieldset><div class="row"><button id="toggle-text" aria-pressed="${ajuste('texto')}">Texto grande: ${ajuste('texto') ? 'sí' : 'no'}</button><button id="toggle-motion" aria-pressed="${ajuste('quieto')}">Menos movimiento: ${ajuste('quieto') ? 'sí' : 'no'}</button><button id="toggle-mic" aria-pressed="${localStorage.getItem('lp-micro') === '1'}">${icon('microphone')} Micrófono: ${localStorage.getItem('lp-micro') === '1' ? 'sí' : 'no'}</button></div>
       <p class="nota">En 1.º y 2.º viene puesto «Lo justo». Se cambia para cada jugador. Las voces son grabaciones hechas por ordenador y van dentro de la app: no se envía nada.</p><p class="nota">El micrófono comprueba lo que dice en voz alta en inglés y, en el taller, también en español. Al usarlo, algunos navegadores envían la voz a un servicio externo para reconocerla. Activarlo vuelve a pedir el código de adultos.</p></details>
-      <details><summary>${icon('lock')} Datos y copia de seguridad</summary><p>Learn and Play no pide cuentas: el progreso vive solo en este navegador. Si cambias de móvil, guarda una copia y ábrela en el nuevo.</p><div class="row"><button id="export-progress">${icon('export')} Guardar copia de ${nombre}</button><label class="import-label">${icon('import')} Abrir una copia<input id="import-progress" type="file" accept="application/json" hidden></label><button id="delete-progress">${icon('trash')} Borrar datos de ${nombre}</button></div><p class="nota">Abrir una copia y borrar vuelven a pedir el código de adultos. El modo online y la cuenta de Friends Stars también lo piden.</p></details>
+      <details><summary>${icon('lock')} Datos y copia de seguridad</summary><p>Sin cuenta de familia, el progreso vive solo en este navegador. También puedes guardar una copia y abrirla en otro móvil.</p><div class="row"><button id="export-progress">${icon('export')} Guardar copia de ${nombre}</button><label class="import-label">${icon('import')} Abrir una copia<input id="import-progress" type="file" accept="application/json" hidden></label><button id="delete-progress">${icon('trash')} Borrar datos de ${nombre}</button></div><p class="nota">Abrir una copia y borrar vuelven a pedir el código de adultos. </p></details>
       <p class="row"><button id="share-app">${icon('share')} Compartir con otra familia</button></p><p><a href="privacidad.html">Privacidad y seguridad para familias</a> · <a href="terminos.html">Condiciones de uso</a></p></section>
-    <footer><p>Sin cuentas ni publicidad: tu progreso se guarda solo en este navegador.</p><p class="version">Learn and Play v${APP_VERSION}</p><p>Arte: Fluent Emoji de Microsoft (MIT), sprites de Kenney (CC0) y dibujos propios · <a href="creditos.html">Créditos y licencias</a></p></footer>`;
+    <footer><p>Sin publicidad. La cuenta es opcional: sin ella, el progreso se guarda solo en este navegador.</p><p class="version">Learn and Play v${APP_VERSION}</p><p>Arte: Fluent Emoji de Microsoft (MIT), sprites de Kenney (CC0) y dibujos propios · <a href="creditos.html">Créditos y licencias</a></p></footer>`;
 }
 const PARTES = { home: hoyHtml, learn: c => materia ? materiaHtml(c) : aprenderHtml(c), games: jugarHtml, yo: c => panelHtml(c.p, c.nombre, pestana, c.themes.flatMap(t => t.words)), family: familiaHtml };
 // Lo que se dice al llegar a cada sitio
@@ -178,10 +182,10 @@ async function home() {
   const en = (s, f) => app.querySelectorAll(s).forEach(b => { b.onclick = e => { e.preventDefault(); f(b); }; });
   const cambia = () => { curso = cursoActual(); age = ageOf(curso); home(); };
   // Va a una pestaña desde el principio y dice dónde está
-  const ve = (v, m = '') => { ajustesAbiertos = limiteAbierto = false; view = v; materia = m; home().then(() => { window.scrollTo({ top: 0 }); avisa(VISTAS[v](load(), siguientePaso(load()))); }); };
+  const ve = (v, m = '') => { ajustesAbiertos = limiteAbierto = lineaAbierta = cuentaAbierta = false; view = v; materia = m; home().then(() => { window.scrollTo({ top: 0 }); avisa(VISTAS[v](load(), siguientePaso(load()))); }); };
   irAlPlan = () => ve('home');
   // Vuelve a pintar lo mismo sin mover la página, y deja el foco donde estaba
-  const repinta = foco => { const y = window.scrollY; home().then(() => { window.scrollTo(0, y); const b = app.querySelector(foco); if (b) b.focus({ preventScroll: true }); }); };
+  const repinta = foco => { const y = window.scrollY; return home().then(() => { window.scrollTo(0, y); const b = app.querySelector(foco); if (b) b.focus({ preventScroll: true }); }); };
   const vuelve = () => home().then(() => window.scrollTo({ top: 0 }));
   // Familia se abre con el código de adultos. Si aún no hay, ahí mismo se crea y se entra
   const familia = async () => { if (view === 'family') return ve('home'); if (await window.LPPadres.pedir('Para ver el progreso y cambiar el curso o los ajustes.')) ve('family'); };
@@ -222,16 +226,22 @@ async function home() {
     en('#phonics', () => { phonicsGame(app, home); window.scrollTo({ top: 0 }); });
     app.querySelectorAll('[data-mas]').forEach(d => { d.ontoggle = () => { d.open ? abiertos.add(d.dataset.mas) : abiertos.delete(d.dataset.mas); }; });
   }
+  if (view !== 'family') nube.alLlegar(enMenu).then(r => { if (r && r.cambia && enMenu()) cambia(); });
   if (view === 'family') familiaActiva({ themes, jugadores, yo, nombre, cambia, repinta });
 }
 
 function familiaActiva({ themes, jugadores, yo, nombre, cambia, repinta }) {
+  cuentaActiva(app, { recien, adulto: t => window.LPPadres.pedir(t), cambia: t => { cuentaAbierta = true; curso = cursoActual(); age = ageOf(curso); home().then(() => { const m = app.querySelector('#cta-msg'); if (m) { m.textContent = t; m.classList.add('ok'); m.scrollIntoView({ block: 'center' }); } }); } });
+  recien = false;
   const $ = s => app.querySelector(s), clave = 'learn-and-play-progress' + (yo.id && '-' + yo.id), adulto = t => window.LPPadres.pedir(t);
   app.querySelectorAll('[data-hijo]').forEach(b => { b.onclick = () => { elegirPerfil(b.dataset.hijo); cambia(); }; });
   $('#hijo-mas').onclick = () => ficha(app, yo.id, cambia, home, { conCurso: false });
   const otro = $('#hijo-otro'); if (otro) otro.onclick = () => ficha(app, jugadores.find(x => !x.usado && x.id !== yo.id).id, cambia, home);
   app.querySelectorAll('[data-curso]').forEach(b => { b.onclick = () => { guardarCurso(b.dataset.curso); cambia(); }; });
   app.querySelectorAll('[data-limite]').forEach(b => { b.onclick = () => { const p = load(); ponLimite(p, +b.dataset.limite); save(p); limiteAbierto = true; repinta(`[data-limite="${b.dataset.limite}"]`); }; });
+  const linea = (modo, foco, t) => { const p = load(); if (!ponEnLinea(p, $('#alias').value, modo)) { $('#linea-msg').textContent = 'Escribe antes un alias.'; return $('#alias').focus(); } save(p); lineaAbierta = true; repinta(foco).then(() => { const m = $('#linea-msg'); if (m) m.textContent = t; }); };
+  app.querySelectorAll('[data-linea]').forEach(b => { b.onclick = () => linea(b.dataset.linea, `[data-linea="${b.dataset.linea}"]`, 'Guardado.'); });
+  $('#alias-ok').onclick = () => linea(undefined, '#alias-ok', 'Alias guardado.');
   const cambiaAjuste = (k, b) => { localStorage.setItem('lp-' + k, ajuste(k) ? '0' : '1'); pintaAjustes(); repintaCon(b); };
   // Al cambiar un ajuste se vuelve a pintar todo: que siga abierto el mismo apartado
   const repintaCon = id => { ajustesAbiertos = true; repinta(id); };
@@ -246,18 +256,19 @@ function familiaActiva({ themes, jugadores, yo, nombre, cambia, repinta }) {
   };
   $('#print-sheet').onclick = () => fichaImprimir(app, themes.flatMap(t => t.words), home);
   $('#share-app').onclick = async () => {
-    const data = { title: 'Learn and Play', text: 'Inglés, Matemáticas, Lengua, Naturaleza y Sociales para niños, sin cuentas ni publicidad. El juego es el premio por aprender.', url: location.href.split('#')[0] };
+    const data = { title: 'Learn and Play', text: 'Inglés, Matemáticas, Lengua, Naturaleza y Sociales para niños, gratis y sin publicidad. El juego es el premio por aprender.', url: location.href.split('#')[0] };
     try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); alert('Enlace copiado'); } } catch {}
   };
   $('#export-progress').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([localStorage.getItem(clave) || '{}'], { type: 'application/json' })); a.download = 'learn-and-play-progreso.json'; a.click(); };
   $('#import-progress').onchange = e => {
     const f = e.target.files[0]; if (!f) return;
-    f.text().then(async t => { const copia = parseProgress(t); if (await adulto(`Vas a cambiar el progreso de ${nombre} por el de la copia.`)) { if (!('limiteFs' in copia) && load().limiteFs) copia.limiteFs = load().limiteFs; save(copia); borraPausas(); home(); } }).catch(() => alert('Archivo no válido'));
+    f.text().then(async t => { const copia = parseProgress(t); if (await adulto(`Vas a cambiar el progreso de ${nombre} por el de la copia.`)) { if (!('limiteFs' in copia) && load().limiteFs) copia.limiteFs = load().limiteFs; if (!('online' in copia) && load().online) Object.assign(copia, { online: load().online, alias: load().alias }); save(copia); nube.reemplazado(yo.id); borraPausas(); home(); } }).catch(() => alert('Archivo no válido'));
     e.target.value = '';
   };
-  $('#delete-progress').onclick = async () => { if (await adulto(`Vas a borrar las estrellas, medallas y trofeos de ${nombre}. No se puede deshacer.`)) { localStorage.removeItem(clave); borraPausas(); home(); } };
+  $('#delete-progress').onclick = async () => { if (await adulto(`Vas a borrar las estrellas, medallas y trofeos de ${nombre}${nube.activada() ? ', también de la cuenta y de los demás dispositivos' : ''}. No se puede deshacer.`)) { nube.borrado(yo.id); localStorage.removeItem(clave); borraPausas(); home(); } };
 }
-let ajustesAbiertos = false, limiteAbierto = false; // apartados que siguen abiertos al volver a pintar
+const enMenu = () => !!app.querySelector('.bottom-nav');
+let ajustesAbiertos = false, limiteAbierto = false, lineaAbierta = false, cuentaAbierta = false, recien = false; // apartados que siguen abiertos al volver a pintar
 // Si el móvil se queda un rato con Familia abierta, al volver se cierra
 let desde = 0;
 document.addEventListener('visibilitychange', () => {
@@ -270,6 +281,9 @@ function pintaAjustes() { document.body.classList.toggle('big-text', ajuste('tex
 
 // Primera vez: apodo y curso. Con varios jugadores se pregunta quién juega, una vez por visita.
 pintaAjustes();
+const vuelve = await nube.vuelta().catch(() => null); // de Google o de un correo: se sigue en Familia, donde estaba el adulto
+if (vuelve && (vuelve.mia || nube.pideClave())) { view = 'family'; cuentaAbierta = recien = true; sessionStorage.setItem('lp-quien', '1'); }
+addEventListener('online', () => { if (enMenu() && view !== 'family') home(); });
 const usados = perfiles().filter(x => x.usado).length, arranca = () => { sessionStorage.setItem('lp-quien', '1'); curso = cursoActual(); age = ageOf(curso); home(); };
 if (!usados) ficha(app, perfilActual(), arranca, null, { bienvenida: true });
 else if (usados > 1 && sessionStorage.getItem('lp-quien') !== '1') quienJuega(app, arranca);

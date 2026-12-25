@@ -29,12 +29,14 @@ Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años
 - Internet (`js/internet.js`, `js/internet-juego.js`): «Escudo en la red», seis juegos de seguridad con seis niveles (mensajes trampa, fotos, claves, ventanas, chat y bulos). Consejos cotejados con INCIBE; nunca pide datos ni contraseñas del niño. Voluntario, sin contar para el plan de hoy. Se guarda en `p.internet`
 - Inventos (`js/inventos.js`, `js/inventos-juego.js`): «Taller de inventos», cinco bancos de ocho máquinas (engranajes, balancín, circuitos, máquina en cadena y línea del tiempo) y un tablero libre para inventar. Voluntario, sin contar para el plan de hoy. Se guarda en `p.inventos`
 - Panel de cada niño (`js/panel.js`, `js/logros.js`): 20 medallas de bronce, plata y oro, trofeos, materias y personaje. Se calculan con el progreso ya guardado
-- Hasta tres jugadores locales con apodo, curso y personaje propios, sin cuentas; nada sale del dispositivo
+- Hasta tres jugadores locales con apodo, curso y personaje propios; nada sale del dispositivo sin la cuenta de familia
 - Instalable y sin conexión (PWA), panel familiar con ficha imprimible
 - Exportar/importar progreso y borrado de datos desde Familia
 - La semana de cada niño en Familia (`js/familia.js`): qué ha aprendido, qué le cuesta y una idea para casa. Cada tema tiene la suya en `js/guias/casa.js`; al añadir un tema hay que escribirla (`tests/familia.test.mjs` lo comprueba). Sale de `learn.dom` y de `p.diario`, que guarda 14 días
 - Límite diario de Friends Stars por jugador (`p.limiteFs`, sin límite mientras no se elija). Lo aplica `js/premio.js`, que se carga dentro de Friends Stars y comparte `js/progress.js`
 - Solo cuenta como aprendido lo comprobado: una palabra necesita aciertos en dos días distintos, y los temas y palabras de versiones anteriores salen «por confirmar» en Familia hasta que los acierta
+- Partidas en línea por jugador: `p.alias` y `p.online` (`no` de serie, `sala` o `todas`). Los pone un adulto en Familia y los lee `friends-stars/index.html`, que ya no tiene cuenta propia
+- Cuenta de familia, opcional (`js/nube.js`, `js/cuenta.js`): usa el mismo Supabase y la misma sesión (`fs_auth`) que Friends Stars. Hay que ejecutar una vez `supabase/cuenta-familia.sql`. Cada jugador es una fila de `lp_jugadores`, sin nombre ni textos del taller. `js/fusion.js` une el progreso de dos dispositivos comparándolo con el de la última vez: un dato nuevo del progreso que sea un contador hay que apuntarlo en `SUMA`
 - Pausa (`js/pausa.js`): misión, lecciones y repaso se guardan solos en cada pregunta y se siguen por donde iban durante tres días (el repaso, solo ese día). Van en `lp-pausa` por jugador, fuera del progreso y de la copia
 - Ritmo de respuesta (`js/ritmo.js`): se mide el primer intento de cada pregunta frente a lo esperado para su curso, su longitud y la forma de responder, y se guarda en `p.ritmo` (40 por materia). Solo se ve en Familia; no cambia estrellas, dominio ni nivel. Las cifras de referencia son orientativas
 - Plan de hoy: un repaso corto si algo toca, una misión de inglés y una lección, la única meta diaria (`planHoy` en `js/progress.js`)
