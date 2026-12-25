@@ -7,6 +7,7 @@ import { LENGUA1, LENGUA2 } from './primero.js';
 import { LENGUA5, LENGUA6 } from './tercero.js';
 import { LENGUA7, LENGUA7B, LENGUA8, LENGUA8B } from './cuarto.js';
 import { LENGUA9, LENGUA9B, LENGUA10, LENGUA10B } from './quinto.js';
+import { LENGUA11, LENGUA11B, LENGUA12, LENGUA12B } from './sexto.js';
 import { MIN, DES, LENGUA3, LENGUA3B, LENGUA4, LENGUA4B } from './segundo.js';
 
 const SIL = 'sol;pan;flor;tren;ca-sa;me-sa;li-bro;pe-rro;ga-to;lu-na;que-so;ár-bol;pe-lo-ta;ven-ta-na;za-pa-to;ca-mi-no;ca-ba-llo;to-ma-te;pi-ra-ta;gui-ta-rra;co-ne-jo;pa-ra-guas;ma-ri-po-sa;e-le-fan-te;cho-co-la-te;bi-ci-cle-ta;co-co-dri-lo;or-de-na-dor;te-lé-fo-no;di-no-sau-rio;za-na-ho-ria;mur-cié-la-go;a-e-ro-puer-to;re-fri-ge-ra-dor;hi-po-pó-ta-mo'.split(';');
@@ -367,6 +368,6 @@ export const LENGUA = [
   { nombre: 'Tildes, verbos, poemas y escribir bien', temas: [['la sílaba tónica', tonica, 'tonica', MIN], ['tildes', tilde, 'tildes', MIN], ['el verbo', persona, 'persona', MIN], ['sinónimos', sinonimo(SIN4), 'sinonimos', MIN], ['construir frases', ORDENAR[3], 'ordenar', MIN], ['lectura', LECTURAS[7], 'lectura', MIN], ...LENGUA8, ...LENGUA8B] },
   { nombre: 'Tildes, clases de palabras y oraciones', temas: [['acentuación', acento, 'acento', MIN], ['tildes', tilde, 'tildes', MIN], ['diptongos e hiatos', DIPT, 'diptongos', MIN], ['sujeto y predicado', SUJETO, 'sujeto', MIN], ['ortografía', ORTO5, 'ortografia', MIN], ['lectura', LECTURAS[8], 'lectura', MIN], ...LENGUA9, ...LENGUA9B] },
   { nombre: 'Entender, convencer, contar y hablar bien', temas: [['tilde diacrítica', DIACR, 'diacritica', MIN], ['palabras que suenan igual', HOMO, 'homofonos', MIN], ['los tiempos en el relato', TIEMPOS, 'relato', MIN], ['construir frases', ORDENAR[4], 'ordenar', MIN], ['lectura', LECTURAS[9], 'lectura', MIN], ...LENGUA10, ['frases hechas y recursos', DICHOS, 'dichos', DES], ...LENGUA10B] },
-  { nombre: 'Modos verbales, conectores y oraciones', temas: [['modos verbales', modo, 'modos'], ['la oración', SINTAXIS, 'oracion'], ['sujeto y predicado', SUJETO, 'sujeto'], ['conectores y textos', CONECT, 'conectores'], ['lectura', LECTURAS[10], 'lectura']] },
-  { nombre: 'Textos, literatura y lenguas', temas: [['literatura y lenguas', LITER, 'literatura'], ['conectores y textos', CONECT, 'conectores'], ['frases hechas y recursos', DICHOS, 'dichos'], ['construir frases', ORDENAR[5], 'ordenar'], ['lectura', LECTURAS[11], 'lectura']] },
+  { nombre: 'Verbos, oraciones, tildes y textos bien unidos', temas: [['modos verbales', modo, 'modos', MIN], ['la oración', SINTAXIS, 'oracion', MIN], ['sujeto y predicado', SUJETO, 'sujeto', MIN], ['conectores y textos', CONECT, 'conectores', MIN], ['lectura', LECTURAS[10], 'lectura', MIN], ...LENGUA11, ...LENGUA11B] },
+  { nombre: 'Comprender, debatir, escribir y leer literatura', temas: [['literatura y lenguas', LITER, 'literatura', MIN], ['conectores y textos', CONECT, 'conectores', MIN], ['construir frases', ORDENAR[5], 'ordenar', MIN], ['lectura', LECTURAS[11], 'lectura', MIN], ...LENGUA12, ['frases hechas y recursos', DICHOS, 'dichos', DES], ...LENGUA12B] },
 ];

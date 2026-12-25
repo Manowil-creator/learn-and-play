@@ -19,12 +19,14 @@ import { MATES_2 } from './segundo.js';
 import { MATES_3 } from './tercero.js';
 import { MATES_4 } from './cuarto.js';
 import { MATES_5 } from './quinto.js';
+import { MATES_6 } from './sexto.js';
 export const MATES = {
   ...MATES_1,
   ...MATES_2,
   ...MATES_3,
   ...MATES_4,
   ...MATES_5,
+  ...MATES_6,
   sumar10: {
     idea: 'Sumar es juntar. Empieza en el número más grande y cuenta los que faltan.',
     ej: { p: '2 + 6', fig: ['puntos', 8], pasos: ['El más grande es 6. Empieza ahí.', 'Cuenta 2 más: 7, 8.'], r: '2 + 6 = 8' },

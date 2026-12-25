@@ -46,6 +46,191 @@ I like apples, but I ______ like bananas. | don't | not | am | an | «But» une 
 It's ______ orange cat. | an | a | two | am | «Orange» va justo detrás y empieza con sonido de vocal.
 I've got ______ apple and ______ ball. | an, a | a, an | a, a | an, an | An apple, a ball.`),
   },
+  // Temas añadidos a 6.º en la v3.42
+  planesI6: { idea: 'Be going to es para planes y para lo que se ve venir. Will es para promesas, para lo que decides ahora y para lo que crees del futuro.',
+    ej: { p: 'Voy a estudiar esta tarde (ya lo tengo pensado)', pasos: ['Es un plan: going to.', 'Con I: I\'m going to.'], r: 'I\'m going to study this afternoon.', es: 'Voy a estudiar esta tarde.' },
+    medio: { p: 'It\'s heavy. — Don\'t worry, I ______ help you.', pasos: ['Lo decide en ese momento.', 'Se usa…'], ok: 'will', no: ['am', 'going to', 'did'], oir: 'Don\'t worry, I will help you.' },
+    pista: '¿Ya estaba pensado o se le ocurre ahora?', quita: true,
+    reto: fichas(`
+«She's going to be late.» How do we know? | She is still in bed. | She was late last year. | She likes clocks. | She is early. | Lo vemos venir: por eso going to.
+Which sentence is a promise? | I'll always be your friend. | I was your friend. | I'm going to the shop. | Are you my friend? | Una promesa con will.
+There ______ be any school in August. | won't | isn't | don't | aren't | Won't be: no habrá.`) },
+  mientrasI6: { idea: 'Was o were y un verbo en -ing cuentan lo que estaba pasando. When trae lo que pasó de pronto: I was reading when you called.',
+    ej: { p: 'Estaba comiendo cuando llegaste', pasos: ['Lo que duraba: I was eating.', 'Lo que pasó de pronto: you arrived.'], r: 'I was eating when you arrived.', es: 'Estaba comiendo cuando llegaste.' },
+    medio: { p: 'We ______ watching TV when the light went out.', pasos: ['Con we, en pasado…', 'No es was, es…'], ok: 'were', no: ['was', 'are', 'did'], oir: 'We were watching TV when the light went out.' },
+    pista: '¿Quién es? Con uno solo, was. Con varios o con you, were.', quita: true,
+    reto: fichas(`
+«They were sleeping at midnight.» What were they doing at twelve at night? | They were in bed. | They were eating. | They were at school. | They were dancing. | Midnight es medianoche.
+While Dad ______ painting, the cat jumped on the paint. | was | were | is | did | Dad es uno solo: was.
+What was he doing when the bell rang? — He ______. | was drawing | drew bell | draws | is drawing | Se contesta con lo que estaba pasando.`) },
+  historiaI6: { idea: 'Para contar la historia se usa el pasado. Muchos verbos cambian: build, built; write, wrote; win, won. Hay que aprenderlos.',
+    ej: { p: 'Cervantes escribió un libro famoso', pasos: ['Escribir es write.', 'En pasado cambia: wrote.'], r: 'Cervantes wrote a famous book.', es: 'Cervantes escribió un libro famoso.' },
+    medio: { p: 'The queen ______ the war in 1500. (win)', pasos: ['Win no lleva -ed.', 'Cambia a…'], ok: 'won', no: ['winned', 'win', 'wins'], oir: 'The queen won the war in 1500.' },
+    pista: 'Di el verbo en presente y busca su pasado en la lista de irregulares.', quita: true,
+    reto: fichas(`
+Which one is the oldest? | A cave painting | A printed book | A steam train | A computer | Las cuevas se pintaron en la Prehistoria.
+The 20th century started in the year… | 1901 | 2000 | 1801 | 2001 | De 1901 a 2000.
+The explorers ______ home after three years. | came | come | comed | coming | Come cambia: came.`) },
+  cantidadI6: { idea: 'Con cosas que se cuentan: many, a few. Con las que no se cuentan: much, a little. En preguntas y negaciones, any.',
+    ej: { p: 'No hay muchos libros', pasos: ['Los libros se cuentan: many.', 'Negativa y varios: there aren\'t.'], r: 'There aren\'t many books.', es: 'No hay muchos libros.' },
+    medio: { p: 'We haven\'t got ______ time. Hurry up!', pasos: ['El tiempo no se cuenta.', 'Por eso va…'], ok: 'much', no: ['many', 'a few', 'some'], oir: 'We haven\'t got much time.' },
+    pista: '¿Puedes decir uno, dos, tres…? Entonces se cuenta.', quita: true,
+    reto: fichas(`
+There are a few apples. How many are there? | Three or four | None | Two hundred | A million | A few son unos pocos.
+«I've got enough money.» Can I buy it? | Yes, I can. | No, I can't. | I need more. | It's free. | Enough es suficiente.
+How ______ rice do we need? — Half a kilo. | much | many | few | long | El arroz no se cuenta por granos: much.`) },
+  comoI6: { idea: 'Los adverbios dicen cómo o cada cuánto. Muchos se hacen con -ly: slow, slowly. Good cambia a well y fast no cambia.',
+    ej: { p: 'Habla claramente', pasos: ['Claro es clear.', 'Se añade -ly: clearly.'], r: 'Speak clearly.', es: 'Habla claramente.' },
+    medio: { p: 'He plays the guitar very ______.', pasos: ['Dice cómo toca.', 'Good cambia a…'], ok: 'well', no: ['good', 'goodly', 'nice'], oir: 'He plays the guitar very well.' },
+    pista: '¿Dice cómo es alguien o cómo hace algo? Si es cómo lo hace, busca el adverbio.', quita: true,
+    reto: fichas(`
+«She rarely eats meat.» How often? | Not often | Every day | Always | Twice a day | Rarely es rara vez.
+Tom shouted ______ because someone broke his toy. | angrily | angry | quietly | happily | Angry, angrily.
+Which one is NOT an adverb? | friendly | quickly | easily | badly | Friendly acaba en -ly, pero es simpático: un adjetivo.`) },
+  saludI6: { idea: 'Para decir qué te duele: I\'ve got a headache, my leg hurts. Para preguntar qué pasa: What\'s the matter?',
+    ej: { p: 'Me duele la cabeza', pasos: ['Cabeza es head.', 'Dolor es ache: headache.'], r: 'I\'ve got a headache.', es: 'Me duele la cabeza.' },
+    medio: { p: 'My feet ______. These shoes are too small.', pasos: ['Los pies son varios: feet.', 'Doler es…'], ok: 'hurt', no: ['hurts', 'are hurt it', 'ache it'], oir: 'My feet hurt.' },
+    pista: 'Busca la parte del cuerpo que aparece en la frase.', quita: true,
+    reto: fichas(`
+You cut your finger. What do you do first? | Wash it with water | Put sand on it | Go swimming | Nothing for a week | Después, una tirita: a plaster.
+Doing exercise makes your ______ stronger. | heart | hat | homework | hair brush | Heart es corazón.
+«Take this medicine twice a day.» How many times? | Two | One | Three | Twelve | Twice es dos veces.`) },
+  sentirI6: { idea: 'Los que acaban en -ed dicen cómo te sientes: I\'m bored. Los que acaban en -ing dicen cómo es algo: it\'s boring.',
+    ej: { p: 'El libro es interesante', pasos: ['Hablo del libro, de cómo es.', 'Acaba en -ing: interesting.'], r: 'The book is interesting.', es: 'El libro es interesante.' },
+    medio: { p: 'I\'m ______. I walked twenty kilometres!', pasos: ['Hablo de cómo me siento.', 'Acaba en -ed:…'], ok: 'tired', no: ['tiring', 'boring', 'exciting'], oir: 'I\'m tired. I walked twenty kilometres!' },
+    pista: '¿Se habla de una persona que siente o de la cosa que lo provoca?', quita: true,
+    reto: fichas(`
+The news was ______. Everybody was surprised. | surprising | surprised | tired | bored | La noticia sorprende: surprising.
+«He's in a bad mood.» How is he? | A bit angry | Very happy | At the doctor's | Asleep | Mood es humor.
+Your friend is crying. What's the best question? | Do you want to talk about it? | Why are you so silly? | Can I have your lunch? | What time is it? | Preguntar con cariño ayuda.`) },
+  hablarI6: { idea: 'Si no entiendes, no te calles: Sorry, could you repeat that? What does… mean? How do you say…?',
+    ej: { p: '¿Qué significa «cloud»?', pasos: ['Significar es mean.', 'La pregunta lleva does.'], r: 'What does «cloud» mean?', es: '¿Qué significa «cloud»?' },
+    medio: { p: 'Sorry, I don\'t ______. Can you repeat it, please?', pasos: ['Pide que se lo repitan.', 'No entiende:…'], ok: 'understand', no: ['like it', 'sleep', 'agree with'], oir: 'Sorry, I don\'t understand.' },
+    pista: 'Piensa qué necesitas: que repita, que hable despacio o una palabra.', quita: true,
+    reto: fichas(`
+«Hang on a minute.» What should you do? | Wait | Run | Shout | Leave | Hang on es espera.
+Your friend says: «I lost my dog.» What do you say? | Oh no! I'm sorry to hear that. | Congratulations! | You're welcome. | Me too, I like dogs. | Es una mala noticia.
+Which question keeps the conversation going? | Really? What happened next? | Bye. | Yes. | No. | Una pregunta abierta anima a seguir.`) },
+  ordenI6: { idea: 'First, then, next, finally ordenan. Although es aunque; however, sin embargo; until, hasta que.',
+    ej: { p: 'Primero, lee la pregunta', pasos: ['Primero: first.', 'Una orden: read.'], r: 'First, read the question.', es: 'Primero, lee la pregunta.' },
+    medio: { p: '______ I was ill, I went to school.', pasos: ['Estaba malo y aun así fue.', 'Aunque es…'], ok: 'Although', no: ['Because', 'So', 'Then'], oir: 'Although I was ill, I went to school.' },
+    pista: '¿La segunda parte sigue, explica o lleva la contraria?', quita: true,
+    reto: fichas(`
+Put in order: 1 eat it, 2 buy bread, 3 make a sandwich. | 2, 3, 1 | 1, 2, 3 | 3, 1, 2 | 2, 1, 3 | Primero se compra y al final se come.
+«I'll wait until five.» When will I leave? | At five | At four | Now | At six in the morning | Until es hasta.
+He was hungry. ______, he gave his sandwich to a friend. | However | So | Because | For example | No es lo que se espera: however.`) },
+  consejosI6: { idea: 'Should da consejos; could y shall proponen. El verbo que va detrás no cambia y no lleva to.',
+    ej: { p: 'Deberías beber agua', pasos: ['Deberías: you should.', 'El verbo, sin to: drink.'], r: 'You should drink water.', es: 'Deberías beber agua.' },
+    medio: { p: 'It\'s late. You ______ go to bed now.', pasos: ['Es un buen consejo.', 'Se usa…'], ok: 'should', no: ['shouldn\'t', 'should to', 'are'], oir: 'It\'s late. You should go to bed now.' },
+    pista: '¿Es buena o mala idea? Buena, should; mala, shouldn\'t.', quita: true,
+    reto: fichas(`
+«You could take the bus.» What is it? | A suggestion | An order | A joke | A question about time | Suggestion es sugerencia.
+Your friend wants to swim after a big storm. You say: | We should wait. The sea is dangerous. | Go now! | You should run in the water. | Swim alone. | Dangerous es peligroso.
+Which one is a plan with a friend? | Let's meet at five. | I was five. | It's five euros. | Five friends. | Let's propone hacer algo juntos.`) },
+  igualI6: { idea: 'As tall as es tan alto como. Para comparar dos: -er than o more… than. Para el que más: the -est o the most.',
+    ej: { p: 'Mi gato es tan rápido como tu perro', pasos: ['Son iguales: as… as.', 'Rápido, sin cambiar: fast.'], r: 'My cat is as fast as your dog.', es: 'Mi gato es tan rápido como tu perro.' },
+    medio: { p: 'This is the ______ interesting book in the library.', pasos: ['Entre todos los libros.', 'Interesting es largo:…'], ok: 'most', no: ['more', 'as', 'best'], oir: 'This is the most interesting book in the library.' },
+    pista: '¿Son iguales, se comparan dos o se elige uno entre todos?', quita: true,
+    reto: fichas(`
+«Ana isn't as old as Leo.» Who is older? | Leo | Ana | They are the same | We can't know | Ana no llega a la edad de Leo.
+A train goes at 200 kilometres an hour, a plane at 900 and a car at 120. Which is the slowest? | The car | The train | The plane | The three | The slowest es el más lento.
+My house is twice as big as yours. Yours has got 4 rooms. Mine has got ______. | 8 rooms | 4 rooms | 2 rooms | 6 rooms | Twice es dos veces.`) },
+  cienciaI6: { idea: 'Muchas palabras de ciencia se parecen al español: energy, planet, experiment. Fíjate en ellas para entender un texto.',
+    ej: { p: 'El agua hierve a 100 grados', pasos: ['Hervir es boil.', 'Grados es degrees.'], r: 'Water boils at 100 degrees.', es: 'El agua hierve a 100 grados.' },
+    medio: { p: 'Solar panels make electricity from the ______.', pasos: ['Solar viene de sol.', 'En inglés, sol es…'], ok: 'Sun', no: ['Moon', 'sea', 'coal'], oir: 'Solar panels make electricity from the Sun.' },
+    pista: 'Busca palabras que se parezcan a las del español.', quita: true,
+    reto: fichas(`
+A stone sinks and wood ______. | floats | flies | melts | sinks | Float es flotar.
+Which of these is a living thing? | A mushroom | A stone | A cloud | A robot | Living es vivo. Mushroom es seta.
+Bees help plants because they carry ______. | pollen | plastic | honey bread | batteries | Así nacen los frutos.`) },
+  correoI6: { idea: 'A un amigo: Hi, Love, See you soon. A alguien que no conoces: Dear Mrs Hill, I would like…, Yours sincerely.',
+    ej: { p: 'Quisiera información (formal)', pasos: ['Quisiera: I would like.', 'Información: some information.'], r: 'I would like some information.', es: 'Quisiera información.' },
+    medio: { p: '______ Mrs White, I am writing to say thank you.', pasos: ['Es una carta educada.', 'Empieza con…'], ok: 'Dear', no: ['Hey', 'Bye', 'Yours'], oir: 'Dear Mrs White, I am writing to say thank you.' },
+    pista: '¿Quién va a leerlo: un amigo o alguien que no conoces?', quita: true,
+    reto: fichas(`
+«Please reply by Friday.» What do they want? | An answer before the weekend | A party on Friday | A letter on Sunday | A present | Reply es responder.
+Which email is spam? | «You won a car! Send your bank number.» | «Mum: dinner is at eight.» | «School: trip on Tuesday.» | «Leo: thanks for the book.» | Spam es correo basura, y a veces un engaño.
+Which sentence is NOT for a letter to the headteacher? | What's up, mate? | Dear Mr Lee, | Thank you for your time. | I would like to ask you a question. | Mate es colega: demasiado informal.`) },
+  lugaresI6: { idea: 'Para describir un lugar: dónde está, qué hay y cómo es. It\'s in the north, there are…, it\'s quiet.',
+    ej: { p: 'Hay un castillo en la colina', pasos: ['Hay, uno solo: there is.', 'En la colina: on the hill.'], r: 'There is a castle on the hill.', es: 'Hay un castillo en la colina.' },
+    medio: { p: 'My village is in the ______. There are mountains and rivers.', pasos: ['No es la ciudad.', 'El campo es…'], ok: 'countryside', no: ['airport', 'kitchen', 'moon'], oir: 'My village is in the countryside.' },
+    pista: 'Imagina el lugar: ¿qué se ve delante, detrás y alrededor?', quita: true,
+    reto: fichas(`
+«It's the most popular place for tourists.» What does it mean? | Many people visit it | Nobody goes there | It is closed | It's a secret | Popular es que gusta a mucha gente.
+If Murcia is in the south-east, where is Galicia? | In the north-west | In the south-west | In the east | In the centre | Está en la esquina contraria.
+Which place is quiet? | A library | A football match | A playground at break | A concert | Quiet es silencioso.`) },
+  quienI6: { idea: 'Who es para personas; which o that, para cosas; where, para lugares. Unen dos ideas en una frase.',
+    ej: { p: 'Una enfermera es una persona que cuida', pasos: ['Una persona: a person who.', 'Cuidar: looks after people.'], r: 'A nurse is a person who looks after people.', es: 'Una enfermera es una persona que cuida a la gente.' },
+    medio: { p: 'A cinema is a place ______ you watch films.', pasos: ['A place es un lugar.', 'Para lugares se usa…'], ok: 'where', no: ['who', 'which', 'when'], oir: 'A cinema is a place where you watch films.' },
+    pista: 'Mira la palabra de delante del hueco: ¿persona, cosa o lugar?', quita: true,
+    reto: fichas(`
+A thing which tells the time is a ______. | clock | teacher | kitchen | calendar girl | Tell the time es dar la hora.
+Which word is it? «A person who steals things.» | thief | chef | nurse | judge | Steal es robar.
+The book ______ I bought is about space. | that | who | where | whose | Una cosa: that o which.`) },
+  tecnoI6: { idea: 'En internet: password, contraseña; download, descargar; upload, subir; share, compartir. Los datos personales no se comparten.',
+    ej: { p: 'No compartas tu contraseña', pasos: ['No compartas: don\'t share.', 'Tu contraseña: your password.'], r: 'Don\'t share your password.', es: 'No compartas tu contraseña.' },
+    medio: { p: 'Click on the ______ to open the page.', pasos: ['Se pulsa y lleva a otra página.', 'Enlace es…'], ok: 'link', no: ['drink', 'mouse trap', 'desk'], oir: 'Click on the link to open the page.' },
+    pista: 'Piensa qué haces tú cuando usas un ordenador o un móvil.', quita: true,
+    reto: fichas(`
+Which password is the strongest? | Green7!River_Sock | 12345 | password | ana2015 | Larga y difícil de adivinar.
+«This message will disappear.» Is it safe to send anything? | No, someone can take a screenshot. | Yes, it's magic. | Yes, always. | Only at night. | Screenshot es captura de pantalla.
+You find news that sounds strange. What do you do? | Look for it in other places | Share it fast | Believe it | Delete the internet | Comparar fuentes es la mejor defensa.`) },
+  opinarI6: { idea: 'Para opinar: I think, in my opinion. Para dar la razón: I agree. Para dar un motivo: because.',
+    ej: { p: 'No estoy de acuerdo', pasos: ['Agree es un verbo.', 'Se niega con don\'t.'], r: 'I don\'t agree.', es: 'No estoy de acuerdo.' },
+    medio: { p: 'I think we should have more trees ______ they give shade.', pasos: ['Shade es sombra.', 'Da un motivo:…'], ok: 'because', no: ['but', 'so', 'or'], oir: 'I think we should have more trees because they give shade.' },
+    pista: 'Una opinión convence más si lleva un because.', quita: true,
+    reto: fichas(`
+Which is a fact? | The Earth is round. | Pizza is the best food. | Mondays are horrible. | Blue is a nice colour. | Un hecho se puede comprobar.
+«That's a good point.» What does the person think? | You said something clever. | You are wrong. | Your pencil is good. | You should stop. | Point aquí es argumento.
+Someone is speaking in a debate. What should you do? | Listen and wait for your turn | Speak louder | Laugh | Go out | Turn es turno.`) },
+  siI6: { idea: 'Con if, el verbo va en presente. En la otra parte va will si hablas del futuro: If you come, I will be happy.',
+    ej: { p: 'Si tienes sed, bebe agua', pasos: ['Si: if you\'re thirsty.', 'Es una orden: drink water.'], r: 'If you\'re thirsty, drink water.', es: 'Si tienes sed, bebe agua.' },
+    medio: { p: 'If we win, we ______ celebrate.', pasos: ['Pasará después.', 'Se usa…'], ok: 'will', no: ['did', 'are', 'were'], oir: 'If we win, we will celebrate.' },
+    pista: 'Busca if: detrás de él no va will.', quita: true,
+    reto: fichas(`
+If you ______ too fast, you'll fall. | run | will run | ran to | running | Detrás de if, presente.
+«If it's Sunday, the shop is closed.» Today it is open. Is it Sunday? | No | Yes | Always | We don't know | En domingo estaría cerrada.
+If you add 5 to a number, you get 12. What's the number? | 7 | 17 | 5 | 60 | 12 menos 5.`) },
+  perfectoI6: { idea: 'Have o has y el participio cuentan lo vivido, sin decir cuándo: I have been to Rome. Con yesterday se usa el pasado simple.',
+    ej: { p: 'He perdido mi libro', pasos: ['Con I: I have.', 'Lose, lost, lost.'], r: 'I have lost my book.', es: 'He perdido mi libro.' },
+    medio: { p: 'She ______ never seen snow.', pasos: ['Con she no es have.', 'Es…'], ok: 'has', no: ['have', 'is', 'did'], oir: 'She has never seen snow.' },
+    pista: '¿Dice cuándo pasó? Si no lo dice, puede ser have o has.', quita: true,
+    reto: fichas(`
+«I've already had lunch.» Am I hungry? | Probably not | Yes, very | I'm cooking | I had no food | Already es ya: ya he comido.
+Tom moved here in 2020 and he still lives here. Which is correct? | He has lived here since 2020. | He lived here for one day. | He has lived here since six years. | He will live here in 2020. | Since y el año en que empezó.
+Look! Someone has ______ my sandwich! | eaten | ate | eat | eating | Eat, ate, eaten.`) },
+  phrasalI6: { idea: 'Algunos verbos cambian de significado con una palabrita detrás: look, mirar; look for, buscar; look after, cuidar.',
+    ej: { p: 'Enciende la luz', pasos: ['Encender es turn on.', 'La luz: the light.'], r: 'Turn on the light.', es: 'Enciende la luz.' },
+    medio: { p: 'It\'s dark and we don\'t need the TV. Turn it ______.', pasos: ['No la necesitan.', 'Apagar es turn…'], ok: 'off', no: ['on', 'up', 'in'], oir: 'We don\'t need the TV. Turn it off.' },
+    pista: 'No traduzcas solo el verbo: mira también la palabrita que lleva detrás.', quita: true,
+    reto: fichas(`
+«My brother and I get on well.» What does it mean? | We are good friends. | We get on a bus. | We are tired. | We fight a lot. | Get on well es llevarse bien.
+«Grandma grew up in Lorca.» What does it mean? | She was a child there. | She planted trees there. | She is very tall. | She has never been there. | Grow up es crecer.
+«Hurry up!» What do you do? | Go faster | Sit down | Go upstairs | Look at the sky | Hurry up es date prisa.`) },
+  sonidosI6: { idea: 'En inglés hay letras que se escriben y no suenan, como la k de knee. Y hay palabras distintas que suenan igual: sea y see.',
+    ej: { p: '«Knee» (rodilla)', pasos: ['Empieza por k, pero no suena.', 'Se empieza a decir por la n.'], r: 'knee', es: 'rodilla' },
+    medio: { p: 'Which word has got a silent letter?', pasos: ['Una se escribe con w y no suena.', 'Es…'], ok: 'wrong', no: ['went', 'warm', 'wet'], oir: 'wrong' },
+    pista: 'Di las palabras en voz alta. No te fíes solo de cómo se escriben.', quita: true,
+    reto: fichas(`
+«Their» sounds like… | there | three | the ear | tree | Their es su, de ellos; there, allí.
+Which word does NOT rhyme? | home | some | come | drum | Home suena con «ou».
+«I scream» sounds like… | ice cream | a screen | my cream | nice team | Es un juego de palabras muy conocido.`) },
+  culturaI6: { idea: 'El inglés se habla en muchos países, y cada uno tiene sus fiestas, comidas y costumbres.',
+    ej: { p: 'La hora del té es famosa en Inglaterra', pasos: ['Té es tea.', 'Famoso es famous.'], r: 'Tea time is famous in England.', es: 'La hora del té es famosa en Inglaterra.' },
+    medio: { p: 'The capital of Ireland is ______.', pasos: ['Es una ciudad con un río, el Liffey.', 'Se llama…'], ok: 'Dublin', no: ['London', 'Cardiff', 'Boston'], oir: 'The capital of Ireland is Dublin.' },
+    pista: 'Piensa en películas, canciones o deportes de ese país.', quita: true,
+    reto: fichas(`
+What time is it in London when it is five o'clock in Madrid? | Four o'clock | Six o'clock | Five o'clock | Midnight | En Londres es una hora menos.
+«Lift» in the UK is «______» in the USA. | elevator | truck | cookie | subway | Son palabras distintas para el ascensor.
+Which sport started in England? | Football | Judo | Basketball | Sumo | Sus reglas se escribieron allí en 1863.`) },
+  modismosI6: { idea: 'Un modismo no se traduce palabra por palabra: hay que saber qué quiere decir todo junto.',
+    ej: { p: '«I\'m over the moon»', pasos: ['No está en la Luna.', 'Está tan contento que flota.'], r: 'Estoy contentísimo', es: 'Estoy contentísimo.' },
+    medio: { p: 'What has got hands but can\'t clap?', pasos: ['Clap es aplaudir.', 'Tiene agujas, que en inglés son hands:…'], ok: 'A clock', no: ['A monkey', 'A teacher', 'A tree'], oir: 'What has got hands but can\'t clap? A clock.' },
+    pista: 'Imagina la escena y piensa qué quiere decir de verdad.', quita: true,
+    reto: fichas(`
+«Don't let the cat out of the bag.» ¿Qué te piden? | Que guardes un secreto | Que cierres la puerta | Que cuides al gato | Que compres una bolsa | Let out es dejar salir.
+What comes once in a minute, twice in a moment, but never in a thousand years? | The letter M | A second | The Moon | A birthday | Busca la letra en minute y en moment.
+«When pigs fly!» ¿Cuándo pasará? | Nunca | Mañana | En verano | Pronto | Los cerdos no vuelan.`) },
   // Temas añadidos a 5.º en la v3.41
   eraI5: { idea: 'Was y were son el pasado de am, is y are. Con I, he, she e it, was; con you, we y they, were.',
     ej: { p: 'Estábamos en el parque', pasos: ['Nosotros es we.', 'Con we, el pasado es were.'], r: 'We were in the park.', es: 'Estábamos en el parque.' },

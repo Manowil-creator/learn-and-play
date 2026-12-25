@@ -6,12 +6,14 @@ import { NATURA_2 } from './segundo.js';
 import { NATURA_3 } from './tercero.js';
 import { NATURA_4 } from './cuarto.js';
 import { NATURA_5 } from './quinto.js';
+import { NATURA_6 } from './sexto.js';
 export const NATURA = {
   ...NATURA_1,
   ...NATURA_2,
   ...NATURA_3,
   ...NATURA_4,
   ...NATURA_5,
+  ...NATURA_6,
   sentidos: g('Con los cinco sentidos sabemos qué hay alrededor: vista, oído, olfato, gusto y tacto.', '¿Cómo sabes que una sopa quema?', ['No lo ves ni lo oyes.', 'Lo notas en la piel.'], 'Con el tacto', [[/dientes|antes de/, 'Piensa en cuándo están sucios los dientes o las manos.'], [/doblamos|une/, 'Dobla el brazo y la pierna, y busca con la mano esa parte.'], ['', 'Imagina que lo haces tú. ¿Qué parte del cuerpo usas?']]),
   vivos: g('Un ser vivo nace, se alimenta, crece y puede tener hijos. Los animales y las plantas están vivos.', '¿Una piedra está viva?', ['No come, no crece y no tiene hijos.', 'Entonces no es un ser vivo.'], 'No está viva', [[/Dónde/, 'Piensa dónde lo has visto en fotos o en cuentos.'], [/cría/, 'Tacha primero las crías de otros animales que conozcas.'], [/ser vivo/, 'Pregúntate de cada una: ¿come o bebe?, ¿crece?'], [/volar/, '¿Cuál tiene alas?'], [/salvaje|granja/, 'Piensa cuáles viven con las personas y cuáles viven sueltos.'], [/planta/, 'Piensa qué haces para cuidar una maceta.'], ['', 'Piensa qué nos da cada uno de esos animales.']]),
   higiene: g('Cuidarte es comer bien, lavarte, dormir y moverte.', 'Llegas del parque a merendar', ['Tus manos han tocado muchas cosas.', 'Primero, agua y jabón. Después, la merienda.'], 'Te lavas las manos', [[/comer|beber|desayuno/, '¿Cuál es más sana para tomarla todos los días?'], [/bici|sol/, 'Piensa qué parte del cuerpo hay que proteger.'], [/dormir/, '¿Cuál te deja más tranquilo?'], [/duele/, 'Piensa quién sabe qué hacer.'], ['', 'Piensa qué deja tu cuerpo más limpio y más fuerte.']]),

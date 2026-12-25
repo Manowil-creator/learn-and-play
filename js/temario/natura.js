@@ -4,6 +4,7 @@ import { NATURA1, NATURA2 } from './primero.js';
 import { NATURA5, NATURA6 } from './tercero.js';
 import { NATURA7, NATURA7B, NATURA8, NATURA8B } from './cuarto.js';
 import { NATURA9, NATURA9B, NATURA10, NATURA10B } from './quinto.js';
+import { NATURA11, NATURA11B, NATURA12, NATURA12B } from './sexto.js';
 import { MIN, DES, NATURA3, NATURA3B, NATURA4, NATURA4B } from './segundo.js';
 
 const CLASE = { mamífero: 'tiene pelo y da leche a sus crías', ave: 'tiene plumas y pico y pone huevos', reptil: 'tiene la piel con escamas', anfibio: 'de pequeño vive en el agua y de mayor también en tierra', pez: 'vive en el agua y respira por branquias', insecto: 'tiene seis patas' };
@@ -290,6 +291,6 @@ export const NATURA = [
   { nombre: 'Fuerzas, máquinas, materia y proyectos', temas: [['fuerzas, luz y sonido', FUERZAS, 'fuerzas', MIN], ['investigar como en la ciencia', INVESTIGAR, 'investigar', MIN], ['ecosistemas', ECO, 'ecosistemas', MIN], ...NATURA8, ...NATURA8B] },
   { nombre: 'El cuerpo humano, crecer y cuidarse', temas: [['los aparatos del cuerpo', APARATOS, 'aparatos', MIN], ['células y mezclas', CEL, 'celulas', MIN], ['sentirse bien', BIENESTAR, 'bienestar', MIN], ...NATURA9, ...NATURA9B] },
   { nombre: 'Materia, energía, circuitos e inventos', temas: [['primeros auxilios', AUXILIOS, 'auxilios', MIN], ['células y mezclas', CEL, 'celulas', MIN], ['los aparatos del cuerpo', APARATOS, 'aparatos', MIN], ...NATURA10, ...NATURA10B] },
-  { nombre: 'El cuerpo por dentro y la electricidad', temas: [['el cuerpo por dentro', CUERPO6, 'cuerpo6'], ['electricidad y cambios', FIS6, 'electricidad'], ['la Tierra por dentro', PLANETA6, 'planeta']] },
-  { nombre: 'Energía, electricidad e investigar', temas: [['la energía', RENOV, 'energia'], ['electricidad y cambios', FIS6, 'electricidad'], ['investigar como en la ciencia', INVESTIGAR, 'investigar'], ['la Tierra por dentro', PLANETA6, 'planeta']] },
+  { nombre: 'El cuerpo, crecer y cuidarse', temas: [['el cuerpo por dentro', CUERPO6, 'cuerpo6', MIN], ['electricidad y cambios', FIS6, 'electricidad', MIN], ['la Tierra por dentro', PLANETA6, 'planeta', MIN], ...NATURA11, ...NATURA11B] },
+  { nombre: 'Fuerzas, energía, inventos e investigar', temas: [['la energía', RENOV, 'energia', MIN], ['electricidad y cambios', FIS6, 'electricidad', MIN], ['investigar como en la ciencia', INVESTIGAR, 'investigar', MIN], ['la Tierra por dentro', PLANETA6, 'planeta', MIN], ...NATURA12, ...NATURA12B] },
 ];

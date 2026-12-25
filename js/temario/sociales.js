@@ -4,6 +4,7 @@ import { SOCIALES1, SOCIALES2 } from './primero.js';
 import { SOCIALES5, SOCIALES6 } from './tercero.js';
 import { SOCIALES7, SOCIALES7B, SOCIALES8, SOCIALES8B } from './cuarto.js';
 import { SOCIALES9, SOCIALES9B, SOCIALES10, SOCIALES10B } from './quinto.js';
+import { SOCIALES11, SOCIALES11B, SOCIALES12, SOCIALES12B } from './sexto.js';
 import { MIN, SOCIALES3, SOCIALES4, SOCIALES4B } from './segundo.js';
 
 // Se pregunta por la sede del gobierno, que es lo que dice la ley en todas: Castilla y León no tiene capital oficial
@@ -361,6 +362,6 @@ export const SOCIALES = [
   { nombre: 'Prehistoria, Roma y cuidar el planeta', temas: [['Prehistoria y Edad Antigua', HIST_A, 'antigua', MIN], ['las edades de la historia', edad('Prehistoria', 'Edad Antigua'), 'edades', MIN], ['el dinero y las compras', DINERO, 'dinero', MIN], ['la Región de Murcia', REGION, 'region', MIN], ...SOCIALES8, ...SOCIALES8B] },
   { nombre: 'El espacio, el relieve, los climas y la Edad Media', temas: [['el Sistema Solar', SOLAR, 'solar', MIN], ['la Edad Media', HIST_M, 'media', MIN], ['cómo se conoce el pasado', FUENTES, 'fuentes', MIN], ...SOCIALES9, ...SOCIALES9B] },
   { nombre: 'Democracia, población, economía y convivencia', temas: [['leyes, climas y geografía', CONST5, 'gobierno', MIN], ['orientarse en el mapa', MAPA, 'mapa', MIN], ['las edades de la historia', edad('Edad Antigua', 'Edad Media', 'Edad Moderna'), 'edades', MIN], ...SOCIALES10, ...SOCIALES10B] },
-  { nombre: 'Historia moderna y economía', temas: [['historia moderna', HIST6, 'moderna'], ['la economía de la Región', ECONOMIA, 'economia'], ['las edades de la historia', edad(), 'edades']] },
-  { nombre: 'Europa, el mundo y el clima', temas: [['la Unión Europea', EUROPA, 'europa'], ['el cambio climático', CAMBIO, 'cambio'], ['historia moderna', HIST6, 'moderna'], ['orientarse en el mapa', MAPA, 'mapa']] },
+  { nombre: 'De la Edad Moderna a la democracia', temas: [['historia moderna', HIST6, 'moderna', MIN], ['la economía de la Región', ECONOMIA, 'economia', MIN], ['las edades de la historia', edad(), 'edades', MIN], ...SOCIALES11, ...SOCIALES11B] },
+  { nombre: 'Europa, el planeta, la economía y convivir', temas: [['la Unión Europea', EUROPA, 'europa', MIN], ['el cambio climático', CAMBIO, 'cambio', MIN], ['historia moderna', HIST6, 'moderna', MIN], ['orientarse en el mapa', MAPA, 'mapa', MIN], ...SOCIALES12, ...SOCIALES12B] },
 ];

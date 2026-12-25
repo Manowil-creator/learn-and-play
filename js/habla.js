@@ -34,6 +34,7 @@ const enPalabras = t => t.toLowerCase().replace(/(\p{L}+) y (\p{L}+)/gu, '$1_y_$
 export function habla(s) {
   let t = ' ' + String(s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;|[\u00a0\u202f]/g, ' ') + ' ';
   t = t.replace(/(\d) (?=\d{3}(?!\d))/g, '$1') // 25 000
+    .replace(/(?<![\p{L}\d])(1 )?(mm|cm|dm|m|km)([²³])/gu, (_, u, l, e) => `${u || ''}${u ? uno(MEDIDAS[l]) : MEDIDAS[l]} ${e === '²' ? 'cuadrado' : 'cúbico'}${u ? '' : 's'}`).replace(/CO₂/g, 'ce o dos').replace(/(Carlos|Alfonso|Felipe) I(?![\p{L}])/gu, '$1 primero')
     .replace(new RegExp(`(\\d) ?(${RE_M}) *= *(?:_+|…|\\?)? *(${RE_M})(?![\\p{L}\\d])`, 'gu'), (_, n, a, b) => `${n} ${a} son ¿cuántos ${MEDIDAS[b]}?`.replace('cuántos toneladas', 'cuántas toneladas').replace('cuántos horas', 'cuántas horas'))
     .replace(new RegExp(`(\\d[\\d,]*) ?(${RE_M})(?![\\p{L}\\d²/])`, 'gu'), (_, n, a) => `${n} ${n === '1' ? uno(MEDIDAS[a]) : MEDIDAS[a]}`)
     .replace(/\ben (km|m|cm|kg|g|l|m²|cm²|km²|ml|mm)(?![\p{L}\d²])/gu, (_, a) => `en ${MEDIDAS[a]}`)

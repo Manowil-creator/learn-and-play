@@ -4,6 +4,29 @@ const banco = t => Object.fromEntries(t.trim().split('\n').map(l => { const [id,
 
 export const CASA = {
   ingles: banco(`
+planesI6 | hablar de planes en inglés | Contaos los planes del fin de semana: «I'm going to…».
+mientrasI6 | contar qué estaba haciendo, en inglés | Preguntad: «What were you doing at six?».
+historiaI6 | contar historia en inglés | Que cuente en inglés tres cosas de un personaje famoso.
+cantidadI6 | hablar de cantidades en inglés | Mirad la nevera: «There isn't much milk».
+comoI6 | decir cómo y cada cuánto, en inglés | Dad órdenes: «Walk slowly», «Sing loudly».
+saludI6 | hablar de salud en inglés | Jugad a los médicos: «What's the matter?».
+sentirI6 | hablar de sentimientos en inglés | En la cena, una frase cada uno: «Today I felt…».
+hablarI6 | arreglárselas en una conversación en inglés | Hablad un minuto en inglés sin pasar al español.
+ordenI6 | ordenar y unir ideas en inglés | Que diga una receta con «first», «then» y «finally».
+consejosI6 | dar consejos en inglés | Contadle un problema inventado: «You should…».
+igualI6 | comparar en inglés | Comparad a la familia: «I'm as tall as…».
+cienciaI6 | palabras de ciencia en inglés | Ved un vídeo corto de ciencia en inglés con subtítulos.
+correoI6 | escribir cartas y correos en inglés | Escribid una postal en inglés a un familiar.
+lugaresI6 | describir lugares en inglés | Que describa una foto de vacaciones en inglés.
+quienI6 | explicar una palabra con otras, en inglés | Jugad al tabú: «It's a thing which…».
+tecnoI6 | hablar de internet en inglés | Buscad en su móvil palabras inglesas y traducidlas.
+opinarI6 | dar su opinión en inglés | Después de una película: «In my opinion…».
+siI6 | las frases con «if» | Seguid la cadena: «If it rains, I'll…».
+perfectoI6 | contar en inglés lo que ha vivido | Preguntad: «Have you ever seen a snake?».
+phrasalI6 | verbos ingleses de dos palabras | Dad órdenes: «Stand up», «Turn off the light».
+sonidosI6 | los sonidos del inglés | Cantad juntos una canción en inglés leyendo la letra.
+culturaI6 | los países donde se habla inglés | Preparad un desayuno inglés o irlandés.
+modismosI6 | los dichos y adivinanzas en inglés | Que os ponga a prueba con una adivinanza en inglés.
 eraI5 | decir cómo era o dónde estaba, en inglés | Preguntad: «Where were you at five o'clock?».
 ayerI5 | contar lo que hizo ayer, en inglés | En la cena, cada uno dice una cosa: «I played», «I watched».
 fechasI5 | las fechas en inglés | Que diga en inglés los cumpleaños de la familia.
@@ -100,6 +123,37 @@ notas2 | las fiestas y las notas en inglés | Que escriba una tarjeta de cumplea
 numeros50 | los números hasta 50 en inglés | Jugad al bingo cantando los números en inglés, del 20 al 50.
 `),
   maths: banco(`
+potencias6 | las potencias: cuadrados y cubos | Doblad un papel por la mitad cinco veces y contad los cuadros: 2, 4, 8, 16, 32.
+enteros6 | los números negativos | Mirad el congelador, los garajes del ascensor o el tiempo en la nieve.
+fracComp6 | comparar y sumar fracciones distintas | Con dos vasos iguales: ¿hay más en medio vaso o en un tercio? ¿Y juntos?
+fracMul6 | multiplicar y repartir fracciones | Haced una receta para el doble de personas y otra para la mitad.
+simplifica6 | simplificar fracciones y pasarlas a decimales | Que diga de otra forma 0,5 kilos, 0,25 litros y 0,75 kilos.
+divDec6 | multiplicar y dividir con decimales | Calculad cuántos vasos de 0,2 litros salen de una botella.
+porcen6 | subidas, descuentos e impuestos | Buscad el IVA en un tique y comprobad si está bien calculado.
+divis6 | problemas de múltiplos y divisores | Preparad bolsas iguales con galletas y nueces sin que sobre nada.
+combinadas6 | el orden de las cuentas largas | Haced la misma cuenta en dos calculadoras: ¿dan lo mismo?
+mental6 | trucos para calcular de cabeza | En la compra, que calcule de cabeza cuánto cuestan tres de algo.
+magnitud6 | calcular a ojo con números grandes | ¿Cuántos segundos ha vivido? Primero a ojo y después con calculadora.
+problemas6 | resolver problemas por partes | Que calcule cuánto cuesta un viaje en coche entre todos.
+ecuacion6 | encontrar un número que falta | Jugad a «pienso un número»: lo doblo, sumo tres y da once.
+patrones6 | encontrar la regla de una serie | Haced torres de vasos y adivinad cuántos hacen falta para diez pisos.
+intereses6 | ahorrar y pedir prestado | Calculad cuánto se paga de más al comprar algo a plazos.
+logica6 | pensar retos de lógica | Uno propone un acertijo y los demás solo pueden preguntar sí o no.
+areas6 | la superficie de triángulos y rombos | Doblad una servilleta en diagonal: ¿qué parte ocupa?
+angulos6 | ángulos que se completan | Que diga qué ángulo forman las agujas del reloj a varias horas.
+cuerpos6 | prismas, pirámides y cilindros | Desmontad una caja de cereales y mirad sus caras.
+volumen6 | cuánto cabe en una caja | Medid una caja de zapatos y calculad su volumen.
+unidades6 | cambiar unidades de medida | Que ordene la despensa de lo que menos pesa a lo que más.
+semejanza6 | ampliar dibujos y usar escalas | Dibujad el plano de su cuarto: un centímetro por cada 50.
+coord6 | mover puntos y figuras | Jugad a los barcos y moved uno tres casillas a la derecha.
+propor6 | saber si dos cosas son proporcionales | Si dos tardan una hora en recoger, ¿cuánto tardan cuatro?
+graficos6 | leer y elegir gráficos | Buscad un gráfico en las noticias y que os lo explique.
+media6 | medias, medianas y muestras | Calculad la edad media de la familia. ¿Alguien tiene esa edad?
+azar6 | la probabilidad | Tirad dos dados treinta veces y apuntad qué suma sale más.
+algoritmo6 | programas con repeticiones | Que escriba las órdenes para poner la mesa sin repetir líneas.
+consumo6 | comparar ofertas | En el súper, que busque el precio por kilo de tres marcas.
+horas6 | cuentas con horas y velocidad | Antes de un viaje, que calcule a qué hora llegaréis.
+contar6 | contar todas las posibilidades | ¿De cuántas maneras podéis sentaros a la mesa?
 millones5 | leer números muy grandes | Buscad en internet cuántos habitantes tienen tres ciudades y ordenadlas.
 redondear5 | redondear y calcular a ojo | En el súper, que diga antes de llegar a la caja cuánto va a salir más o menos.
 milesimas5 | los decimales | Pesad fruta en la balanza del súper y leed todos los decimales.
@@ -296,6 +350,34 @@ repartir | repartir a partes iguales | Que reparta las uvas o los cromos entre t
 dosPasos | los problemas con dos cuentas | Que os cuente con sus palabras qué pasa primero y qué pasa después, antes de calcular.
 `),
   lengua: banco(`
+tiempos6 | los tiempos simples y compuestos | Contad algo de hoy con «he», «había» y «habré».
+subjuntivo6 | usar bien el subjuntivo | Pedid deseos por turnos: «Ojalá…», «Quiero que…».
+clases6 | las clases de palabras | Leed un titular y que diga qué es cada palabra.
+modalidad6 | preguntar, mandar, dudar o desear | Decid «ya vienes» como pregunta, como orden y como alegría.
+tildes6 | las tildes difíciles | Buscad en un periódico cinco palabras acabadas en -mente.
+parejas6 | «a ver» o «haber» y otras parejas | Que revise un mensaje vuestro y encuentre fallos.
+ortografia6 | escribir palabras difíciles | Dictaos por turnos tres palabras que cuesten.
+puntuacion6 | la raya, el paréntesis y el punto y coma | Escribid juntos una conversación corta con rayas.
+lexico6 | prefijos, siglas y palabras precisas | Durante la cena está prohibido decir «cosa».
+cohesion6 | unir bien las ideas de un texto | Que cuente su día usando «sin embargo» y «por eso».
+correcto6 | frases que se dicen mal | Jugad a cazar «detrás mío» o «habían muchos».
+predicado6 | las partes del predicado | Decid un verbo y que lo complete con qué, a quién y dónde.
+origen6 | de dónde vienen las palabras | Buscad el origen de vuestros apellidos o de vuestro pueblo.
+inferir6 | entender lo que no se dice | Parad una película y preguntad: ¿por qué ha hecho eso?
+escuchar6 | escuchar con atención | Oíd una noticia y que os la resuma en dos frases.
+exponer6 | explicar un tema | Que os explique en tres minutos algo que le guste.
+debatir6 | debatir con razones | Elegid un tema de casa y que defienda lo contrario de lo que piensa.
+bulos6 | descubrir noticias falsas | Cuando llegue una noticia rara, comprobadla juntos.
+formal6 | escribir una carta formal | Escribid juntos al ayuntamiento con una petición real.
+asertivo6 | decir las cosas con respeto | Ensayad cómo decir que no a un amigo.
+respeto6 | hablar sin discriminar | Hablad de alguna frase hecha que pueda doler.
+chats6 | escribir en chats y redes | Leed un mensaje en voz alta con tres tonos distintos.
+narrador6 | quién cuenta una historia | Que cuente «Caperucita» como si fuera el lobo.
+versos6 | medir versos | Contad las sílabas del estribillo de una canción.
+teatro6 | teatro y cine | Representad una escena de su libro preferido.
+comunicacion6 | las partes de la comunicación | Decid algo solo con gestos y que lo adivine.
+lenguas6 | las lenguas de España y del mundo | Aprended a decir «gracias» en cinco lenguas.
+clasicos6 | grandes obras y autores | Id a la biblioteca a por un clásico adaptado.
 reglasTilde5 | las reglas de las tildes | Buscad en un cartel tres palabras con tilde y que explique por qué la llevan.
 nombres5 | las clases de nombres | Decid por turnos nombres de cosas que no se pueden tocar.
 pronombres5 | los pronombres | Contad algo sin decir ningún nombre y que adivine de quién habláis.
@@ -439,6 +521,27 @@ diminutivos | las palabras con -ito, -ico y -azo | Coged un objeto de la mesa y 
 dosSentidos | las palabras con dos significados | Buscad palabras con dos significados, como «banco» u «hoja», y haced un dibujo de cada uno.
 `),
   natura: banco(`
+sistemas6 | cómo trabajan juntas las partes del cuerpo | Tomaos el pulso antes y después de subir escaleras.
+celulas6 | células, tejidos y órganos | Mirad la piel fina de una cebolla con una lupa.
+adolescencia6 | los cambios de la adolescencia | Contadle cómo lo vivisteis vosotros y dejad que pregunte.
+relaciones6 | las relaciones sanas | Hablad de qué hace un buen amigo y qué no.
+dieta6 | comer sano y cuidar el planeta | Que prepare el menú de un día con productos de temporada.
+adicciones6 | prevenir adicciones | Ensayad cómo decir que no cuando insisten.
+emergencias6 | saber actuar en una emergencia | Simulad una llamada al 112: dónde, qué y cuántos.
+salud6 | las enfermedades y la salud mental | Preguntaos cada noche: ¿cómo te has sentido hoy?
+genes6 | los genes y la evolución | Comparad fotos: ¿en qué se parece a cada abuelo?
+fuerzas6 | las fuerzas y el rozamiento | Empujad una caja sobre baldosas y sobre una alfombra.
+densidad6 | por qué las cosas flotan | Meted un huevo en agua dulce y en agua con mucha sal.
+circuitos6 | los circuitos eléctricos | Buscad en casa qué se apaga al bajar cada interruptor del cuadro, con un adulto.
+centrales6 | de dónde viene la electricidad | Mirad en la factura de dónde sale la energía.
+metodo6 | hacer buenos experimentos | Plantad dos lentejas iguales: una con luz y otra sin luz.
+robots6 | los robots y sus sensores | Buscad aparatos de casa que noten algo y actúen solos.
+prototipo6 | inventar y mejorar | Con cartón, haced un soporte para el móvil y mejoradlo.
+datosDigitales6 | buscar y ordenar información | Ordenad juntos las fotos en carpetas con nombre y fecha.
+profesiones6 | profesiones de ciencia | Que entreviste a alguien sobre su trabajo.
+volar6 | cómo vuelan los aviones y cohetes | Haced tres aviones de papel y medid cuál llega más lejos.
+ia6 | la inteligencia artificial | Haced una pregunta a una IA y comprobad si acierta.
+cientificos6 | grandes científicas y científicos | Elegid uno y contad su vida en un minuto.
 digestion5 | la digestión y la respiración | Masticad pan un minuto: ¿por qué empieza a saber dulce?
 sangre5 | el corazón y los riñones | Tomaos el pulso sentados y después de subir la escalera.
 relacion5 | los sentidos y el cerebro | Dejad caer una regla y que la coja al vuelo: así se ven los reflejos.
@@ -542,6 +645,31 @@ aparatos2 | los aparatos y usarlos con cuidado | Que haga una lista de lo que se
 crecer | cómo crecen los animales y las plantas | Mirad fotos de cuando era bebé y ordenadlas. También podéis plantar una lenteja.
 `),
   sociales: banco(`
+edadModerna6 | reyes e imperio en la Edad Moderna | Buscad un edificio de los siglos XVI a XVIII cerca de casa.
+america6 | América antes y después de 1492 | Mirad la nevera: ¿qué alimentos vinieron de América?
+siglo19 | las revoluciones y las primeras fábricas | Visitad una mina, un molino o una fábrica antigua.
+sigloXX6 | la República, la Guerra Civil y la dictadura | Preguntad a la persona más mayor de la familia qué recuerda.
+transicion6 | cómo llegó la democracia | Que pregunte en casa quién votó en 1978.
+mundo20 | las guerras mundiales y la paz | Leed juntos unas páginas del diario de Ana Frank.
+arteModerno6 | el arte de Velázquez a Salzillo | Visitad el Museo Salzillo o miradlo en internet.
+arteHoy6 | el arte de Goya a hoy | Que haga un retrato vuestro al estilo cubista.
+fuentes6 | investigar el pasado | Mirad una foto antigua: ¿quién, cuándo y dónde?
+mujeres6 | la lucha de las mujeres por sus derechos | Que pregunte a su abuela qué no la dejaban hacer.
+universo6 | el universo | Una noche clara, buscad la Vía Láctea lejos de las farolas.
+instituciones6 | cómo funciona la Unión Europea | Buscad carteles con la bandera de Europa en obras cercanas.
+constitucion6 | la Constitución y los tres poderes | Con una noticia, decid si habla de leyes, de gobierno o de jueces.
+participar6 | participar en democracia | Votad en casa el plan del domingo y explicad las razones.
+paz6 | los derechos humanos y la paz | Elegid un derecho y pensad cómo sería vivir sin él.
+climatico6 | frenar el cambio climático | Elegid juntos un cambio para gastar menos energía.
+climasMundo6 | los climas del mundo | Mirad qué tiempo hace hoy en cinco ciudades lejanas.
+placas6 | volcanes y terremotos | Decidid dónde os pondríais en casa si hubiera un terremoto.
+piramides6 | cuánta gente hay y de qué edad | Contad en vuestra calle cuántos niños y cuántos mayores hay.
+mercado6 | el trabajo y los precios | Enseñadle una nómina o una factura y explicadla.
+desigualdad6 | el reparto de la riqueza y los límites del planeta | Leed las etiquetas de la ropa: ¿dónde se hizo?
+sectores6 | de qué se vive en la Región | Seguid el camino de un limón hasta la mesa.
+patrimonio6 | cuidar el patrimonio | Que haga de guía en un monumento de vuestra zona.
+internet6 | la seguridad en internet | Revisad juntos los permisos de sus aplicaciones.
+geoEuropa6 | ríos, montañas y capitales de Europa | Jugad a decir un país y acertar su capital.
 espacio5 | el espacio y las estrellas | Una noche sin luces cerca, buscad la Osa Mayor.
 movTierra5 | el día, la noche y las estaciones | Con una naranja y una linterna, haced el día y la noche.
 minerales5 | las rocas y los minerales | Recoged tres piedras distintas y comparadlas: ¿cuál raya a cuál?
