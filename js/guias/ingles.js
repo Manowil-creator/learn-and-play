@@ -46,6 +46,85 @@ I like apples, but I ______ like bananas. | don't | not | am | an | «But» une 
 It's ______ orange cat. | an | a | two | am | «Orange» va justo detrás y empieza con sonido de vocal.
 I've got ______ apple and ______ ball. | an, a | a, an | a, a | an, an | An apple, a ball.`),
   },
+  // Temas añadidos a 1.º en la v3.36
+  colores1: {
+    idea: 'What colour is it? pregunta de qué color es. Se contesta It\'s red, It\'s blue…',
+    ej: { p: 'What colour is an orange?', pasos: ['Una naranja es de color naranja.', 'En inglés la fruta y el color se llaman igual.'], r: "It's orange.", es: 'Es naranja.' },
+    medio: { p: "What colour is milk? It's ______.", pasos: ['Milk es leche.', 'La leche es blanca. Blanco es…'], ok: 'white', no: ['black', 'red', 'green'], oir: "Milk is white." },
+    pista: [[/colour/, 'Imagina la cosa. ¿De qué color es?'], ['', 'Dibújala con el dedo. ¿Es redonda o tiene lados?']],
+    reto: fichas(`
+Yellow and blue make ______. | green | red | white | black | Amarillo y azul dan verde.
+Red and yellow make ______. | orange | green | blue | black | Rojo y amarillo dan naranja.
+Which one is blue and big? | the sea | a tomato | a banana | the sun | Sea es el mar.`),
+  },
+  cuerpo1: {
+    idea: 'Di las partes del cuerpo mientras las tocas: head, eyes, ears, nose, mouth, hands, feet.',
+    ej: { p: 'I see with my…', pasos: ['See es ver.', 'Vemos con los ojos.'], r: 'I see with my eyes.', es: 'Veo con mis ojos.' },
+    medio: { p: 'I clap my ______.', pasos: ['Clap es dar palmadas.', 'Se hace con las manos, que son…'], ok: 'hands', no: ['ears', 'eyes', 'feet'], oir: 'I clap my hands.' },
+    pista: [[/see/, 'See es ver.'], [/hear/, 'Hear es oír.'], [/smell/, 'Smell es oler.'], [/eat/, 'Eat es comer.'], [/walk/, 'Walk es andar.'], ['', 'Toca tu cuerpo y cuenta cuántos tienes.']],
+    reto: fichas(`
+An elephant has got a long ______. | nose | ear | foot | eye | Su trompa es una nariz muy larga.
+A rabbit has got long ______. | ears | noses | hands | mouths | Los conejos tienen orejas largas.
+You put your hat on your ______. | head | foot | hand | nose | Hat es sombrero.`),
+  },
+  familia1: {
+    idea: 'This is my… sirve para presentar a alguien: This is my mother, This is my brother.',
+    ej: { p: 'Presentas a tu abuelo', pasos: ['Empieza con This is my.', 'Abuelo es grandfather.'], r: 'This is my grandfather.', es: 'Este es mi abuelo.' },
+    medio: { p: 'This is my ______. (mi papá)', pasos: ['Papá se puede decir de dos formas: father o…', 'La corta es…'], ok: 'dad', no: ['mum', 'sister', 'cat'], oir: 'This is my dad.' },
+    pista: [[/Who/, 'Who quiere decir «quién». Busca una persona.'], [/^(She|He)/, 'She es ella y he, él.'], ['', 'Fíjate en la pista en español. Mum y mother empiezan igual. Dad y father son la misma persona.']],
+    reto: fichas(`
+My mother's mother is my ______. | grandmother | sister | father | brother | La madre de mi madre es mi abuela.
+I've got one brother and one sister. How many children are we? | Three | Two | One | Four | Tú también cuentas: tres.
+A small child who can't walk is a ______. | baby | teacher | father | woman | Baby es bebé.`),
+  },
+  permiso1: {
+    idea: 'Can I…? sirve para pedir permiso. Y se acaba con please, que es «por favor».',
+    ej: { p: '«Can I play?»', pasos: ['«Can I» es ¿puedo?', '«Play» es jugar.'], r: 'Can I play?', es: '¿Puedo jugar?' },
+    medio: { p: '¿Qué significa «Can I have some water, please?»?', pasos: ['«Water» es agua.', '«Please» es por favor.'], ok: '¿Me das agua, por favor?', no: ['Aquí tienes agua.', 'No me gusta el agua.', 'Hasta mañana.'], oir: 'Can I have some water, please?' },
+    pista: 'Busca una palabra que conozcas: play, pencil, help, hands…', quita: true,
+    reto: fichas(`
+You want to play. What do you say? | Can I play, please? | Goodbye! | It's red. | I'm six. | Pides permiso con «Can I…?».
+Your friend says: «Can I have a pencil?» You say: | Here you are. | Good night. | I'm fine. | It's a cat. | Le das el lápiz: «aquí tienes».
+You break a toy. What do you say? | I'm sorry. | Happy birthday! | Let's play! | Thank you. | Pides perdón.`),
+  },
+  cuantos1: {
+    idea: 'How many…? pregunta cuántos hay. Se contesta con un número.',
+    ej: { p: 'How many legs has a cat got?', pasos: ['Legs son patas.', 'Un gato tiene 4.'], r: 'Four legs.', es: 'Cuatro patas.' },
+    medio: { p: 'How many noses have you got?', pasos: ['Nose es nariz.', 'Tienes una: en inglés…'], ok: 'One', no: ['Two', 'Three', 'Ten'], oir: 'I have got one nose.' },
+    pista: [[/How many/, 'Imagínalo y cuenta con los dedos en inglés: one, two, three…'], [/One cat/, 'Hay más de uno. ¿Qué letra falta?'], ['', 'Cuenta con los dedos en inglés.']],
+    reto: fichas(`
+Two cats. How many ears? | Four | Two | Six | One | Cada gato tiene dos orejas.
+Three birds. How many legs? | Six | Three | Two | Four | Cada pájaro tiene dos patas.
+Five and five is ______. | ten | five | nine | seven | Cinco y cinco son diez.`),
+  },
+  dias1: {
+    idea: 'Los días acaban en -day: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday.',
+    ej: { p: 'After Monday comes…', pasos: ['Monday es lunes.', 'Después va el martes.'], r: 'After Monday comes Tuesday.', es: 'Después del lunes va el martes.' },
+    medio: { p: "Take your hat and your coat. It's ______.", pasos: ['Coat es abrigo.', 'Te abrigas porque hace frío: it\'s…'], ok: 'cold', no: ['hot', 'sunny', 'Monday'], oir: "It's cold." },
+    pista: [[/day/, 'Di los días en orden, como una canción.'], [/sleep/, 'Piensa cuándo te acuestas.'], ['', 'Imagina que estás allí. ¿Hace frío, calor, sol o llueve?']],
+    reto: fichas(`
+Today is Friday. Tomorrow is ______. | Saturday | Thursday | Monday | Friday | Tomorrow es mañana.
+Which day has no school? | Sunday | Monday | Tuesday | Friday | El domingo no hay cole.
+It's snowy. What do you wear? | A coat | A swimsuit | Sandals | Sunglasses only | Con nieve te pones un abrigo.`),
+  },
+  fiestasI1: {
+    idea: 'Happy quiere decir feliz: Happy birthday! En Navidad se dice Merry Christmas!',
+    ej: { p: 'Es el primer día del año', pasos: ['Año nuevo es New Year.', 'Delante va Happy.'], r: 'Happy New Year!', es: '¡Feliz año nuevo!' },
+    medio: { p: '______ birthday, Leo!', pasos: ['Birthday es cumpleaños.', 'Feliz se dice…'], ok: 'Happy', no: ['Sorry', 'Good', 'Night'], oir: 'Happy birthday, Leo!' },
+    pista: 'Piensa en esa fiesta. ¿Qué ves y qué se dice?',
+    reto: fichas(`
+You blow out candles on your ______. | birthday | bed | school | rain | Candles son velas.
+A Christmas ______ has got lights and a star. | tree | egg | car | hat | Tree es árbol.
+You get a present. What do you say? | Thank you! | Goodbye! | Sorry! | Good night! | Se dan las gracias.`),
+  },
+  numeros20: {
+    idea: 'Del 13 al 19 los números acaban en -teen: fourteen, sixteen, nineteen. El 20 es twenty.',
+    ej: { p: '¿Cómo se dice 16?', pasos: ['6 es six.', 'Se añade -teen.'], r: 'sixteen', es: 'Es el 16.' },
+    medio: { p: '¿Qué número es «fourteen»?', pasos: ['Four es 4.', 'Con -teen es diez más: el…'], ok: '14', no: ['4', '40', '15'], oir: 'fourteen' },
+    pista: 'Busca un número pequeño al principio: six, seven, eight…',
+    facil: numeros(1, 12),
+    reto: () => { const a = rnd(11, 18); return num(`${enIngles(a)} + one = ?`, a + 1, [a, a + 2, a - 1], `${a} + 1 = ${a + 1}.`, { pista: 'Escribe primero el número con cifras.' }); },
+  },
   // Temas añadidos a 2.º en la v3.35
   clase2: {
     idea: 'En clase se repiten las mismas órdenes. Busca la acción: listen es escuchar, look es mirar, write es escribir.',

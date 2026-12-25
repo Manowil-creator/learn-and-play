@@ -71,8 +71,8 @@ export function anotaRespuesta(D, m, q, bien, huella) {
   Object.assign(e, { n: 1, dia: localDay(RECUERDO[0]), a: hoy, r: [] });
   return 'aprendido';
 }
-// Lo extra (solo en 2.º) no frena: basta con haberlo empezado. Un nivel está hecho con todos los demás temas aprendidos. Si solo queda uno y ya se ha intentado mucho, se sigue adelante y ese tema continúa saliendo
-// Objetivos de 2.º: cuántos temas distintos hay de cada clase y cuántos sabe ya. null en los cursos que aún no los tienen
+// Lo extra (en 1.º y 2.º) no frena: basta con haberlo empezado. Un nivel está hecho con todos los demás temas aprendidos. Si solo queda uno y ya se ha intentado mucho, se sigue adelante y ese tema continúa saliendo
+// Objetivos del curso (1.º y 2.º): cuántos temas distintos hay de cada clase y cuántos sabe ya. null en los cursos que aún no los tienen
 export function objetivos(D, curso) {
   const n = { min: [0, 0], des: [0, 0], ext: [0, 0] };
   for (const m of Object.keys(TEMARIO)) for (const x of new Map([curso * 2 - 1, curso * 2].flatMap(k => temasDeNivel(m, k)).map(x => [x.clave, x])).values()) if (x.t[3]) { n[x.t[3]][1]++; if (aprendido(D, m, x)) n[x.t[3]][0]++; }

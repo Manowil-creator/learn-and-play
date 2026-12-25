@@ -362,6 +362,75 @@ What will happen if everyone does it? | There will be less rubbish | Shops will 
 What advice does the writer give? | Start with a small change | Stop eating | Buy more bags | Never go shopping | «You should start with one small change».`);
 
 // Cada tema: [nombre, preguntas, su guía en js/guias/]
+// Temas añadidos a 1.º en la v3.36
+const COLORES1 = fichas(`
+What colour is a banana? It's ______. | yellow | blue | pink | black | Los plátanos son amarillos.
+What colour is grass? It's ______. | green | red | white | pink | Grass es hierba.
+What colour is snow? It's ______. | white | green | red | brown | Snow es nieve.
+What colour is a tomato? It's ______. | red | blue | black | white | Los tomates maduros son rojos.
+What colour is the sky on a sunny day? It's ______. | blue | green | pink | brown | Sky es cielo.
+It's round. It's a ______. | circle | square | triangle | dog | Round es redondo.
+It's got three sides. It's a ______. | triangle | circle | square | ball | Three es tres: tres lados.
+A window is often a ______. | square | circle | triangle | cat | Square es cuadrado.`);
+const CUERPO1 = fichas(`
+I see with my ______. | eyes | ears | hands | feet | Eyes son los ojos.
+I hear with my ______. | ears | eyes | nose | legs | Ears son las orejas.
+I smell with my ______. | nose | mouth | hands | feet | Nose es la nariz.
+I eat with my ______. | mouth | ears | nose | feet | Mouth es la boca.
+I walk with my ______. | feet | hands | eyes | ears | Feet son los pies.
+I've got two ______. | hands | nose | mouth | head | Tenemos dos manos: hands.
+I've got one ______. | nose | eyes | ears | hands | Solo tenemos una nariz.
+Touch your ______! (la cabeza) | head | foot | hand | mouth | Head es cabeza.
+I've got ten ______. | fingers | eyes | ears | mouths | Fingers son los dedos de las manos.`);
+const FAMILIA1 = fichas(`
+This is my ______. (mi madre) | mother | father | brother | dog | Mother es madre. También se dice mum.
+This is my ______. (mi padre) | father | mother | sister | cat | Father es padre. También se dice dad.
+This is my ______. (mi hermana) | sister | brother | father | bird | Sister es hermana.
+This is my ______. (mi hermano) | brother | sister | mother | fish | Brother es hermano.
+This is my ______. (mi abuela) | grandmother | brother | father | teacher | Grandmother es abuela. También se dice grandma.
+She is my mother. She is a ______. | woman | man | boy | dog | Woman es mujer.
+He is my brother. He is a ______. | boy | girl | mother | cat | Boy es chico.
+— Who is this? — ______ | It's my mum. | It's blue. | I'm six. | It's a pen. | Who pregunta quién es.`);
+const PERMISO1 = frases(`
+Can I play, please? | ¿Puedo jugar, por favor?
+Can I have a pencil? | ¿Me das un lápiz?
+Yes, of course. | Sí, claro.
+I'm sorry. | Lo siento.
+Can you help me? | ¿Me ayudas?
+Here you are. | Aquí tienes.
+Listen! | ¡Escucha!
+Wash your hands. | Lávate las manos.
+Let's play! | ¡Vamos a jugar!
+See you tomorrow. | Hasta mañana.
+It's my turn. | Me toca a mí.`);
+const CUANTOS1 = fichas(`
+How many legs has a dog got? | Four | Two | Six | One | Four es cuatro.
+How many legs has a bird got? | Two | Four | Three | Ten | Two es dos.
+How many eyes have you got? | Two | One | Four | Five | Eyes son ojos.
+How many days are there in a week? | Seven | Five | Ten | Two | Days son días y week, semana.
+How many wheels has a bike got? | Two | Four | Three | Six | Wheels son ruedas y bike, bici.
+How many wheels has a car got? | Four | Two | One | Ten | Car es coche.
+One cat, two ______. | cats | cat | cates | dog | Si hay varios, se añade -s.
+One and one is ______. | two | three | one | four | Uno y uno son dos.
+Two and three is ______. | five | four | six | two | Dos y tres son cinco.
+Ten, nine, eight, ______! | seven | six | ten | one | Vamos hacia atrás.`);
+const DIAS1 = fichas(`
+Monday, ______, Wednesday. | Tuesday | Sunday | Friday | Saturday | Lunes, martes, miércoles.
+Friday, ______, Sunday. | Saturday | Monday | Tuesday | Thursday | Viernes, sábado, domingo.
+After Sunday comes ______. | Monday | Friday | Tuesday | Saturday | Después del domingo va el lunes.
+Look! The sun is in the sky. It's ______. | sunny | rainy | night | cold | Sunny viene de sun, sol.
+Take your umbrella! It's ______. | rainy | sunny | hot | blue | Umbrella es paraguas.
+Brrr! It's ______. | cold | hot | sunny | green | Cold es frío.
+I'm at the beach. It's ______! | hot | cold | snowy | night | Beach es playa.
+I sleep at ______. | night | school | sun | morning | Dormimos por la noche: at night.`);
+const FIESTASI1 = fichas(`
+It's your birthday! What do people say? | Happy birthday! | Good night! | Goodbye! | Sorry! | Es «feliz cumpleaños».
+It's 25th December. What do you say? | Merry Christmas! | Happy birthday! | Good night! | Please! | Christmas es Navidad.
+On Halloween you see a ______. | pumpkin | beach | bike | fish | Pumpkin es calabaza.
+At a birthday party there is a ______. | cake | bed | school | bus | Cake es tarta.
+Father Christmas brings ______. | presents | rain | homework | shoes | Presents son regalos.
+What colour is Father Christmas's coat? | Red | Blue | Green | Black | Va de rojo.
+Easter in the UK: children look for ______. | eggs | cars | hats | books | En Pascua buscan huevos de chocolate.`);
 // Temas añadidos a 2.º en la v3.35
 const CLASE2 = frases(`
 Listen, please. | Escucha, por favor.
@@ -462,8 +531,8 @@ It's got three sides. It's a ______. | triangle | circle | square | star | Sides
 It's got four sides, all the same. It's a ______. | square | circle | triangle | star | Es el cuadrado.
 A clock is often a ______. | circle | triangle | star | month | Circle es círculo.`);
 export const INGLES = [
-  { nombre: 'Saludos, colores y números', temas: [['frases útiles', F1, 'frases1'], ['saludos y preguntas', D1, 'saludos'], ['números', numeros(1, 10), 'numeros']] },
-  { nombre: 'A, an y lo que me gusta', temas: [['a, an, me gusta', G1, 'aAn'], ['frases útiles', F1, 'frases1'], ['saludos y preguntas', D1, 'saludos'], ['números', numeros(1, 12), 'numeros']] },
+  { nombre: 'Saludos, colores, mi cuerpo y números', temas: [['frases útiles', F1, 'frases1', MIN], ['saludos y preguntas', D1, 'saludos', MIN], ['números', numeros(1, 10), 'numeros', MIN], ['colores y formas', COLORES1, 'colores1', MIN], ['mi cuerpo', CUERPO1, 'cuerpo1', MIN], ['mi familia', FAMILIA1, 'familia1', MIN]] },
+  { nombre: 'Pedir, contar y lo que me gusta', temas: [['frases útiles', F1, 'frases1', MIN], ['saludos y preguntas', D1, 'saludos', MIN], ['números', numeros(1, 12), 'numeros', MIN], ['pedir y ayudar', PERMISO1, 'permiso1', MIN], ['how many…?', CUANTOS1, 'cuantos1', MIN], ['los días y el tiempo', DIAS1, 'dias1', MIN], ['a, an, me gusta', G1, 'aAn', MIN], ['las fiestas', FIESTASI1, 'fiestasI1', DES], ['números hasta 20', numeros(11, 20), 'numeros20', EXT]] },
   { nombre: 'En clase, gustos, am, is, are', temas: [['frases útiles', F2, 'frases2', MIN], ['números', numeros(1, 20), 'numeros', MIN], ['en clase, en inglés', CLASE2, 'clase2', MIN], ['am, is, are', toBe, 'toBe', MIN], ['can, there is, in/on', G2, 'puedoHay', MIN], ['do you like…?', GUSTOS2, 'gustos2', MIN], ['mi día', RUTINA2, 'rutina2', MIN], ['rimas y sonidos', sonidos2, 'sonidos2', DES]] },
   { nombre: 'Tengo, cómo es y el tiempo que hace', temas: [['have got', haveGot, 'haveGot', MIN], ['can, there is, in/on', G2, 'puedoHay', MIN], ['frases útiles', F2, 'frases2', MIN], ['big dog, blue eyes', DESCRIBE2, 'describe2', MIN], ['sol, lluvia, día y noche', TIEMPOI, 'tiempo2', MIN], ['lectura', L2, 'lectura1', MIN], ['días, meses y formas', MESES2, 'meses2', MIN], ['fiestas y notas', NOTAS2, 'notas2', MIN], ['números hasta 50', numeros(20, 50), 'numeros50', EXT]] },
   { nombre: 'Lo que hago cada día', temas: [['rutinas (-s)', presente, 'rutinas'], ['do, does, preguntas', G3, 'preguntas3'], ['frases útiles', F3, 'frases3'], ['números', numeros(20, 100), 'numeros100'], ['plurales', plural, 'plurales']] },

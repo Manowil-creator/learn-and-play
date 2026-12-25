@@ -86,8 +86,8 @@ export function separaMedio(o) {
 // Quien viene de antes de la v3.24 no tenía apuntados sus temas: los de los niveles que ya pasó cuentan como aprendidos y se repasan repartidos en tres
 // semanas. Los temas que no existían entonces no se dan por sabidos. superados: { materia: [niveles] }; D: el dominio, que se cambia; temas: temasDeNivel
 const ANTES_LENGUA = [2, 3, 6, 8, 9, 11];
-// Temas de 2.º que llegaron en la v3.35: tampoco se dan por sabidos
-const NUEVOS = new Set('mental leer100 igualdad medir calendario pictograma patrones ordinales centenas llevar999 queCuenta compras cuerpos2 mover medios estimar grupos azar simetria repartir dosPasos puntos nombres trabadas escuchar textos campos comoEs cuando enlaces hablar cuentos diminutivos dosSentidos clase2 gustos2 sonidos2 describe2 tiempo2 rutina2 notas2 numeros50 meses2'.split(' '));
+// Temas de 2.º que llegaron en la v3.35 y de 1.º, en la v3.36: tampoco se dan por sabidos
+const NUEVOS = new Set('mental leer100 igualdad medir calendario pictograma patrones ordinales centenas llevar999 queCuenta compras cuerpos2 mover medios estimar grupos azar simetria repartir dosPasos puntos nombres trabadas escuchar textos campos comoEs cuando enlaces hablar cuentos diminutivos dosSentidos clase2 gustos2 sonidos2 describe2 tiempo2 rutina2 notas2 numeros50 meses2 masMenos amigos10 posicion series1 cuerpos1 ordinales1 hasta99 sumar99 igual1 comparaMide votos pasos1 dobles1 falta1 colores1 cuerpo1 familia1 permiso1 cuantos1 dias1 fiestasI1 numeros20 vocales pbd formar escuchar1 cortesia digrafos unoVarios accion1 signos1 orden1 textos1 cuentos1 adivinanzas compuestas'.split(' '));
 export function dominioDeAntes(D, superados, temas) {
   let i = 0;
   const sabe = (m, k) => { if (!D[m][k]) D[m][k] = { n: 1, dia: localDay(1 + i++ % 21), v: 0, r: [] }; };

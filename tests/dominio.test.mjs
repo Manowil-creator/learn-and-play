@@ -100,15 +100,15 @@ test('ritmo: un nivel no se pasa en un día ni se hace eterno', () => {
     }
     return n;
   };
-  // El nivel 4 (2.º) tiene más temas desde la v3.35 y va aparte: con un tema nuevo por lección, unas lecciones más que temas
-  let NIV = [1, 7, 10];
+  // 1.º y 2.º tienen más temas desde la v3.35 y la v3.36 y van aparte (niveles 1 y 4): con un tema nuevo por lección, unas lecciones más que temas
+  let NIV = [7, 10];
   const media = a => { const l = []; for (const m of M) for (const n of NIV) for (let i = 0; i < 4; i++) l.push(lecciones(m, n, a)); return [l.reduce((x, y) => x + y) / l.length, Math.min(...l), Math.max(...l)]; };
   const [todo, bien, justo] = [1, .85, .65].map(media);
   if (process.env.VER) console.log({ todo, bien, justo });
   assert.ok(todo[1] >= 2 && todo[2] <= 9, todo.join()); assert.ok(bien[0] < 14, bien.join()); assert.ok(justo[0] > bien[0] && justo[2] < 80, justo.join());
-  NIV = [4]; const [bien4, normal4] = [1, .85].map(media), temas = Math.max(...M.map(m => D.temasDeNivel(m, 4).length));
+  for (const n of [1, 4]) { NIV = [n]; const [bien4, normal4] = [1, .85].map(media), temas = Math.max(...M.map(m => D.temasDeNivel(m, n).length));
   if (process.env.VER) console.log({ temas, bien4, normal4 });
-  assert.ok(bien4[1] >= 5 && bien4[2] <= temas * 1.4, bien4.join()); assert.ok(normal4[0] < 30 && normal4[2] < 80, normal4.join());
+  assert.ok(bien4[1] >= 5 && bien4[2] <= temas * 1.4, bien4.join()); assert.ok(normal4[0] < 30 && normal4[2] < 80, normal4.join()); }
 });
 
 test('actualizar desde la 3.23: no se pierde nada y lo ya pasado cuenta como aprendido, con su repaso repartido', () => {

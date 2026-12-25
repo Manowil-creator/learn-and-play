@@ -30,7 +30,7 @@ export function preguntaCorta(materia, nivel, { n = 3, rapido = false, vistas = 
 // La frase ya resuelta, para enseñarla al acertar o fallar: «6 × 7 = 42», «She has got a cat»
 export function solucion(prompt, ok) {
   if (/= \?/.test(prompt)) return prompt.replace('?', ok);
-  if (/_{2,}/.test(prompt)) return prompt.replace(/_{2,}/, ok).replace(/^¿Qué falta en (.*)\?$/, '$1');
+  if (/_/.test(prompt)) return prompt.replace(/_+/, ok).replace(/^¿Qué falta en (.*)\?( \(.*\))?$/, '$1');
   return `${prompt.replace(/…$/, '').replace(/:$/, '')} ${ok}`;
 }
 

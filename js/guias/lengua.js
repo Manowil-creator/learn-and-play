@@ -2,8 +2,10 @@
 // Aún no tienen ejemplo a medio hacer ni reto. El refuerzo es la misma pregunta con dos opciones.
 const LEER = 'Lee la pregunta, vuelve al texto y busca dónde se habla de eso.';
 const TILDE = 'Di la palabra en alto y busca la sílaba fuerte. ¿Es la última, la penúltima o una de antes? Después mira en qué letra acaba.';
+import { LENGUA_1 } from './primero.js';
 import { LENGUA_2 } from './segundo.js';
 export const LENGUA = {
+  ...LENGUA_1,
   ...LENGUA_2,
   silabas: { idea: 'Las sílabas son los golpes de voz de una palabra. Da una palmada por cada una.', ej: { p: '¿Cuántas sílabas tiene «pelota»?', pasos: ['Dilo despacio con palmadas: pe - lo - ta.', 'Has dado 3 palmadas.'], r: '3 sílabas' }, pista: 'Dilo despacio y da una palmada por cada golpe de voz.' },
   letra: { idea: 'Di la palabra despacio y fíjate en cómo empieza a escribirse.', ej: { p: '¿Con qué letra empieza «mano»?', pasos: ['Di «mmmano» alargando el principio.', 'Ese sonido es el de la M.'], r: 'Con la M' }, pista: 'Alarga el primer sonido de cada palabra y compáralos.' },

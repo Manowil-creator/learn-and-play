@@ -1,6 +1,7 @@
 // Matemáticas de 1.º a 6.º: 12 niveles, dos por curso. Casi todo se genera con números al azar.
 import { rnd, pick, shuffle, es, mc, num, banco, may } from './util.js';
 import { NOMBRES_FORMA } from './figuras.js';
+import { MATES1, MATES2 } from './primero.js';
 import { MIN, DES, MATES3, MATES4, MATES4B } from './segundo.js';
 
 const N = ['Ana', 'Leo', 'Marta', 'Hugo', 'Lucía', 'Pablo', 'Sara', 'Iker', 'Nora', 'Omar'];
@@ -140,8 +141,8 @@ const uno = (...f) => () => pick(f)(); // un solo tema con varios tipos de pregu
 
 // Cada tema: [nombre, preguntas, su guía en js/guias/]. Los de 2.º llevan además su objetivo (js/temario/segundo.js) y van primero los mínimos
 export const MATES = [
-  { nombre: 'Contar, sumar y restar hasta 10', temas: [['sumas', suma(1, 9, 10), 'sumar10'], ['restas', resta(3, 10), 'restar10'], ['contar', contar, 'contar'], ['orden de los números', vecino(20), 'vecino'], ['figuras', forma(planas), 'formas']] },
-  { nombre: 'Hasta 20, relojes y monedas', temas: [['sumas', suma(2, 18, 20), 'sumar20'], ['restas', resta(8, 20), 'restar20'], ['orden de los números', mayor(1, 40), 'mayor'], ['series', serie([1, 2], 24), 'serie'], ['el reloj', reloj([0]), 'reloj1'], ['el dinero', dinero([1, 2, 5], 3), 'dinero1'], ['problemas', probSR(2, 10), 'problemas1']] },
+  { nombre: 'Contar, sumar y restar hasta 10', temas: [['contar', contar, 'contar', MIN], ['sumas', suma(1, 9, 10), 'sumar10', MIN], ['restas', resta(3, 10), 'restar10', MIN], ['orden de los números', vecino(20), 'vecino', MIN], ['figuras', forma(planas), 'formas', MIN], ...MATES1] },
+  { nombre: 'Hasta 99, relojes, monedas y medir', temas: [['sumas', suma(2, 18, 20), 'sumar20', MIN], ['restas', resta(8, 20), 'restar20', MIN], ['orden de los números', mayor(1, 40), 'mayor', MIN], ['problemas', probSR(2, 10), 'problemas1', MIN], ['series', serie([1, 2], 24), 'serie', MIN], ['el reloj', reloj([0]), 'reloj1', MIN], ['el dinero', dinero([1, 2, 5], 3), 'dinero1', MIN], ...MATES2] },
   { nombre: 'Hasta 100, medir y el calendario', temas: [['decenas y unidades', deci, 'decenas', MIN], ['sumas', suma(11, 88, 100), 'sumar100', MIN], ['restas', resta(21, 99), 'restar100', MIN], ['problemas', probSR(8, 50), 'problemas1', MIN], ['series', serie([2, 3, 5, 10], 100), 'serie', MIN], ['dobles y mitades', doble, 'dobles', MIN], ['el reloj', reloj([0, 30]), 'reloj2', MIN], ['figuras', lados, 'lados', MIN], ...MATES3] },
   { nombre: 'Hasta 999, dinero y primeras tablas', temas: [['valor de las cifras', posicion(3), 'cifras', MIN], ['orden de los números', mayor(100, 999), 'mayor3', MIN], ['sumas y restas hasta 999', srFacil, 'hasta999', MIN], ['medidas', MEDIDAS2, 'medidas1', MIN], ['gráficos', barras(false), 'barras', MIN], ...MATES4, ['el reloj', reloj([0, 15, 30, 45]), 'reloj3', DES], ['el dinero', dinero([.1, .2, .5, 1, 2], 4), 'dinero2', DES], ['tablas de multiplicar', tabla([2, 5, 10]), 'tabla1', DES], ...MATES4B] },
   { nombre: 'Todas las tablas y dividir', temas: [['tablas de multiplicar', tabla([3, 4, 6, 7, 8, 9]), 'tablas'], ['sumas', suma(110, 780, 999), 'sumar999'], ['restas', resta(200, 999), 'restar999'], ['valor de las cifras', posicion(4), 'cifras'], ['divisiones', divi(9), 'dividir'], ['problemas', probMD, 'problemas2']] },

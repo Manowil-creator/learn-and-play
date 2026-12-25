@@ -4,6 +4,14 @@ const banco = t => Object.fromEntries(t.trim().split('\n').map(l => { const [id,
 
 export const CASA = {
   ingles: banco(`
+colores1 | los colores y las formas en inglés | Jugad a buscar por casa algo «red», algo «blue» y algo «round».
+cuerpo1 | las partes del cuerpo en inglés | En el baño, tocad y decid: «head», «nose», «hands». Cada vez más deprisa.
+familia1 | presentar a la familia en inglés | Con una foto delante, que diga quién es cada uno: «This is my mother».
+permiso1 | pedir las cosas en inglés | En la merienda, que pida algo en inglés: «Can I have some water, please?».
+cuantos1 | contar cosas en inglés | Preguntad «How many…?» con cucharas, zapatos o peluches.
+dias1 | los días y el tiempo en inglés | Cada mañana, que diga el día y si hace sol o llueve: «It's Monday», «It's sunny».
+fiestasI1 | las fiestas en inglés | Cantad «Happy birthday» en el próximo cumpleaños de la familia.
+numeros20 | los números hasta 20 en inglés | Contad en inglés los pasos hasta el portal, de 1 a 20.
 frases1 | las primeras frases en inglés | Daos los buenos días y las gracias en inglés durante el desayuno.
 saludos | presentarse y saludar en inglés | Jugad a que os conocéis por primera vez: «What's your name?», «How old are you?».
 numeros | los números en inglés | Contad en inglés los escalones, los cubiertos o los coches rojos que veáis.
@@ -43,6 +51,20 @@ notas2 | las fiestas y las notas en inglés | Que escriba una tarjeta de cumplea
 numeros50 | los números hasta 50 en inglés | Jugad al bingo cantando los números en inglés, del 20 al 50.
 `),
   maths: banco(`
+masMenos | decir quién tiene más o menos | Repartid uvas en dos platos y que diga dónde hay más, antes de contarlas.
+amigos10 | las parejas que hacen 10 | Decid un número y que levante los dedos que faltan para 10.
+posicion | encima, debajo, izquierda y derecha | Esconded un juguete y dad pistas: «está debajo de algo», «a la derecha de la puerta».
+series1 | seguir una serie | Haced una fila con cuchara, tenedor, cuchara… y que ponga la siguiente.
+cuerpos1 | las formas de las cosas | Buscad en la cocina algo con forma de esfera, de cubo y de cilindro.
+ordinales1 | primero, segundo, tercero… | En una carrera por el pasillo o con coches, que diga quién llega primero, segundo y tercero.
+hasta99 | los números hasta 99 | Haced montones de 10 garbanzos y contad de diez en diez.
+sumar99 | sumar y restar hasta 99 | Con paquetes de 10 palillos y palillos sueltos, sumad 23 y 14.
+igual1 | entender el signo igual | Poned 5 pinzas a un lado y 3 al otro. Que ponga las que faltan para que haya lo mismo.
+comparaMide | comparar lo largo, lo que pesa y lo que cabe | Medid la mesa con palmos, primero los suyos y después los vuestros. ¿Por qué no sale igual?
+votos | contar votos | Votad la película del viernes con garbanzos y que diga cuál ha ganado.
+pasos1 | seguir pasos en orden | Que os dé órdenes para ponerle mermelada al pan, y cumplidlas al pie de la letra.
+dobles1 | los dobles y las mitades | Poned los mismos dedos cada uno y que diga cuántos hay entre los dos.
+falta1 | averiguar lo que falta | Poned 8 canicas, esconded unas cuantas y que diga cuántas faltan.
 sumar10 | sumar hasta 10 | Al poner la mesa, preguntad: hay 4 tenedores y pongo 3 más, ¿cuántos hay?
 restar10 | restar hasta 10 | Con 10 galletas o garbanzos, quitad unos cuantos y que diga cuántos quedan.
 contar | contar | Que cuente las cucharas, los calcetines o los escalones haciendo grupos de 5.
@@ -145,6 +167,20 @@ repartir | repartir a partes iguales | Que reparta las uvas o los cromos entre t
 dosPasos | los problemas con dos cuentas | Que os cuente con sus palabras qué pasa primero y qué pasa después, antes de calcular.
 `),
   lengua: banco(`
+vocales | las vocales | Decid palabras alargando la vocal, «saaal», y que diga cuál suena.
+pbd | no confundir p, b y d | Dibujad la letra con el dedo en la espalda y que adivine cuál es.
+formar | juntar sílabas | Decid una palabra a trozos, «ca… mi… sa», y que la junte.
+escuchar1 | entender lo que oye | Contadle algo del día en dos frases y preguntadle quién salía y qué pasó.
+cortesia | saludar, pedir y escuchar | En la mesa, un juego: quien pida algo sin «por favor» se levanta a por la servilleta.
+digrafos | las letras ch, ll y ñ | Buscad en un cuento palabras con ch, ll y ñ, y rodeadlas con el dedo.
+unoVarios | decir uno o varios | Al guardar la compra, decid «un tomate» y que conteste «tres tomates».
+accion1 | las palabras que nombran y las de acción | Jugad a la mímica: uno hace una acción y los demás la dicen.
+signos1 | preguntar y sorprenderse | Leed la misma frase como pregunta, como sorpresa y normal.
+orden1 | contar en orden | Antes de dormir, que cuente qué hizo primero, después y al final.
+textos1 | para qué sirve lo escrito | Haced juntos la lista de la compra y que la lea en la tienda.
+cuentos1 | los cuentos | Leed un cuento cada noche y parad a la mitad: ¿qué pasará ahora?
+adivinanzas | las adivinanzas | Contad una adivinanza en el coche y que invente otra.
+compuestas | las palabras hechas con dos | Buscad por casa palabras dobles, como abrelatas, paraguas o lavaplatos.
 silabas | separar en sílabas | Dad palmadas con los nombres de la familia: una por cada golpe de voz.
 letra | con qué letra empieza una palabra | Jugad al veo, veo con la primera letra.
 contrarios | las palabras contrarias | Uno dice una palabra y el otro la contraria: alto, bajo; lleno, vacío.
@@ -203,6 +239,17 @@ diminutivos | las palabras con -ito, -ico y -azo | Coged un objeto de la mesa y 
 dosSentidos | las palabras con dos significados | Buscad palabras con dos significados, como «banco» u «hoja», y haced un dibujo de cada uno.
 `),
   natura: banco(`
+siento1 | decir lo que siente | Poned caras delante del espejo y adivinad: contento, triste, enfadado o con miedo.
+plantas1 | las partes de una planta | Plantad una judía en un vaso con algodón y mirad qué sale primero.
+comida1 | de dónde viene la comida | En la compra, que diga si cada cosa viene de una planta o de un animal.
+mirar1 | mirar y probar como en la ciencia | En la bañera, que diga qué flotará y lo compruebe.
+animales1 | cómo son los animales | Pensad en un animal y que lo adivine preguntando por pelo, plumas y patas.
+materiales1 | de qué están hechas las cosas | Con los ojos cerrados, que toque un objeto y diga si es de madera, metal o tela.
+luz1 | la luz, la sombra y los sonidos | Haced animales de sombra en la pared con una linterna.
+cuidar1 | cuidar de los animales y las plantas | Que se encargue de regar una planta o de poner agua a la mascota.
+aparatos1 | usar los aparatos con cuidado | Recorred la casa y que señale qué puede usar solo y qué no.
+mezcla1 | mezclar y derretir | Haced una macedonia y dejad un hielo en un plato para ver qué pasa.
+nacer1 | cómo nacen los seres vivos | Contadle cómo era de bebé, con fotos.
 sentidos | los cinco sentidos | Con los ojos tapados, que adivine un alimento por el olor, el tacto o el sabor.
 vivos | qué está vivo y qué no | En un paseo, que señale tres seres vivos y tres cosas que no lo son.
 higiene | los hábitos sanos | Que prepare un dibujo con lo que hace antes de comer y antes de dormir.
@@ -241,6 +288,16 @@ aparatos2 | los aparatos y usarlos con cuidado | Que haga una lista de lo que se
 crecer | cómo crecen los animales y las plantas | Mirad fotos de cuando era bebé y ordenadlas. También podéis plantar una lenteja.
 `),
   sociales: banco(`
+escuela1 | la vida en el cole | Preguntadle quién le ha ayudado hoy en el cole y a quién ha ayudado.
+antes1 | ayer, hoy y mañana | En la cena, cada uno dice algo de ayer y algo que hará mañana.
+cielo1 | el día y la noche | Salid a mirar la Luna y que dibuje qué forma tiene.
+iguales1 | respetar a todos | Hablad de tres cosas en las que sois distintos y tres en las que os parecéis.
+oficios1 | los oficios | Por la calle, que nombre los trabajos que ve y diga a quién ayudan.
+transportes1 | los transportes | Contad en un paseo cuántas bicis, autobuses y coches veis.
+reciclar1 | reciclar y no gastar | Que sea quien lleve cada cosa a su cubo durante una semana.
+paisajes1 | la playa, la montaña y la ciudad | Mirad por la ventana y que diga qué es de la naturaleza y qué no.
+fiestas1 | las fiestas | Preparad algo de la próxima fiesta: un adorno, una canción o una receta.
+murcia1 | su pueblo y su Región | Que se aprenda el nombre de su calle, su pueblo y su Región.
 familia | la familia y las normas de clase | Dibujad juntos el árbol de la familia y que diga quién es hermano o abuela de quién.
 estaciones | los días, los meses y las estaciones | Que marque cada día en un calendario y diga qué mes viene después.
 vial | ir seguro por la calle | De camino al colegio, que os diga cuándo y por dónde se puede cruzar.
