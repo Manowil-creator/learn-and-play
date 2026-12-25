@@ -1,6 +1,6 @@
 // Learn and Play — modo sin conexión para la parte de aprendizaje.
 // Friends Stars queda fuera: tiene su propio service worker y su online.
-const CACHE = "learn-and-play-v3.38.0";
+const CACHE = "learn-and-play-v3.39.0";
 const CORE = [
   "./",
   "./index.html",
@@ -11,6 +11,8 @@ const CORE = [
   "./js/session.js",
   "./js/speech.js",
   "./js/voz.js",
+  "./js/habla.js",
+  "./vendor/opus-decoder.min.js",
   "./js/zona-ingles.js",
   "./js/ficha-imprimir.js",
   "./js/familia.js",
@@ -456,6 +458,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
   if (url.pathname.includes("/friends-stars/")) return;
+  if (/\/voces\/.*\.ogg$/.test(url.pathname)) return; // las voces las guarda js/speech.js, a medida que se usan
 
   // Red primero para que las novedades lleguen al instante; caché como respaldo sin conexión.
   event.respondWith(

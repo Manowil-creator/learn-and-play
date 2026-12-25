@@ -3,7 +3,7 @@
 import { load, save, localDay, marcarDia, anota } from './progress.js';
 import { TALLER } from './temario/taller.js';
 import { icon } from './art.js';
-import { decir, speak } from './speech.js';
+import { decir, speak, hayVoz } from './speech.js';
 import { ponVoz, avisa } from './voz.js';
 
 const MAX = 600, PREMIO = 2;
@@ -70,7 +70,7 @@ export function tallerGame(el, back, materia, curso) {
   const alMenu = () => { const b = el.querySelector('#tl-otra'); if (b) { b.onclick = () => { decir([]); menu(); }; b.focus({ preventScroll: true }); } };
 
   function dictado(t) {
-    const voz = 'speechSynthesis' in window; let vista = !voz;
+    const voz = hayVoz(); let vista = !voz;
     marco(`<h3>Dictado</h3><p>${voz ? 'Escucha la frase las veces que quieras y escríbela.' : 'Este navegador no tiene voz: pide a alguien que te lea la frase.'}</p><div class="row">${voz ? `<button id="tl-oye">${icon('speaker')} Escuchar</button><button id="tl-lento">${icon('speaker')} Palabra a palabra</button>` : ''}</div>
       ${voz ? '' : `<details><summary>Ver la frase (para quien dicta)</summary><p${en}>${esc(t.frase)}</p></details>`}
       <textarea id="tl-txt" rows="2" maxlength="200" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"${en} aria-label="Escribe el dictado"></textarea><button id="tl-ok">Comprobar</button><div id="tl-fb" class="fb" role="status" aria-live="polite"></div>`, menu);

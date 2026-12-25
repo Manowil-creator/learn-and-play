@@ -4,8 +4,9 @@ import { load, save, marcarDia, anota, localDay, cursoActual } from './progress.
 import * as T from './tienda.js';
 import { icon } from './art.js';
 import { sfx, haptic } from './audio.js';
-import { decir, paraVoz } from './speech.js';
-import { ponVoz, avisa } from './voz.js';
+import { decir as dice, paraVoz } from './speech.js';
+import { ponVoz, avisa as aviso, JUSTO, TODO } from './voz.js';
+const decir = partes => dice(partes, 'hugo'), avisa = (partes, desde = TODO) => aviso(partes, desde, 'hugo'); // quien habla aquí
 
 const { euros, producto, CLIMA } = T, DIAS_CON_ESTRELLA = 3, PREMIO_MEJORA = 3, PROPINA = 100;
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, nat = v => Number.isInteger(v) && v > 0 ? v : 0;
@@ -51,8 +52,8 @@ const uno = (id, n) => { const p = producto(id); return `${n} ${n === 1 ? p.n : 
 export function tiendaGame(app, back, curso = cursoActual()) {
   let viva = 0, e = partidaDe(load());
   const $ = s => app.querySelector(s), todos = (s, f) => app.querySelectorAll(s).forEach(f), toca = (s, f) => { const b = $(s); if (b) b.onclick = () => { sfx('click'); f(); }; };
-  let voz = '';
-  const di = (t, clase = '') => { const m = $('#ti-msg'); if (!m) return; m.innerHTML = t; m.className = 'rb-msg ' + clase; voz = paraVoz(t); avisa([voz]); };
+  let voz = '', oida = -1;
+  const di = (t, clase = '') => { const m = $('#ti-msg'); if (!m) return; m.innerHTML = t; m.className = 'rb-msg ' + clase; voz = paraVoz(t); avisa([voz], clase === 'pista' || oida !== viva ? JUSTO : TODO); oida = viva; }; // lo justo: lo primero de cada pantalla y las pistas
   // Marco común: cabecera con el dinero, mensaje, cuerpo que se desplaza y botón de abajo
   function marco(titulo, sub, cuerpo, pie, salir = menu) {
     app.innerHTML = `<section class="ti" aria-label="Mi tienda"><header class="rb-top"><button id="ti-x" class="ghost" aria-label="Salir">◀</button><h2>${sub ? `<small>${sub}</small>` : ''}${titulo}</h2><span class="ti-caja" aria-label="Dinero en la caja">${icon('coin')}<b id="ti-caja">${euros(e.caja)}</b></span><button id="ti-oye" class="ghost" aria-label="Escuchar">${icon('speaker')}</button></header><p class="rb-msg" id="ti-msg" role="status" aria-live="polite"></p><div class="ti-cuerpo">${cuerpo}</div><div class="ti-pie">${pie}</div></section>`;

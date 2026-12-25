@@ -1,0 +1,139 @@
+// Lista de todo lo que hay que grabar. node tools/voces/textos.mjs textos.json
+// Saca los textos de los mismos módulos que usa la app y los parte con js/habla.js. Las frases con números que cambian (más de TOPE variantes)
+// no se graban enteras: se graban sus trozos y los números sueltos. extra.json trae las frases que solo se ven jugando (lo llena captura.mjs).
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+const raiz = new URL('../../', import.meta.url), m = f => import(new URL('js/' + f, raiz)), leer = f => readFileSync(new URL(f, raiz), 'utf8');
+const { partir, trozosNumero, dosIdiomas } = await m('habla.js'), { paraVoz } = await m('speech.js');
+const { TEMARIO } = await m('temario/index.js'), S = await m('subjects.js'), G = await m('guias/index.js'), R = await m('retos.js');
+const TOPE = 3, MUESTRAS = +process.env.MUESTRAS || 1500;
+
+const frases = new Map(); // voz|nombre -> { voz, grupo, f, mezcla }
+function pon(grupo, texto, voz = 'vera', { mezcla = false, trozos = false } = {}) {
+  if (!texto || !/[\p{L}\d]/u.test(texto)) return;
+  if (voz === 'emma') { const l = dosIdiomas(texto); if (l.length > 1) return l.forEach(([t, i]) => pon(grupo, t, i === 'es-ES' ? 'vera' : 'emma')); }
+  for (const f of partir(texto, voz === 'emma')) { const k = voz + '|' + f.entera; if (!frases.has(k)) frases.set(k, { voz, grupo, f, mezcla, trozos }); }
+}
+const partes = (grupo, l, voz, o) => l.filter(Boolean).forEach(x => Array.isArray(x) ? pon(grupo, x[0], x[1] === 'es-ES' ? voz : 'emma') : pon(grupo, x, voz, o));
+
+// Lo fijo y lo de los menús
+for (const x of ['¡Eso es!', 'Casi.', 'Una pista.', 'Ejemplo.', 'Ordena las palabras.', 'Palabra nueva.', 'Palabras nuevas.', 'Escucha y elige la palabra.', 'Toca el dibujo de:', '¿Es verdad?', 'Escucha y repite en voz alta.', 'Ordena la frase.', 'Casi. La frase es:', '¡Muy bien! Ahora, otro juego.', '¡Subes de nivel!', '¡Subes de nivel en Inglés!', '¡Tema aprendido!', '¡Temas aprendidos!', 'Te quito una. Escúchala otra vez.', 'Te quito una que no es. Léela otra vez con calma.', 'Mira la parte marcada del texto.']) pon('comun', x);
+// Las lecciones, tema a tema
+for (const [mat, niveles] of Object.entries(TEMARIO)) niveles.forEach((n, i) => n.temas.forEach(t => {
+  const curso = Math.ceil((i + 1) / 2), g = `${mat}-${curso}`, voz = 'vera', o = { mezcla: mat === 'ingles' }, guia = G.guia(mat, t[2]);
+  const una = q => {
+    if (!q) return;
+    if (q.idioma) { pon(g, q.decir, 'emma'); if (q.lee) { pon(g, q.lee, 'emma'); pon(g, q.prompt, 'emma'); } else if (/[áéíóúñ¿¡]/i.test(q.prompt)) pon(g, paraVoz(q.prompt), voz, o); else pon(g, paraVoz(q.prompt), 'emma'); }
+    else pon(g, q.guiada ? [q.prompt, ...q.pasos].map(paraVoz).join(' ') : S.paraDecir(q), voz, o);
+    if (q.ordena && /^¿Cómo se dice/.test(q.prompt)) pon(g, paraVoz(q.prompt), voz, o);
+    if (!q.idioma && curso <= 1 && mat !== 'maths') pon(g, paraVoz(q.why || ''), voz, o); // la explicación, donde la app la lee (conPorque en js/subjects.js)
+    if (curso <= 2) pon(g, paraVoz(G.pistaDe(mat, q).texto), voz, o);
+  };
+  if (guia) { partes(g, G.ejemploVoz(guia), voz, o); una(G.medioDe(mat, t[2], t[0])); }
+  for (let k = 0; k < MUESTRAS; k++) una(S.preguntaDeGuia(mat, i + 1, t[2], []));
+  if (guia) for (let k = 0; k < 200; k++) { if (guia.facil) una({ ...guia.facil(), guia: t[2], tema: t[0] }); una(G.retoDe(mat, t[2], t[0])); }
+}));
+// Palabras en inglés: ella, su ejemplo y su significado
+const { cursoPalabra } = await m('temario/ingles.js');
+for (const a of readdirSync(new URL('data/', raiz))) {
+  const T = JSON.parse(leer('data/' + a));
+  pon('palabras', `¡Tema terminado! Hoy has practicado palabras de ${T.title_es}.`); pon('palabras', `Vas a practicar ${T.words.length} palabras.`); pon('palabras', T.title_es);
+  for (const w of T.words) {
+    const g = 'palabras'; pon(g, w.en, 'emma'); pon(g, w.example, 'emma'); pon(g, w.es);
+    if (cursoPalabra(w.en) <= 2) { pon(g, `¿Cómo se dice ${w.es} en inglés?`); pon(g, `significa ${w.es}`); pon(g, `es ${w.es}.`); }
+    if (cursoPalabra(w.en) <= 2) pon(g, `En español empieza por «${w.es[0]}».`); if (cursoPalabra(w.en) <= 2) pon(g, `Empieza por «${w.en[0]}» y tiene ${w.en.replace(/ /g, '').length} letras.`);
+  }
+}
+for (const j of [['Escucha', 'Escucha y elige la palabra.'], ['Memoria', 'Une cada dibujo con su palabra.'], ['Globos', 'Explota el globo correcto.'], ['Frases', 'Pon las palabras en orden.'], ['Atrapa', 'Toca solo la palabra correcta.']]) pon('palabras', `${j[0]}. ${j[1]}`);
+for (const x of 'red blue green yellow animals food clothes colours'.split(' ')) pon('palabras', x, 'emma');
+for (let k = 0; k < 300; k++) for (const c of [1, 2, 3, 4, 5, 6]) { const r = R.reglaPalabras(c); if (r.materia === 'ingles') { pon('palabras', r.si(), 'emma'); pon('palabras', r.no(), 'emma'); } }
+// Cuentos, sonidos y taller
+const { STORIES, PHONICS } = await m('stories.js');
+for (const s of STORIES) { [...s.pages, s.question].forEach(x => pon('cuentos', x, 'emma')); s.pages.join(' ').split(' ').forEach(w => pon('cuentos', w.replace(/[^a-zA-Z']/g, ''), 'emma')); }
+for (const p of PHONICS) pon('palabras', p.example, 'emma');
+const { TALLER } = await m('temario/taller.js');
+for (const [mat, cursos] of Object.entries(TALLER)) cursos.forEach(c => [...c.escribir, ...c.hablar].forEach(t => {
+  const v = mat === 'ingles' ? 'emma' : 'vera'; if (t.frase) pon('taller', t.frase, v); if (t.modelo && t.tipo !== 'texto') pon('taller', t.modelo, v);
+  if (t.tipo === 'dictado') t.frase.split(' ').forEach(w => pon('taller', w, v));
+}));
+// Ajedrez en inglés
+const { LECCIONES, PIEZAS } = await m('ajedrez.js');
+LECCIONES.forEach(l => pon('cuentos', l.en, 'emma')); ['Check!', 'Checkmate!'].forEach(x => pon('cuentos', x, 'emma'));
+// Los juegos de pensar: los textos de sus módulos y los literales de su pantalla
+const parece = x => /[a-záéíóúñ]{2,}[ ,.!?]/i.test(x + ' ') && / |[.!?]$/.test(x) && !/=>|[{}]|\/>|^\.|^#|px|var\(|stroke|[a-z]-[a-z]+ |rgb|^[a-z]+(-[a-z]+)+$|^[MLHVQ]\d/.test(x) && /^[\p{L}¿¡«\d]/u.test(x);
+const hojas = (v, f, h = 0) => { if (typeof v === 'string') f(v); else if (v && typeof v === 'object' && h < 9) for (const x of Object.values(v)) hojas(x, f, h + 1); };
+const literales = t => [...t.matchAll(/'((?:[^'\\\n]|\\.)*)'|`([^`$\\]*)`/g)].map(x => (x[1] ?? x[2]).replace(/\\'/g, "'"));
+for (const [juego, voz] of [['robot', 'hugo'], ['tienda', 'hugo'], ['inventos', 'hugo'], ['enigmas', 'hugo'], ['internet', 'vera']]) {
+  const l = new Set();
+  for (const a of juego === 'robot' ? ['robot', 'robot-niveles'] : [juego]) hojas({ ...await m(a + '.js') }, x => l.add(x));
+  literales(leer(`js/${juego}-juego.js`)).forEach(x => l.add(x));
+  for (const x of l) if (parece(x)) pon(juego, paraVoz(x), voz);
+}
+// Los enigmas: las pistas de todos los niveles y del enigma del día de dos años, y lo que dicen las pistas en cada sala
+const E = await m('enigmas.js'), cuenta = (...l) => l.forEach(x => pon('enigmas', paraVoz(x), 'hugo'));
+const deEnigma = v => {
+  const P = E.hazNivel(v), L = n => `${n} ${n === 1 ? 'litro' : 'litros'}`; (P.pistas || []).forEach(p => cuenta(p.t));
+  if (P.t) cuenta(P.t, ...(P.mal || []).map(x => `${x[2]} Volvemos atrás: prueba otra cosa.`));
+  if (P.c) { cuenta(`${P.grifo ? 'Llena, vacía o pasa agua de una jarra a otra' : 'Pasa agua de una jarra a otra'} hasta que en una queden justo ${L(P.meta)}. Para pasarla, toca una jarra y luego la otra.`, `¡Justo ${L(P.meta)}!`); for (const a of P.c) { cuenta(`Llena la jarra de ${L(a)}.`, `Vacía la jarra de ${L(a)}.`); for (const b of P.c) if (a !== b) cuenta(`Pasa el agua de la jarra de ${L(a)} a la de ${L(b)}.`); } }
+};
+E.NIVELES.forEach(deEnigma);
+for (let d = 0; d < 730; d++) for (const c of [1, 3, 5]) deEnigma(E.delDia(new Date(Date.UTC(2025, 11, 25 + d)).toISOString().slice(0, 10), c));
+E.SALAS.forEach(x => cuenta(`Has encendido la ventana ${('de ' + x.n.toLowerCase()).replace('de el ', 'del ')}.`));
+cuenta('Hay más lobos que ovejas en una orilla, y las ovejas se asustan. Volvemos atrás: prueba otra cosa.');
+for (const n of [3, 4]) cuenta(`En cada fila${n > 3 ? ', en cada columna y en cada recuadro' : ' y en cada columna'} tiene que haber una cosa de cada. Toca una casilla vacía y elige.`);
+for (const f of ['su fila y su columna', 'su fila, su columna y su recuadro']) cuenta(`Mira ${f}.`); for (const [n] of E.COSAS) cuenta(`En la casilla marcada va: ${n}.`);
+for (let k = 1; k <= 6; k++) cuenta(`Falla la pista ${k}. Cámbialos de silla.`, `No ha sido este: no cumple la pista ${k}. Toca los tachados para quitarles la cruz.`, `Tacho a uno: no cumple la pista ${k}.`);
+for (let k = 2; k <= 6; k++) cuenta(`Fallan ${k} pistas. Cámbialos de silla.`, `No ha sido este: con este serían mentira ${k} pistas, y solo lo es una. Toca los tachados para quitarles la cruz.`, `Tacho a uno: con este serían mentira ${k} pistas, y solo lo es una.`);
+cuenta('No ha sido este: con este todas serían verdad, y una es mentira.', 'Tacho a uno: con este todas serían verdad, y una es mentira.', 'Toca la ventana marcada. Desde aquí se puede en 1 toque.');
+for (let k = 2; k <= 12; k++) cuenta(`Desde aquí se puede en ${k} toques.`);
+for (const { n } of E.INVITADOS) for (let k = 1; k <= 6; k++) cuenta(`Siento ${('a ' + n).replace(/^a el /, 'al ')} en la silla ${k}.`);
+const BARCA = { dog: 'al perro', cat: 'al gato', fox: 'al zorro', duck: 'al pato', ball: 'al balón', rabbit: 'al conejo', carrot: 'a la zanahoria', mouse: 'a un ratón', cheese: 'al queso', elephant: 'a un elefante', ovejita: 'a una oveja', wolf: 'a un lobo' };
+for (const { x } of E.SALAS.find(s => s.id === 'rio').niveles) x.l.forEach((a, i) => { cuenta(`Sube a la barca ${BARCA[a.i]}, y a remar.`); if (x.cap > 1) x.l.slice(i + 1).forEach(b => cuenta(`Sube a la barca ${BARCA[a.i]} y ${BARCA[b.i]}, y a remar.`)); });
+// Internet: cada mensaje, ventana y conversación, tal como se leen
+const N = await m('internet.js'), dilo = (...l) => l.forEach(x => pon('internet', paraVoz(x), 'vera')), llano = x => Array.isArray(x) ? x[0] : x;
+for (const { zona, x } of N.NIVELES) {
+  if (zona === 'buzon') [x].flat().forEach(y => y.p && dilo(`Mensaje de ${llano(y.de)}. ${y.p.map(llano).join(' ')}`));
+  if (zona === 'ventanas') for (const w of [x].flat()) if (w.b) dilo(`Ventana: ${w.t}. ${w.x || ''} Botones: ${w.b.map(b => b[0] === '✕' ? 'cerrar' : b[0]).join(', ')}.`);
+  if (zona === 'chat') for (const [dice, ...ops] of x.p) { dilo(`${x.de} dice: ${dice}`); for (const o of ops) dilo(`Puedes contestar: ${o[0]}`, `O bien: ${o[0]}`); }
+  if (zona === 'clave') { dilo(`Crea una clave para Nico con ${x.n} fichas o más${x.signo ? ', y con algún número o signo' : ''}. El mapache intentará adivinarla.`); if (x.sabe) dilo(`El mapache sabe esto: ${x.sabe}`); if (x.preguntas) dilo(`¿A quién le puede decir Nico su clave? ${x.preguntas.map(q => q[0]).join('. ')}`); }
+}
+N.ZONAS.forEach(z => dilo(z.oro, z.regla));
+// Inventos y Tuerca: las pistas que se forman jugando
+const I = await m('inventos.js'), monta = (...l) => l.forEach(x => pon('inventos', paraVoz(x), 'hugo'));
+for (const [n, , , d] of Object.values(I.COSAS)) monta(`${n}: ${d}. Va en el hueco marcado.`, `${n}, ${d}.`, `${n}: se inventó antes. Prueba más atrás.`, `${n}: se inventó después. Prueba más adelante.`);
+for (const n of [...Object.values(I.PIEZAS), 'Pared']) monta(`${n}. Toca dónde va.`, `${n}: para moverla, elígela abajo y toca otro sitio.`, `He puesto una pieza en su sitio: ${n.toLowerCase()}. Sigue tú.`, `He puesto una pieza en su sitio: ${n.toLowerCase()}. ¡Suelta la bola!`);
+for (const n of ['pequeña', 'mediana', 'grande']) monta(`Pongo una rueda ${n} en su eje. Sigue tú.`);
+for (let k = 1; k <= 8; k++) pon('robot', `¡Mapa ${k} superado! Ahora, el mapa ${k + 1}…`, 'hugo');
+for (const x of (await m('robot-niveles.js')).MUNDOS) pon('robot', `¡Mundo «${x.n}» superado!`, 'hugo');
+// Las tarjetas de los menús de esos juegos las lee Vera
+for (const x of [...(await m('robot-niveles.js')).MUNDOS, ...E.SALAS, ...N.ZONAS, ...I.BANCOS]) { for (const t of Object.values(x)) if (typeof t === 'string' && parece(t)) pon('comun', paraVoz(t)); for (const v of x.niveles) if (v.t) { pon('comun', paraVoz(v.t)); pon('comun', paraVoz(`${x.n}: ${v.t}`)); } if (x.lema) pon('comun', paraVoz(`${x.n}: ${x.lema}`)); }
+// La tienda, producto a producto, y sus cuentas
+const { PRODUCTOS, euros } = await m('tienda.js'), tr = { trozos: true };
+for (const x of PRODUCTOS) {
+  const un = x.g === 'f' ? 'una' : 'un';
+  for (const t of [`Ponme ${un} ${x.n}, por favor.`, `Pues ponme ${un} ${x.n}, por favor.`, `Ha pedido ${un} ${x.n}.`, `Ha pedido 1 ${x.n}.`, `No quedan ${x.nn}.`, `Quería ${un} ${x.n}.`]) pon('tienda', t, 'hugo');
+  for (const t of [`Ponme 2 ${x.nn}, por favor.`, `Pues ponme 2 ${x.nn}, por favor.`, `Ha pedido 2 ${x.nn}.`, `¿${euros(300)} por ${un} ${x.n}?`, `¿${euros(350)} por ${un} ${x.n}?`, `¿${euros(100)} por ${un} ${x.n}?`]) pon('tienda', t, 'hugo', tr);
+}
+for (const c of [50, 100, 150, 300, 350]) { const e = euros(c), z = c < 100 ? `${c} céntimos` : e; for (const t of [`Son ${e}.`, `Son ${e}: haz tú la cuenta.`, `Te da ${e}.`, `Faltan ${e}.`, `Falta ${e}.`, `Sobran ${e}.`, `Sobra ${e}.`, `Te deja ${e} de propina.`, `Tienes que llegar a ${e}.`, `Llevas ${e}.`, `Recuerda: esta noche tienes que pagar ${e}.`, `Cuenta desde ${e} hasta ${e}: ${e}, ${e}.`, `Cuenta desde ${z} hasta ${z}: ${z}.`, `${e} y sigue sumando.`]) pon('tienda', t, 'hugo', tr); }
+// Finales de lección y plan de hoy
+for (const n of [1, 5, 10]) for (const t of [`Hoy has practicado ${n} y te han salido todas.`, `Hoy has practicado ${n}.`, `Ya te salen ${n} y otro día repasamos las otras.`, `Ya te salen ${n} y otro día repasamos la otra.`, `Te quedan ${n} minutos de`, `Vas a practicar ${n} palabras.`]) pon('comun', t, 'vera', tr);
+for (const t of ['Ya te sale 1 y otro día repasamos las otras.', 'Ya te sale 1 y otro día repasamos la otra.', 'Otro día las repasamos.', '¡Plan de hoy hecho!', 'Esta misión era difícil.', '¿La hacemos otra vez?', ...['el repaso', 'la misión de inglés', 'una lección', 'el repaso y la misión de inglés', 'el repaso y una lección', 'la misión de inglés y una lección', 'el repaso, la misión de inglés y una lección'].map(x => `Para acabar el plan de hoy, haz ${x}.`)]) pon('comun', t);
+literales(leer('js/voz.js')).concat(literales(leer('js/app.js')), literales(leer('js/logros.js')), literales(leer('js/panel.js'))).filter(parece).forEach(x => pon('comun', paraVoz(x)));
+// Lo que solo se ve jugando
+try { for (const [voz, l] of Object.entries(JSON.parse(leer('tools/voces/extra.json')))) for (const x of l) pon({ hugo: 'juegos', emma: 'palabras' }[voz] || 'comun', x, voz, { trozos: /\d/.test(x), mezcla: voz === 'vera' }); } catch {}
+
+// Enteras o en trozos
+const clips = {}, veces = new Map(), molde = f => f.piezas.map(p => /^\p{L}/u.test(p.t) && NUM.has(p.t) ? '#' : p.t.replace(NOMBRES, '@')).join(' ');
+const NOMBRES = /(?<!\p{L})(Ana|Eva|Hugo|Iker|Leo|Lucía|Marta|Nora|Omar|Pablo|Sara|canicas|cromos|galletas|conchas|pegatinas|casa|flor|sol|robot)(?!\p{L})/giu;
+const NUM = new Set([...Array(1000).keys()].flatMap(n => [...trozosNumero(n), ...trozosNumero(n, 'f'), ...trozosNumero(n, 'm')]).concat('mil', 'coma', 'millones', 'millón'));
+for (const { voz, f } of frases.values()) { const k = voz + '|' + molde(f); veces.set(k, (veces.get(k) || 0) + 1); }
+const pide = (voz, grupo, n, t, mezcla) => { const c = clips[voz] = clips[voz] || {}; if (!c[n]) c[n] = { t, g: grupo, ...(mezcla ? { mezcla: 1 } : {}) }; };
+for (const { voz, grupo, f, mezcla, trozos } of frases.values()) {
+  const lista = /(mil|cient[oa]s?) /.test(f.dicho.toLowerCase()) && f.piezas.some(p => NUM.has(p.t) && !/\d/.test(p.t)) || f.piezas.length > 3 && /^(El orden es|En la fila van|Ordena)/.test(f.dicho), abierta = trozos || lista || f.piezas.length > 1 && voz !== 'emma' && veces.get(voz + '|' + molde(f)) > TOPE;
+  if (!abierta) pide(voz, grupo, f.entera, f.dicho, mezcla);
+  else f.piezas.forEach(p => pide(voz, NUM.has(p.t) ? 'numeros' : grupo, p.n, p.t, mezcla));
+}
+// Todos los números de 0 a 100 y los cientos, en medio y al final de la frase
+for (const v of ['vera', 'hugo']) for (const fin of [',', '.', '?']) for (const t of NUM) if (v === 'vera' || (fin !== '?' && !/tas$/.test(t))) pide(v, 'numeros', t + fin, t);
+writeFileSync(process.argv[2], JSON.stringify(clips));
+for (const v in clips) { const g = {}; for (const c of Object.values(clips[v])) { const x = g[c.g] = g[c.g] || [0, 0]; x[0]++; x[1] += c.t.length; } console.log(v, Object.keys(clips[v]).length, Object.values(clips[v]).reduce((s, c) => s + c.t.length, 0), JSON.stringify(g)); }

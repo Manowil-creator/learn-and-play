@@ -4,8 +4,9 @@ import { load, save, marcarDia, anota, cursoActual } from './progress.js';
 import { ZONAS, NIVELES, raros, ataca, cebo } from './internet.js';
 import { icon } from './art.js';
 import { sfx, haptic } from './audio.js';
-import { decir, paraVoz } from './speech.js';
-import { ponVoz, avisa } from './voz.js';
+import { decir as dice, paraVoz } from './speech.js';
+import { ponVoz, avisa as aviso, nivelVoz, JUSTO, TODO } from './voz.js';
+const decir = partes => dice(partes, 'vera'), avisa = (partes, desde = TODO) => aviso(partes, desde, 'vera'); // quien habla aquí
 
 // ---------- Progreso ----------
 const PREMIO_ZONA = 5, obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, zonaDe = v => ZONAS.find(z => z.id === v.zona);
@@ -29,7 +30,7 @@ const COLOR = ['#4dabf7', '#ff8787', '#ffd43b', '#9775fa', '#51cf66', '#ff922b']
 export const escudoSVG = l => `<svg viewBox="0 0 320 170" class="ti-puesto" role="img" aria-label="Tu escudo: ${l.filter(x => x === 1).length} de 6 piezas" preserveAspectRatio="xMidYMid meet"><rect x="-800" y="-400" width="1920" height="970" fill="#0b4f78"/><path d="M-800 40H60L76 58M-800 118H48L70 100M1120 40H260L244 58M1120 118H272L250 100" fill="none" stroke="#1f7fb5" stroke-width="4"/><clipPath id="in-f"><path d="${FORMA}"/></clipPath><g clip-path="url(#in-f)"><rect width="320" height="170" fill="#dbe4ee"/>${l.map((x, i) => `<rect x="${i % 2 ? 160 : 70}" y="${[10, 62, 104][i >> 1]}" width="90" height="${[52, 42, 60][i >> 1]}" fill="${COLOR[i]}" opacity="${x && .25 + x * .75}"/>`).join('')}<path d="M160 10V165M70 62H250M70 104H250" stroke="#17324f" stroke-width="3"/></g><path d="${FORMA}" fill="none" stroke="#17324f" stroke-width="7" stroke-linejoin="round"/></svg>`;
 
 export function internetGame(app, back, curso = cursoActual()) {
-  let viva = 0, voz = '';
+  let viva = 0, oida = -1, voz = '';
   const $ = s => app.querySelector(s), todos = (s, f) => app.querySelectorAll(s).forEach(f), toca = (s, f) => { $(s).onclick = () => { sfx('click'); f(); }; };
 
   // ---------- Menú ----------
@@ -54,7 +55,7 @@ export function internetGame(app, back, curso = cursoActual()) {
     $('#in-x').onclick = () => { viva++; decir([]); menu(z.id); }; $('#in-oye').onclick = () => decir([voz]);
     const pie = $('.ti-pie'), caja = $('#in-c');
     // resto: lo que hay en pantalla, para quien aún no lee
-    const di = (t, clase = '', resto = '') => { const m = $('#in-msg'); m.innerHTML = `<span>${t}</span>`; m.className = 'rb-msg ' + clase; voz = paraVoz(`${t} ${resto}`); avisa([voz]); };
+    const di = (t, clase = '', resto = '') => { const m = $('#in-msg'); m.innerHTML = `<span>${t}</span>`; m.className = 'rb-msg ' + clase; voz = paraVoz(`${t} ${resto}`); avisa([nivelVoz() >= TODO ? voz : paraVoz(t)], clase === 'pista' || oida !== viva ? JUSTO : TODO); oida = viva; }; // lo justo: lo primero de cada pantalla y las pistas
     const bien = (t, r) => { sfx('good'); haptic(15); di(t, 'bien', r); }, mal = (t, r) => { fallos++; sfx('bad'); haptic(20); di(t, 'pista', r); };
     const luego = (f, ms) => setTimeout(() => { if (viva === yo) f(); }, ms), sigue = (t, f) => { pie.innerHTML = `<button id="in-sig" class="rb-ya">${t}</button>`; toca('#in-sig', f); };
     // Recorre los elementos de un nivel. hace(x, i, fin): pinta uno y llama a fin(texto) al resolverlo

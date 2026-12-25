@@ -65,7 +65,7 @@ export function storyGame(el, back, id) {
   function render() {
     if (page >= story.pages.length) {
       el.innerHTML = `<section class="game-screen"><h2>${icon(story.icon)} ${story.title}</h2><p class="mission">${story.question}</p><div class="answers">${story.options.map((o, i) => `<button class="answer" data-i="${i}">${icon(o.art)} ${o.text}</button>`).join('')}</div><p id="feedback"></p></section>`;
-      speak(story.question);
+      speak(story.question, 'en-GB');
       el.querySelectorAll('.answer').forEach(a => a.onclick = () => {
         const ok = +a.dataset.i === story.correct;
         if (ok) addStars(3, 'story');
@@ -78,10 +78,10 @@ export function storyGame(el, back, id) {
     const sentence = story.pages[page];
     el.innerHTML = `<section class="game-screen sky"><div class="hud"><button class="ghost" id="salir" aria-label="Salir">✕</button><span>${icon(story.icon)} ${story.title}</span><span>Página ${page + 1}/${story.pages.length}</span></div><p class="story-page">${sentence.split(' ').map(w => `<button class="story-word">${w}</button>`).join(' ')}</p><div class="row"><button id="hear">${icon('speaker')} Escuchar frase</button><button id="next">${page === story.pages.length - 1 ? 'Pregunta final' : 'Siguiente ➜'}</button></div></section>`;
     el.querySelector('#salir').onclick = back;
-    el.querySelector('#hear').onclick = () => speak(sentence);
-    el.querySelectorAll('.story-word').forEach(w => w.onclick = () => speak(w.textContent.replace(/[^a-zA-Z']/g, '')));
+    el.querySelector('#hear').onclick = () => speak(sentence, 'en-GB');
+    el.querySelectorAll('.story-word').forEach(w => w.onclick = () => speak(w.textContent.replace(/[^a-zA-Z']/g, ''), 'en-GB'));
     el.querySelector('#next').onclick = () => { page++; render(); };
-    speak(sentence);
+    speak(sentence, 'en-GB');
   }
   render();
 }

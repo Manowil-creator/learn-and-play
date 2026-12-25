@@ -1,6 +1,6 @@
 import { speak, decir, paraVoz } from './speech.js';
-import { completeSession, recordAnswer, recordPractice, load, save, resumen, textoPlan, PREMIO_PLAN } from './progress.js';
-import { conVoz, avisa } from './voz.js';
+import { completeSession, recordAnswer, recordPractice, load, save, resumen, textoPlan, PREMIO_PLAN, cursoActual } from './progress.js';
+import { conVoz, avisa, nivelVoz, JUSTO, TODO } from './voz.js';
 import { icon, wordArt } from './art.js';
 import { elegirPalabras, cursoPalabra } from './temario/ingles.js';
 import { figura } from './temario/figuras.js';
@@ -33,7 +33,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
   const nuevas = palabras.filter(x => !(load().mastery || {})[x.word.en]).map(x => x.word), presentadas = new Set();
   const objective = `${{ '7-8': 6, '9-10': 8, '11-12': 10 }[age]} aciertos`;
   const micro = localStorage.getItem('lp-micro') === '1' && !!(window.SpeechRecognition || window.webkitSpeechRecognition); // solo si un adulto lo activa en Familia
-  const voz = conVoz(), presentados = new Set(); // con voz, la primera vez que sale cada tipo de ejercicio se dice qué hay que hacer
+  const voz = conVoz(), todo = nivelVoz() >= TODO, presentados = new Set(); // con voz, la primera vez que sale cada tipo de ejercicio se dice qué hay que hacer
   let index = 0, score = 0, answered = false, ayuda = false;
   const may = s => s[0].toUpperCase() + s.slice(1), en = s => `<em lang="en">${s}</em>`;
 
@@ -52,11 +52,12 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
   const igual = (a, b) => a.trim().toLowerCase() === b.toLowerCase(); // Monday, Christmas… valen con o sin mayúscula
   // Con voz: un botón que lee el enunciado y, si toca, lo dice solo. parte: lo que hay que hacer; resto: lo que cambia en cada pregunta
   function enunciar(type, parte, resto = [], siempre = false) {
-    if (!voz) return resto.length && !siempre ? decir(resto) : undefined;
+    if (!voz) return resto.length && !siempre && !isMuted() ? decir(resto) : undefined;
     let b = el.querySelector('.hear');
     if (!b) { b = document.createElement('button'); b.className = 'hear'; b.innerHTML = icon('speaker') + ' Escuchar'; el.querySelector('h2').after(b); }
     b.onclick = () => decir([parte, ...resto]);
-    decir(siempre || !presentados.has(type) ? [parte, ...resto] : resto);
+    // Qué hay que hacer, solo la primera vez. Las preguntas que se pueden leer, solo si la voz lee todo
+    if (!isMuted()) { if (todo || (nivelVoz() >= JUSTO && !presentados.has(type))) decir([parte, ...resto]); else if (!siempre) decir(resto); }
     presentados.add(type);
   }
   // Qué se dice al responder. Al fallar: qué era y qué significa, sin prisa y con la correcta marcada en pantalla
@@ -69,10 +70,11 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
   }
   function leeMensaje(ok, { word, type, q }) {
     const ingles = s => [s, 'en-GB'];
-    if (q) { if (q.alFinal && q.decir && !isMuted()) decir([voz && (ok ? '¡Eso es!' : 'Casi.'), ingles(q.decir)]); else avisa([ok ? '¡Eso es!' : 'Casi.', paraVoz(ok ? '' : `La respuesta es ${q.correct}`)]); }
-    else if (ok) decir([voz && '¡Eso es!', ingles(word.example)]);
-    else if (type === 'sentence') decir([voz && 'Casi. La frase es:', ingles(word.example)]);
-    else decir([voz && 'Casi.', ingles(word.en), voz && type !== 'spelling' && `es ${word.es}.`]);
+    if (q) { if (q.alFinal && q.decir && !isMuted()) decir([todo && (ok ? '¡Eso es!' : 'Casi.'), ingles(q.decir)]); else avisa([ok ? '¡Eso es!' : 'Casi.']); }
+    else if (isMuted()) return;
+    else if (ok) decir([todo && '¡Eso es!', ingles(word.example)]);
+    else if (type === 'sentence') decir([todo && 'Casi. La frase es:', ingles(word.example)]);
+    else decir([todo && 'Casi.', ingles(word.en), todo && type !== 'spelling' && `es ${word.es}.`]);
   }
   // Primer fallo: una pista y otro intento. Devuelve falso si no hay pista que dar (dos opciones, decir en voz alta)
   function daPista(boton) {
@@ -90,7 +92,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     [boton, fuera].forEach(b => { if (b) { b.disabled = true; b.classList.add('fuera'); } });
     if (marca) el.querySelector('.lee').innerHTML = conMarca(q);
     const msg = el.querySelector('#feedback'); msg.className = 'fb pista'; msg.innerHTML = `${icon('bulb')} <span><b>Casi. Una pista:</b> ${texto}</span>`; msg.scrollIntoView({ block: 'nearest' });
-    if (type === 'listen' || type === 'picture') decir([voz && 'Casi. Una pista.', voz && paraVoz(texto), [word.en, 'en-GB']]); else avisa(['Casi. Una pista.', paraVoz(texto)]);
+    if (type === 'listen' || type === 'picture') { if (!isMuted()) decir([nivelVoz() >= JUSTO && 'Casi. Una pista.', nivelVoz() >= JUSTO && +cursoActual() <= 2 && paraVoz(texto), [word.en, 'en-GB']]); } else avisa(['Casi. Una pista.', +cursoActual() <= 2 && paraVoz(texto)], JUSTO);
     return true;
   }
   // comprobado: falso cuando el niño dice que lo ha dicho y nada lo ha escuchado
@@ -127,7 +129,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     shell(`<h2>${titulo}</h2><p class="hint">Toca cada una para escucharla.</p><div class="nuevas">${l.map((w, i) => `<button data-w="${i}">${wordArt(w)}<span><b lang="en">${w.en}</b><small>${w.es}</small></span>${icon('speaker')}</button>`).join('')}</div><button class="seguir">Ahora tú</button>`);
     el.querySelectorAll('[data-w]').forEach(b => { b.onclick = () => { const w = l[+b.dataset.w]; decir([[w.en, 'en-GB'], w.es, [w.example, 'en-GB']]); }; });
     el.querySelector('.seguir').onclick = render;
-    if (!isMuted()) decir([voz && titulo + '.', ...l.flatMap(w => [[w.en, 'en-GB'], w.es])]);
+    if (!isMuted()) decir([nivelVoz() >= JUSTO && titulo + '.', ...l.flatMap(w => [[w.en, 'en-GB'], nivelVoz() >= JUSTO && w.es])]);
   }
   function temaNuevo(id) {
     presentadas.add(id);
@@ -135,7 +137,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     const di = () => decir(ejemploVoz(guia('ingles', id)));
     el.querySelector('.hear').onclick = di; el.querySelector('.seguir').onclick = render;
     const p = load(), S = learnState(p); anotaGuias(S, 'ingles', [id]); p.learn = S; save(p);
-    avisa(ejemploVoz(guia('ingles', id)));
+    avisa(todo ? ejemploVoz(guia('ingles', id)) : [paraVoz(guia('ingles', id).idea)], JUSTO);
   }
   function render() {
     answered = false; ayuda = false;

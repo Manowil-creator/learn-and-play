@@ -4,8 +4,9 @@ import { load, save, marcarDia, anota, cursoActual } from './progress.js';
 import * as I from './inventos.js';
 import { icon } from './art.js';
 import { sfx, haptic } from './audio.js';
-import { decir, paraVoz } from './speech.js';
-import { ponVoz, avisa } from './voz.js';
+import { decir as dice, paraVoz } from './speech.js';
+import { ponVoz, avisa as aviso, JUSTO, TODO } from './voz.js';
+const decir = partes => dice(partes, 'hugo'), avisa = (partes, desde = TODO) => aviso(partes, desde, 'hugo'); // quien habla aquí
 
 // ---------- Progreso ----------
 const PREMIO_BANCO = 5, { BANCOS, NIVELES } = I;
@@ -52,9 +53,9 @@ function dentada(t) { const n = t * 4, p = 2 * Math.PI / n, en = (a, r) => `${(M
 const TONO = { 2: '#ff8787', 3: '#4dabf7', 4: '#69db7c' };
 
 export function inventosGame(app, back, curso = cursoActual()) {
-  let viva = 0, voz = '';
+  let viva = 0, oida = -1, voz = '';
   const $ = s => app.querySelector(s), todos = (s, f) => app.querySelectorAll(s).forEach(f), toca = (s, f) => { $(s).onclick = () => { sfx('click'); f(); }; };
-  const di = (t, clase = '') => { const m = $('#iv-msg'); if (!m) return; m.innerHTML = `<span>${t}</span>`; m.className = 'rb-msg ' + clase; voz = paraVoz(t); avisa([voz]); };
+  const di = (t, clase = '') => { const m = $('#iv-msg'); if (!m) return; m.innerHTML = `<span>${t}</span>`; m.className = 'rb-msg ' + clase; voz = paraVoz(t); avisa([voz], clase === 'pista' || oida !== viva ? JUSTO : TODO); oida = viva; }; // lo justo: lo primero de cada pantalla y las pistas
 
   // ---------- Menú ----------
   function menu(abre) {

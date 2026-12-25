@@ -4,8 +4,9 @@ import { load, save, marcarDia, anota, localDay, cursoActual } from './progress.
 import * as E from './enigmas.js';
 import { icon } from './art.js';
 import { sfx, haptic } from './audio.js';
-import { decir, paraVoz } from './speech.js';
-import { ponVoz, avisa } from './voz.js';
+import { decir as dice, paraVoz } from './speech.js';
+import { ponVoz, avisa as aviso, JUSTO, TODO } from './voz.js';
+const decir = partes => dice(partes, 'hugo'), avisa = (partes, desde = TODO) => aviso(partes, desde, 'hugo'); // quien habla aquí
 
 // ---------- Progreso ----------
 const PREMIO_SALA = 5, PREMIO_DIA = 2, { SALAS, NIVELES } = E;
@@ -59,9 +60,9 @@ const lista = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} y $
 const litros = n => `${n} ${n === 1 ? 'litro' : 'litros'}`;
 
 export function enigmasGame(app, back, curso = cursoActual()) {
-  let viva = 0, voz = '';
+  let viva = 0, oida = -1, voz = '';
   const $ = s => app.querySelector(s), todos = (s, f) => app.querySelectorAll(s).forEach(f);
-  const di = (t, clase = '') => { const m = $('#en-msg'); if (!m) return; m.innerHTML = `<span>${t}</span>`; m.className = 'rb-msg ' + clase; voz = paraVoz(t); avisa([voz]); };
+  const di = (t, clase = '') => { const m = $('#en-msg'); if (!m) return; m.innerHTML = `<span>${t}</span>`; m.className = 'rb-msg ' + clase; voz = paraVoz(t); avisa([voz], clase === 'pista' || oida !== viva ? JUSTO : TODO); oida = viva; }; // lo justo: lo primero de cada pantalla y las pistas
 
   // ---------- Menú ----------
   function menu(abre) {

@@ -33,7 +33,8 @@ Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años
 - Límite diario de Friends Stars por jugador (`p.limiteFs`, sin límite mientras no se elija). Lo aplica `js/premio.js`, que se carga dentro de Friends Stars y comparte `js/progress.js`
 - Solo cuenta como aprendido lo comprobado: una palabra necesita aciertos en dos días distintos, y los temas y palabras de versiones anteriores salen «por confirmar» en Familia hasta que los acierta
 - Plan de hoy: un repaso corto si algo toca, una misión de inglés y una lección, la única meta diaria (`planHoy` en `js/progress.js`)
-- Voz en los menús para 1.º y 2.º (`js/voz.js`), y ficha para imprimir con lo que cada niño tiene pendiente (`js/ficha-imprimir.js`)
+- Voz natural con tres lectores (`js/speech.js`, `js/habla.js`, grabaciones en `voces/`) y cuatro niveles de lectura por jugador en Familia > Ajustes (`js/voz.js`). Al cambiar o añadir textos hay que grabar los nuevos: `tools/voces/README.md`
+- Ficha para imprimir con lo que cada niño tiene pendiente (`js/ficha-imprimir.js`)
 - Cuatro pestañas: Hoy, Aprender, Jugar y Yo. Familia se abre desde el botón de arriba con el código de adultos (`js/padres.js`), y solo ahí se cambia el curso
 - Todo el inglés junto en Aprender (`js/zona-ingles.js`): camino, palabras, cuentos y sonidos. Cada tema de palabras encadena sus cinco juegos en versión corta (`js/games/mezcla.js`)
 - Sin publicidad, sin compras, sin azar: premios seguros ligados a objetivos

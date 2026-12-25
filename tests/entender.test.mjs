@@ -32,7 +32,7 @@ test('resumen: concuerda en singular y plural y no pone nota', () => {
 
 test('voz: puesta en 1.º y 2.º, y cada jugador guarda la suya', () => {
   mem.clear(); P.guardarCurso('1'); assert.equal(V.conVoz(), true);
-  P.guardarCurso('4'); assert.equal(V.conVoz(), false); V.cambiaVoz(); assert.equal(V.conVoz(), true);
+  P.guardarCurso('4'); assert.equal(V.conVoz(), false); V.ponNivelVoz(V.JUSTO); assert.equal(V.conVoz(), true); assert.equal(V.nivelVoz(), V.JUSTO);
   P.elegirPerfil('perfil-2'); P.guardarCurso('5'); assert.equal(V.conVoz(), false);
   assert.equal(paraVoz('<b>7 − 1 = ?</b> «hola» ____ en 2.º'), '7 menos 1 hola … en segundo');
 });

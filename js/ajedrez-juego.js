@@ -1,7 +1,7 @@
 // Ajedrez en pantalla: tablero en canvas, lecciones, retos de mate, rivales y dos jugadores. Las reglas y el rival están en ajedrez.js.
 import { load, save, addStars as sumaEstrellas } from './progress.js';
 import { ponVoz } from './voz.js';
-import { shell, text, fxMake, bucle, nota, addStars } from './fun.js?v=3.38.0';
+import { shell, text, fxMake, bucle, nota, addStars } from './fun.js?v=3.39.0';
 import { sfx, haptic, isMuted } from './audio.js';
 import { speak } from './speech.js';
 import { icon } from './art.js';
@@ -47,7 +47,7 @@ export function ajedrez(app, back) {
   caja.appendChild(ui);
   const $ = s => ui.querySelector(s), msg = t => { $('.damas-msg').textContent = t; };
   const luego = (s, f) => cola.push({ s, f }); // en vez de setTimeout: se para con la pausa del juego
-  const dice = (en, es, voz) => { $('.damas-globo').innerHTML = `<b lang="en">${en}</b><span>${es}</span>`; if (voz && !isMuted()) speak(en); };
+  const dice = (en, es, voz) => { $('.damas-globo').innerHTML = `<b lang="en">${en}</b><span>${es}</span>`; if (voz && !isMuted()) speak(en, 'en-GB'); };
   const cara = (humor = 'mad') => { $('.damas-cara').innerHTML = modo.tipo === 'dos' ? '' : modo.tipo === 'leccion' && LECCIONES[modo.i].v ? piezaSVG(LECCIONES[modo.i].v, 120) : rivalSVG(modo.tipo === 'rival' ? modo.nivel.id : 'memory', 120, humor); };
   const mio = () => activo && !anim && (modo.tipo === 'dos' || p.turno === 1), clase = () => modo.tipo === 'leccion' || modo.tipo === 'reto';
   const mayus = s => s[0].toUpperCase() + s.slice(1);

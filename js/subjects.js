@@ -1,7 +1,7 @@
 import { load, save, localDay, marcarDia, anota, sumarCreditos, cursoActual, cierraPlan, textoPlan, resumen, usaRepaso, PREMIO_PLAN, sumaAciertos } from './progress.js';
 import { icon as artIcon } from './art.js';
-import { speak, decir, paraVoz } from './speech.js';
-import { conVoz, avisa } from './voz.js';
+import { speak, decir, calla, hayVoz, paraVoz } from './speech.js';
+import { conVoz, avisa, nivelVoz, JUSTO, TODO } from './voz.js';
 import { isMuted } from './audio.js';
 import { shuffle, pick, may, generador, deTema, NIVELES, nivelOk } from './temario/util.js';
 import { figura, figuraOk } from './temario/figuras.js';
@@ -143,9 +143,11 @@ export const sinPunto = s => String(s).replace(/\.$/, '');
 // Las respuestas largas van en una columna en el móvil y con letra más pequeña
 export const largas = opts => opts.some(o => String(o).length > 14) ? ' largas' : '';
 // Sin voz en el navegador, las preguntas de escuchar enseñan el texto
-export const hayVoz = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
+export { hayVoz };
 export const enunciado = q => q.oir && !hayVoz() ? q.prompt.replace('Escucha.', `«${q.decir}».`) : q.prompt;
-export const paraDecir = q => q.decir || paraVoz([q.lee, q.prompt].filter(Boolean).join(' '));
+// Con un hueco dentro de una palabra («m_sa») se dice la palabra entera: el niño oye el sonido que tiene que buscar
+const sinHueco = q => /^\p{L}{1,3}$/u.test(q.correct) ? q.prompt.replace(/(?<=\p{L})_+|_+(?=\p{L})/gu, String(q.correct).toLowerCase()) : q.prompt;
+export const paraDecir = q => q.decir || paraVoz([q.lee, sinHueco(q)].filter(Boolean).join(' '));
 
 // Niveles que ha pasado en la app: los que hay entre el primero de cada curso y el que tiene ahora
 export function superados(L, s) {
@@ -256,7 +258,7 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
     el.querySelector('#say').onclick = () => decir(ejemploVoz(g));
     el.querySelector('#ya').onclick = () => { decir([]); pregunta(q, id); window.scrollTo({ top: 0 }); };
     window.scrollTo({ top: 0 });
-    avisa(ejemploVoz(g));
+    avisa(nivelVoz() >= TODO ? ejemploVoz(g) : [paraVoz(g.idea)], JUSTO); // el ejemplo entero, al tocar
   }
   const nota = q => { const t = q.reto ? ['trophy', '¡Reto! Es más difícil. Si no sale, no pasa nada.'] : q.refuerzo ? ['seedling', 'Vamos con una más fácil de lo mismo.'] : q.guiada ? ['pencil', 'Esta está a medias. Acábala tú.'] : q.otra ? ['repeat', 'Otra parecida. ¡Ahora sí!'] : q.retry ? ['repeat', 'Vamos a repetir esta, ¡tú puedes!'] : q.otroDia ? ['repeat', q.n ? 'Esta ya te salió otro día. ¿Te acuerdas?' : 'Esta te costó otro día. ¡Seguro que ahora sale!'] : q.sabido ? ['brain', 'Esto ya lo aprendiste. ¿Te acuerdas?'] : null; return t ? `<p class="hint">${artIcon(t[0])} ${t[1]}</p>` : ''; };
   function pregunta(q, id) {
@@ -268,9 +270,9 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
     el.innerHTML = `<section class="game-screen lesson${big ? ' big' : ''}">${hud()}${nota(q)}${q.lee ? `<p class="lee">${q.lee}</p>` : ''}<h2>${q.ordena ? `${/^¿Cómo se dice/.test(q.prompt) ? `${q.prompt} ` : ''}Ordena las palabras.` : enunciado(q)}</h2>${figura(q.fig)}${q.pasos ? pasosHtml(q.pasos) : ''}${oir ? `<button id="say" class="say" aria-label="Escuchar">${artIcon('speaker')} Escuchar</button>` : ''}${teclado ? `<div class="teclado"><input id="num" inputmode="none" autocomplete="off" aria-label="Escribe el resultado" placeholder="Escribe el resultado"><div>${[...'1234567890,'].map(t => `<button data-t="${t}">${t}</button>`).join('')}<button data-t="x" aria-label="Borrar">⌫</button></div><button id="ok">Comprobar</button></div>` : palabra ? `<form class="escribe-r"><input id="txt" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="40" ${q.idioma ? 'lang="en"' : ''} aria-label="Escribe la respuesta" placeholder="Escribe la respuesta"><button id="ok">Comprobar</button></form>` : piezas ? piezasHtml(piezas, letras) : `<div class="answers${largas(opts)}">${opts.map((o, k) => `<button class="answer" data-i="${k}">${o}</button>`).join('')}</div>`}<div id="feedback" class="fb" role="status" aria-live="polite"></div>${q.reto ? '<button id="saltar" class="ver-ejemplo">Hoy no</button>' : g && !q.guiada ? `<button id="ver" class="ver-ejemplo" aria-expanded="false">${artIcon('bulb')} Ver un ejemplo</button><div id="ejemplo" hidden></div>` : ''}</section>`;
     const $ = s => el.querySelector(s), di = () => q.guiada ? decir([paraVoz(q.prompt), ...q.pasos.map(paraVoz)]) : q.ordena ? decir([/^¿Cómo se dice/.test(q.prompt) && paraVoz(q.prompt), 'Ordena las palabras.']) : speak(paraDecir(q), q.idioma || 'es-ES');
     const sy = $('#say'); if (sy) sy.onclick = di;
-    if (q.oir && !isMuted()) di();
+    if (!isMuted() && (q.oir || (sy && nivelVoz() >= TODO))) di();
     if ($('#saltar')) $('#saltar').onclick = finish;
-    if ($('#ver')) $('#ver').onclick = () => { const c = $('#ejemplo'); if (!c.innerHTML) c.innerHTML = ejemploHtml(g); c.hidden = !c.hidden; $('#ver').setAttribute('aria-expanded', !c.hidden); if (!c.hidden) { c.scrollIntoView({ block: 'nearest' }); avisa(ejemploVoz(g)); } };
+    if ($('#ver')) $('#ver').onclick = () => { const c = $('#ejemplo'); if (!c.innerHTML) c.innerHTML = ejemploHtml(g); c.hidden = !c.hidden; $('#ver').setAttribute('aria-expanded', !c.hidden); if (!c.hidden) { c.scrollIntoView({ block: 'nearest' }); avisa(ejemploVoz(g), TODO); } };
     const fb = $('#feedback'), ver = () => fb.scrollIntoView({ block: 'nearest' });
     // Primer fallo: una pista, y se puede volver a intentar. Con dos opciones no hay segundo intento: solo queda una
     const daPista = (b, dado) => {
@@ -279,7 +281,7 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
       el.querySelectorAll('.answer').forEach(x => { if (x === b || (fuera !== null && String(opts[+x.dataset.i]) === String(fuera))) { x.disabled = true; x.classList.add('fuera'); } });
       if (p.marca) $('.lee').innerHTML = conMarca(q);
       fb.className = 'fb pista'; fb.innerHTML = `${artIcon('bulb')} <span><b>Casi. Una pista:</b> ${p.texto}</span>`; ver();
-      avisa(['Casi. Una pista.', paraVoz(p.texto)]);
+      avisa(['Casi. Una pista.', nivelDe(q) <= 4 && paraVoz(p.texto)], JUSTO);
     };
     const responde = (ok, b) => {
       el.querySelectorAll('.answer').forEach(x => { x.disabled = true; if (String(opts[+x.dataset.i]) === String(q.correct)) x.classList.add('ok'); });
@@ -299,10 +301,13 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
           luego.push({ q: id && (m === 'maths' || q.guiada) ? { ...cerca(), retry: true, otra: true } : { ...q, retry: true }, at: asked + 2 });
         }
       } else if (q.retry) solved++;
+      const conPorque = !q.idioma && q.why && m !== 'maths' && nivelDe(q) <= 2; // las cuentas se ven mejor que se oyen, y desde 2.º la explicación se lee
+      const porque = [ok ? '¡Eso es!' : 'Casi.', conPorque && paraVoz(q.why)];
       if (q.alFinal && q.decir && !isMuted()) speak(q.decir, q.idioma || 'es-ES');
-      else if (!q.idioma) avisa([paraVoz(`${ok ? '¡Eso es!' : `Casi. La respuesta es ${sinPunto(q.correct)}.`} ${q.why || ''}`)]);
+      else if (!q.idioma) { calla(); avisa(porque, TODO); }
       fb.className = 'fb ' + (ok ? 'good' : 'bad');
-      fb.innerHTML = `<b>${ok ? '¡Eso es!' : 'Casi.'}</b> ${ok ? '' : `La respuesta es <b>${sinPunto(q.correct)}</b>. `}${q.why || ''}<button id="next">Continuar</button>`;
+      fb.innerHTML = `<b>${ok ? '¡Eso es!' : 'Casi.'}</b> ${ok ? '' : `La respuesta es <b>${sinPunto(q.correct)}</b>. `}${q.why || ''}${conVoz() && conPorque ? `<button id="porque" class="ghost" aria-label="Escuchar la explicación">${artIcon('speaker')}</button>` : ''}<button id="next">Continuar</button>`;
+      if ($('#porque')) $('#porque').onclick = () => decir(porque.slice(1));
       el.querySelectorAll('.ver-ejemplo,#ejemplo').forEach(x => x.remove());
       $('.lbar i').style.width = Math.round(solved / total * 100) + '%';
       const nx = $('#next'); nx.onclick = render; nx.focus({ preventScroll: true }); ver();
@@ -363,7 +368,7 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
     el.innerHTML = `<section class="game-screen celebration"><div class="burst">${artIcon(aprendidos.length ? 'medal' : iconKey)}</div><h2>${mixto ? '¡Repaso terminado!' : '¡Lección terminada!'}</h2>${nuevo ? `<p class="resumen">${artIcon('bulb')} ${nuevo}</p>` : ''}<p class="resumen">${cuerpo}</p>${retoBien ? `<p>${artIcon('trophy')} ¡Y te ha salido el reto!</p>` : ''}${lvlLine}${van.length ? `<div class="van"><p>Vas aprendiendo:</p>${van.map(x => temaHtml(x.t, x.e)).join('')}</div>` : ''}<p class="plan-linea">${artIcon('target')} ${textoPlan(p)}${plan ? ` +${PREMIO_PLAN} ${artIcon('star')}` : ''}</p><p>${artIcon('star')} +${gana} · ${artIcon('stopwatch')} +${Math.min(10, gana)} min de Friends Stars</p>${fixed ? '<p class="hint">Practicar un nivel que ya pasaste da menos estrellas que tu nivel de ahora.</p>' : ''}<button id="back">Volver</button></section>`;
     el.querySelector('#back').onclick = back;
     window.scrollTo({ top: 0 });
-    avisa([nuevo, cuerpo, sube && '¡Subes de nivel!', textoPlan(p)]);
+    avisa([aprendidos.length ? (aprendidos.length > 1 ? '¡Temas aprendidos!' : '¡Tema aprendido!') : '', cuerpo, sube && '¡Subes de nivel!', textoPlan(p)]);
   }
   render();
 }

@@ -8,7 +8,7 @@ import { figura } from './temario/figuras.js';
 import { cursoPalabra } from './temario/ingles.js';
 import { icon, wordArt } from './art.js';
 import { speak, paraVoz } from './speech.js';
-import { conVoz, avisa } from './voz.js';
+import { conVoz, avisa, nivelVoz, JUSTO, TODO } from './voz.js';
 import { sfx, isMuted } from './audio.js';
 
 export const PREGUNTAS = 2, CADA = 5; // preguntas de cada vez, y cada cuántas partidas
@@ -131,7 +131,7 @@ export async function ejercicio(box, seguir, salir, alPlan) {
       ${q.lee ? `<p class="lee">${q.lee}</p>` : ''}<h3>${enunciado(q)}</h3>${figura(q.fig)}${q.hint ? `<p class="entre-nota">${q.hint}</p>` : ''}${q.escuchar || q.oir || (q.lee && q.idioma === 'en-GB') || (materia !== 'ingles' && conVoz()) ? `<button class="entre-oir">${icon('speaker')} Escuchar</button>` : ''}
       <div class="entre-ops">${opts.map((o, i) => `<button class="answer" data-i="${i}"${o.label ? ` aria-label="Dibujo ${i + 1}"` : ''}>${o.html}</button>`).join('')}</div><div class="fb" role="status" aria-live="polite"></div>`);
     const oir = d.querySelector('.entre-oir');
-    if (oir) { oir.onclick = () => speak(q.decir, q.idioma); if ((q.escuchar || q.oir) && !isMuted()) speak(q.decir, q.idioma); }
+    if (oir) { oir.onclick = () => speak(q.decir, q.idioma); if ((q.escuchar || q.oir || (nivelVoz() >= TODO && materia !== 'ingles')) && !isMuted()) speak(q.decir, q.idioma); }
     const botones = [...d.querySelectorAll('.answer')];
     botones.forEach((b, i) => b.onclick = () => {
       if (performance.now() - desde < 350) return; // evita que un doble toque responda sin querer
@@ -142,7 +142,7 @@ export async function ejercicio(box, seguir, salir, alPlan) {
         botones.forEach((x, j) => { if (j === i || opts[j].v === fuera) { x.disabled = true; x.classList.add('fuera'); } });
         if (p.marca) d.querySelector('.lee').innerHTML = conMarca(q);
         const fb = d.querySelector('.fb'); fb.className = 'fb pista'; fb.innerHTML = `${icon('bulb')} <span><b>Casi. Una pista:</b> ${p.texto}</span>`; fb.scrollIntoView({ block: 'nearest' });
-        if (!isMuted()) { if (q.word && q.escuchar) speak(q.word.en); else avisa(['Casi. Una pista.', paraVoz(p.texto)]); }
+        if (!isMuted()) { if (q.word && q.escuchar) speak(q.word.en); else avisa(['Casi. Una pista.', curso <= 2 && paraVoz(p.texto)], JUSTO); }
         return;
       }
       const ala = ok && !ayuda; // a la primera, sin pista
@@ -150,7 +150,7 @@ export async function ejercicio(box, seguir, salir, alPlan) {
       if (!ok) b.classList.add('bad');
       sfx(ok ? 'good' : 'bad');
       if (q.word && !q.repite && (ala || !ok)) recordAnswer(q.word.en, ok); // con pista, ni sube ni baja
-      if (!isMuted()) { if (q.word) speak(q.word.en); else if (q.alFinal && q.decir) speak(q.decir, q.idioma); else if (materia !== 'ingles') avisa([paraVoz(`${ok ? '¡Eso es!' : `Casi. La respuesta es ${sinPunto(q.correct)}.`} ${q.why || ''}`)]); }
+      if (!isMuted()) { if (q.word) speak(q.word.en); else if (q.alFinal && q.decir) speak(q.decir, q.idioma); else if (materia !== 'ingles') avisa([ok ? '¡Eso es!' : 'Casi.', curso <= 1 && materia !== 'maths' && paraVoz(q.why || '')], TODO); }
       if (!q.repite && !q.word) respuestas.push({ q: { ...q, options: q.options.map(o => o.v) }, ala });
       if (ala && !q.repite) aciertos++;
       if (!ala && !q.repite) { if (q.word) fallos.push(''); else { const original = { ...q, options: q.options.map(o => o.v) }; fallos.push(entrada(q)); falladas.push(original); } }

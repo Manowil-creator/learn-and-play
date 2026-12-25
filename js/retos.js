@@ -7,6 +7,7 @@ import { cursoPalabra } from './temario/ingles.js';
 import { rnd, pick, shuffle, es } from './temario/util.js';
 import { artPath } from './art.js';
 import { speak } from './speech.js';
+import { nivelVoz, JUSTO } from './voz.js';
 import { isMuted } from './audio.js';
 
 const MATERIAS = ['maths', 'ingles', 'lengua', 'natura', 'sociales'];
@@ -168,7 +169,7 @@ export function retos(box, { n = 3, rapido = true, textos = true } = {}) {
     pon(q) { // muestra un reto ya hecho
       R.q = q; R.html(`${q.art ? dibujo(q.art) : ''}<span>${esc(q.prompt)}</span>`); R.di(q); return q;
     },
-    di(q = R.q) { if (q && !isMuted() && !q.callada && q.decir && (q.palabra || q.voz || curso <= 2)) speak(q.decir, q.idioma || 'es-ES'); },
+    di(q = R.q) { if (q && !isMuted() && !q.callada && q.decir && (q.palabra || q.voz || nivelVoz() >= JUSTO)) speak(q.decir, q.idioma || 'es-ES'); },
     nueva() {
       let m = TURNOS[turno++ % TURNOS.length], q;
       if (m === 'palabra' && !R.palabras.length) m = 'maths';

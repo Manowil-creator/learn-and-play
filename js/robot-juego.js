@@ -5,8 +5,9 @@ import { lee, escribe, ejecuta, mapa, cuenta, ordenes, ramas, camino, python, MA
 import { MUNDOS, NIVELES } from './robot-niveles.js';
 import { icon } from './art.js';
 import { sfx, haptic } from './audio.js';
-import { decir } from './speech.js';
-import { ponVoz, avisa, conVoz } from './voz.js';
+import { decir as dice } from './speech.js';
+import { ponVoz, avisa as aviso, conVoz, JUSTO, TODO } from './voz.js';
+const decir = partes => dice(partes, 'hugo'), avisa = (partes, desde = TODO) => aviso(partes, desde, 'hugo'); // quien habla aquí
 
 // ---------- Progreso ----------
 const PASAR = 5, PREMIO_MUNDO = 5, HUECOS = 3, ANCHO = 6, ALTO = 5; // niveles de un mundo para abrir el siguiente; estrellas por acabarlo; niveles propios y su tamaño
@@ -194,7 +195,7 @@ export function robotGame(app, back, curso = '4') {
       if (r.ok) return gana();
       rojo = r.b || true; if (r.b) chips.get(r.b)?.classList.add('mal'); sfx('bad');
       const t = donde + { choca: '¡Toc! Por ahí no puede pasar. Mira la orden en rojo.', pilas: r.faltan === 1 ? 'Ha llegado, pero falta una pila.' : `Ha llegado, pero faltan ${r.faltan} pilas.`, bucle: 'Tuerca da vueltas sin parar: así no acaba nunca.', vacio: 'Tuerca no se ha movido.', lejos: r.paso ? 'Ha pasado por la bandera, pero no se ha parado allí. ¿Sobra algo?' : 'Se acabaron las órdenes y no ha llegado. ¿Qué falta?' }[r.por];
-      dile(t, 'pista'); avisa([t]);
+      dile(t, 'pista'); avisa([t], JUSTO);
     }
     function gana() {
       const n = cuenta(prog), meta = propio ? n : cuenta(lee(nivel.sol)), corto = n <= meta, da = propio ? { estrellas: 0 } : apuntaNivel(nivel, corto, ayudado), d = datos(load()), otra = propio ? null : siguiente(d, curso, NIVELES.findIndex(x => x.id === nivel.id));
@@ -210,7 +211,7 @@ export function robotGame(app, back, curso = '4') {
     // Tres ayudas, de menos a más: una frase, el camino pintado y la solución (que no da estrellas)
     function pista() {
       para(); pistas++;
-      if (pistas === 1) { dile(nivel.h, 'pista'); avisa([nivel.h]); return; }
+      if (pistas === 1) { dile(nivel.h, 'pista'); avisa([nivel.h], JUSTO); return; }
       if (pistas === 2) { const M = tab.M; [...new Set(ejecuta(lee(nivel.sol), nivel.m[vista]).ev.map(e => e.y * M.w + e.x))].forEach(i => tab.casilla(i).classList.add('camino')); $('#rb-pista small').textContent = 'Solución'; return dile('Este es el camino. Si tocas otra vez, verás una solución.', 'pista'); }
       apunta(); ayudado = true; carga(nivel.sol); dile('Esta es una solución. Dale a «¡Ya!» y mira cómo funciona.', 'pista');
     }
@@ -224,7 +225,7 @@ export function robotGame(app, back, curso = '4') {
     if (!propio) $('#rb-pista').onclick = pista;
     $('#rb-paso').onclick = () => { if (run) { run.auto = false; clearTimeout(run.reloj); $('#rb-ya').textContent = '▶ ¡Ya!'; sigue(); } else empieza(false); };
     $('#rb-ya').onclick = () => { if (run?.auto) { para(); pinta(); return dile(nivel.p); } if (run) { run.auto = true; $('#rb-ya').textContent = '■ Parar'; return sigue(); } empieza(true); };
-    tablero(0); pinta(); dile(nivel.p); avisa([nivel.t + '.', nivel.p]);
+    tablero(0); pinta(); dile(nivel.p); avisa([nivel.p], JUSTO);
   }
 
   // ---------- Inventa tu nivel ----------
