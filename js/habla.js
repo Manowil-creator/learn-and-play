@@ -23,7 +23,7 @@ const MEDIDAS = { km: 'kilómetros', m: 'metros', cm: 'centímetros', mm: 'milí
 const RE_M = Object.keys(MEDIDAS).sort((a, b) => b.length - a.length).join('|');
 const uno = t => t.replace('metros cuadrados', 'metro cuadrado').replace(/s$/, '');
 const LETRAS = { b: 'be', c: 'ce', d: 'de', f: 'efe', g: 'ge', h: 'hache', j: 'jota', k: 'ka', l: 'ele', m: 'eme', n: 'ene', ñ: 'eñe', p: 'pe', q: 'cu', r: 'erre', s: 'ese', t: 'te', v: 'uve', w: 'uve doble', x: 'equis', z: 'zeta', ll: 'elle', rr: 'erre doble' };
-const ROMANAS = { I: 'i', V: 'uve', X: 'equis', L: 'ele', C: 'ce' };
+const ROMANAS = { I: 'i', V: 'uve', X: 'equis', L: 'ele', C: 'ce', D: 'de', M: 'eme' };
 const HUECO = '…';
 // Números ya escritos con letras («dos mil trescientos siete»): se parten igual que si vinieran en cifras
 const PAL = [...U.slice(1), 'un', 'una', 'veintiún', 'veintiuna', ...D.slice(3), 'cien', ...C.slice(1), ...C.slice(2).map(x => x.replace(/os$/, 'as')), 'mil', 'y'].sort((a, b) => b.length - a.length).join('|');
@@ -45,7 +45,7 @@ export function habla(s) {
     .replace(/(\d+)\.([ºª])/g, (_, n, x) => ORD[n] ? (x === 'ª' ? ORD[n].replace(/o$/, 'a') : ORD[n]) : n)
     .replace(/\b(\d+)\/(\d+)\b/g, (_, a, b) => { const p = PARTES[b]; return p ? `${a} ${+b === 2 ? (a === '1' ? 'medio' : 'medios') : p + (a === '1' ? '' : 's')}` : `${a} partido por ${b}`; })
     // Números romanos, letra a letra: si se dijera el número se daría la respuesta. En los siglos y los reyes se dejan
-    .replace(/(?<!(?:siglos?|Felipe|Alfonso|Carlos|el) )(?<![\p{L}\d'’-])[IVXLC]{2,}(?![\p{L}\d'’-])/gu, r => [...r].map(c => ROMANAS[c]).join(', '))
+    .replace(/(?<!(?:siglos?|Felipe|Alfonso|Carlos|el) )(?<![\p{L}\d'’-])[IVXLCDM]{2,}(?![\p{L}\d'’-])/gu, r => [...r].map(c => ROMANAS[c]).join(', '))
     .replace(/(\d)²/g, '$1 al cuadrado').replace(/(\d)³/g, '$1 al cubo')
     .replace(/×/g, ' por ').replace(/÷/g, ' entre ').replace(/≠/g, ' no es igual a ').replace(/＞|&gt;/g, ' mayor que ').replace(/＜|&lt;/g, ' menor que ')
     .replace(/ = \?/g, ' ').replace(/ -(?=\p{L})/gu, ' ').replace(/−|(\s)-(?=\s*\d)/g, ' menos ').replace(/\s\+\s?(?=[\p{L}\d…_¿(])/gu, ' más ').replace(/\s=\s/g, ' igual a ');

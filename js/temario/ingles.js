@@ -362,6 +362,238 @@ What will happen if everyone does it? | There will be less rubbish | Shops will 
 What advice does the writer give? | Start with a small change | Stop eating | Buy more bags | Never go shopping | «You should start with one small change».`);
 
 // Cada tema: [nombre, preguntas, su guía en js/guias/]
+// Temas añadidos a 5.º en la v3.41
+const ERA5 = fichas(`
+I ______ at home yesterday. | was | were | am | is | Con I, he, she, it: was.
+They ______ very tired last night. | were | was | are | is | Con we, you, they: were.
+______ you at school on Monday? | Were | Was | Are | Did | Al preguntar, were va delante.
+Was it cold? — No, it ______. | wasn't | weren't | isn't | didn't | Se contesta con el mismo verbo: was not.
+There ______ a castle here 500 years ago. | was | were | is | are | Uno solo y en pasado: there was.
+There ______ no cars in the Middle Ages. | were | was | are | is | Varios y en pasado: there were.
+Where ______ your parents last weekend? | were | was | are | did | Parents son padre y madre: were.
+My grandmother ______ a nurse when she was young. | was | were | is | are | Habla de cuando era joven.
+We ______ hungry, so we made a sandwich. | were | was | are | be | So es así que.
+Who ______ the first person on the Moon? | was | were | is | are | Una persona y en pasado.
+How was your birthday party? — ______ | It was great! | It is Monday. | They were ten. | I am eleven. | How was…? pregunta qué tal estuvo.`);
+const AYER5 = fichas(`
+Yesterday I ______ my grandparents. | visited | visit | visiting | visits | A muchos verbos se les añade -ed para el pasado.
+She ______ TV last night. | watched | watches | watch | watching | Last night es anoche.
+We didn't ______ football yesterday. | play | played | playing | plays | Detrás de didn't, el verbo va sin -ed.
+Did you ______ your room? | tidy | tidied | tidying | tidies | Did ya dice que es pasado.
+Did they enjoy the film? — Yes, they ______. | did | do | were | enjoy | Se contesta con did.
+The bus ______ at the traffic lights. | stopped | stoped | stop | stopping | Stop dobla la p: stopped.
+I ______ for my exam last Sunday. | studied | studyed | study | studying | La y cambia a i: studied.
+What time did you ______ home? | arrive | arrived | arrives | arriving | Detrás de did, el verbo no cambia.
+First we cooked, then we ______ the kitchen. | cleaned | clean | cleaning | are clean | Todo pasó antes: cooked, cleaned.
+I ______ English two years ago. | started | start | starting | starts | Ago es hace: hace dos años.
+______ did you go on holiday? — To Italy. | Where | When | Who | What | Se contesta con un lugar.`);
+const FECHAS5 = fichas(`
+What's the date today? — It's the ______ of May. (3) | third | three | thirteen | thirtieth | Para las fechas: first, second, third…
+January is the ______ month of the year. | first | one | second | last | First es primero.
+December is the ______ month of the year. | twelfth | twelve | tenth | second | Twelfth: el número doce en orden.
+After the fourth comes the ______. | fifth | five | third | sixth | Fifth es quinto.
+My birthday is on the ______ of June. (21) | twenty-first | twenty-one | twelfth | twentieth | Acaba en 1: first.
+How do you say the year 1995? | nineteen ninety-five | one nine nine five hundred | nineteen fifty-nine | ninety ninety-five | Los años se leen de dos en dos cifras.
+How do you say the year 2020? | twenty twenty | two hundred twenty | twelve twenty | twenty two | Dos veces twenty.
+The month before August is ______. | July | June | September | October | Before es antes de.
+We use «on» with… | days and dates | months | years | hours | On Monday, on the 5th of May.
+We use «in» with… | months and years | days | hours | dates | In July, in 2015.
+How many seasons are there in a year? | Four | Twelve | Two | Seven | Season es estación del año.`);
+const MIL5 = fichas(`
+«one thousand» is… | 1000 | 100 | 10 000 | 1100 | Thousand es mil.
+«two thousand five hundred» is… | 2500 | 2050 | 25 000 | 250 | 2000 y 500.
+«three thousand and ten» is… | 3010 | 3100 | 310 | 30 010 | 3000 y 10.
+«ten thousand» is… | 10 000 | 1000 | 100 000 | 10 100 | Diez miles.
+«one hundred thousand» is… | 100 000 | 1000 | 10 000 | 1 000 000 | Cien miles.
+«a million» is… | 1 000 000 | 1000 | 100 000 | 10 000 | Un millón.
+How do you say 4700? | four thousand seven hundred | four hundred and seventy | forty-seven thousand | four thousand and seventy | 4 miles y 7 cientos.
+How do you say 1250? | one thousand two hundred and fifty | twelve thousand and fifty | one hundred and twenty-five | one thousand and twenty-five | 1000, 200 y 50.
+How do you say 3,5 in English? | three point five | three comma five | thirty-five | three and five | En inglés los decimales llevan punto: 3.5.
+How do you say 1/2? | a half | a quarter | a third | two | A half es la mitad.
+How do you say 25 %? | twenty-five per cent | twenty-five point | a hundred twenty-five | per cent | Per cent es por ciento.`);
+const TRABAJO5 = fichas(`
+A person who puts out fires is a ______. | firefighter | farmer | nurse | driver | Fire es fuego.
+A person who flies planes is a ______. | pilot | waiter | builder | singer | Fly es volar.
+A person who works in a restaurant and brings the food is a ______. | waiter | vet | pilot | dentist | Bring es traer.
+A person who looks after ill animals is a ______. | vet | cook | mechanic | teacher | Look after es cuidar.
+A person who repairs cars is a ______. | mechanic | baker | scientist | dancer | Repair es reparar.
+A scientist works in a ______. | laboratory | bakery | farm | bus | Laboratory es laboratorio.
+What does your mum do? — ______ | She's an engineer. | She's fine. | She does her bed. | She's at the shop. | What does she do? pregunta en qué trabaja.
+What do you want to be when you grow up? | I want to be an actor. | I want to go to bed. | I'm ten. | I want an apple. | Grow up es hacerse mayor.
+A builder ______ houses. | builds | drives | cooks | sells fish | Build es construir.
+My uncle ______ in a hospital. He's a nurse. | works | work | working | is work | Con he, works.
+Nurses can be men or women. Is it true? | Yes, of course. | No, only women. | No, only men. | Only in films. | Cualquiera puede ser lo que quiera.`);
+const DESCRIBE5 = fichas(`
+She's got long ______ hair. | curly | tall | young | kind | Curly es rizado.
+He isn't tall. He's ______. | short | long | thin hair | high | Short es bajo.
+What does he look like? — ______ | He's tall and he's got a beard. | He likes music. | He's at school. | He's fine. | Look like pregunta por el aspecto.
+What's she like? — ______ | She's kind and funny. | She likes pizza. | She's in the park. | She's got a cat. | What's she like? pregunta cómo es su carácter.
+He always tells the truth. He's ______. | honest | lazy | rude | shy | Truth es verdad.
+She doesn't like working. She's ______. | lazy | hard-working | brave | polite | Lazy es vago.
+He says «please» and «thank you». He's ______. | polite | rude | angry | noisy | Polite es educado.
+She isn't afraid of anything. She's ______. | brave | shy | sad | weak | Brave es valiente.
+He doesn't talk much with new people. He's ______. | shy | noisy | tall | famous | Shy es tímido.
+My grandad has got a ______ on his face. | moustache | hat | shoe | belt | Moustache es bigote.
+She wears ______ because she can't see well. | glasses | gloves | boots | a scarf | Glasses son gafas.`);
+const LLEGAR5 = fichas(`
+Excuse me, how can I get to the museum? ¿Qué pregunta? | Cómo llegar | Qué hora abre | Cuánto cuesta | Quién trabaja allí | Get to es llegar a.
+Go ______ on and turn left. | straight | right | strong | street | Go straight on es seguir recto.
+The opposite of left is ______. | right | wrong | straight | near | Left, izquierda; right, derecha.
+______ the street at the traffic lights. | Cross | Close | Jump | Clean | Cross es cruzar.
+Take the ______ street on the right. (2.ª) | second | two | twice | seconds | En orden: first, second, third.
+The bank is ______ the post office. (enfrente de) | opposite | next to | behind | under | Opposite es enfrente.
+Walk ______ the bridge. | over | on top | in | at | Se pasa por encima.
+The dog ran ______ the tunnel. | through | over | on | between | Through es a través de.
+Is it far? — No, it's very ______. | near | far | long | high | Near es cerca.
+Go past the school. ¿Qué haces? | Pasar por delante de la escuela | Entrar en la escuela | Ir a la escuela vieja | Volver | Go past es pasar de largo.
+You are lost. What do you say? | Excuse me, can you help me? | Excuse me, I'm hungry. | See you! | Good night. | Lost es perdido.`);
+const PREGUNTA5 = fichas(`
+______ do you live? — In Lorca. | Where | When | Who | Why | Se contesta con un lugar.
+______ are you sad? — Because I lost my game. | Why | Where | What | Who | Because contesta a why.
+______ is your teacher? — Mrs Green. | Who | Which | Where | When | Se contesta con una persona.
+______ is the match? — At five. | When | Where | Who | Whose | Se contesta con un momento.
+______ do you prefer, tea or milk? | Which | Who | When | How many | Which elige entre pocas cosas.
+______ old is your cat? — Three. | How | What | Which | When | How old pregunta la edad.
+How ______ is this T-shirt? — Ten euros. | much | many | old | long | How much pregunta el precio.
+How ______ people are there in your family? — Five. | many | much | often | tall | Las personas se cuentan: many.
+How ______ is it from here? — Two kilometres. | far | tall | old | many | How far pregunta la distancia.
+How ______ does the film last? — Two hours. | long | far | much | tall | How long pregunta cuánto dura.
+How ______ is your brother? — One metre fifty. | tall | old | far | long time | How tall pregunta la altura.`);
+const PIDE5 = fichas(`
+Are you ready to order? Who says this? | A waiter | A doctor | A teacher | A driver | Order es pedir.
+I'd like a chicken salad, please. ¿Qué hace? | Pedir comida | Pagar | Quejarse | Despedirse | I'd like es quisiera.
+What would you like to drink? — ______ | Some water, please. | Yes, I like. | At two o'clock. | A chair, please. | Drink es beber.
+How much is it? — ______ | It's four pounds fifty. | It's four o'clock. | It's four years old. | Four people. | Pound es libra.
+Can I ______ these trainers on? | try | buy | go | look | Try on es probarse.
+They're too small. Have you got a ______ size? | bigger | smaller | worse | slower | Size es talla.
+Here's your change. ¿Qué te dan? | La vuelta | La ropa | La cuenta | El menú | Change es el cambio.
+I'd like a ______ of orange juice. | carton | pair | slice | loaf | Carton es brik.
+A ______ of bread, please. | loaf | bottle | glass | cup | Loaf es barra o pan entero.
+Can I ______ by card? | pay | eat | cook | wear | Pay es pagar.
+Would you like some more? — ______ | No, thanks. I'm full. | No, I'm not a cook. | Yes, I am. | It's Monday. | Full es lleno.`);
+const TENGO5 = fichas(`
+You ______ wear a helmet on your bike. It's the rule. | have to | has to | having to | haven't | Have to es tener que.
+She ______ do her homework before dinner. | has to | have to | having to | is to have | Con she: has to.
+We ______ go to school on Sundays. | don't have to | have to | has to | doesn't have to | Don't have to: no hace falta.
+You ______ smoke in a hospital. | mustn't | must | have to | can | Mustn't es no se debe: está prohibido.
+I ______ swim when I was three, but now I can. | couldn't | can't | mustn't | don't | Couldn't es no podía.
+She ______ read when she was four. | could | can | must to | cans | Could es podía o sabía.
+______ I borrow your ruler, please? | Can | Do | Am | Must to | Can I…? pide permiso. Borrow es coger prestado.
+Do you have to get up early? — Yes, I ______. | do | have | am | must to | Se pregunta con do y se contesta con do.
+You ______ eat in class. Wait for the break. | can't | can | have to | must | Break es recreo.
+It's raining. You ______ take an umbrella. | should | shouldn't | mustn't | can't | Should da un consejo.
+Does he have to work today? — No, he ______. | doesn't | don't | hasn't to | isn't | Con he: does, doesn't.`);
+const MIO5 = fichas(`
+This red pencil is ______. (mío) | mine | my | me | I | Mine va sin nombre detrás.
+Is this pen ______? (tuyo) | yours | your | you | you're | Yours va solo; your, con nombre: your pen.
+That's not my coat. It's ______. (de ella) | hers | her | she | she's | Hers va solo.
+The blue car is ______. (nuestro) | ours | our | us | we | Ours va solo.
+Give the ball to ______. (a mí) | me | I | my | mine | Detrás de to: me, him, her, us, them.
+I like Tom. I play with ______. | him | he | his | her | Tom es un chico: him.
+Where are my keys? I can't find ______. | them | they | it | their | Keys son varias: them.
+Can you help ______? We're lost. | us | we | our | ours | A nosotros: us.
+Ana is my friend. I phoned ______ yesterday. | her | she | hers | him | A ella: her.
+______ of these bags is yours? | Which | Who | Why | How | Which elige entre varias.
+«There is someone at the door.» ¿Qué significa «someone»? | Alguien | Nadie | Todos | Algo | Something es algo; nobody, nadie.`);
+const VIAJA5 = fichas(`
+We went to Paris ______ plane. | by | on | in | with | Con transportes: by plane, by train.
+We went to school ______ foot. | on | by | in | with | Andando: on foot.
+You need a ______ to travel on a train. | ticket | kitchen | blanket | rubber | Ticket es billete.
+You put your clothes in a ______. | suitcase | fridge | cupcake | sandcastle | Suitcase es maleta.
+You wait for the train at the ______. | station | library | pool | farm | Station es estación.
+Planes leave from an ______. | airport | island | office | orchestra | Airport es aeropuerto.
+You sleep in a ______ when you go camping. | tent | lift | desk | boat race | Tent es tienda de campaña.
+You need this document to travel to other countries. | passport | menu | comic | birthday card | Passport es pasaporte.
+The train is late. ¿Qué pasa? | Llega tarde | Sale antes | Va lleno | Es viejo | Late es tarde.
+We are ______ to visit London next summer. | going | go | went | goes | Be going to habla de planes.
+How long is the trip? — ______ | Three hours. | Three metres tall. | By car. | On Monday. | Pregunta cuánto dura el viaje.`);
+const PLANETA5 = fichas(`
+We must ______ the planet. | protect | break | drop | burn | Protect es proteger.
+Turn ______ the lights when you leave the room. | off | on | up | in | Turn off es apagar.
+Put the glass bottle in the ______ bin. | recycling | bread | shoe | swimming | Recycling bin es contenedor de reciclaje.
+Don't waste water. ¿Qué significa? | No malgastes agua | No bebas agua | No toques el agua | No hay agua | Waste es malgastar.
+A plastic bag is ______ for sea animals. | dangerous | delicious | friendly | useful | Dangerous es peligroso.
+The Earth is getting hotter. ¿Qué dice? | La Tierra se está calentando | La Tierra está lejos | Hace frío | La tierra es roja | Hotter es más caliente.
+What's the weather like? — It's ______. | foggy | funny | Friday | far | Foggy es con niebla.
+There's thunder and lightning. It's a ______. | storm | rainbow | sunny day | breeze | Storm es tormenta.
+Bees are important because they help ______ grow. | plants | cars | phones | stones | Grow es crecer.
+Tigers are in danger. There ______ many. | aren't | isn't | don't | are | In danger es en peligro.
+Instead of going by car, we can ______. | walk | shout | drive faster | sleep | Instead of es en lugar de.`);
+const TECNO5 = fichas(`
+You use this to see your work on a computer. It's the ______. | screen | speaker | mouse mat | plug | Screen es pantalla.
+You use this to write on a computer. It's the ______. | keyboard | screen | camera | battery | Key es tecla.
+My phone doesn't work. I need to ______ it. | charge | wash | cook | plant | Charge es cargar.
+Never tell anyone your ______. | password | favourite colour | shoe size | breakfast | Password es contraseña.
+Can I ______ a photo of you? | take | do | make | put | Take a photo es hacer una foto.
+Save your work. ¿Qué haces? | Guardar el trabajo | Borrarlo | Imprimirlo | Copiarlo a mano | Save es guardar.
+I ______ my friend a message. | sent | send yesterday | sending | sended | Send es irregular: sent.
+Click ______ the blue button. | on | off | to | from | Click on es hacer clic en.
+You use a ______ to print your work. | printer | fridge | fan | radio | Print es imprimir.
+A stranger online asks where you live. What do you do? | I don't answer and I tell an adult. | I tell him. | I send a photo. | I give him my key. | Stranger es desconocido.
+We use the internet to ______ information. | look for | look like | look after | look out | Look for es buscar.`);
+const OPINA5 = fichas(`
+I think English is fun. — ______ | I agree. | I'm agree. | I am a tree. | I agree not. | Agree es estar de acuerdo.
+What do you think ______ this song? | about | on it | at | for | Think about es opinar de.
+In my ______, dogs are better than cats. | opinion | think | idea of | head on | In my opinion: en mi opinión.
+I don't agree ______ you. | with | to | at | of | Agree with es estar de acuerdo con.
+This film is boring. I want to ______. | stop watching it | watch it again | eat it | buy it twice | Boring es aburrido.
+He failed the exam. He feels ______. | disappointed | proud | excited | sleepy music | Disappointed es decepcionado.
+She won first prize. She feels ______. | proud | ashamed | scared | bored | Proud es orgullosa.
+It's my birthday tomorrow! I'm really ______. | excited | angry | bored | ill | Excited es emocionado.
+What a good idea! ¿Qué expresa? | Que le gusta la idea | Que no la entiende | Que pregunta | Que se va | What a…! expresa sorpresa o alegría.
+I like reading, ______ I don't like writing. | but | because | so | or | But une dos ideas que chocan.
+Why do you like summer? — ______ | Because I can swim. | Because summer. | So I swim. | At the beach on. | Why se contesta con because.`);
+const CORREO5 = lee(`
+# Hi Emma! I'm writing from Edinburgh. We arrived on Monday and it rained all day, so we visited a museum. Yesterday was better: we climbed a hill and saw the whole city. Tomorrow we are going to visit the castle. I miss my dog! See you on Sunday. Love, Nora
+Where is Nora? | In Edinburgh | In a museum | At home | In London | «I'm writing from Edinburgh».
+What did they do on Monday? | They visited a museum | They climbed a hill | They visited the castle | They played with the dog | Llovía: «so we visited a museum».
+What are they going to do tomorrow? | Visit the castle | Climb a hill | Go home | Buy a dog | «Tomorrow we are going to visit the castle».
+Who does Nora miss? | Her dog | Emma's dog | Her city | Her castle | Miss es echar de menos.
+# To make a fruit salad you need two apples, a banana, some strawberries and an orange. First, wash the fruit. Then, cut it into small pieces. Next, squeeze the orange and add the juice. Finally, put it in the fridge for an hour.
+What kind of text is this? | A recipe | A letter | A story | A poem | Explica paso a paso cómo se prepara algo.
+What is the first step? | Wash the fruit | Cut the fruit | Squeeze the orange | Eat it | First es primero.
+How long does it stay in the fridge? | One hour | One day | Ten minutes | Two hours | «For an hour».
+# ROBOT CLUB. Do you like science? Come to the new Robot Club! Every Wednesday from 4 to 5.30 in the library. For students aged 10 to 12. It's free, but there are only 15 places. Ask Mr Khan for more information.
+When is the club? | On Wednesdays | On weekends | Every day | On Mondays | «Every Wednesday».
+Lucy is eight. Can she join? | No, she's too young. | Yes, she can. | Yes, it's free. | No, she's too old. | Es de 10 a 12 años.
+How much does it cost? | Nothing | 15 euros | 4 euros | 10 euros | Free es gratis.
+# Once upon a time, a fox was very hungry. He saw some grapes high on a wall. He jumped again and again, but he couldn't reach them. At last he walked away and said: «Those grapes are sour. I don't want them».
+What did the fox want? | The grapes | The wall | A friend | Water | «He saw some grapes».
+Why did he walk away? | Because he couldn't reach them | Because he was full | Because it was late | Because they were bad | Reach es alcanzar.
+What does the story teach? | Some people say they don't want what they can't have | Grapes are bad for you | Foxes can fly | Walls are dangerous | Es una fábula de Esopo.`);
+const CULTURA5 = fichas(`
+What is the capital city of Scotland? | Edinburgh | Dublin | London | Cardiff | Dublin es de Irlanda; Cardiff, de Gales.
+The United Kingdom is England, Scotland, Wales and ______. | Northern Ireland | France | Australia | Canada | Son cuatro países.
+In the UK, people drive on the ______. | left | right | middle | grass | Left es izquierda.
+Thanksgiving is an important day in ______. | the USA | Spain | Japan | Egypt | Se celebra en noviembre, con la familia.
+In Britain, many people put ______ in their tea. | milk | soup | cheese | salt | Es una costumbre muy británica.
+In which of these countries do people speak English? | New Zealand | Brazil | Italy | Portugal | También en Irlanda, Australia, Nigeria…
+What animal can you see in Australia? | A kangaroo | A polar bear | A camel with wings | A llama | Kangaroo es canguro.
+Bonfire Night in the UK is in November. People watch ______. | fireworks | snowmen | elephants | tomatoes | Fireworks son fuegos artificiales.
+In the UK, you pay with ______. | pounds | euros | dollars | pesos | En Estados Unidos, con dólares.
+British students often wear a ______ at school. | uniform | swimsuit | crown | helmet | Uniform es uniforme.`);
+const SONIDO5 = fichas(`
+Which word rhymes with «light»? | kite | nice | neat | knit | La gh no suena: nait, kait.
+In «know», which letter is silent? | k | n | o | w and o | Silent es muda. También en knee y knife.
+In «write», which letter is silent? | w | r | i | t | También en wrong y wrist.
+In «listen», which letter is silent? | t | l | s | n | Se dice «lisen».
+Which word has got the same sound as «blue»? | shoe | show | blow | bowl | Se escriben distinto y suenan igual.
+«Played» ends with the sound of… | d | t | id | ed-ed | La e no suena: pleid.
+«Wanted» has got ______ syllables. | two | one | three | four | Tras t o d, la -ed sí suena: want-ed.
+«Watched» ends with the sound of… | t | id | e | ch-ed | Suena «wotcht».
+Which word sounds like «their»? | there | three | then | that | Se escriben distinto y suenan igual.
+Which word starts with a different sound? | chef | chair | cheese | chicken | Chef suena como sh.
+Which word rhymes with «chair»? | bear | hear | beer | near | Chair, bear, there: se escriben distinto y riman.`);
+const ADIVINA5 = fichas(`
+I have keys but I can't open doors. What am I? | A piano | A house | A car | A window | Key es llave, pero también tecla.
+I have hands but I can't clap. What am I? | A clock | A glove | A monkey | A baby | Las agujas del reloj se llaman hands.
+The more you take, the more you leave behind. What are they? | Steps | Photos | Sweets | Books | Take a step es dar un paso.
+What has got a neck but no head? | A bottle | A giraffe | A snake | A ball | Neck es cuello.
+What gets wet when it dries you? | A towel | The sun | A fish | A fan | Towel es toalla.
+I'm tall when I'm young and short when I'm old. What am I? | A candle | A tree | A man | A giraffe | Candle es vela.
+What has got one eye but can't see? | A needle | A pirate | A potato chip | A cat | El agujero de la aguja se llama eye.
+What month has got 28 days? | All of them | February only | January | None | Todos tienen al menos 28.
+What goes up but never comes down? | Your age | A ball | A plane | The rain | Age es la edad.`);
 // Temas añadidos a 4.º en la v3.40
 const PRESENTA4 = fichas(`
 Where are you from? — I'm ______ Spain. | from | in the | of | at | From dice de dónde eres.
@@ -881,8 +1113,8 @@ export const INGLES = [
   { nombre: 'Lo que hago ahora, la hora y la ciudad', temas: [['lo que pasa ahora (-ing)', continuo, 'ahora', MIN], ['la hora', hora, 'horas', MIN], ['do, does, preguntas', G3, 'preguntas3', MIN], ['frases útiles', F3, 'frases3', MIN], ['lectura', L3, 'lectura2', MIN], ['los trabajos', OFICIO3, 'oficiosI3', MIN], ['la ciudad y el camino', CIUDAD3, 'ciudadI3', MIN], ['comprar y vestirse', TIENDA3, 'tiendaI3', MIN], ['viajar', VIAJE3, 'viajeI3', MIN], ['animales: cómo son', ANIMAL3, 'animalesI3', MIN], ['fechas y puestos', FECHA3, 'fechasI3', DES], ['países donde se habla inglés', CULTURA3, 'culturaI3', EXT]] },
   { nombre: 'Mi semana, mi casa y lo que hago ahora', temas: [['frases útiles', F4, 'frases4', MIN], ['plurales', plural, 'plurales', MIN], ['presentarse y de dónde eres', PRESENTA4, 'presentar4', MIN], ['mi semana', SEMANA4, 'semana4', MIN], ['qué hay en cada sitio', HAY4, 'hay4', MIN], ['de quién es', DEQUIEN4, 'dequien4', MIN], ['ahora o siempre', AHORA4, 'ahoraSiempre4', MIN], ['números hasta 999', CIEN4, 'numeros1000', MIN], ['conversar y pedir ayuda', CONVERSA4, 'conversar4', MIN], ['comparar (-er, more)', comparativo, 'comparar', DES], ['must, was, -ed', G4, 'reglasPasado', DES]] },
   { nombre: 'Salud, lugares, cartas y tiempo libre', temas: [['frases útiles', F4, 'frases4', MIN], ['la salud', SALUD4, 'salud4', MIN], ['normas y carteles', NORMAS4, 'normas4', MIN], ['la naturaleza', NATUR4, 'natur4', MIN], ['el tiempo libre', LIBRE4, 'libre4', MIN], ['cantidades y comida', CUANTO4, 'cuanto4', MIN], ['correos y avisos', CARTA4, 'cartas4', MIN], ['mi pueblo y mi ciudad', MIPUEBLO4, 'lugares4', MIN], ['fiestas y costumbres', CULTURA4, 'culturaI4', DES], ['los sonidos del inglés', SONIDO4, 'sonidosI4', DES], ['must, was, -ed', G4, 'reglasPasado', DES], ['lectura', L4, 'lectura3', DES], ['adivinanzas', ADIVINA4, 'adivina4', EXT], ['el más… (-est, most)', superlativo, 'elMas', EXT]] },
-  { nombre: 'Verbos irregulares en pasado', temas: [['pasados irregulares', irregular, 'irregulares'], ['pasado, planes y conectores', G5, 'pasadoPlanes'], ['frases útiles', F5, 'frases5'], ['lectura', L4, 'lectura3']] },
-  { nombre: 'Planes, cantidades y porqués', temas: [['pasado, planes y conectores', G5, 'pasadoPlanes'], ['pasados irregulares', irregular, 'irregulares'], ['frases útiles', F5, 'frases5'], ['lectura', L5, 'lectura4']] },
+  { nombre: 'Ayer, personas, trabajos y caminos', temas: [['pasados irregulares', irregular, 'irregulares', MIN], ['pasado, planes y conectores', G5, 'pasadoPlanes', MIN], ['frases útiles', F5, 'frases5', MIN], ['lectura', L4, 'lectura3', MIN], ['era y estaba (was, were)', ERA5, 'eraI5', MIN], ['lo que hice ayer (-ed, did)', AYER5, 'ayerI5', MIN], ['fechas y años', FECHAS5, 'fechasI5', MIN], ['números grandes', MIL5, 'milI5', MIN], ['los trabajos', TRABAJO5, 'trabajosI5', MIN], ['cómo es una persona', DESCRIBE5, 'describirI5', MIN], ['indicar un camino', LLEGAR5, 'direccionesI5', MIN], ['hacer preguntas', PREGUNTA5, 'preguntasI5', MIN]] },
+  { nombre: 'Planes, viajes, opiniones y mensajes', temas: [['pasado, planes y conectores', G5, 'pasadoPlanes', MIN], ['pasados irregulares', irregular, 'irregulares', MIN], ['frases útiles', F5, 'frases5', MIN], ['lectura', L5, 'lectura4', MIN], ['pedir en tiendas y restaurantes', PIDE5, 'pedirI5', MIN], ['tener que, poder y no deber', TENGO5, 'tengoqueI5', MIN], ['mío, tuyo, a él, a ella', MIO5, 'mioI5', MIN], ['viajar', VIAJA5, 'viajesI5', MIN], ['cuidar la Tierra', PLANETA5, 'planetaI5', MIN], ['ordenador y móvil', TECNO5, 'tecnoI5', MIN], ['opinar y sentir', OPINA5, 'opinarI5', MIN], ['cartas, recetas y cuentos', CORREO5, 'mensajesI5', MIN], ['comparar (-er, more)', comparativo, 'comparar', MIN], ['el más… (-est, most)', superlativo, 'elMas', DES], ['países y costumbres', CULTURA5, 'culturaI5', DES], ['los sonidos del inglés', SONIDO5, 'sonidosI5', DES], ['adivinanzas', ADIVINA5, 'adivinaI5', EXT]] },
   { nombre: 'Futuro, consejos y conectores', temas: [['will, should y conectores', G6, 'futuro'], ['frases útiles', F6, 'frases6'], ['pasados irregulares', irregular, 'irregulares'], ['lectura', L5, 'lectura4']] },
   { nombre: 'Frases largas y lectura', temas: [['will, should y conectores', G6, 'futuro'], ['frases útiles', F6, 'frases6'], ['lectura', L6, 'lectura4'], ['comparar (-er, more)', comparativo, 'comparar']] },
 ];

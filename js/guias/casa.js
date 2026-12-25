@@ -4,6 +4,25 @@ const banco = t => Object.fromEntries(t.trim().split('\n').map(l => { const [id,
 
 export const CASA = {
   ingles: banco(`
+eraI5 | decir cómo era o dónde estaba, en inglés | Preguntad: «Where were you at five o'clock?».
+ayerI5 | contar lo que hizo ayer, en inglés | En la cena, cada uno dice una cosa: «I played», «I watched».
+fechasI5 | las fechas en inglés | Que diga en inglés los cumpleaños de la familia.
+milI5 | los números grandes en inglés | Leed en inglés el precio de coches o casas.
+trabajosI5 | los trabajos en inglés | Que diga en qué trabaja cada uno: «My aunt is a nurse».
+describirI5 | describir personas en inglés | Jugad al «¿Quién es quién?» en inglés.
+direccionesI5 | indicar un camino en inglés | De vuelta a casa, que os guíe: «Turn left», «Go straight on».
+preguntasI5 | hacer preguntas en inglés | Que entreviste en inglés a su muñeco o a un hermano.
+pedirI5 | pedir en una tienda o restaurante en inglés | Jugad a los camareros en la cena.
+tengoqueI5 | decir lo que tiene que hacer, en inglés | Escribid las tareas de casa: «I have to make my bed».
+mioI5 | decir de quién es algo en inglés | Recoged la ropa: «Is this yours?», «No, it's hers».
+viajesI5 | hablar de viajes en inglés | Preparad un viaje inventado: cómo vais y qué lleváis.
+planetaI5 | hablar del planeta en inglés | Poned en los interruptores un cartel: «Turn off the lights».
+tecnoI5 | las palabras del ordenador en inglés | Poned un rato el móvil o un juego en inglés.
+opinarI5 | dar su opinión en inglés | Después de una película: «I think it was…».
+mensajesI5 | leer textos en inglés | Seguid juntos una receta fácil en inglés.
+culturaI5 | países donde se habla inglés | Buscad en el mapa cinco países donde se habla inglés.
+sonidosI5 | la pronunciación del inglés | Poned una canción con la letra y buscad letras que no suenan.
+adivinaI5 | adivinanzas en inglés | Que os ponga una adivinanza en inglés y os dé pistas.
 presentar4 | presentarse y decir de dónde es en inglés | Elegid un famoso y que lo presente: «He's from France. He's French».
 semana4 | contar su semana en inglés | Con el horario delante: «On Mondays I play football».
 hay4 | decir qué hay en un sitio en inglés | Mirad una foto: «There are two dogs», «There isn't any snow».
@@ -81,6 +100,38 @@ notas2 | las fiestas y las notas en inglés | Que escriba una tarjeta de cumplea
 numeros50 | los números hasta 50 en inglés | Jugad al bingo cantando los números en inglés, del 20 al 50.
 `),
   maths: banco(`
+millones5 | leer números muy grandes | Buscad en internet cuántos habitantes tienen tres ciudades y ordenadlas.
+redondear5 | redondear y calcular a ojo | En el súper, que diga antes de llegar a la caja cuánto va a salir más o menos.
+milesimas5 | los decimales | Pesad fruta en la balanza del súper y leed todos los decimales.
+combinadas5 | el orden de las cuentas | Escribid 2 + 3 × 4 y probad con la calculadora del móvil. ¿Qué hace primero?
+mental5 | trucos para calcular de cabeza | En el coche, preguntad 18 × 50 o 45 ÷ 5 y que explique el truco.
+divisores5 | los divisores de un número | Con 24 garbanzos, buscad todas las formas de hacer montones iguales.
+primos5 | los números primos | Escribid del 1 al 50 y tachad los de cada tabla. Los que quedan son primos.
+mixtas5 | fracciones mayores que 1 | Con pizzas partidas en trozos: «si comemos 11 trozos de 8, ¿cuánta pizza es?».
+fracDe5 | calcular una parte de una cantidad | «Hemos hecho 3/4 de los 200 km. ¿Cuántos llevamos?».
+decPor5 | multiplicar y repartir con decimales | Mirad el precio de un yogur y que calcule cuánto cuestan seis.
+problemas5 | problemas de varios pasos | Que calcule lo que cuesta una tarde de cine para toda la familia, con palomitas.
+patrones5 | descubrir la regla de una serie | Buscad en una piña o en un girasol las espirales y contadlas.
+incognita5 | averiguar un número escondido | «Pienso un número, lo multiplico por 3, sumo 4 y sale 19». Por turnos.
+romanos5 | los números romanos y los siglos | Leed el año o el siglo en las placas de los edificios antiguos.
+logica5 | los acertijos | Poned un acertijo en la cena. No vale dar la solución hasta el postre.
+angulos5 | medir ángulos | Buscad en casa ángulos rectos, agudos y obtusos: tijeras, puertas, relojes.
+circulo5 | el radio y el diámetro | Medid el diámetro de tres platos y que diga el radio.
+poligonos5 | los triángulos y los cuadriláteros | Buscad triángulos en grúas, puentes y tejados. ¿De qué clase son?
+cuerpos5 | los cuerpos geométricos | Desmontad una caja de cereales y mirad qué figuras salen.
+unidades5 | cambiar de unidad | Al cocinar: «¿cuántos mililitros son medio litro?».
+coordenadas5 | las coordenadas | Jugad a hundir la flota.
+giros5 | girar y ampliar figuras | Ampliad un dibujo pequeño con una cuadrícula al doble.
+compuesta5 | áreas y perímetros | Medid su cuarto: ¿cuántos metros de borde y cuántos cuadrados de suelo?
+graficos5 | los gráficos y las encuestas | Que haga una encuesta a la familia y la dibuje con barras.
+moda5 | la media, la moda y el rango | Apuntad los minutos que tardáis en ir al cole una semana y calculad la media.
+probable5 | calcular probabilidades | Tirad dos dados muchas veces: ¿qué suma sale más?
+compra5 | comparar precios | En el súper, mirad en la etiqueta el precio por kilo de dos marcas.
+algoritmo5 | seguir y crear programas | Que escriba los pasos para hacer un sándwich y seguidlos al pie de la letra.
+sexag5 | sumar minutos y segundos | Sumad lo que duran tres canciones.
+superficie5 | las unidades de superficie | Dibujad con tiza un metro cuadrado en el suelo.
+escalas5 | mapas y proporciones | Que adapte una receta de 4 personas a los que sois en casa.
+combinar5 | contar todas las posibilidades | ¿Cuántos conjuntos distintos puede hacer con 3 camisetas y 4 pantalones?
 descomponer4 | qué vale cada cifra de un número grande | Leed los kilómetros del coche y preguntad cuánto vale cada cifra.
 sumar4 | sumas y restas con números grandes | Sumad los precios de dos muebles de un folleto y calculad la diferencia.
 propiedades4 | trucos para multiplicar y sumar | Preguntad 6 × 14 y que lo parta: 6 × 10 y 6 × 4.
@@ -245,6 +296,32 @@ repartir | repartir a partes iguales | Que reparta las uvas o los cromos entre t
 dosPasos | los problemas con dos cuentas | Que os cuente con sus palabras qué pasa primero y qué pasa después, antes de calcular.
 `),
   lengua: banco(`
+reglasTilde5 | las reglas de las tildes | Buscad en un cartel tres palabras con tilde y que explique por qué la llevan.
+nombres5 | las clases de nombres | Decid por turnos nombres de cosas que no se pueden tocar.
+pronombres5 | los pronombres | Contad algo sin decir ningún nombre y que adivine de quién habláis.
+adverbios5 | adverbios y preposiciones | Haced algo «despacio», «lejos» o «mal» y que adivine la palabra.
+tiempos5 | los tiempos del verbo | Preguntad qué hacía a los 4 años y qué hizo ayer. ¿Notáis la diferencia?
+familias5 | las familias de palabras | ¿Quién encuentra más palabras de la familia de «sol» o de «pan»?
+puntuacion5 | los signos de puntuación | Leed «Vamos a comer niños» y buscad dónde falta la coma.
+letras5 | palabras difíciles de escribir | Poned en la nevera la palabra difícil de la semana.
+diccionario5 | usar el diccionario | Abrid el diccionario al azar y aprended una palabra rara.
+intencion5 | qué se quiere decir con una frase | Decid «qué bien» con cinco tonos distintos.
+nucleo5 | el sujeto y el predicado | Uno dice un sujeto muy raro y otro lo termina con un verbo.
+enlaces5 | unir bien las ideas | Contad el día usando «primero», «sin embargo» y «por último».
+neologismos5 | palabras nuevas y antiguas | Preguntad a los abuelos por palabras que ya no se usan.
+inferir5 | leer entre líneas | En una película, parad y preguntad: «¿qué está pensando de verdad?».
+escuchar5 | escuchar con atención | Poned un aviso o una noticia de la radio y haced dos preguntas.
+tipos5 | los tipos de textos | Buscad por casa cinco textos distintos: receta, factura, cuento, prospecto.
+argumentar5 | convencer con razones | Si quiere algo, que os dé tres razones buenas.
+noticia5 | las noticias | Que escriba el titular del día de la familia.
+resumen5 | resumir | Después de leer un capítulo, que lo cuente en dos frases.
+generos5 | cuentos, poemas y teatro | Representad juntos una escena de un cuento.
+registro5 | hablar según con quién | Que llame él para pedir una cita o una pizza.
+buscarCitar5 | buscar información | Ante una duda, buscadla en dos sitios y comparad.
+oral5 | hablar en público | Que ensaye su exposición delante de la familia.
+lenguas5 | las lenguas y el respeto | Aprended a decir «gracias» en gallego, catalán, euskera y lengua de signos.
+poesia5 | los poemas | Escribid juntos un poema de cuatro versos que rimen.
+clasicos5 | mitos y libros famosos | Leed un mito griego o un trozo adaptado de Don Quijote.
 inferir4 | entender lo que un texto no dice | Leed un cuento juntos y preguntad: «¿Cómo lo sabes, si no lo pone?».
 escuchar4 | escuchar y sacar conclusiones | Oíd una noticia de la radio y que os cuente lo más importante.
 adjetivo4 | los adjetivos | Describid una comida con tres adjetivos sin repetir ninguno.
@@ -362,6 +439,26 @@ diminutivos | las palabras con -ito, -ico y -azo | Coged un objeto de la mesa y 
 dosSentidos | las palabras con dos significados | Buscad palabras con dos significados, como «banco» u «hoja», y haced un dibujo de cada uno.
 `),
   natura: banco(`
+digestion5 | la digestión y la respiración | Masticad pan un minuto: ¿por qué empieza a saber dulce?
+sangre5 | el corazón y los riñones | Tomaos el pulso sentados y después de subir la escalera.
+relacion5 | los sentidos y el cerebro | Dejad caer una regla y que la coja al vuelo: así se ven los reflejos.
+nacer5 | cómo empieza la vida | Contadle cómo fue su nacimiento o su llegada a la familia.
+pubertad5 | los cambios del cuerpo al crecer | Contadle cómo os sentíais a su edad. Que sepa que puede preguntar.
+menus5 | comer bien y leer etiquetas | En el súper, comparad el azúcar de dos cereales.
+drogas5 | decir no al tabaco y al alcohol | Ensayad cómo decir que no cuando otros insisten.
+descanso5 | dormir bien y usar menos pantallas | Dejad todos los móviles fuera del cuarto por la noche.
+enfermedades5 | cómo no ponerse enfermo | Repasad juntos su cartilla de vacunas.
+densidad5 | la masa, el volumen y flotar | Probad qué frutas flotan en un barreño, con piel y sin piel.
+formasEnergia5 | las formas de energía | Elegid un aparato y decid qué energía entra y cuál sale.
+renovables5 | las energías renovables | En un viaje, contad molinos de viento y paneles solares.
+circuitos5 | los circuitos eléctricos | Abrid una linterna y seguid el camino desde la pila hasta la bombilla.
+fases5 | cómo se investiga | Haced tres aviones de papel distintos y medid cuál llega más lejos.
+diseno5 | inventar y mejorar | Con pajitas y cinta, construid un puente que aguante un libro.
+accidentes5 | evitar accidentes | Buscad peligros por casa y arreglad uno.
+ordenador5 | trabajar con el ordenador | Ordenad juntos las carpetas y haced una copia de las fotos.
+electroiman5 | la electricidad y los imanes | Buscad qué aparatos de casa llevan imanes: altavoz, timbre, motor.
+vuelo5 | por qué vuelan los aviones | Soplad por encima de una tira de papel: ¿sube o baja?
+hitos5 | los grandes descubrimientos | Elegid un invento y pensad cómo sería un día sin él.
 animales4 | cómo comen, nacen y viven los animales | Elegid un animal y pensad para qué le sirve cada parte del cuerpo.
 plantas4 | cómo viven las plantas | Plantad una lenteja o una alubia y medidla cada semana.
 redes4 | cómo dependen unos seres vivos de otros | En el campo, pensad quién se come a quién.
@@ -445,6 +542,32 @@ aparatos2 | los aparatos y usarlos con cuidado | Que haga una lista de lo que se
 crecer | cómo crecen los animales y las plantas | Mirad fotos de cuando era bebé y ordenadlas. También podéis plantar una lenteja.
 `),
   sociales: banco(`
+espacio5 | el espacio y las estrellas | Una noche sin luces cerca, buscad la Osa Mayor.
+movTierra5 | el día, la noche y las estaciones | Con una naranja y una linterna, haced el día y la noche.
+minerales5 | las rocas y los minerales | Recoged tres piedras distintas y comparadlas: ¿cuál raya a cuál?
+modelado5 | cómo cambia el paisaje | En la playa o en el río, buscad qué ha hecho el agua.
+planisferio5 | el mapa del mundo | Poned un mapa en la pared y marcad de dónde vienen las noticias.
+relieve5 | los ríos y las montañas | En un viaje, que diga qué ríos cruzáis.
+climasEsp5 | los climas de España | Comparad el tiempo de hoy en Lorca y en Bilbao.
+andalus5 | la época de al-Ándalus | Visitad el museo de Santa Clara, en Murcia, o un castillo cercano.
+reinos5 | los reinos medievales | Elegid un castillo de la Región e id a verlo.
+viajes5 | los viajes de 1492 | En la cocina, separad lo que vino de América: tomate, patata y chocolate.
+arteMedieval5 | el arte medieval | Entrad en una iglesia antigua y mirad cómo son los arcos.
+castillos5 | los castillos | Dibujad un castillo con todas sus partes y poned los nombres.
+derechos5 | los derechos y los deberes | Escribid tres derechos y tres deberes de vuestra casa.
+estado5 | quién gobierna y cómo | En las noticias, que diga si hablan del Congreso, del Gobierno o de los jueces.
+autonomia5 | el ayuntamiento y la comunidad | Avisad juntos al ayuntamiento de algo que esté roto en la calle.
+poblacion5 | la población y las migraciones | Preguntad quién de la familia se fue a vivir a otro lugar y por qué.
+economia5 | las empresas y el trabajo | Contadle en qué trabajáis y para qué sirve.
+impuestos5 | los impuestos | Mirad un tique y buscad cuánto es de IVA.
+consumo5 | los anuncios y las compras | Mirad un anuncio y buscad el truco.
+sostenible5 | cuidar el planeta | Una semana sin tirar comida: ¿lo conseguís?
+igualdad5 | la igualdad | Mirad un catálogo de juguetes. ¿Qué dice de chicos y chicas?
+culturas5 | las distintas culturas | Escuchad flamenco juntos y buscad de dónde viene.
+huella5 | la huella digital | Buscad vuestros nombres en internet y mirad qué sale.
+siglos5 | los siglos y la historia | Haced una línea del tiempo en el pasillo con papel y pinzas.
+ciudad5 | cómo es una buena ciudad | De paseo, que diga tres cosas que cambiaría en el barrio.
+mujeres5 | mujeres que hicieron historia | Buscad una calle con nombre de mujer y averiguad quién fue.
 mapas4 | leer mapas y orientarse | En un viaje, que siga el camino en un mapa y calcule la distancia.
 atmosfera4 | el aire y el tiempo | Mirad juntos el parte del tiempo y comprobad si acierta.
 agua4 | el ciclo del agua y los ríos | Tapad un vaso con agua caliente y mirad las gotas de la tapa. Hacedlo vosotros, que quema.

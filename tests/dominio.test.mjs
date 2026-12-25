@@ -100,8 +100,8 @@ test('ritmo: un nivel no se pasa en un día ni se hace eterno', () => {
     }
     return n;
   };
-  // 1.º y 2.º tienen más temas desde la v3.35 y la v3.36 y van aparte (niveles 1 y 4), como 3.º y 4.º desde la v3.38 y la v3.40: con un tema nuevo por lección, unas lecciones más que temas
-  let NIV = [9, 10];
+  // 1.º y 2.º tienen más temas desde la v3.35 y la v3.36 y van aparte (niveles 1 y 4), como 3.º, 4.º y 5.º desde la v3.38, la v3.40 y la v3.41: con un tema nuevo por lección, unas lecciones más que temas
+  let NIV = [11, 12];
   const media = a => { const l = []; for (const m of M) for (const n of NIV) for (let i = 0; i < 4; i++) l.push(lecciones(m, n, a)); return [l.reduce((x, y) => x + y) / l.length, Math.min(...l), Math.max(...l)]; };
   const [todo, bien, justo] = [1, .85, .65].map(media);
   if (process.env.VER) console.log({ todo, bien, justo });

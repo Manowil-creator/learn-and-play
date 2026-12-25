@@ -6,11 +6,13 @@ import { LENGUA_1 } from './primero.js';
 import { LENGUA_2 } from './segundo.js';
 import { LENGUA_3 } from './tercero.js';
 import { LENGUA_4 } from './cuarto.js';
+import { LENGUA_5 } from './quinto.js';
 export const LENGUA = {
   ...LENGUA_1,
   ...LENGUA_2,
   ...LENGUA_3,
   ...LENGUA_4,
+  ...LENGUA_5,
   silabas: { idea: 'Las sílabas son los golpes de voz de una palabra. Da una palmada por cada una.', ej: { p: '¿Cuántas sílabas tiene «pelota»?', pasos: ['Dilo despacio con palmadas: pe - lo - ta.', 'Has dado 3 palmadas.'], r: '3 sílabas' }, pista: 'Dilo despacio y da una palmada por cada golpe de voz.' },
   letra: { idea: 'Di la palabra despacio y fíjate en cómo empieza a escribirse.', ej: { p: '¿Con qué letra empieza «mano»?', pasos: ['Di «mmmano» alargando el principio.', 'Ese sonido es el de la M.'], r: 'Con la M' }, pista: 'Alarga el primer sonido de cada palabra y compáralos.' },
   contrarios: { idea: 'Dos palabras son contrarias cuando dicen justo lo opuesto. También se llaman antónimos.', ej: { p: 'El contrario de «alto»', pasos: ['Piensa en alguien que no es alto.', 'Es bajo.'], r: 'alto - bajo' }, pista: 'Haz una frase: «No es así, es…». ¿Qué palabra encaja?', quita: true },
