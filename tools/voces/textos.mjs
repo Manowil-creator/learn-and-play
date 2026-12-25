@@ -18,6 +18,8 @@ const partes = (grupo, l, voz, o) => l.filter(Boolean).forEach(x => Array.isArra
 
 // Lo fijo y lo de los menús
 for (const x of ['¡Eso es!', 'Casi.', 'Una pista.', 'Ejemplo.', 'Ordena las palabras.', 'Palabra nueva.', 'Palabras nuevas.', 'Escucha y elige la palabra.', 'Toca el dibujo de:', '¿Es verdad?', 'Escucha y repite en voz alta.', 'Ordena la frase.', 'Casi. La frase es:', '¡Muy bien! Ahora, otro juego.', '¡Subes de nivel!', '¡Subes de nivel en Inglés!', '¡Tema aprendido!', '¡Temas aprendidos!', 'Te quito una. Escúchala otra vez.', 'Te quito una que no es. Léela otra vez con calma.', 'Mira la parte marcada del texto.']) pon('comun', x);
+// Lo que se dejó a medias (js/pausa.js y siguientePaso en js/app.js)
+for (const x of ['En pausa.', 'Descansa lo que quieras. Tu sitio está guardado.', 'A medias. Toca para seguir', 'Toca para seguir', ...['la misión de inglés', 'el repaso', ...['Inglés', 'Mates', 'Lengua', 'Naturaleza', 'Sociales'].map(m => `la lección de ${m}`)].flatMap(n => [`Dejaste a medias ${n}. ¿Seguimos?`, `Dejaste a medias ${n}`])]) pon('comun', x);
 // Las lecciones, tema a tema
 for (const [mat, niveles] of Object.entries(TEMARIO)) niveles.forEach((n, i) => n.temas.forEach(t => {
   const curso = Math.ceil((i + 1) / 2), g = `${mat}-${curso}`, voz = 'vera', o = { mezcla: mat === 'ingles' }, guia = G.guia(mat, t[2]);

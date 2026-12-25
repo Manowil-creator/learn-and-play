@@ -8,17 +8,16 @@ import { learnState, startLevel, subeNivel, preguntaVista, porEnsenar, anotaGuia
 import { anotaRespuesta } from './dominio.js';
 import { guia, nombreGuia, medioDe, pistaDe, conMarca, sobra, pasosHtml, ejemploVoz, temaNuevoHtml } from './guias/index.js';
 import { isMuted } from './audio.js';
+import { botonPausa, pantallaPausa, guardaPausa, pausa, quitaPausa } from './pausa.js';
+import { reloj, esperado, letrasDe, proporcion, anotaRitmo, PRISA } from './ritmo.js';
 
 const shuffle = a => [...a].sort(() => Math.random() - 0.5);
 // Tipos de ejercicio con palabras: en 1.º sin escribir ni ordenar frases, y en 2.º todavía sin escribir
 const TYPES = { 1: ['listen', 'picture', 'truefalse', 'translate', 'speaking'], 2: ['listen', 'picture', 'translate', 'sentence', 'truefalse', 'speaking'], 3: ['listen', 'translate', 'picture', 'sentence', 'truefalse', 'spelling', 'speaking'] };
 const FRASES = [0, 2, 2, 3, 3, 4, 5]; // frases, diálogos y gramática por misión en cada curso
 
-export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Hoy') {
-  const n = +curso || 4, age = n <= 2 ? '7-8' : n <= 4 ? '9-10' : '11-12';
-  const all = themes.flatMap(t => t.words.map(w => ({ ...w, themeTitle: t.title_es })));
-  const delCurso = all.filter(w => cursoPalabra(w.en) <= n); // las opciones falsas tampoco adelantan curso
-  const total = age === '7-8' ? 8 : age === '11-12' ? 12 : 10;
+// Los ejercicios de una misión nueva
+function preparaMision(all, n, curso, total) {
   const L = learnState(load()), nivel = L.lvl.ingles || startLevel('ingles', curso), tipos = TYPES[Math.min(3, n)];
   const palabras = elegirPalabras(all, load().mastery || {}, n, total - FRASES[n]).map((word, i) => ({ word, type: tipos[i % tipos.length] }));
   // Las frases son de lo que ya se ha explicado y, si queda algo nuevo en su nivel, un tema: antes se enseña su ejemplo
@@ -28,21 +27,33 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
   const exercises = [], cada = Math.ceil(palabras.length / frases.length);
   palabras.forEach((x, i) => { exercises.push(x); if (i % cada === cada - 1 && frases.length) exercises.push(frases.shift()); });
   exercises.push(...frases);
-  const deFrases = exercises.filter(x => x.q && !x.q.guiada).map(x => x.q);
+  return exercises;
+}
+
+export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Hoy') {
+  const n = +curso || 4, age = n <= 2 ? '7-8' : n <= 4 ? '9-10' : '11-12';
+  const all = themes.flatMap(t => t.words.map(w => ({ ...w, themeTitle: t.title_es })));
+  const delCurso = all.filter(w => cursoPalabra(w.en) <= n); // las opciones falsas tampoco adelantan curso
+  const total = age === '7-8' ? 8 : age === '11-12' ? 12 : 10;
+  // Si se dejó a medias, sigue por donde iba
+  const guardada = pausa('mision'), e = guardada && guardada.e, exercises = e ? e.exercises : preparaMision(all, n, curso, total);
+  const deFrases = exercises.filter(x => x.q && !x.q.guiada && !x.repite).map(x => x.q);
   // Palabras que nunca ha visto: se presentan de tres en tres, justo antes de preguntarlas
-  const nuevas = palabras.filter(x => !(load().mastery || {})[x.word.en]).map(x => x.word), presentadas = new Set();
+  const nuevas = e ? e.nuevas : exercises.filter(x => x.word && !(load().mastery || {})[x.word.en]).map(x => x.word.en), presentadas = new Set(e ? e.presentadas : []); // en inglés; los temas de frases, con § delante
   const objective = `${{ '7-8': 6, '9-10': 8, '11-12': 10 }[age]} aciertos`;
   const micro = localStorage.getItem('lp-micro') === '1' && !!(window.SpeechRecognition || window.webkitSpeechRecognition); // solo si un adulto lo activa en Familia
   const voz = conVoz(), todo = nivelVoz() >= TODO, presentados = new Set(); // con voz, la primera vez que sale cada tipo de ejercicio se dice qué hay que hacer
-  let index = 0, score = 0, answered = false, ayuda = false;
+  let index = e ? e.index : 0, score = e ? e.score : 0, answered = false, ayuda = false;
+  let mide = null, prisas = 0, conPista = !!(e && e.pista), retomada = !!e; // mide: da el ritmo del primer intento; conPista y retomada: la pregunta que se dejó a medias
+  const guarda = () => guardaPausa('mision', Math.min(index + (answered ? 1 : 0), total), total, { exercises, index: index + (answered ? 1 : 0), score, nuevas, presentadas: [...presentadas], pista: ayuda && !answered });
   const may = s => s[0].toUpperCase() + s.slice(1), en = s => `<em lang="en">${s}</em>`;
 
   function shell(content) {
     const pct = Math.round(Math.min(index, total) / total * 100);
     el.innerHTML = `<section class="session-screen">
-      <div class="session-top"><button class="ghost" id="exit">✕</button><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><strong>${icon('star')} ${score}</strong></div>
+      <div class="session-top">${botonPausa}<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><strong>${icon('star')} ${score}</strong></div>
       <p class="objective">${icon('target')} Objetivo: ${objective}</p>${exercises[index].repite ? `<p class="hint">${icon('repeat')} Vamos a repetir esta, ¡tú puedes!</p>` : ''}${content}</section>`;
-    el.querySelector('#exit').onclick = back;
+    el.querySelector('#pausa').onclick = () => pantallaPausa(el, { icono: icon('letters'), hechas: Math.min(index + (answered ? 1 : 0), total), total, seguir: () => sessionGame(el, themes, back, curso, volver), salir: back });
     window.scrollTo({ top: 0 });
   }
   function options(word, key) {
@@ -87,17 +98,26 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     else if (type === 'listen') { texto = 'Te quito una. Escúchala otra vez.'; quita = true; }
     else if (type === 'picture') texto = `En español empieza por «${word.es[0]}».`;
     else texto = `Empieza por «${word.en[0]}» y tiene ${word.en.replace(/ /g, '').length} letras.`;
-    ayuda = true;
+    const corre = midete(false); ayuda = true; guarda();
     const dejar = botones.filter(b => b !== boton && b.dataset.ok !== 'true'), fuera = quita && dejar.length > 1 ? shuffle(dejar)[0] : null;
     [boton, fuera].forEach(b => { if (b) { b.disabled = true; b.classList.add('fuera'); } });
     if (marca) el.querySelector('.lee').innerHTML = conMarca(q);
-    const msg = el.querySelector('#feedback'); msg.className = 'fb pista'; msg.innerHTML = `${icon('bulb')} <span><b>Casi. Una pista:</b> ${texto}</span>`; msg.scrollIntoView({ block: 'nearest' });
+    const msg = el.querySelector('#feedback'); msg.className = 'fb pista'; msg.innerHTML = `${icon('bulb')} <span><b>Casi.${corre ? ' Léela entera, sin prisa.' : ''} Una pista:</b> ${texto}</span>`; msg.scrollIntoView({ block: 'nearest' });
     if (type === 'listen' || type === 'picture') { if (!isMuted()) decir([nivelVoz() >= JUSTO && 'Casi. Una pista.', nivelVoz() >= JUSTO && +cursoActual() <= 2 && paraVoz(texto), [word.en, 'en-GB']]); } else avisa(['Casi. Una pista.', +cursoActual() <= 2 && paraVoz(texto)], JUSTO);
     return true;
   }
+  // Primer intento: a qué ritmo ha respondido. Dice si ha fallado sin tiempo de leer, dos veces seguidas
+  function midete(ok, sirve = true) {
+    const { q, repite } = exercises[index], r = mide && !repite && sirve ? mide() : null; mide = null;
+    if (r !== null && !(q && q.guiada)) { const p = load(); anotaRitmo(p, 'ingles', r, ok, q && q.guia); save(p); }
+    prisas = !ok && r !== null && r < PRISA ? prisas + 1 : 0;
+    return prisas >= 2;
+  }
   // comprobado: falso cuando el niño dice que lo ha dicho y nada lo ha escuchado
   function answer(ok, boton, comprobado = true) {
-    if (answered || (!ok && !ayuda && daPista(boton))) return; answered = true;
+    if (answered || (!ok && !ayuda && daPista(boton))) return;
+    if (!ayuda) midete(ok, comprobado);
+    answered = true;
     const ej = exercises[index], { word, q, repite } = ej, ala = ok && !ayuda; // ala: a la primera, sin pista
     if (word && !comprobado) recordPractice(word.en);
     else if (word && (ala || !ok)) recordAnswer(word.en, ok); // con pista, ni sube ni baja: volverá a salir
@@ -112,7 +132,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     const msg = el.querySelector('#feedback');
     msg.className = 'fb ' + (ok ? 'good' : 'bad');
     msg.innerHTML = `${mensaje(ok, ej)}<button class="seguir">Continuar</button>`;
-    leeMensaje(ok, ej);
+    leeMensaje(ok, ej); guarda();
     const b = msg.querySelector('.seguir'); b.onclick = () => { index++; index >= exercises.length ? finish() : render(); };
     b.focus({ preventScroll: true }); msg.scrollIntoView({ block: 'nearest' }); // cada niño lee a su ritmo
   }
@@ -123,28 +143,36 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     activa();
   }
   function palabrasNuevas() {
-    const l = exercises.slice(index).map(x => x.word).filter((w, i, a) => w && nuevas.includes(w) && !presentadas.has(w) && a.indexOf(w) === i).slice(0, 3);
-    l.forEach(w => presentadas.add(w));
+    const l = exercises.slice(index).map(x => x.word).filter((w, i, a) => w && nuevas.includes(w.en) && !presentadas.has(w.en) && a.findIndex(x => x && x.en === w.en) === i).slice(0, 3);
     const titulo = l.length > 1 ? 'Palabras nuevas' : 'Palabra nueva';
     shell(`<h2>${titulo}</h2><p class="hint">Toca cada una para escucharla.</p><div class="nuevas">${l.map((w, i) => `<button data-w="${i}">${wordArt(w)}<span><b lang="en">${w.en}</b><small>${w.es}</small></span>${icon('speaker')}</button>`).join('')}</div><button class="seguir">Ahora tú</button>`);
     el.querySelectorAll('[data-w]').forEach(b => { b.onclick = () => { const w = l[+b.dataset.w]; decir([[w.en, 'en-GB'], w.es, [w.example, 'en-GB']]); }; });
-    el.querySelector('.seguir').onclick = render;
+    el.querySelector('.seguir').onclick = () => { l.forEach(w => presentadas.add(w.en)); render(); };
     if (!isMuted()) decir([nivelVoz() >= JUSTO && titulo + '.', ...l.flatMap(w => [[w.en, 'en-GB'], nivelVoz() >= JUSTO && w.es])]);
   }
   function temaNuevo(id) {
-    presentadas.add(id);
     shell(`<div class="lesson leccion-nueva">${temaNuevoHtml('ingles', id)}<div class="row"><button class="hear">${icon('speaker')} Escuchar</button><button class="seguir">Ahora tú</button></div></div>`);
     const di = () => decir(ejemploVoz(guia('ingles', id)));
-    el.querySelector('.hear').onclick = di; el.querySelector('.seguir').onclick = render;
+    el.querySelector('.hear').onclick = di; el.querySelector('.seguir').onclick = () => { presentadas.add('§' + id); render(); };
     const p = load(), S = learnState(p); anotaGuias(S, 'ingles', [id]); p.learn = S; save(p);
     avisa(todo ? ejemploVoz(guia('ingles', id)) : [paraVoz(guia('ingles', id).idea)], JUSTO);
   }
   function render() {
     answered = false; ayuda = false;
     if (index >= exercises.length) return finish();
+    guarda();
     const { word, type, q, ensena } = exercises[index];
-    if (ensena && !presentadas.has(ensena)) return temaNuevo(ensena);
-    if (word && nuevas.includes(word) && !presentadas.has(word)) return palabrasNuevas();
+    if (ensena && !presentadas.has('§' + ensena)) return temaNuevo(ensena);
+    if (word && nuevas.includes(word.en) && !presentadas.has(word.en)) return palabrasNuevas();
+    pinta(exercises[index]);
+    // El ritmo no se mide si ya había visto la pregunta antes de la pausa
+    const van = reloj(), letras = letrasDe([...el.querySelectorAll('h2,.lee,.truth-card,.answer')].map(x => x.textContent)), modo = type === 'spelling' ? 'escribir' : type === 'sentence' ? 'piezas' : 'elegir';
+    const largo = type === 'spelling' ? word.en.length : type === 'sentence' ? word.example.split(' ').length : 0, oye = q ? (q.oir ? letrasDe(q.decir) : 0) : type === 'listen' ? word.en.length : 0;
+    mide = retomada || type === 'speaking' ? null : () => proporcion(van(), esperado({ materia: 'ingles', letras, figura: !!(q && q.fig), modo, n: largo, oye }, n));
+    retomada = false;
+    if (conPista) { conPista = false; daPista(null); }
+  }
+  function pinta({ word, type, q }) {
     if (type === 'frase') {
       const opts = shuffle(q.options);
       shell(`<p class="exercise-kind">${q.tema}</p>${q.lee ? `<p class="lee">${q.lee}</p>` : ''}<h2>${enunciado(q)}</h2>${figura(q.fig)}${q.pasos ? pasosHtml(q.pasos) : ''}${q.decir && !q.alFinal ? `<button class="hear">${icon('speaker')} Escuchar</button>` : ''}<div class="answers${largas(opts)}">${opts.map(o => `<button class="answer" data-ok="${o === q.correct}">${o}</button>`).join('')}</div>${FB}`);
@@ -205,6 +233,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     }
   }
   function finish() {
+    quitaPausa('mision');
     const p = load(), S = learnState(p); anotaVistas(S, 'ingles', deFrases); const sube = subeNivel(S, 'ingles', curso); p.learn = S; save(p);
     const { progress, minutes, plan } = completeSession(score, total);
     const dificil = score < total * 0.4, medal = icon(score === total ? 'trophy' : score >= total * 0.7 ? 'gold' : score >= total * 0.4 ? 'silver' : 'seedling','art-icon','Medalla');

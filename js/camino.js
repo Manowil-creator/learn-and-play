@@ -5,6 +5,7 @@ import { lecciones as hechas } from './logros.js';
 import { learnState, startLevel, temaHtml, temaDe, TEMARIO, topeNivel, cursoDeNivel } from './subjects.js';
 import { juegos } from './retos.js';
 import { semanaDe, SUBJ } from './familia.js';
+import { pausa } from './pausa.js';
 import { icon } from './art.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -12,7 +13,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'
 // Camino de una materia: arriba, su nivel de ahora con el botón para empezar; debajo, todos los niveles
 export function caminoHtml(p, curso, subj, extra = '') {
   const L = learnState(p), cur = L.lvl[subj] || startLevel(subj, curso), nodes = TEMARIO[subj].map(x => x.nombre), tope = topeNivel(curso), suyos = temasDeNivel(subj, cur), sabe = suyos.filter(x => aprendido(L.dom, subj, x)).length;
-  return `<div class="nivel-ahora"><div><small>Ahora te toca</small><b>${nodes[cur - 1]}</b><small>${cursoDeNivel(cur)}.º de primaria</small></div><button class="play-big" data-l="${cur}">▶ Empezar</button></div>${extra}
+  return `<div class="nivel-ahora"><div><small>Ahora te toca</small><b>${nodes[cur - 1]}</b><small>${cursoDeNivel(cur)}.º de primaria</small></div><button class="play-big" data-l="${cur}">▶ ${pausa(subj) ? 'Seguir' : 'Empezar'}</button></div>${extra}
   <h3>Temas de este nivel: ${sabe} de ${suyos.length}</h3><div class="van">${suyos.map(x => temaHtml(x.nombre, estadoTema(L.dom, subj, x), (L.guias[subj] || []).includes(x.id))).join('')}</div>
   <p class="hint">Cuando aprendas todos, subes de nivel.${(l => l.length ? ` Con estos basta con probarlos, son un extra: ${l.join(', ')}.` : '')(suyos.filter(x => x.t[3] === 'ext').map(x => x.nombre))}</p>
   <h3>Todos tus niveles</h3><ol class="cm-path">${nodes.map((label, i) => { const n = i + 1, st = n < cur ? 'done' : n === cur ? 'now' : 'lock';

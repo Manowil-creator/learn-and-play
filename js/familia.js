@@ -4,6 +4,7 @@ import { learnState, temaDe } from './subjects.js';
 import { aprendidosDesde, enMarcha } from './dominio.js';
 import { idGuia } from './guias/index.js';
 import { casaDe } from './guias/casa.js';
+import { interpreta, FRASES } from './ritmo.js';
 import { icon } from './art.js';
 
 export const SUBJ = [['ingles', 'letters', 'Inglés'], ['maths', 'numbers', 'Mates'], ['lengua', 'books', 'Lengua'], ['natura', 'seedling', 'Naturaleza'], ['sociales', 'globe', 'Sociales']];
@@ -41,6 +42,15 @@ export function semanaDe(p) {
 const fecha = d => { const [a, m, x] = d.split('-').map(Number); return new Date(a, m - 1, x).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }); };
 const lista = l => `<ul>${l.map(x => `<li>${x.que[0].toUpperCase() + x.que.slice(1)}${/ingl[eé]s/i.test(x.que) ? '' : ` <small>${MATERIA[x.mat]}</small>`}</li>`).join('')}</ul>`;
 const VISTOS = 3;
+const y = l => l.join(', ').replace(/, ([^,]*)$/, ' y $1');
+// A qué ritmo responde: una frase con lo que significa, las materias que se salen de su ritmo y los temas que acierta despacio
+export function ritmoHtml(p) {
+  const r = interpreta(p);
+  if (r.faltan) return `<p>Aún es pronto para saberlo: ${r.faltan === 1 ? 'falta 1 respuesta' : `faltan ${r.faltan} respuestas`}.</p>`;
+  const de = k => r.materias.filter(x => x.ritmo === k).map(x => MATERIA[x.mat]), rap = de('rapido'), len = de('lento'), temas = r.despacio.map(x => casaDe(x.mat, x.id)).filter(Boolean).slice(0, VISTOS).map(c => c.que);
+  const difieren = [rap.length && `más rápido en ${y(rap)}`, len.length && `más despacio en ${y(len)}`].filter(Boolean);
+  return `<p><b>${{ rapido: 'Rápido', normal: 'A buen ritmo', lento: 'Con calma' }[r.ritmo]}.</b> ${FRASES[r.ritmo][r.acierto]}</p>${difieren.length ? `<p>Comparado con su propio ritmo, va ${y(difieren)}.</p>` : ''}${temas.length ? `<p>Acierta, pero aún despacio: ${temas.join('; ')}. Con un poco más de práctica le saldrá solo.</p>` : ''}<p class="hint">Es orientativo. No cambia sus estrellas ni su nivel, y no ve ningún reloj.</p>`;
+}
 // consejo: lo que se dice en «En casa» si no hay un tema concreto con el que ayudar
 export function semanaHtml(p, nombre, consejo) {
   const s = semanaDe(p), n = s.lecciones + s.misiones, ayuda = s.dias ? s.cuesta[0] || s.casi || s.aprendidos[0] : null;
@@ -51,6 +61,7 @@ export function semanaHtml(p, nombre, consejo) {
     ${s.parcial ? `<p class="hint">Los minutos y las misiones se cuentan desde el ${fecha(s.parcial)}.</p>` : ''}
     ${s.dias || s.aprendidos.length ? fila('check', 'Ha aprendido', s.aprendidos.length ? lista(s.aprendidos.slice(0, VISTOS)) + (s.aprendidos.length > VISTOS ? `<p class="hint">Y ${s.aprendidos.length - VISTOS} más.</p>` : '') : nada) : ''}
     ${s.cuesta.length ? fila('target', 'Le cuesta', lista(s.cuesta.slice(0, VISTOS))) : s.dias ? fila('target', 'Le cuesta', '<p>Por ahora, nada en especial.</p>') : ''}
+    ${s.dias ? fila('stopwatch', 'A qué ritmo responde', ritmoHtml(p)) : ''}
     ${s.robot ? fila('robot', 'Programando', `<p>Ha superado ${s.robot} ${s.robot === 1 ? 'nivel' : 'niveles'} del robot Tuerca. En casa, haced de robot por turnos: uno da las órdenes («dos pasos, gira a la derecha») y el otro las cumple al pie de la letra.</p>`) : ''}
     ${s.tienda ? fila('tienda', 'Con el dinero', `<p>Ha llevado su tienda ${s.tienda} ${s.tienda === 1 ? 'día' : 'días'} de juego. En casa, dejad que pague algo pequeño y cuente el cambio, o que compare dos precios en el supermercado.</p>`) : ''}
     ${s.enigmas ? fila('enigmas', 'Con los enigmas', `<p>Ha resuelto ${s.enigmas} ${s.enigmas === 1 ? 'enigma' : 'enigmas'}. En casa, pedidle que os cuente cómo lo ha pensado, o jugad a adivinar un objeto con preguntas de sí o no.</p>`) : ''}
