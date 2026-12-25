@@ -362,6 +362,156 @@ What will happen if everyone does it? | There will be less rubbish | Shops will 
 What advice does the writer give? | Start with a small change | Stop eating | Buy more bags | Never go shopping | «You should start with one small change».`);
 
 // Cada tema: [nombre, preguntas, su guía en js/guias/]
+// Temas añadidos a 3.º en la v3.38
+const ESCUELA3 = fichas(`
+We learn about animals and plants in ______. | Science | Maths | Music | P.E. | Science es Ciencias.
+We add and subtract numbers in ______. | Maths | Art | English | Music | Add es sumar y subtract, restar.
+We run and jump in ______. | P.E. | Art | Maths | Science | P.E. es Educación Física.
+We draw and paint in ______. | Art | P.E. | Science | Maths | Draw es dibujar y paint, pintar.
+We sing songs in ______. | Music | Maths | Science | P.E. | Sing es cantar.
+What's your favourite subject? — My favourite subject is ______. | English | Monday | pizza | blue | Subject es asignatura.
+We read books in the ______. | library | gym | kitchen | bathroom | Library es biblioteca. Librería es bookshop.
+We play in the ______ at break time. | playground | classroom | library | office | Playground es el patio.
+We have lunch in the ______. | canteen | library | corridor | gym | Canteen es comedor.
+Do you have Maths today? — Yes, I ______. | do | does | am | have got | Se contesta con el mismo auxiliar: do.`);
+const FAMILIA3 = fichas(`
+My mother's brother is my ______. | uncle | aunt | cousin | grandfather | Uncle es tío.
+My father's sister is my ______. | aunt | uncle | cousin | grandmother | Aunt es tía.
+My uncle's daughter is my ______. | cousin | sister | aunt | mother | Cousin es primo o prima.
+She has got ______ hair. (rizado) | curly | long | straight | short | Curly es rizado.
+He has got ______ hair. (liso) | straight | curly | long | red | Straight es liso.
+My grandad is 70. He is ______. | old | young | new | small | Old es mayor. Young es joven.
+Eva is 1.20 m and Leo is 1.50 m. Leo is ______. | tall | short | old | thin | Tall es alto y short, bajo.
+He can't see well. He wears ______. | glasses | gloves | a belt | boots | Glasses son gafas.
+Sara loves her cat. ______ cat is black. | Her | His | My | Your | Her: de ella. His: de él.
+Tom has got a sister. ______ sister is five. | His | Her | Its | Their | His: de él.
+What does she look like? — She ______ | is tall. | likes pizza. | is at home. | is in May. | Pregunta cómo es por fuera.`);
+const CASA3 = fichas(`
+I sleep in my ______. | bedroom | kitchen | garage | bathroom | Bed es cama y bedroom, dormitorio.
+Dad is cooking in the ______. | kitchen | bathroom | bedroom | garden | Cook es cocinar.
+I have a shower in the ______. | bathroom | living room | kitchen | garage | Shower es ducha.
+We watch TV in the ______. | living room | bathroom | garage | garden | Living room es salón.
+There are flowers in the ______. | garden | fridge | bathroom | wardrobe | Garden es jardín.
+The milk is in the ______. | fridge | bed | sofa | lamp | Fridge es nevera.
+My clothes are in the ______. | wardrobe | oven | sink | fridge | Wardrobe es armario.
+The cat is ______ the table. (debajo de) | under | on | in | behind | Under es debajo de.
+The ball is ______ the door. (detrás de) | behind | in front of | on | under | Behind es detrás de.
+The lamp is ______ the sofa. (al lado de) | next to | under | in | behind | Next to es al lado de.
+There ______ two bedrooms in my house. | are | is | am | has | Son dos: there are.`);
+const COMIDA3 = fichas(`
+What would you like? — I'd like ______, please. | a sandwich | Monday | a pencil case | sunny | I'd like es «me gustaría» o «quiero».
+Would you like some juice? — Yes, ______. | please | sorry | goodbye | hello | Para aceptar: Yes, please.
+Would you like more rice? — No, ______. | thank you | please | sorry | hello | Para decir que no: No, thank you.
+In the morning I have ______. | breakfast | dinner | lunch | supper | Breakfast es desayuno.
+In the evening we have ______. | dinner | breakfast | a break | school | Dinner es cena.
+Carrots and tomatoes are ______. | vegetables | drinks | sweets | meat | Vegetables son verduras.
+Water and milk are ______. | drinks | fruit | meat | vegetables | Drinks son bebidas.
+I'm ______. I want a sandwich. | hungry | thirsty | tired | cold | Hungry: con hambre.
+I'm ______. I want some water. | thirsty | hungry | hot dog | sad | Thirsty: con sed.
+There ______ some bread on the table. | is | are | am | have | Bread no se cuenta: is.
+Apples are good for you. They are ______. | healthy | noisy | dangerous | wooden | Healthy es sano.`);
+const CAN3 = fichas(`
+A fish can ______. | swim | fly | read | talk | Swim es nadar.
+A bird can ______. | fly | drive | write | cook | Fly es volar.
+A baby can't ______. | drive a car | cry | sleep | drink milk | Can't es no puede.
+Can you ride a bike? — Yes, I ______. | can | am | do | have | Se contesta con can.
+Can penguins fly? — No, they ______. | can't | aren't | don't like | haven't | Los pingüinos nadan, pero no vuelan.
+She can ______ the guitar. | play | ride | read | swim | Tocar un instrumento es play.
+I can ______ a horse. | ride | play | drive | fly | Montar a caballo es ride.
+We play ______ with a ball and our feet. | football | tennis | chess | cards | Foot es pie.
+You need a racket to play ______. | tennis | football | basketball | chess | Racket es raqueta.
+In my free time I like ______. | reading | read to | books read | am reading | Después de like: verbo en -ing.`);
+const OFICIO3 = fichas(`
+A ______ works in a hospital. | nurse | farmer | pilot | baker | Nurse es enfermera o enfermero.
+A ______ flies planes. | pilot | cook | vet | singer | Pilot es piloto.
+A ______ helps sick animals. | vet | dentist | driver | builder | Vet es veterinaria o veterinario.
+A ______ puts out fires. | firefighter | teacher | baker | waiter | Fire es fuego.
+A ______ makes bread. | baker | farmer | nurse | painter | Bread es pan.
+A ______ grows vegetables. | farmer | pilot | dentist | actor | Grow es cultivar.
+A ______ builds houses. | builder | singer | cook | teacher | Build es construir.
+What does she do? — She's a ______. | doctor | tall | kitchen | Tuesday | What does she do? pregunta en qué trabaja.
+A teacher works in a ______. | school | farm | ship | bakery | School es colegio.
+What do you want to be? — I want to be ______. | an artist | in London | nine | hungry | Quiero ser…
+He ______ a bus. | drives | flies | rides | sails | Conducir un autobús es drive.`);
+const CIUDAD3 = fichas(`
+You buy medicine at the ______. | chemist's | bakery | library | cinema | Medicine son medicinas.
+You see films at the ______. | cinema | museum | bank | chemist's | Film es película.
+You see old things at the ______. | museum | supermarket | bus stop | bank | Old things son cosas antiguas.
+You wait for the bus at the ______. | bus stop | airport | park | bakery | Bus stop es parada de autobús.
+You take a plane at the ______. | airport | station | cinema | school | Plane es avión.
+Where is the bank? — Go ______. (todo recto) | straight on | left | right | back | Straight on es todo recto.
+______ left at the park. | Turn | Go to | Play | Open | Turn es girar.
+Excuse me, ______ is the station? | where | who | when | what | Where pregunta dónde.
+The park is ______ the school. (enfrente de) | opposite | under | in | between | Opposite es enfrente de.
+You buy fruit at the ______. | market | cinema | hospital | library | Market es mercado.
+Cross the ______ at the green light. | street | river | table | bed | Street es calle.`);
+const TIENDA3 = fichas(`
+Can I help you? — Yes, I'd like ______. | a T-shirt | at home | on Monday | tall | Can I help you? es «¿le puedo ayudar?».
+______ is it? — It's five pounds. | How much | How many | How old | How tall | How much pregunta el precio.
+How much are the shoes? — ______ twenty pounds. | They're | It's | He's | I'm | Shoes son varios: they're.
+In the UK people pay with ______. | pounds | euros only | dollars | leaves | La libra es la moneda del Reino Unido.
+It's cold. I'm wearing a ______. | scarf | swimsuit | T-shirt | cap for the sun | Scarf es bufanda.
+It's sunny. I'm wearing ______. | sunglasses | gloves | a scarf | a coat | Sunglasses son gafas de sol.
+I wear ______ on my feet. | socks | gloves | a hat | a shirt | Socks son calcetines.
+I wear ______ on my hands. | gloves | socks | trousers | boots | Gloves son guantes.
+These trousers are too ______. I need a big size. | small | big | long ago | cheap | Too small: demasiado pequeños.
+What are you wearing? — I'm wearing ______. | a blue skirt | in the park | very well | at seven | Wear es llevar puesto.
+Here's your change. — ______ | Thank you. | Good night. | I'm nine. | It's a cat. | Change es el cambio.`);
+const VIAJE3 = fichas(`
+I go to school ______ bus. | by | in the | with | at | Con los transportes: by bus, by car, by train.
+I go to school ______ foot. | on | by | in | with | Andando se dice on foot.
+A ______ has got two wheels and no engine. | bike | car | train | plane | Wheels son ruedas y engine, motor.
+A ______ travels on water. | ship | train | bus | bike | Ship es barco.
+A ______ travels on rails. | train | plane | ship | taxi | Rails son raíles.
+A plane is ______ than a car. | faster | slower | smaller | shorter | Faster: más rápido.
+How do you go to school? — ______ | By car. | At nine. | With my book. | It's Monday. | How pregunta cómo.
+We are going to the beach. We need ______. | a towel | a snowman | boots for snow | a desk | Towel es toalla.
+In the mountains we can see ______. | snow | the sea floor | sharks | a classroom | Snow es nieve.
+Frogs live near the ______. | river | desert | road | roof | River es río.
+A lion lives in ______. | Africa | the sea | my kitchen | the sky | África también se escribe con mayúscula.`);
+const ANIMAL3 = fichas(`
+It's grey and big. It's got a long nose. It's ______. | an elephant | a mouse | a parrot | a snake | Grey es gris.
+It's got eight legs. It's ______. | a spider | a cat | a bird | a fish | Eight es ocho.
+It's long and it hasn't got legs. It's ______. | a snake | a horse | a duck | a frog | Hasn't got es no tiene.
+It's green and it can jump. It's ______. | a frog | a cow | a shark | a bear | Jump es saltar.
+A giraffe has got a long ______. | neck | tail feather | wing | shell | Neck es cuello.
+A bird has got two ______. | wings | tails | noses | horns | Wings son alas.
+A tortoise has got a hard ______. | shell | wing | feather | fin | Shell es caparazón.
+Cows eat ______. | grass | meat | fish | bread | Grass es hierba.
+Lions eat ______. | meat | grass | leaves | flowers | Meat es carne.
+A rabbit is ______ than a horse. | smaller | bigger | taller | longer | Smaller: más pequeño.
+Bats sleep in the ______ and fly at night. | day | night | evening school | winter sea | Day es día.`);
+const FECHA3 = fichas(`
+The first month of the year is ______. | January | March | June | December | Month es mes.
+The second month is ______. | February | January | April | May | Second es segundo.
+The third letter of the alphabet is ______. | C | B | D | A | Third es tercero.
+The day after the fourth is the ______. | fifth | third | sixth | first | Fifth es quinto.
+Christmas is in ______. | December | August | May | March | Christmas es Navidad.
+In Spain, summer is hot. It's in ______. | July | January | February | November | Summer es verano.
+Leaves fall from the trees in ______. | autumn | spring | summer | July | Autumn es otoño.
+1st is ______. | first | one | once | third | 1st es first.
+2nd is ______. | second | two | twice | first | 2nd es second.
+My birthday is ______ 5th May. | on | in | at | by | Con un día concreto: on.`);
+const SONIDO3 = fichas(`
+Which word rhymes with «cake»? | lake | cat | milk | clock | Cake y lake acaban igual.
+Which word rhymes with «tree»? | sea | tea bag | train | red | Suenan igual al final, aunque se escriben distinto.
+Which word rhymes with «moon»? | spoon | man | mouse | book | Moon es luna y spoon, cuchara.
+Which word rhymes with «night»? | light | nine | neck | nut | La «gh» no suena.
+Which word rhymes with «bear»? | chair | ear | beer mat | bed | Se escriben distinto y suenan igual al final.
+Which word starts with the sound of «ship»? | shoe | chip | sun | jam | Sh suena como al pedir silencio.
+Which word starts with the sound of «cheese»? | chair | sheep | key | juice | Ch suena como en «chocolate».
+Which word starts with a silent letter? | knife | kite | king | kitchen | La k de knife no suena.
+Which word starts with the sound of «three»? | thumb | tree | two | tea | Pon la lengua entre los dientes.`);
+const CULTURA3 = fichas(`
+Big Ben is in ______. | London | Paris | New York | Dublin | Big Ben es la campana de una torre muy famosa.
+What colour are London's famous buses? | Red | Green | Yellow | Blue | Muchos tienen dos pisos.
+In the UK, cars drive on the ______. | left | right | pavement | grass | Al revés que en España.
+People speak English in ______. | Australia | Italy | Portugal | Greece | También en Irlanda, Canadá o Nueva Zelanda.
+The Statue of Liberty is in ______. | New York | London | Sydney | Madrid | Está en Estados Unidos.
+Kangaroos live in ______. | Australia | Scotland | Canada | Ireland | Viven en Australia y cerca de allí.
+Saint Patrick's Day is a big party in ______. | Ireland | Spain | Australia only | Italy | Es el 17 de marzo y la gente se viste de verde.
+Pancake Day is before Easter. People eat ______. | pancakes | turkey | paella | soup | Pancakes son tortitas.
+Bonfire Night in the UK is in ______. | November | June | April | August | Es el 5 de noviembre, con hogueras y fuegos artificiales.`);
 // Temas añadidos a 1.º en la v3.36
 const COLORES1 = fichas(`
 What colour is a banana? It's ______. | yellow | blue | pink | black | Los plátanos son amarillos.
@@ -535,8 +685,8 @@ export const INGLES = [
   { nombre: 'Pedir, contar y lo que me gusta', temas: [['frases útiles', F1, 'frases1', MIN], ['saludos y preguntas', D1, 'saludos', MIN], ['números', numeros(1, 12), 'numeros', MIN], ['pedir y ayudar', PERMISO1, 'permiso1', MIN], ['how many…?', CUANTOS1, 'cuantos1', MIN], ['los días y el tiempo', DIAS1, 'dias1', MIN], ['a, an, me gusta', G1, 'aAn', MIN], ['las fiestas', FIESTASI1, 'fiestasI1', DES], ['números hasta 20', numeros(11, 20), 'numeros20', EXT]] },
   { nombre: 'En clase, gustos, am, is, are', temas: [['frases útiles', F2, 'frases2', MIN], ['números', numeros(1, 20), 'numeros', MIN], ['en clase, en inglés', CLASE2, 'clase2', MIN], ['am, is, are', toBe, 'toBe', MIN], ['can, there is, in/on', G2, 'puedoHay', MIN], ['do you like…?', GUSTOS2, 'gustos2', MIN], ['mi día', RUTINA2, 'rutina2', MIN], ['rimas y sonidos', sonidos2, 'sonidos2', DES]] },
   { nombre: 'Tengo, cómo es y el tiempo que hace', temas: [['have got', haveGot, 'haveGot', MIN], ['can, there is, in/on', G2, 'puedoHay', MIN], ['frases útiles', F2, 'frases2', MIN], ['big dog, blue eyes', DESCRIBE2, 'describe2', MIN], ['sol, lluvia, día y noche', TIEMPOI, 'tiempo2', MIN], ['lectura', L2, 'lectura1', MIN], ['días, meses y formas', MESES2, 'meses2', MIN], ['fiestas y notas', NOTAS2, 'notas2', MIN], ['números hasta 50', numeros(20, 50), 'numeros50', EXT]] },
-  { nombre: 'Lo que hago cada día', temas: [['rutinas (-s)', presente, 'rutinas'], ['do, does, preguntas', G3, 'preguntas3'], ['frases útiles', F3, 'frases3'], ['números', numeros(20, 100), 'numeros100'], ['plurales', plural, 'plurales']] },
-  { nombre: 'Lo que hago ahora y la hora', temas: [['lo que pasa ahora (-ing)', continuo, 'ahora'], ['la hora', hora, 'horas'], ['do, does, preguntas', G3, 'preguntas3'], ['frases útiles', F3, 'frases3'], ['lectura', L3, 'lectura2']] },
+  { nombre: 'Lo que hago cada día, mi casa y mi familia', temas: [['rutinas (-s)', presente, 'rutinas', MIN], ['do, does, preguntas', G3, 'preguntas3', MIN], ['frases útiles', F3, 'frases3', MIN], ['números', numeros(20, 100), 'numeros100', MIN], ['plurales', plural, 'plurales', MIN], ['las asignaturas y el cole', ESCUELA3, 'escuelaI3', MIN], ['mi familia y cómo es', FAMILIA3, 'familiaI3', MIN], ['mi casa', CASA3, 'casaI3', MIN], ['pedir de comer', COMIDA3, 'comidaI3', MIN], ['can, can\'t y deportes', CAN3, 'canI3', MIN], ['rimas y sonidos', SONIDO3, 'sonidosI3', DES]] },
+  { nombre: 'Lo que hago ahora, la hora y la ciudad', temas: [['lo que pasa ahora (-ing)', continuo, 'ahora', MIN], ['la hora', hora, 'horas', MIN], ['do, does, preguntas', G3, 'preguntas3', MIN], ['frases útiles', F3, 'frases3', MIN], ['lectura', L3, 'lectura2', MIN], ['los trabajos', OFICIO3, 'oficiosI3', MIN], ['la ciudad y el camino', CIUDAD3, 'ciudadI3', MIN], ['comprar y vestirse', TIENDA3, 'tiendaI3', MIN], ['viajar', VIAJE3, 'viajeI3', MIN], ['animales: cómo son', ANIMAL3, 'animalesI3', MIN], ['fechas y puestos', FECHA3, 'fechasI3', DES], ['países donde se habla inglés', CULTURA3, 'culturaI3', EXT]] },
   { nombre: 'Más grande que y must', temas: [['comparar (-er, more)', comparativo, 'comparar'], ['must, was, -ed', G4, 'reglasPasado'], ['frases útiles', F4, 'frases4'], ['plurales', plural, 'plurales']] },
   { nombre: 'El más grande y el pasado', temas: [['el más… (-est, most)', superlativo, 'elMas'], ['must, was, -ed', G4, 'reglasPasado'], ['frases útiles', F4, 'frases4'], ['lectura', L4, 'lectura3']] },
   { nombre: 'Verbos irregulares en pasado', temas: [['pasados irregulares', irregular, 'irregulares'], ['pasado, planes y conectores', G5, 'pasadoPlanes'], ['frases útiles', F5, 'frases5'], ['lectura', L4, 'lectura3']] },

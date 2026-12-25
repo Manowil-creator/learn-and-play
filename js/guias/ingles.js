@@ -46,6 +46,137 @@ I like apples, but I ______ like bananas. | don't | not | am | an | «But» une 
 It's ______ orange cat. | an | a | two | am | «Orange» va justo detrás y empieza con sonido de vocal.
 I've got ______ apple and ______ ball. | an, a | a, an | a, a | an, an | An apple, a ball.`),
   },
+  // Temas añadidos a 3.º en la v3.38
+  escuelaI3: {
+    idea: 'Las asignaturas son subjects. En inglés se escriben con mayúscula: Maths, Science, Art, Music, P.E.',
+    ej: { p: 'My favourite subject is…', pasos: ['Favourite es favorito.', 'Si te gusta dibujar: Art.'], r: 'My favourite subject is Art.', es: 'Mi asignatura favorita es Plástica.' },
+    medio: { p: 'We play music in the ______ room.', pasos: ['Hay un aula para cada cosa.', 'Para tocar instrumentos, el aula de…'], ok: 'music', no: ['Maths', 'dining', 'bed'], oir: 'We play music in the music room.' },
+    pista: 'Fíjate en la acción: sing, run, draw, read… ¿En qué clase se hace?', quita: true,
+    reto: fichas(`
+You need a ball and trainers. You have ______. | P.E. | Maths | Art | English | Trainers son zapatillas de deporte.
+We use a microscope in ______. | Science | Music | P.E. | Art | Se usa para ver cosas muy pequeñas.
+On Monday I have Maths and Art, but not Music. Do I have Music on Monday? | No, I don't. | Yes, I do. | Yes, I am. | No, I'm not. | But not Music: ese día no hay Música.`),
+  },
+  familiaI3: {
+    idea: 'His quiere decir «de él» y her, «de ella». Mira de quién es la cosa, no qué cosa es.',
+    ej: { p: 'Tom tiene una bici', pasos: ['Tom es un chico: he.', 'De él se dice his.'], r: 'This is his bike.', es: 'Esta es su bici (de él).' },
+    medio: { p: 'Eva has got a dog. ______ dog is big.', pasos: ['Eva es una chica: she.', 'De ella se dice…'], ok: 'Her', no: ['His', 'He', 'She'], oir: 'Her dog is big.' },
+    pista: '¿Es de él o de ella? Para el pelo y la altura, busca lo contrario: long y short, old y young.', quita: true,
+    reto: fichas(`
+My aunt's son is my ______. | cousin | uncle | brother | father | El hijo de mi tía es mi primo.
+Tom and Eva have got a cat. It's ______ cat. | their | his | her | my | De ellos se dice their.
+Ben is taller than Ana. Who is short? | Ana | Ben | Both | Nobody | Si Ben es más alto, Ana es más baja.`),
+  },
+  casaI3: {
+    idea: 'In es dentro de, on es encima de, under es debajo de y behind, detrás de.',
+    ej: { p: '¿Dónde está el gato? Encima de la cama', pasos: ['Encima de es on.', 'Cama es bed.'], r: 'The cat is on the bed.', es: 'El gato está encima de la cama.' },
+    medio: { p: 'The toys are ______ the box. (dentro de)', pasos: ['Toys son juguetes.', 'Dentro de se dice…'], ok: 'in', no: ['on', 'under', 'behind'], oir: 'The toys are in the box.' },
+    pista: 'Piensa qué haces en cada habitación: sleep, cook, wash, watch TV.', quita: true,
+    reto: fichas(`
+You wash your hands here. It isn't the kitchen. It's the ______. | bathroom | bedroom | garage | living room | Wash es lavar.
+The car is in the ______. | garage | wardrobe | fridge | sink | Car es coche.
+The book is under the chair. The chair is ______ the book. | over | in | behind | under | Si el libro está debajo, la silla está encima.`),
+  },
+  comidaI3: {
+    idea: 'I\'d like… es una forma amable de pedir. Al ofrecer algo se dice Would you like…?',
+    ej: { p: 'Pides sopa', pasos: ['Empieza con I\'d like.', 'Sopa es soup, y al final, please.'], r: 'I\'d like some soup, please.', es: 'Quiero sopa, por favor.' },
+    medio: { p: 'Would you like an apple? — Yes, ______.', pasos: ['Quieres la manzana.', 'Se acepta con…'], ok: 'please', no: ['sorry', 'goodbye', 'no'], oir: 'Yes, please.' },
+    pista: '¿Aceptas, dices que no o pides? Breakfast, lunch y dinner van en el orden del día.', quita: true,
+    reto: fichas(`
+It's one o'clock. It's time for ______. | lunch | breakfast | bed | school bus | Lunch es la comida del mediodía.
+You have eaten a lot. You say: | No, thank you. I'm full. | Yes, more please, I'm hungry. | Good morning. | How much is it? | Full es lleno.
+Which one is NOT a drink? | bread | milk | juice | water | Bread es pan.`),
+  },
+  canI3: {
+    idea: 'Can es saber o poder hacer algo. Can\'t, no poder. Detrás va el verbo sin cambiar.',
+    ej: { p: 'Un pato y el agua', pasos: ['Un pato sabe nadar.', 'He, she, it: can no lleva -s.'], r: 'A duck can swim.', es: 'Un pato sabe nadar.' },
+    medio: { p: 'Can a fish walk? — No, it ______.', pasos: ['Walk es andar.', 'Un pez no puede:…'], ok: 'can\'t', no: ['can', 'isn\'t', 'doesn\'t'], oir: 'No, it can\'t.' },
+    pista: 'Imagina el animal o el deporte. ¿Puede hacerlo? ¿Se juega (play) o se monta (ride)?', quita: true,
+    reto: fichas(`
+I can swim and run, but I can't dance. What can't I do? | Dance | Swim | Run | Walk | But I can't dance: bailar no.
+You wear a helmet and ______ a bike. | ride | play | read | cook | Helmet es casco.
+It can fly, but it isn't a bird. It's a ______. | bat | dog | penguin | fish | Bat es murciélago.`),
+  },
+  sonidosI3: {
+    idea: 'En inglés no se lee como se escribe. Para rimar, escucha cómo acaba la palabra.',
+    ej: { p: '¿Qué rima con cat?', pasos: ['Di: cat.', 'Busca otra que acabe igual: hat.'], r: 'cat, hat', es: 'gato, sombrero' },
+    medio: { p: 'Which word rhymes with «red»?', pasos: ['Red acaba en -ed.', 'Suena igual al final…'], ok: 'bed', no: ['bad', 'road', 'ride'], oir: 'red, bed' },
+    pista: 'Di las palabras en voz alta. No te fíes de las letras.', quita: true,
+    reto: fichas(`
+Which word rhymes with «blue»? | shoe | blow | bed | book | Se escriben distinto y suenan igual al final.
+Which word rhymes with «eight»? | late | light | eat | feet | La «gh» no suena.
+Which word has got a silent letter? | lamb | lamp | land | last | La b de lamb no suena.`),
+  },
+  oficiosI3: {
+    idea: 'What does she do? pregunta en qué trabaja. Se contesta con a o an: She\'s a doctor.',
+    ej: { p: 'Mi padre trabaja en un restaurante', pasos: ['Restaurante, comida: cook.', 'He\'s a…'], r: 'He\'s a cook.', es: 'Es cocinero.' },
+    medio: { p: 'She teaches children. She\'s a ______.', pasos: ['Teach es enseñar.', 'De teach sale…'], ok: 'teacher', no: ['farmer', 'nurse', 'pilot'], oir: 'She\'s a teacher.' },
+    pista: 'Busca la palabra que conozcas en la frase: bread, fire, animals, planes…', quita: true,
+    reto: fichas(`
+He works at night and looks at the stars. He's an ______. | astronomer | actor | artist | uncle | Stars son estrellas.
+She works on a ship. She's a ______. | sailor | baker | dentist | farmer | Ship es barco.
+Your tooth hurts. You see a ______. | dentist | vet | pilot | singer | Tooth es diente.`),
+  },
+  ciudadI3: {
+    idea: 'Para indicar un camino: Go straight on, turn left, turn right.',
+    ej: { p: '¿Dónde está el parque? A la derecha', pasos: ['Girar es turn.', 'Derecha es right.'], r: 'Turn right.', es: 'Gira a la derecha.' },
+    medio: { p: 'Go straight on and turn ______. (izquierda)', pasos: ['Straight on es todo recto.', 'Izquierda es…'], ok: 'left', no: ['right', 'back', 'up'], oir: 'Go straight on and turn left.' },
+    pista: '¿Qué compras o qué haces allí? Left es izquierda y right, derecha.', quita: true,
+    reto: fichas(`
+You buy bread at the ______ and medicine at the chemist's. | bakery | bank | museum | station | Baker es panadero y bakery, panadería.
+The bank is between the cinema and the park. What is next to the bank? | The cinema | The airport | The school | The beach | Está entre los dos: al lado tiene el cine y el parque.
+You turn right, then right, then right, then right. Where are you? | Where I started | At the airport | Far away | On the left | Cuatro giros iguales te devuelven al principio.`),
+  },
+  tiendaI3: {
+    idea: 'How much is it? se usa para una cosa y How much are they?, para varias.',
+    ej: { p: 'Preguntas el precio de una gorra', pasos: ['Es una cosa: is it.', 'How much es cuánto.'], r: 'How much is this cap?', es: '¿Cuánto cuesta esta gorra?' },
+    medio: { p: 'How much ______ these socks?', pasos: ['Socks son varios.', 'Con varios se usa…'], ok: 'are', no: ['is', 'am', 'do'], oir: 'How much are these socks?' },
+    pista: '¿Es una cosa o varias? ¿Hace frío o calor? ¿En qué parte del cuerpo se pone?', quita: true,
+    reto: fichas(`
+A cap is £4 and a scarf is £6. How much are they together? | Ten pounds | Six pounds | Two pounds | Four pounds | 4 y 6 son 10.
+You pay with £10. The book is £7. Your change is ______. | three pounds | seven pounds | ten pounds | two pounds | De 7 a 10 van 3.
+It's raining. I'm wearing ______. | a raincoat | sandals | a swimsuit | sunglasses | Rain es lluvia y coat, abrigo.`),
+  },
+  viajeI3: {
+    idea: 'Para decir cómo vas: by bus, by car, by train. Andando es on foot.',
+    ej: { p: 'Voy al cole en tren', pasos: ['Go to school.', 'En tren es by train.'], r: 'I go to school by train.', es: 'Voy al colegio en tren.' },
+    medio: { p: 'We go to the island ______ ship.', pasos: ['Island es isla.', 'Con los transportes se usa…'], ok: 'by', no: ['on', 'in', 'at'], oir: 'We go to the island by ship.' },
+    pista: '¿Va por tierra, por agua o por aire? Piensa qué llevas a ese sitio.', quita: true,
+    reto: fichas(`
+It has got wings and it flies, but it isn't a bird. It's a ______. | plane | train | ship | bus | Wings son alas.
+Which is the slowest? | a bike | a plane | a train | a racing car | Slowest: el más lento.
+There is a lot of sand and no water. It's a ______. | desert | river | forest | lake | Sand es arena.`),
+  },
+  animalesI3: {
+    idea: 'It\'s got… dice lo que tiene un animal: It\'s got wings. It can… dice lo que sabe hacer.',
+    ej: { p: 'Describe un pez', pasos: ['Tiene aletas: fins.', 'Sabe nadar: swim.'], r: 'It\'s got fins and it can swim.', es: 'Tiene aletas y sabe nadar.' },
+    medio: { p: 'It\'s black and white and it gives milk. It\'s a ______.', pasos: ['Milk es leche.', 'Da leche la…'], ok: 'cow', no: ['zebra', 'penguin', 'panda'], oir: 'It\'s a cow.' },
+    pista: 'Junta las pistas: el color, las patas (legs), si vuela (fly) o si nada (swim).', quita: true,
+    reto: fichas(`
+It's a bird, it can swim, but it can't fly. It's a ______. | penguin | parrot | eagle | bat | El pingüino es un ave que no vuela.
+It's got eight arms and it lives in the sea. It's an ______. | octopus | elephant | eagle | ant | Octopus es pulpo.
+An elephant is big. A whale is ______. | bigger | smaller | shorter | lighter | La ballena es más grande.`),
+  },
+  fechasI3: {
+    idea: '1st es first, 2nd es second, 3rd es third. Después, casi siempre se añade -th: fourth, sixth.',
+    ej: { p: '¿Qué día es 4th July?', pasos: ['4th es fourth: el cuarto.', 'July es julio.'], r: 'The fourth of July.', es: 'El 4 de julio.' },
+    medio: { p: 'After «sixth» comes ______.', pasos: ['Sixth es sexto.', 'Después del seis va el siete:…'], ok: 'seventh', no: ['fifth', 'seven', 'second'], oir: 'sixth, seventh' },
+    pista: 'Cuenta los meses o los puestos desde el principio.', quita: true,
+    reto: fichas(`
+What's the last month of the year? | December | January | November | June | Last es último.
+Three runners: Ana, Ben and Leo. Leo is last. He is ______. | third | first | second | fourth | Son tres: el último es el tercero.
+Spring comes after ______. | winter | summer | autumn | July | Después del invierno va la primavera.`),
+  },
+  culturaI3: {
+    idea: 'El inglés se habla en muchos países: Reino Unido, Irlanda, Estados Unidos, Canadá, Australia…',
+    ej: { p: '¿Qué es the UK?', pasos: ['Son las letras de United Kingdom.', 'Allí están Inglaterra, Escocia, Gales e Irlanda del Norte.'], r: 'The United Kingdom', es: 'El Reino Unido' },
+    medio: { p: 'The capital of the UK is ______.', pasos: ['Allí está el Big Ben.', 'La ciudad es…'], ok: 'London', no: ['Dublin', 'Paris', 'Rome'], oir: 'London is the capital of the UK.' },
+    pista: 'Piensa en lo que has visto en cuentos, películas o fotos de ese país.', quita: true,
+    reto: fichas(`
+A man in a kilt is playing the bagpipes. He is from ______. | Scotland | Spain | Australia | Italy | La gaita y la falda de cuadros son típicas de Escocia.
+On 4th July there is a big party in ______. | the USA | the UK | Ireland | Spain | Es el Día de la Independencia de Estados Unidos.
+It's Christmas Day in Australia. What's the weather like? | Hot | Snowy | Freezing | Cold and dark | Allí en diciembre es verano.`),
+  },
   // Temas añadidos a 1.º en la v3.36
   colores1: {
     idea: 'What colour is it? pregunta de qué color es. Se contesta It\'s red, It\'s blue…',

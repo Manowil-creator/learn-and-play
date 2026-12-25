@@ -9,8 +9,8 @@ const M = Object.keys(S.TEMARIO), ORDEN = ['min', 'des', 'ext'];
 
 test('2.º: cada tema lleva su objetivo, y van primero los mínimos, después los deseables y al final los extra', () => {
   for (const m of M) {
-    S.TEMARIO[m].forEach((n, i) => n.temas.forEach(t => assert.equal(ORDEN.includes(t[3]), i < 4, `${m} ${i + 1} ${t[0]}`)));
-    for (const i of [0, 1, 2, 3]) { const l = S.TEMARIO[m][i].temas.map(t => ORDEN.indexOf(t[3])); assert.deepEqual(l, [...l].sort(), `${m} ${i + 1}`); assert.ok(l.filter(x => !x).length >= 5, `${m} ${i + 1}`); }
+    S.TEMARIO[m].forEach((n, i) => n.temas.forEach(t => assert.equal(ORDEN.includes(t[3]), i < 6, `${m} ${i + 1} ${t[0]}`)));
+    for (const i of [0, 1, 2, 3, 4, 5]) { const l = S.TEMARIO[m][i].temas.map(t => ORDEN.indexOf(t[3])); assert.deepEqual(l, [...l].sort(), `${m} ${i + 1}`); assert.ok(l.filter(x => !x).length >= 5, `${m} ${i + 1}`); }
     const ids = S.TEMARIO[m][3].temas.map(t => t[2]); assert.equal(new Set(ids).size, ids.length);
   }
 });
@@ -56,12 +56,12 @@ test('figuras: el calendario, los caminos y los votos cuadran con la respuesta',
   for (const f of [['regla', 13], ['mes', 7, 30], ['pictograma', '<b>', 2], ['pictograma', 'Pera', 9], ['patron', 'x'], ['simetria', 'cubo', 1], ['rejilla', 1, 1, 2, 3], ['rejilla', 1, 2, 3, 20]]) { assert.ok(!figuraOk(f), f.join()); assert.equal(figura(f), ''); }
 });
 
-test('Familia y camino: los objetivos se cuentan solo en 2.º, y el camino dice cuáles son extra', async () => {
+test('Familia y camino: los objetivos se cuentan en los cursos comparados con el decreto, y el camino dice cuáles son extra', async () => {
   const { familyReport, caminoHtml } = await import('../js/camino.js');
   mem.clear(); P.guardarCurso('2'); const L = S.learnState({}), o = D.objetivos(L.dom, 2), total = M.reduce((n, m) => n + new Set([3, 4].flatMap(k => D.temasDeNivel(m, k)).map(x => x.clave)).size, 0);
   assert.equal(o.min[1] + o.des[1] + o.ext[1], total); assert.deepEqual([o.min[0], o.des[0], o.ext[0]], [0, 0, 0]);
   if (process.env.VER) console.log(o, total);
   assert.match(familyReport(P.load()), new RegExp(`Mínimos</b> .*: 0 de ${o.min[1]}`));
   const p = P.load(); p.learn = S.learnState(p); p.learn.lvl.maths = 4; assert.match(caminoHtml(p, '2', 'maths'), /son un extra: repartir, problemas de dos pasos/); p.learn.lvl.maths = 3; assert.doesNotMatch(caminoHtml(p, '2', 'maths'), /son un extra/);
-  P.guardarCurso('3'); assert.equal(D.objetivos(L.dom, 3), null); assert.doesNotMatch(familyReport(P.load()), /Mínimos/);
+  P.guardarCurso('4'); assert.equal(D.objetivos(L.dom, 4), null); assert.doesNotMatch(familyReport(P.load()), /Mínimos/);
 });

@@ -1,6 +1,7 @@
 // Ciencias de la Naturaleza de 1.º a 6.º: 12 niveles, dos por curso. Hasta la v3.24 iba con Sociales en «Conocimiento del medio».
 import { pick, pares, may, mc, banco } from './util.js';
 import { NATURA1, NATURA2 } from './primero.js';
+import { NATURA5, NATURA6 } from './tercero.js';
 import { MIN, DES, NATURA3, NATURA3B, NATURA4, NATURA4B } from './segundo.js';
 
 const CLASE = { mamífero: 'tiene pelo y da leche a sus crías', ave: 'tiene plumas y pico y pone huevos', reptil: 'tiene la piel con escamas', anfibio: 'de pequeño vive en el agua y de mayor también en tierra', pez: 'vive en el agua y respira por branquias', insecto: 'tiene seis patas' };
@@ -281,8 +282,8 @@ export const NATURA = [
   { nombre: 'Animales, materiales, luz y aparatos', temas: [['hábitos sanos', HIGIENE, 'higiene', MIN], ['dónde viven los animales', CASAS, 'casas', MIN], ['los seres vivos', VIVOS, 'vivos', MIN], ...NATURA2] },
   { nombre: 'Animales, plantas y cuidarme', temas: [['los animales', animal, 'animales', MIN], ['las plantas', planta, 'plantas', MIN], ...NATURA3, ['qué comen los animales', comida, 'comida', DES], ...NATURA3B] },
   { nombre: 'Materiales, luz, sonido y esqueletos', temas: [['animales con y sin huesos', VERT, 'vertebrados', MIN], ['agua y materiales', AGUA, 'agua', MIN], ...NATURA4, ['los animales', animal, 'animales', MIN], ...NATURA4B] },
-  { nombre: 'Cuerpo humano, salud y reinos', temas: [['el cuerpo humano', cuerpo, 'cuerpo'], ['los animales y la salud', CUIDA3, 'salud'], ['los reinos y las plantas', REINOS, 'reinos']] },
-  { nombre: 'Máquinas, imanes y seres vivos', temas: [['máquinas e imanes', MAQUINAS, 'maquinas'], ['los reinos y las plantas', REINOS, 'reinos'], ['los animales y la salud', CUIDA3, 'salud'], ['las plantas', planta, 'plantas']] },
+  { nombre: 'Mi cuerpo, los animales y las plantas', temas: [['el cuerpo humano', cuerpo, 'cuerpo', MIN], ['los animales y la salud', CUIDA3, 'salud', MIN], ['los reinos y las plantas', REINOS, 'reinos', MIN], ...NATURA5] },
+  { nombre: 'Fuerzas, materia, energía y máquinas', temas: [['máquinas e imanes', MAQUINAS, 'maquinas', MIN], ['los reinos y las plantas', REINOS, 'reinos', MIN], ['los animales y la salud', CUIDA3, 'salud', MIN], ['las plantas', planta, 'plantas', MIN], ...NATURA6] },
   { nombre: 'Ecosistemas y calor', temas: [['ecosistemas', ECO, 'ecosistemas'], ['el calor y los cambios de estado', CALOR, 'calor'], ['los reinos y las plantas', REINOS, 'reinos']] },
   { nombre: 'Fuerzas, luz y experimentos', temas: [['fuerzas, luz y sonido', FUERZAS, 'fuerzas'], ['investigar como en la ciencia', INVESTIGAR, 'investigar'], ['ecosistemas', ECO, 'ecosistemas']] },
   { nombre: 'Aparatos del cuerpo, células y bienestar', temas: [['los aparatos del cuerpo', APARATOS, 'aparatos'], ['células y mezclas', CEL, 'celulas'], ['sentirse bien', BIENESTAR, 'bienestar']] },

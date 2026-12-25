@@ -1,6 +1,7 @@
 // Ciencias Sociales de 1.º a 6.º: 12 niveles, dos por curso. Hasta la v3.24 iba con Naturaleza en «Conocimiento del medio».
 import { rnd, pick, shuffle, pares, may, mc, banco } from './util.js';
 import { SOCIALES1, SOCIALES2 } from './primero.js';
+import { SOCIALES5, SOCIALES6 } from './tercero.js';
 import { MIN, SOCIALES3, SOCIALES4, SOCIALES4B } from './segundo.js';
 
 // Se pregunta por la sede del gobierno, que es lo que dice la ley en todas: Castilla y León no tiene capital oficial
@@ -352,8 +353,8 @@ export const SOCIALES = [
   { nombre: 'Mi barrio, oficios, transportes y paisajes', temas: [['el barrio', BARRIO, 'barrio', MIN], ['seguros por la calle', VIAL, 'vial', MIN], ['las estaciones y el calendario', TIEMPO1, 'estaciones', MIN], ...SOCIALES2] },
   { nombre: 'Convivir, el cielo, oficios y antes y ahora', temas: [['oficios y transportes', OFICIOS, 'oficios', MIN], ['antes y ahora', ANTES, 'antes', MIN], ...SOCIALES3, ['el barrio', BARRIO, 'barrio', MIN]] },
   { nombre: 'Paisajes, mi pueblo y reciclar', temas: [['reciclaje y productos', RECI, 'reciclaje', MIN], ...SOCIALES4, ['oficios y transportes', OFICIOS, 'oficios', MIN], ['antes y ahora', ANTES, 'antes', MIN], ...SOCIALES4B] },
-  { nombre: 'La Tierra, los planos y el tiempo', temas: [['la Tierra y el paisaje', TIERRA, 'tierra'], ['planos y caminos', plano, 'planos'], ['el tiempo y el agua', TIEMPO5, 'tiempo']] },
-  { nombre: 'El municipio, los trabajos y los planos', temas: [['el municipio y los trabajos', PUEBLO, 'municipio'], ['planos y caminos', plano, 'planos'], ['la Tierra y el paisaje', TIERRA, 'tierra'], ['el tiempo y el agua', TIEMPO5, 'tiempo']] },
+  { nombre: 'La Tierra, el relieve, el agua y los planos', temas: [['la Tierra y el paisaje', TIERRA, 'tierra', MIN], ['planos y caminos', plano, 'planos', MIN], ['el tiempo y el agua', TIEMPO5, 'tiempo', MIN], ...SOCIALES5] },
+  { nombre: 'El municipio, los trabajos y vivir juntos', temas: [['el municipio y los trabajos', PUEBLO, 'municipio', MIN], ['planos y caminos', plano, 'planos', MIN], ['la Tierra y el paisaje', TIERRA, 'tierra', MIN], ['el tiempo y el agua', TIEMPO5, 'tiempo', MIN], ...SOCIALES6] },
   { nombre: 'España y la Región de Murcia', temas: [['comunidades autónomas', comunidad, 'comunidades'], ['la Región de Murcia', REGION, 'region'], ['ríos y montañas', RELIEVE, 'relieve']] },
   { nombre: 'Prehistoria, Roma y el dinero', temas: [['Prehistoria y Edad Antigua', HIST_A, 'antigua'], ['las edades de la historia', edad('Prehistoria', 'Edad Antigua'), 'edades'], ['el dinero y las compras', DINERO, 'dinero'], ['la Región de Murcia', REGION, 'region']] },
   { nombre: 'Sistema Solar, Edad Media y fuentes', temas: [['el Sistema Solar', SOLAR, 'solar'], ['la Edad Media', HIST_M, 'media'], ['cómo se conoce el pasado', FUENTES, 'fuentes']] },

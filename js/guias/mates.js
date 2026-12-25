@@ -16,9 +16,11 @@ const parte = x => x - x % 10; // 47 → 40
 
 import { MATES_1 } from './primero.js';
 import { MATES_2 } from './segundo.js';
+import { MATES_3 } from './tercero.js';
 export const MATES = {
   ...MATES_1,
   ...MATES_2,
+  ...MATES_3,
   sumar10: {
     idea: 'Sumar es juntar. Empieza en el número más grande y cuenta los que faltan.',
     ej: { p: '2 + 6', fig: ['puntos', 8], pasos: ['El más grande es 6. Empieza ahí.', 'Cuenta 2 más: 7, 8.'], r: '2 + 6 = 8' },

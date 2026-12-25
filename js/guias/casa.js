@@ -4,6 +4,19 @@ const banco = t => Object.fromEntries(t.trim().split('\n').map(l => { const [id,
 
 export const CASA = {
   ingles: banco(`
+escuelaI3 | las asignaturas en inglés | Al salir del cole, que diga qué ha tenido hoy: «Maths, English and P.E.».
+familiaI3 | hablar de la familia en inglés | Con fotos, que describa a alguien: «She's my aunt. She's got curly hair».
+casaI3 | la casa en inglés | Esconded un juguete y que diga dónde está: «It's under the bed».
+comidaI3 | pedir comida en inglés | Jugad al restaurante: «What would you like?», «I'd like some soup, please».
+canI3 | decir qué sabe hacer en inglés | Turnaos: «I can swim», «I can't ski». ¿Quién dice más?
+sonidosI3 | las rimas en inglés | Escuchad una canción en inglés y buscad dos palabras que rimen.
+oficiosI3 | los trabajos en inglés | Por la calle, que diga en inglés los trabajos que ve.
+ciudadI3 | indicar un camino en inglés | De camino al cole, que os guíe: «Turn left», «Go straight on».
+tiendaI3 | comprar y vestirse en inglés | Al vestirse, que diga lo que lleva: «I'm wearing blue socks».
+viajeI3 | los transportes en inglés | Que cuente cómo va cada uno al trabajo o al cole: «by car», «on foot».
+animalesI3 | describir animales en inglés | Pensad un animal y dad pistas en inglés: «It's got four legs».
+fechasI3 | las fechas en inglés | Que diga en inglés los cumpleaños de la familia: «My birthday is on 5th May».
+culturaI3 | los países donde se habla inglés | Buscad en un mapa tres países donde se hable inglés.
 colores1 | los colores y las formas en inglés | Jugad a buscar por casa algo «red», algo «blue» y algo «round».
 cuerpo1 | las partes del cuerpo en inglés | En el baño, tocad y decid: «head», «nose», «hands». Cada vez más deprisa.
 familia1 | presentar a la familia en inglés | Con una foto delante, que diga quién es cada uno: «This is my mother».
@@ -51,6 +64,28 @@ notas2 | las fiestas y las notas en inglés | Que escriba una tarjeta de cumplea
 numeros50 | los números hasta 50 en inglés | Jugad al bingo cantando los números en inglés, del 20 al 50.
 `),
   maths: banco(`
+leer9999 | los números hasta 9999 | Que lea en voz alta matrículas, años y los precios de los coches en los anuncios.
+orden4 | ordenar números grandes | Buscad el año en que nacisteis todos y ordenadlos en una línea.
+grupos3 | entender qué es multiplicar | Haced filas iguales de garbanzos y que diga la multiplicación.
+queCuenta3 | elegir la cuenta de un problema | Al hacer la compra, inventad un problema y que diga solo qué cuenta haría.
+inversas | la multiplicación y la división como contrarias | Decid «6 por 7, 42» y que conteste «42 entre 6, 7».
+division3 | repartir y saber qué sobra | Repartid 17 galletas entre 5 platos: ¿cuántas van y cuántas sobran?
+mental3 | calcular de cabeza | En el coche, sumas de 10 en 10 y de 100 en 100, sin papel.
+redondeo3 | redondear | En el súper, que calcule más o menos cuánto costará todo antes de llegar a la caja.
+series3 | seguir series de números | Subid las escaleras contando de 3 en 3, y bajad hacia atrás.
+fraccion3 | las fracciones | Al cortar una pizza, que diga qué parte coge y qué parte queda.
+poligonos | los polígonos | Buscad señales de tráfico y que diga cuántos lados tienen.
+litros | medir litros, kilos y metros | Mirad las etiquetas de la nevera: ¿cuántos gramos?, ¿cuántos mililitros?
+compras3 | usar euros y céntimos | Que pague algo pequeño en la tienda y compruebe el cambio.
+duracion | calcular cuánto dura algo | Antes de una película, mirad a qué hora empieza y que calcule cuándo acaba.
+moda3 | leer un gráfico | Apuntad los colores de 20 coches y dibujad las barras. ¿Cuál es la moda?
+azar3 | lo seguro, lo posible y lo imposible | Con un dado, que diga algo seguro, algo posible y algo imposible.
+igual3 | entender el signo igual | Escribid 4 × 5 = 12 + ? y que busque el número.
+mover3 | seguir y deshacer un camino | En casa, que os dé órdenes para llegar a la cocina y volver.
+ejes | la simetría | Doblad un papel, recortad una figura y abridlo. ¿Dónde está el eje?
+bucles3 | las órdenes que se repiten | Inventad un baile con la orden «repite 3 veces».
+parteDe | la mitad, un tercio, un cuarto | Repartid 12 fresas: que aparte la mitad, un tercio y un cuarto.
+doble3 | los problemas de dos cuentas | Que calcule cuánto cuestan 3 zumos y cuánto sobra de 10 euros.
 masMenos | decir quién tiene más o menos | Repartid uvas en dos platos y que diga dónde hay más, antes de contarlas.
 amigos10 | las parejas que hacen 10 | Decid un número y que levante los dedos que faltan para 10.
 posicion | encima, debajo, izquierda y derecha | Esconded un juguete y dad pistas: «está debajo de algo», «a la derecha de la puerta».
@@ -167,6 +202,27 @@ repartir | repartir a partes iguales | Que reparta las uvas o los cromos entre t
 dosPasos | los problemas con dos cuentas | Que os cuente con sus palabras qué pasa primero y qué pasa después, antes de calcular.
 `),
   lengua: banco(`
+ideaPrincipal | encontrar la idea principal | Tras leer un cuento o una noticia, que lo cuente en una sola frase.
+escuchar3 | escuchar y entender | Escuchad una noticia de la radio y que diga qué ha pasado y dónde.
+diccionario | usar el diccionario | Elegid una palabra rara al día y buscadla juntos.
+comas | los signos de puntuación | Dictadle la lista de la compra en una frase, con sus comas.
+concordar | que las palabras vayan de acuerdo | Decid «zapatos» y que añada un color: «rojos». Después, «camisa».
+describir3 | describir | Que describa un objeto sin decir su nombre y los demás lo adivinen.
+gue3 | escribir gu y gü | Buscad en casa y en la calle palabras con gue, gui, güe y güi.
+finalDZ | las palabras acabadas en d y en z | Decid «luz» y que conteste «luces». Después, «red», «pez», «pared».
+partir | dividir palabras en sílabas | Dad palmadas con los nombres de toda la familia.
+narracion3 | las partes de un cuento | Inventad un cuento entre todos: uno empieza, otro pone el problema y otro lo acaba.
+conectores3 | unir ideas | Que cuente su día usando «primero», «después», «porque» y «al final».
+textos3 | los tipos de textos | Mirad el buzón: ¿qué es un anuncio, qué es una carta y qué es un aviso?
+poemas3 | los poemas y el teatro | Leed un diálogo de un cuento poniendo una voz a cada personaje.
+intencion3 | para qué decimos las cosas | Decid la misma frase como orden, como pregunta y como deseo.
+repetir3 | escribir sin repetir | Leed juntos algo que haya escrito y tachad las palabras repetidas.
+buscar3 | buscar información | Buscad juntos una duda suya en dos sitios y comparad lo que dicen.
+hablar3 | hablar y ponerse de acuerdo | Elegid la película por turnos: cada uno da una razón antes de votar.
+refranes3 | los refranes | Que pregunte a los abuelos su refrán favorito y qué quiere decir.
+lenguas3 | las lenguas de España | Escuchad una canción en gallego, catalán o euskera.
+resumir3 | resumir | Que cuente una película en tres frases.
+metaforas3 | las comparaciones | Jugad a completar: «Tan alto como…», «Brilla como…».
 vocales | las vocales | Decid palabras alargando la vocal, «saaal», y que diga cuál suena.
 pbd | no confundir p, b y d | Dibujad la letra con el dedo en la espalda y que adivine cuál es.
 formar | juntar sílabas | Decid una palabra a trozos, «ca… mi… sa», y que la junte.
@@ -239,6 +295,21 @@ diminutivos | las palabras con -ito, -ico y -azo | Coged un objeto de la mesa y 
 dosSentidos | las palabras con dos significados | Buscad palabras con dos significados, como «banco» u «hoja», y haced un dibujo de cada uno.
 `),
   natura: banco(`
+nutricion3 | cómo usa el cuerpo la comida | Mirad la etiqueta de los cereales y buscad cuánto azúcar llevan.
+vertebrados3 | los grupos de animales | Decid un animal y que diga si es mamífero, ave, reptil, anfibio o pez.
+invertebrados3 | los animales sin huesos | Levantad una piedra del campo, mirad qué hay y volved a ponerla.
+plantas3 | cómo viven las plantas | Tapad media hoja de una planta con cartulina y mirad qué pasa en una semana.
+cientifico3 | investigar | Probad qué papel absorbe más agua: servilleta, folio o papel de cocina.
+emociones3 | poner nombre a lo que siente | En la cena, cada uno cuenta un momento bueno y uno malo del día.
+fuerzas3 | las fuerzas y los imanes | Con un imán de la nevera, que busque qué se pega y qué no.
+materia3 | sólidos, líquidos y gases | Hinchad un globo y pasad agua de un vaso alto a uno bajo. ¿Qué cambia?
+cambios3 | los cambios de las cosas | En la cocina, que diga si cada cambio puede volver atrás o no.
+energia3 | la energía | Que revise la casa y apague lo que nadie esté usando.
+cadenas3 | quién come a quién | Inventad una cadena de tres seres vivos que vivan cerca de casa.
+programar3 | dar órdenes a un ordenador | Escribid juntos los pasos para hacer un sándwich, sin saltarse ninguno.
+disenar3 | diseñar y construir | Haced un puente de papel que aguante un coche de juguete.
+termometro3 | el calor | Poned una cuchara de metal y una de madera en agua templada y tocadlas.
+sabias3 | los grandes descubrimientos | Elegid una científica y buscad qué descubrió.
 siento1 | decir lo que siente | Poned caras delante del espejo y adivinad: contento, triste, enfadado o con miedo.
 plantas1 | las partes de una planta | Plantad una judía en un vaso con algodón y mirad qué sale primero.
 comida1 | de dónde viene la comida | En la compra, que diga si cada cosa viene de una planta o de un animal.
@@ -288,6 +359,22 @@ aparatos2 | los aparatos y usarlos con cuidado | Que haga una lista de lo que se
 crecer | cómo crecen los animales y las plantas | Mirad fotos de cuando era bebé y ordenadlas. También podéis plantar una lenteja.
 `),
   sociales: banco(`
+globo3 | el globo y los mapas | En un globo o en un mapa, que señale España, el ecuador y un océano.
+solar3 | el sistema solar | Con una linterna y una pelota, jugad a hacer el día y la noche.
+relieve3 | las formas del terreno | En el próximo viaje, que nombre lo que ve: llanura, colina, valle, cabo.
+rocas3 | las rocas | Coged tres piedras distintas y comparad el color, el peso y la dureza.
+aguas3 | el agua del planeta | Contad cuántas veces se abre el grifo en una tarde.
+catastrofes3 | qué hacer en una emergencia | Decidid un punto de encuentro de la familia y repasad el 112.
+productos3 | de dónde salen los productos | En la mesa, que explique de qué está hecho el pan, el queso o el aceite.
+poblacion3 | la gente de su pueblo | Preguntad a los mayores de dónde vino la familia.
+vial3 | las señales de tráfico | De paseo, que explique cada señal por su forma y su color.
+derechos3 | los derechos y los deberes | Escribid juntos tres normas de casa y votadlas.
+siglos3 | medir el tiempo de la historia | Haced una línea del tiempo con los nacimientos de la familia.
+internet3 | usar bien internet | Repasad juntos qué datos no se dan nunca y a quién avisar.
+consumo3 | comprar con cabeza | Antes de comprar algo, preguntadle: ¿es necesidad o capricho?
+clima3 | el tiempo y el clima | Apuntad la temperatura una semana y haced un gráfico.
+espana3 | cómo se organiza España | En un mapa, que busque la Región de Murcia y sus vecinas.
+prehistoria3 | la Prehistoria | Pintad animales en papel de estraza arrugado, como en una cueva.
 escuela1 | la vida en el cole | Preguntadle quién le ha ayudado hoy en el cole y a quién ha ayudado.
 antes1 | ayer, hoy y mañana | En la cena, cada uno dice algo de ayer y algo que hará mañana.
 cielo1 | el día y la noche | Salid a mirar la Luna y que dibuje qué forma tiene.

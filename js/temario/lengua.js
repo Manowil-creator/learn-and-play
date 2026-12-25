@@ -4,6 +4,7 @@ import { rnd, pick, shuffle, pares, may, mc, banco } from './util.js';
 import { LECTURAS } from './lecturas.js';
 import { ORDENAR } from './ordenar.js';
 import { LENGUA1, LENGUA2 } from './primero.js';
+import { LENGUA5, LENGUA6 } from './tercero.js';
 import { MIN, DES, LENGUA3, LENGUA3B, LENGUA4, LENGUA4B } from './segundo.js';
 
 const SIL = 'sol;pan;flor;tren;ca-sa;me-sa;li-bro;pe-rro;ga-to;lu-na;que-so;ár-bol;pe-lo-ta;ven-ta-na;za-pa-to;ca-mi-no;ca-ba-llo;to-ma-te;pi-ra-ta;gui-ta-rra;co-ne-jo;pa-ra-guas;ma-ri-po-sa;e-le-fan-te;cho-co-la-te;bi-ci-cle-ta;co-co-dri-lo;or-de-na-dor;te-lé-fo-no;di-no-sau-rio;za-na-ho-ria;mur-cié-la-go;a-e-ro-puer-to;re-fri-ge-ra-dor;hi-po-pó-ta-mo'.split(';');
@@ -358,8 +359,8 @@ export const LENGUA = [
   { nombre: 'Primeras frases, cuentos y lectura', temas: [['lectura', LECTURAS[1], 'lectura', MIN], ['la frase', MAYUS, 'mayusculas', MIN], ['c, qu', CAQUI, 'caQui', MIN], ['construir frases', ORDENAR[0], 'ordenar', MIN], ['sílabas', silabas(5), 'silabas', MIN], ['contrarios', antonimo(ANT1), 'contrarios', MIN], ...LENGUA2] },
   { nombre: 'Frases, nombres, plurales y letras', temas: [['lectura', LECTURAS[2], 'lectura', MIN], ['plurales', plurales, 'plurales', MIN], ['c, z', CZ, 'cz', MIN], ['g, gu', GU, 'gu', MIN], ...LENGUA3, ['orden alfabético', abecedario, 'alfabeto', DES], ...LENGUA3B] },
   { nombre: 'Decir cómo es, qué hace y cuándo', temas: [['lectura', LECTURAS[3], 'lectura', MIN], ['construir frases', ORDENAR[1], 'ordenar', MIN], ['tipos de frase', FRASES, 'tiposFrase', MIN], ['m, n', MB, 'mn', MIN], ['r, rr', RR, 'rr', MIN], ['femeninos', femenino, 'femeninos', MIN], ['sinónimos', sinonimo(SIN2), 'sinonimos', MIN], ...LENGUA4, ...LENGUA4B] },
-  { nombre: 'Nombres, adjetivos y verbos', temas: [['clases de palabras', clase, 'clases'], ['la sílaba tónica', tonica, 'tonica'], ['g, j', GJ, 'gj'], ['familias de palabras', familia, 'familias'], ['el verbo', persona, 'persona'], ['lectura', LECTURAS[4], 'lectura']] },
-  { nombre: 'Tiempos, b/v y lectura', temas: [['el verbo', tiempo, 'tiempos'], ['b, v', BV, 'bv'], ['nombres colectivos', colectivo, 'colectivos'], ['la h', H, 'h'], ['construir frases', ORDENAR[2], 'ordenar'], ['lectura', LECTURAS[5], 'lectura']] },
+  { nombre: 'Nombres, adjetivos, verbos y buena letra', temas: [['clases de palabras', clase, 'clases', MIN], ['la sílaba tónica', tonica, 'tonica', MIN], ['g, j', GJ, 'gj', MIN], ['familias de palabras', familia, 'familias', MIN], ['el verbo', persona, 'persona', MIN], ['lectura', LECTURAS[4], 'lectura', MIN], ...LENGUA5] },
+  { nombre: 'Tiempos, cuentos, noticias y poemas', temas: [['el verbo', tiempo, 'tiempos', MIN], ['b, v', BV, 'bv', MIN], ['nombres colectivos', colectivo, 'colectivos', MIN], ['la h', H, 'h', MIN], ['construir frases', ORDENAR[2], 'ordenar', MIN], ['lectura', LECTURAS[5], 'lectura', MIN], ...LENGUA6] },
   { nombre: 'Prefijos, sufijos y pronombres', temas: [['prefijos y sufijos', PREFIJOS, 'prefijos'], ['gramática', PALABRAS4, 'determinantes'], ['ll, y', LLY, 'lly'], ['contrarios', antonimo(ANT4), 'contrarios'], ['lectura', LECTURAS[6], 'lectura']] },
   { nombre: 'La sílaba fuerte y las primeras tildes', temas: [['la sílaba tónica', tonica, 'tonica'], ['tildes', tilde, 'tildes'], ['el verbo', persona, 'persona'], ['sinónimos', sinonimo(SIN4), 'sinonimos'], ['construir frases', ORDENAR[3], 'ordenar'], ['lectura', LECTURAS[7], 'lectura']] },
   { nombre: 'Agudas, llanas, esdrújulas y la oración', temas: [['acentuación', acento, 'acento'], ['tildes', tilde, 'tildes'], ['diptongos e hiatos', DIPT, 'diptongos'], ['sujeto y predicado', SUJETO, 'sujeto'], ['ortografía', ORTO5, 'ortografia'], ['lectura', LECTURAS[8], 'lectura']] },

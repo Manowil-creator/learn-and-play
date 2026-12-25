@@ -191,7 +191,7 @@ const igual = (a, b) => String(a).replace(/[\s\u00a0]/g, '').replace('.', ',') =
 export function planLeccion(L, subject, lvl, curso, fixed = false) {
   const pasos = fixed ? [] : pendientes(L, subject).slice(0, 2), guias = L.guias[subject] || [], temas = temasDeNivel(subject, lvl), estado = x => estadoTema(L.dom, subject, x);
   // En marcha: explicados y aún sin aprender, también si quedó alguno del nivel anterior. Primero los más avanzados
-  // Los temas de su curso que se añadieron cuando ya había pasado su nivel (los de 2.º en la v3.35 y los de 1.º en la v3.36) también se explican, antes que los del nivel
+  // Los temas de su curso que se añadieron cuando ya había pasado su nivel (los de 2.º en la v3.35, los de 1.º en la v3.36 y los de 3.º en la v3.38) también se explican, antes que los del nivel
   const primero = startLevel(subject, String(curso)), anteriores = fixed ? [] : [...Array(Math.max(0, lvl - primero))].flatMap((_, i) => temasDeNivel(subject, primero + i));
   const atras = anteriores.some(x => estado(x).n) ? anteriores.filter(x => x.t[3] && !estado(x).n && !guias.includes(x.id)) : [];
   const enMarcha = [...temas, ...(fixed || lvl < 2 ? [] : [...new Set([...temasDeNivel(subject, lvl - 1), ...anteriores.filter(x => x.t[3])])].filter(x => estado(x).v && x.t[3] !== 'ext'))].filter(x => guias.includes(x.id) && !aprendido(L.dom, subject, x)).sort((a, b) => avanceTema(estado(b)) - avanceTema(estado(a)));
