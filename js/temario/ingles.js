@@ -362,6 +362,198 @@ What will happen if everyone does it? | There will be less rubbish | Shops will 
 What advice does the writer give? | Start with a small change | Stop eating | Buy more bags | Never go shopping | «You should start with one small change».`);
 
 // Cada tema: [nombre, preguntas, su guía en js/guias/]
+// Temas añadidos a 4.º en la v3.40
+const PRESENTA4 = fichas(`
+Where are you from? — I'm ______ Spain. | from | in the | of | at | From dice de dónde eres.
+Anna is from Italy. She's ______. | Italian | Italy | Spanish | an Italy | El país es Italy; la nacionalidad, Italian.
+Pierre is from France. He's ______. | French | France | German | English | De France, French.
+Nice to meet you. — ______ | Nice to meet you too. | I'm eleven. | Goodbye forever. | It's a pen. | Se contesta lo mismo con too: también.
+How do you spell your name? — ______ | L-E-O. | I'm Leo Ruiz's brother. | Yes, I do. | It's nice. | Spell es deletrear.
+This is my friend Eva. — ______ | Hi, Eva! | Yes, please. | It's Friday. | She's a book. | This is… sirve para presentar a alguien.
+What languages do you speak? — I speak ______. | Spanish and English | Spain and England | football | in the morning | Language es idioma.
+When is your birthday? — It's ______. | in June | nine years old | at school | very well | Con los meses se usa in.
+What's your phone ______? | number | colour | friend | old | Phone number es número de teléfono.
+See you tomorrow! — ______ | See you! | Good, thanks, and you? | I'm from Murcia. | Yes, I am. | Es una despedida.`);
+const SEMANA4 = fichas(`
+______ Mondays I play tennis. | On | In | At | By | Con los días se usa on.
+I get up ______ half past seven. | at | on | in | by | Con las horas se usa at.
+I do my homework ______ the afternoon. | in | on | at | by | In the morning, in the afternoon, in the evening.
+I brush my teeth every day. I ______ brush my teeth. | always | never | sometimes | don't | Always es siempre.
+He doesn't like fish. He ______ eats fish. | never | always | usually | every | Never es nunca.
+I go to the cinema once a month. I ______ go to the cinema. | sometimes | always | never | don't | Sometimes es a veces.
+How often do you swim? — ______ | Twice a week. | At the pool. | With Tom. | Yes, I swim. | How often pregunta cada cuánto.
+What time do you go to bed? — ______ | At nine o'clock. | In my bed. | With my cat. | On the wall. | What time pregunta la hora.
+First I have breakfast, ______ I go to school. | then | but | because | or | Then es después.
+The day after Tuesday is ______. | Wednesday | Thursday | Monday | Sunday | After es después de.
+Saturday and Sunday are the ______. | weekend | week | month | morning | Weekend es fin de semana.`);
+const HAY4 = fichas(`
+There ______ a park near my house. | is | are | am | be | Es uno solo: there is.
+There ______ three shops in my street. | are | is | am | has | Son tres: there are.
+Is there a library in your town? — Yes, ______. | there is | it has | there are | they are | Se contesta igual que se pregunta.
+Are there any lions in the park? — No, there ______. | aren't | isn't | don't | haven't | Son varios: aren't.
+There are ______ apples in the bag. | some | any | a | an | Al afirmar con varios se usa some.
+There isn't ______ milk in the fridge. | any | some | a | many | Al negar se usa any.
+Are there ______ chairs in the room? | any | some of a | a | much | Al preguntar se suele usar any.
+The bank is ______ the school and the park. (entre) | between | under | behind | on | Between es entre dos cosas.
+The car is ______ the house. (delante de) | in front of | behind | under | in | In front of es delante de.
+The plane is flying ______ the city. (por encima de) | over | under | in | between | Over es por encima.`);
+const DEQUIEN4 = fichas(`
+______ is this coat? — It's Anna's. | Whose | Who | Where | When | Whose pregunta de quién es.
+It's ______ bike. (de Tom) | Tom's | Tom | Toms | of the Tom | Se añade 's al dueño.
+This is my ______ car. (de mi padre) | father's | father | fathers | father is | El coche de mi padre: my father's car.
+We have a dog. ______ dog is brown. | Our | Us | We | They | Our es nuestro.
+Ben and Eva have a house. ______ house is big. | Their | They | Them | His | Their es de ellos.
+You have a pencil. Is this ______ pencil? | your | you | my of you | yours is | Your es tu.
+The cat is drinking ______ milk. | its | it's | it | is | Its, sin apóstrofo, es de un animal o una cosa.
+______ is that boy? — He's my cousin. | Who | Whose | What time | How | Who pregunta quién.
+Whose are these shoes? — They're ______. | Sara's | Sara | Saras | she | Los zapatos son de Sara.
+I've got a sister. ______ name is Lucy. | Her | His | Its | She | De ella: her.`);
+const AHORA4 = fichas(`
+Look! The dog ______ in the river. | is swimming | swims | swim | swimming | Look! avisa de que pasa ahora.
+We ______ to the beach every summer. | go | are going | goes | going | Every summer es costumbre: presente simple.
+She ______ to music now. | is listening | listens | listen | listening | Now pide is + verbo en -ing.
+They usually ______ lunch at two. | have | are having | has | having | Usually es normalmente: costumbre.
+What ______ you doing? — I'm drawing. | are | do | is | does | Si se contesta con -ing, se pregunta con are.
+What ______ you do on Sundays? — I ride my bike. | do | are | does | is | On Sundays es costumbre: do.
+Be quiet! The baby ______. | is sleeping | sleeps | sleep | sleeping | Está durmiendo ahora.
+Cows ______ grass. | eat | are eat | eats | eating | Es algo que hacen siempre.
+He isn't playing. He ______ TV. | is watching | watch | watches | watching | Isn't playing habla de ahora.
+Do you like carrots? — Yes, I ______. | do | am | is | like it do | Se contesta con do.`);
+// Las decenas y unidades son fijas: cada número lleva su grabación
+const CIEN4 = () => { const b = pick([0, 3, 8, 10, 16, 20, 42, 57, 80, 95]), a = rnd(b ? 1 : 2, 9), en = (x, y) => `${enIngles(x)} hundred${y ? ` and ${enIngles(y)}` : ''}`, v = a * 100 + b, w = en(a, b), o = [[a % 9 + 1, b], [a, b + 10 > 99 ? b - 10 : b + 10], [a, b > 1 ? b - 1 : b + 1]], r = { why: `${v} se dice «${w}».`, decir: w, ...EN };
+  return Math.random() < .5 ? mc(`¿Qué número es «${w}»?`, String(v), o.map(([x, y]) => String(x * 100 + y)), r.why, r) : mc(`¿Cómo se dice ${v} en inglés?`, w, o.map(([x, y]) => en(x, y)), r.why, { ...r, alFinal: true }); };
+const CONVERSA4 = fichas(`
+You don't understand your teacher. What do you say? | Sorry, can you repeat that, please? | Go away! | I'm nine. | Good night. | Repeat es repetir.
+You don't know the word for «mesa». What do you say? | How do you say «mesa» in English? | Where is the table? | I have a table. | Table is blue. | How do you say…? pregunta cómo se dice.
+You want to go to the toilet. What do you ask? | Can I go to the toilet, please? | Where are you from? | Do you like the toilet? | I am the toilet. | Can I…? pide permiso.
+Your friend has a problem. What do you say? | Can I help you? | Happy birthday! | It's sunny. | No, thanks. | Ofreces ayuda.
+Someone steps on your foot and says «I'm sorry». You say: | That's OK. | You're welcome to my foot. | Yes, please. | Good morning. | Es «no pasa nada».
+Your friend says «I'm not very well». You say: | Oh dear! What's wrong? | Great! | Me too, yes please. | See you never. | What's wrong? es «¿qué te pasa?».
+You want your turn in a game. You say: | It's my turn! | It's my Tuesday! | I'm my turn! | Turn off! | Turn es turno.
+Someone asks a question and you need time. You say: | Let me think… | Let me sleep. | Think you. | I think blue. | Es «déjame pensar».
+You want to do something with a friend. You say: | Let's play! | Play me! | I'm play. | Plays! | Let's invita a hacer algo juntos.
+Your friend won the race. You say: | Well done! | Bad luck! | I'm sorry. | Go to bed! | Well done! es «¡bien hecho!».
+What does «cat» mean? ¿Qué pregunta? | El significado | El precio | La hora | El color | Mean es significar.`);
+const SALUD4 = fichas(`
+What's the matter? — I've got a ______. My head hurts. | headache | toothache | cold foot | hat | Head es cabeza y ache, dolor.
+My tooth hurts. I've got ______. | toothache | a headache | earache | a cough | Tooth es diente.
+I ate too many sweets. I've got a ______. | stomach ache | sore arm | headband | new tooth | Stomach es estómago.
+I'm very hot and I feel ill. I've got a ______. | temperature | ice cream | fan | summer | Have a temperature es tener fiebre.
+You are ill. You go to the ______. | doctor | baker | cinema | farmer | Ill es enfermo.
+To be healthy, eat lots of ______. | fruit and vegetables | sweets | crisps | sugar | Healthy es sano.
+You are tired. You need to ______. | sleep | run | shout | jump | Tired es cansado.
+My ______ hurts. I can't write. | hand | foot | ear | nose | Hurt es doler.
+My ______ hurt. I can't walk. | feet | hands | ears | eyes | Foot, uno; feet, dos.
+Wash your ______ before you eat. | hands | shoes | hair | teeth with soap | Before es antes de.
+Get well soon! ¿Cuándo se dice? | Cuando alguien está enfermo | En un cumpleaños | Al llegar | Al comer | Es «que te mejores».`);
+const NORMAS4 = fichas(`
+«Keep quiet.» Where can you see this sign? | In a library | In a playground | On a boat | At a party | Quiet es en silencio.
+«Do not touch.» What does it mean? | No tocar | No correr | No entrar | No comer | Touch es tocar.
+«Keep off the grass.» What can't you do? | Walk on the grass | Read a book | Sit on a bench | Drink water | Grass es césped.
+«Exit.» What can you do there? | Go out | Buy food | Sleep | Swim | Exit es salida.
+«No food or drink.» What can't you do? | Eat | Listen | Look | Walk | Food es comida.
+Our class rule: ______ your hand before you speak. | Put up | Put on | Take off | Eat | Put up your hand es levantar la mano.
+______ run in the corridor. | Don't | Not | Doesn't | No | Para prohibir: Don't + verbo.
+______ the door, please. It's cold. | Close | Closes | Closing | You closes | Al mandar o pedir, el verbo va solo.
+«Pull» on a door means… | tirar | empujar | cerrado | peligro | Push es empujar.
+«Closed» on a shop door means… | cerrado | abierto | rebajas | salida | Open es abierto.
+Recycle your ______. Put it in the blue bin. | paper | brother | homework book | banana | Bin es cubo o contenedor.`);
+const NATUR4 = fichas(`
+A very high place with snow on top is a ______. | mountain | beach | river | field | High es alto.
+A place with lots of trees is a ______. | forest | desert | lake | street | Tree es árbol.
+A very dry place with sand is a ______. | desert | forest | river | garden | Dry es seco y sand, arena.
+Land with water all around it is an ______. | island | airport | ocean | egg | All around es por todo alrededor.
+You can see fish and boats in the ______. | sea | desert | forest | sky | Boat es barco.
+In autumn the ______ fall from the trees. | leaves | flowers | birds | roots | Leaf, una hoja; leaves, varias.
+Bees make ______. | honey | milk | bread | silk | Honey es miel.
+Plants need water and ______. | sunlight | chocolate | shoes | music | Sunlight es luz del sol.
+The season after winter is ______. | spring | summer | autumn | snow | Season es estación.
+At night we can see the moon and the ______. | stars | clouds in the sea | sun | rainbow | Star es estrella.
+Don't drop ______ in the countryside. | rubbish | water | flowers | songs | Rubbish es basura y countryside, campo.`);
+const LIBRE4 = fichas(`
+What do you do in your free time? — I ______ | read comics. | am ten. | have brown hair. | am from Lorca. | Free time es tiempo libre.
+I'm good ______ drawing. | at | in | on | to | To be good at es ser bueno en algo.
+I collect ______. | stamps | swimming | running | tired | Collect es coleccionar.
+My hobby is ______ photos. | taking | doing | playing | making a | Hacer fotos es take photos.
+Do you want to play chess? — ______ | Yes, I'd love to! | Yes, I chess. | I am a king. | It's black. | I'd love to: me encantaría.
+I love ______ with my friends. | skating | skate | skates | to skating | Después de love: verbo en -ing.
+We go ______ in the mountains. | hiking | to hike them | hike | hikes | Go hiking es hacer senderismo.
+She plays ______ guitar. | the | a | an | in | Con los instrumentos: play the guitar.
+I don't like football. I ______ basketball. | prefer | hate | don't want | never | Prefer es preferir.
+What's on TV? — ______ | A cartoon. | A table. | Under the TV. | On Monday I'm TV. | Cartoon es dibujos animados.
+Let's go to the ______. I want to swim. | swimming pool | library | museum | bakery | Swimming pool es piscina.`);
+const CUANTO4 = fichas(`
+How ______ eggs do we need? | many | much | old | long | Los huevos se cuentan: many.
+How ______ milk do we need? | much | many | tall | often | La leche no se cuenta: much.
+A ______ of water, please. | glass | slice | loaf | pair | Glass es vaso.
+A ______ of cheese, please. | slice | glass | bottle | cup | Slice es loncha o porción.
+A ______ of trousers. | pair | glass | slice | bottle | Trousers va con pair, como unos zapatos.
+Pizza is made with flour, tomato and ______. | cheese | shampoo | paper | ice | Flour es harina.
+First, wash the apples. Then, ______ the apples. | cut | drink | read | sing | Cut es cortar.
+Mix the eggs and the sugar. Mix es… | mezclar | cortar | comer | lavar | Es una receta: recipe.
+This lemon is ______. | sour | noisy | round music | cheap talk | Sour es ácido.
+Can I have the bill, please? Where are you? | In a restaurant | In a swimming pool | In bed | On a bike | The bill es la cuenta.
+I'm vegetarian. I don't eat ______. | meat | carrots | rice | apples | Meat es carne.`);
+const CARTA4 = lee(`
+# Hi Lucas! My name is Emily and I'm ten. I live in York, in England. I've got a brother and a rabbit called Snowy. I love climbing and I don't like rain, but it rains a lot here! What about you? Write soon. Emily
+Where does Emily live? | In England | In Spain | In Snowy | In a tent | «I live in York, in England».
+Who is Snowy? | Her rabbit | Her brother | Her town | Lucas | «A rabbit called Snowy».
+What doesn't she like? | Rain | Climbing | Rabbits | Writing | «I don't like rain».
+# To: Emily. Hi! Thanks for your email. I live in Cartagena, near the sea. It's sunny today and I'm eating an ice cream with my grandad. On Saturdays I play football. Do you play any sports? Bye for now! Lucas
+What is Lucas doing now? | Eating an ice cream | Playing football | Swimming in the sea | Writing a book | «I'm eating an ice cream».
+When does he play football? | On Saturdays | Every day | On Sundays | Never | «On Saturdays I play football».
+What does he want to know about Emily? | If she plays sports | How old she is | If she has a rabbit | Where York is | «Do you play any sports?».
+# LOST CAT! Her name is Misty. She is small and grey, with green eyes and a red collar. She is afraid of dogs. Please call Mr Brown: 555 0134. Thank you!
+What is this text? | A notice about a lost cat | A story | A recipe | A birthday card | Lost es perdido.
+What colour are the cat's eyes? | Green | Grey | Red | Blue | «With green eyes».
+What do you do if you see Misty? | Call Mr Brown | Call a dog | Buy a collar | Go to a shop | «Please call Mr Brown».
+# SCHOOL TRIP. Friday, 10th May. We are going to the zoo. Bring: a packed lunch, water, a hat and comfortable shoes. Don't bring your phone. The bus leaves at 8.30. Don't be late!
+What time does the bus leave? | At half past eight | At eight o'clock | At ten o'clock | At half past ten | 8.30 es half past eight.
+What can't they bring? | A phone | A hat | Water | Lunch | «Don't bring your phone».
+What is a «packed lunch»? | Comida que llevas de casa | Un restaurante | Una mochila | Un autobús | Lunch es la comida del mediodía.`);
+const MIPUEBLO4 = fichas(`
+My town is small and ______. I sleep very well. | quiet | noisy | dangerous | expensive | Quiet es tranquilo.
+In the city there is a lot of ______. | traffic | grass | sheep | snow in July | Traffic es tráfico.
+You can buy bread in a ______. | bakery | bookshop | chemist's | shoe shop | Bakery es panadería.
+You can send a letter at the ______. | post office | cinema | sports centre | park | Letter es carta.
+You can see a football match in a ______. | stadium | library | bakery | kitchen | Match es partido.
+How do I get to the museum? — ______ the second street on the right. | Take | Make | Eat | Do | Take the second street: coge la segunda calle.
+Go ______ the bridge. | over | on foot | into the | between | Over the bridge es por encima del puente.
+Excuse me, is it far? — No, it's ______. | five minutes on foot | a long, long way | five euros | very tall | Far es lejos.
+What's your town like? — It's ______. | old and beautiful | at home | in a hurry | an uncle | What's … like? pregunta cómo es.
+We live ______ the third floor. | on | in | at | by | On the third floor es en el tercer piso.
+There's a castle on top of the ______. | hill | sea | road | spoon | Hill es colina.`);
+const SONIDO4 = fichas(`
+Which word rhymes with «four»? | door | our | flower | foot | Se escriben distinto y suenan igual al final.
+Which word rhymes with «green»? | bean | train | ten | grin | La «ea» de bean suena larga, como «ee».
+Which word rhymes with «snow»? | go | now | cow | new | Now y cow suenan de otra manera.
+Which word rhymes with «hair»? | pear | hear | here | ear | Pear es pera y suena como hair.
+Which word has a different sound? | give | five | drive | nine | La i de give es corta.
+Which word has a silent letter? | write | win | wet | want | La w de write no suena.
+Which word sounds the same as «sea»? | see | say | she | saw | Se escriben distinto y suenan igual.
+Which word sounds the same as «two»? | too | toe | the | do | Too es también.
+Which word starts with a silent h? | hour | house | hand | horse | Por eso se dice an hour.
+Which word has the sound of «th» in «think»? | bath | that | father | they | En los otros, la th suena suave, con voz.`);
+const CULTURA4 = fichas(`
+On Pancake Day, people in the UK eat ______. | pancakes | turrón | paella | grapes | Es un martes de febrero o marzo.
+On 5th November there are ______ in the UK. | fireworks | Easter eggs | snowmen in every street | school exams | Es Bonfire Night, la noche de las hogueras.
+At Easter, children look for chocolate ______. | eggs | shoes | fish | trees | Easter es Pascua.
+Thanksgiving is a big holiday in ______. | the USA | Spain | Italy | Egypt | Las familias cenan juntas, a menudo pavo.
+On St Patrick's Day people in Ireland wear ______. | green | black | purple | white | Es el 17 de marzo.
+British people often drink tea with ______. | milk | salt | oil | juice | Es una costumbre muy inglesa.
+Big red ______ have two floors in London. | buses | bikes | boats | trains | Se llaman double-decker buses.
+Many children in the UK wear a ______ at school. | uniform | costume | swimsuit | crown | Uniform es uniforme.
+The Statue of Liberty is a present from ______. | France | Spain | Australia | Ireland | Francia se la regaló a Estados Unidos.
+Edinburgh is the capital of ______. | Scotland | Wales | Ireland | Canada | Allí se toca la gaita: bagpipes.`);
+const ADIVINA4 = fichas(`
+I have hands but I can't clap. I tell you the time. What am I? | A clock | A teacher | A monkey | A glove | Las manecillas se llaman hands.
+I'm full of keys but I can't open a door. You can play me. What am I? | A piano | A door | A bag | A car | Las teclas también se llaman keys.
+I have four legs but I can't walk. You eat on me. What am I? | A table | A dog | A chair | A horse | You eat on me: comes encima de mí.
+I'm yellow and long. Monkeys love me. What am I? | A banana | A lemon | A bus | The sun | Long es largo.
+I have a neck but no head. I hold water. What am I? | A bottle | A giraffe | A shirt | A river | Neck es cuello.
+I get wet when I dry you. What am I? | A towel | An umbrella | A fish | A shower | Dry es secar y wet, mojado.
+I'm tall when I'm new and short when I'm old. I give light. What am I? | A candle | A tree | A man | A lamp post | Candle es vela.
+You can catch me but you can't throw me. I make you sneeze. What am I? | A cold | A ball | A bus | A frisbee | Catch a cold es resfriarse.`);
 // Temas añadidos a 3.º en la v3.38
 const ESCUELA3 = fichas(`
 We learn about animals and plants in ______. | Science | Maths | Music | P.E. | Science es Ciencias.
@@ -687,8 +879,8 @@ export const INGLES = [
   { nombre: 'Tengo, cómo es y el tiempo que hace', temas: [['have got', haveGot, 'haveGot', MIN], ['can, there is, in/on', G2, 'puedoHay', MIN], ['frases útiles', F2, 'frases2', MIN], ['big dog, blue eyes', DESCRIBE2, 'describe2', MIN], ['sol, lluvia, día y noche', TIEMPOI, 'tiempo2', MIN], ['lectura', L2, 'lectura1', MIN], ['días, meses y formas', MESES2, 'meses2', MIN], ['fiestas y notas', NOTAS2, 'notas2', MIN], ['números hasta 50', numeros(20, 50), 'numeros50', EXT]] },
   { nombre: 'Lo que hago cada día, mi casa y mi familia', temas: [['rutinas (-s)', presente, 'rutinas', MIN], ['do, does, preguntas', G3, 'preguntas3', MIN], ['frases útiles', F3, 'frases3', MIN], ['números', numeros(20, 100), 'numeros100', MIN], ['plurales', plural, 'plurales', MIN], ['las asignaturas y el cole', ESCUELA3, 'escuelaI3', MIN], ['mi familia y cómo es', FAMILIA3, 'familiaI3', MIN], ['mi casa', CASA3, 'casaI3', MIN], ['pedir de comer', COMIDA3, 'comidaI3', MIN], ['can, can\'t y deportes', CAN3, 'canI3', MIN], ['rimas y sonidos', SONIDO3, 'sonidosI3', DES]] },
   { nombre: 'Lo que hago ahora, la hora y la ciudad', temas: [['lo que pasa ahora (-ing)', continuo, 'ahora', MIN], ['la hora', hora, 'horas', MIN], ['do, does, preguntas', G3, 'preguntas3', MIN], ['frases útiles', F3, 'frases3', MIN], ['lectura', L3, 'lectura2', MIN], ['los trabajos', OFICIO3, 'oficiosI3', MIN], ['la ciudad y el camino', CIUDAD3, 'ciudadI3', MIN], ['comprar y vestirse', TIENDA3, 'tiendaI3', MIN], ['viajar', VIAJE3, 'viajeI3', MIN], ['animales: cómo son', ANIMAL3, 'animalesI3', MIN], ['fechas y puestos', FECHA3, 'fechasI3', DES], ['países donde se habla inglés', CULTURA3, 'culturaI3', EXT]] },
-  { nombre: 'Más grande que y must', temas: [['comparar (-er, more)', comparativo, 'comparar'], ['must, was, -ed', G4, 'reglasPasado'], ['frases útiles', F4, 'frases4'], ['plurales', plural, 'plurales']] },
-  { nombre: 'El más grande y el pasado', temas: [['el más… (-est, most)', superlativo, 'elMas'], ['must, was, -ed', G4, 'reglasPasado'], ['frases útiles', F4, 'frases4'], ['lectura', L4, 'lectura3']] },
+  { nombre: 'Mi semana, mi casa y lo que hago ahora', temas: [['frases útiles', F4, 'frases4', MIN], ['plurales', plural, 'plurales', MIN], ['presentarse y de dónde eres', PRESENTA4, 'presentar4', MIN], ['mi semana', SEMANA4, 'semana4', MIN], ['qué hay en cada sitio', HAY4, 'hay4', MIN], ['de quién es', DEQUIEN4, 'dequien4', MIN], ['ahora o siempre', AHORA4, 'ahoraSiempre4', MIN], ['números hasta 999', CIEN4, 'numeros1000', MIN], ['conversar y pedir ayuda', CONVERSA4, 'conversar4', MIN], ['comparar (-er, more)', comparativo, 'comparar', DES], ['must, was, -ed', G4, 'reglasPasado', DES]] },
+  { nombre: 'Salud, lugares, cartas y tiempo libre', temas: [['frases útiles', F4, 'frases4', MIN], ['la salud', SALUD4, 'salud4', MIN], ['normas y carteles', NORMAS4, 'normas4', MIN], ['la naturaleza', NATUR4, 'natur4', MIN], ['el tiempo libre', LIBRE4, 'libre4', MIN], ['cantidades y comida', CUANTO4, 'cuanto4', MIN], ['correos y avisos', CARTA4, 'cartas4', MIN], ['mi pueblo y mi ciudad', MIPUEBLO4, 'lugares4', MIN], ['fiestas y costumbres', CULTURA4, 'culturaI4', DES], ['los sonidos del inglés', SONIDO4, 'sonidosI4', DES], ['must, was, -ed', G4, 'reglasPasado', DES], ['lectura', L4, 'lectura3', DES], ['adivinanzas', ADIVINA4, 'adivina4', EXT], ['el más… (-est, most)', superlativo, 'elMas', EXT]] },
   { nombre: 'Verbos irregulares en pasado', temas: [['pasados irregulares', irregular, 'irregulares'], ['pasado, planes y conectores', G5, 'pasadoPlanes'], ['frases útiles', F5, 'frases5'], ['lectura', L4, 'lectura3']] },
   { nombre: 'Planes, cantidades y porqués', temas: [['pasado, planes y conectores', G5, 'pasadoPlanes'], ['pasados irregulares', irregular, 'irregulares'], ['frases útiles', F5, 'frases5'], ['lectura', L5, 'lectura4']] },
   { nombre: 'Futuro, consejos y conectores', temas: [['will, should y conectores', G6, 'futuro'], ['frases útiles', F6, 'frases6'], ['pasados irregulares', irregular, 'irregulares'], ['lectura', L5, 'lectura4']] },

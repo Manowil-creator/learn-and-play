@@ -2,6 +2,7 @@
 import { rnd, pick, shuffle, pares, may, mc, banco } from './util.js';
 import { SOCIALES1, SOCIALES2 } from './primero.js';
 import { SOCIALES5, SOCIALES6 } from './tercero.js';
+import { SOCIALES7, SOCIALES7B, SOCIALES8, SOCIALES8B } from './cuarto.js';
 import { MIN, SOCIALES3, SOCIALES4, SOCIALES4B } from './segundo.js';
 
 // Se pregunta por la sede del gobierno, que es lo que dice la ley en todas: Castilla y León no tiene capital oficial
@@ -355,8 +356,8 @@ export const SOCIALES = [
   { nombre: 'Paisajes, mi pueblo y reciclar', temas: [['reciclaje y productos', RECI, 'reciclaje', MIN], ...SOCIALES4, ['oficios y transportes', OFICIOS, 'oficios', MIN], ['antes y ahora', ANTES, 'antes', MIN], ...SOCIALES4B] },
   { nombre: 'La Tierra, el relieve, el agua y los planos', temas: [['la Tierra y el paisaje', TIERRA, 'tierra', MIN], ['planos y caminos', plano, 'planos', MIN], ['el tiempo y el agua', TIEMPO5, 'tiempo', MIN], ...SOCIALES5] },
   { nombre: 'El municipio, los trabajos y vivir juntos', temas: [['el municipio y los trabajos', PUEBLO, 'municipio', MIN], ['planos y caminos', plano, 'planos', MIN], ['la Tierra y el paisaje', TIERRA, 'tierra', MIN], ['el tiempo y el agua', TIEMPO5, 'tiempo', MIN], ...SOCIALES6] },
-  { nombre: 'España y la Región de Murcia', temas: [['comunidades autónomas', comunidad, 'comunidades'], ['la Región de Murcia', REGION, 'region'], ['ríos y montañas', RELIEVE, 'relieve']] },
-  { nombre: 'Prehistoria, Roma y el dinero', temas: [['Prehistoria y Edad Antigua', HIST_A, 'antigua'], ['las edades de la historia', edad('Prehistoria', 'Edad Antigua'), 'edades'], ['el dinero y las compras', DINERO, 'dinero'], ['la Región de Murcia', REGION, 'region']] },
+  { nombre: 'España, los climas, la población y los trabajos', temas: [['comunidades autónomas', comunidad, 'comunidades', MIN], ['la Región de Murcia', REGION, 'region', MIN], ['ríos y montañas', RELIEVE, 'relieve', MIN], ...SOCIALES7, ...SOCIALES7B] },
+  { nombre: 'Prehistoria, Roma y cuidar el planeta', temas: [['Prehistoria y Edad Antigua', HIST_A, 'antigua', MIN], ['las edades de la historia', edad('Prehistoria', 'Edad Antigua'), 'edades', MIN], ['el dinero y las compras', DINERO, 'dinero', MIN], ['la Región de Murcia', REGION, 'region', MIN], ...SOCIALES8, ...SOCIALES8B] },
   { nombre: 'Sistema Solar, Edad Media y fuentes', temas: [['el Sistema Solar', SOLAR, 'solar'], ['la Edad Media', HIST_M, 'media'], ['cómo se conoce el pasado', FUENTES, 'fuentes']] },
   { nombre: 'Gobierno, climas y mapas', temas: [['leyes, climas y geografía', CONST5, 'gobierno'], ['orientarse en el mapa', MAPA, 'mapa'], ['las edades de la historia', edad('Edad Antigua', 'Edad Media', 'Edad Moderna'), 'edades']] },
   { nombre: 'Historia moderna y economía', temas: [['historia moderna', HIST6, 'moderna'], ['la economía de la Región', ECONOMIA, 'economia'], ['las edades de la historia', edad(), 'edades']] },

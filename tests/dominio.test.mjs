@@ -100,8 +100,8 @@ test('ritmo: un nivel no se pasa en un día ni se hace eterno', () => {
     }
     return n;
   };
-  // 1.º y 2.º tienen más temas desde la v3.35 y la v3.36 y van aparte (niveles 1 y 4): con un tema nuevo por lección, unas lecciones más que temas
-  let NIV = [7, 10];
+  // 1.º y 2.º tienen más temas desde la v3.35 y la v3.36 y van aparte (niveles 1 y 4), como 3.º y 4.º desde la v3.38 y la v3.40: con un tema nuevo por lección, unas lecciones más que temas
+  let NIV = [9, 10];
   const media = a => { const l = []; for (const m of M) for (const n of NIV) for (let i = 0; i < 4; i++) l.push(lecciones(m, n, a)); return [l.reduce((x, y) => x + y) / l.length, Math.min(...l), Math.max(...l)]; };
   const [todo, bien, justo] = [1, .85, .65].map(media);
   if (process.env.VER) console.log({ todo, bien, justo });
@@ -121,7 +121,7 @@ test('actualizar desde la 3.23: no se pierde nada y lo ya pasado cuenta como apr
   for (const k of Object.keys(antes)) if (k !== 'learn') assert.deepEqual(p[k], antes[k], k);
   for (const k of ['guias', 'hist', 'vis', 'miss']) assert.deepEqual(L[k], antes.learn[k], k); assert.deepEqual(L.niv, { 4: { maths: 9, lengua: 7, natura: 8, sociales: 8 } });
   assert.equal(L.rep.maths.length, 1);
-  assert.equal(D.cuantosSabe(L.dom, 'maths'), D.temasDeNivel('maths', 7).length + D.temasDeNivel('maths', 8).length); assert.equal(D.cuantosSabe(L.dom, 'lengua'), 0); assert.deepEqual(Object.keys(L.dom.natura), ['7:ecosistemas']); assert.deepEqual(Object.keys(L.dom.sociales).sort(), ['7:comunidades', '7:relieve']);
+  assert.equal(D.cuantosSabe(L.dom, 'maths'), 15 /* los que había antes de la v3.40 */); assert.equal(D.cuantosSabe(L.dom, 'lengua'), 0); assert.deepEqual(Object.keys(L.dom.natura), ['7:ecosistemas']); assert.deepEqual(Object.keys(L.dom.sociales).sort(), ['7:comunidades', '7:relieve']);
   const dias = {}; for (const m of M) for (const e of Object.values(L.dom[m])) { assert.ok(e.dia > P.localDay()); dias[e.dia] = (dias[e.dia] || 0) + 1; } assert.ok(Math.max(...Object.values(dias)) <= 2);
   assert.deepEqual(G.medallas(p).filter(m => antes.medallas[m.id]).map(m => m.rango >= antes.medallas[m.id]), [true, true]);
   for (const [id] of PESTANAS) assert.doesNotMatch(panelHtml(p, 'Leo', id), /undefined|NaN/, id);

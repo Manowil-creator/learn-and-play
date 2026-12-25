@@ -9,6 +9,7 @@ Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años
 - Naturaleza y Sociales eran una sola materia («medio») hasta la v3.24. `js/migra.js` reparte una vez el progreso guardado entre las dos y deja la marca `learn.tem`. `played.medio` y `juegos.medio` se conservan y siguen contando para las medallas
 - 56 lecturas en Lengua (`js/temario/lecturas.js`), cuatro por nivel y ocho en los dos de 2.º, y 20 en inglés
 - 3.º completo (`js/temario/tercero.js`, `js/guias/tercero.js`), con el mismo reparto en mínimos, deseables y extra que 1.º y 2.º
+- 4.º completo (`js/temario/cuarto.js`, `js/guias/cuarto.js`), con el mismo reparto en mínimos, deseables y extra
 - 1.º completo (`js/temario/primero.js`, `js/guias/primero.js`), con el mismo reparto en mínimos, deseables y extra que 2.º
 - 2.º completo (`js/temario/segundo.js`, `js/guias/segundo.js`): cada tema de 2.º lleva su objetivo (mínimo, deseable o extra) y se enseñan en ese orden. Los extra se presentan, pero no frenan el paso de nivel. Quien ya iba por delante recibe los temas nuevos uno a uno
 - Formas de responder: elegir, escribir un número, escribir una palabra (`teclea`) y construir una frase con fichas (`ordena`, en `js/temario/ordenar.js`). Todas llevan también opciones, para la ficha y los juegos

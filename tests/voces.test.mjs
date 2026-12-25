@@ -46,7 +46,7 @@ test('grabaciones: el índice cuadra con los archivos y están las de los seis c
   assert.deepEqual(j.archivos.map(x => x[0]).sort(), readdirSync(dir).filter(f => f.endsWith('.ogg')).sort());
   for (const [a, l] of j.archivos) assert.equal(l.split(' ').filter((_, i) => i % 2).reduce((s, n) => s + parseInt(n, 36), 0), statSync(new URL(a, dir)).size, a);
   globalThis.Worker ||= class {}; vm.runInThisContext(readFileSync(new URL('../vendor/opus-decoder.min.js', import.meta.url), 'utf8')); const { OpusDecoder } = globalThis['opus-decoder'], d = new OpusDecoder({ channels: 1, sampleRate: 24000 }); await d.ready;
-  for (const [, [a, en, n]] of [...mapa].filter((_, i) => i % 400 === 0)) { const s = Sp.abre(d, readFileSync(new URL(a, dir)).subarray(en, en + n)); assert.ok(s.length > 4000 && Math.max(...s) > .1, a); } // se abren y suenan
+  for (const [, [a, en, n]] of [...mapa].filter((_, i) => i % 400 === 0)) { const s = Sp.abre(d, readFileSync(new URL(a, dir)).subarray(en, en + n)); assert.ok(s.length > 4000 && s.some(x => x > .1), a); } // se abren y suenan
   const hay = h => mapa.has(h); let total = 0; const faltan = [];
   for (const [m, niveles] of Object.entries(S.TEMARIO)) niveles.forEach((n, i) => n.temas.forEach(t => {
     for (let k = 0; k < 25; k++) { const q = S.preguntaDeGuia(m, i + 1, t[2], []); total++; if (!Sp.grabaciones([[S.paraDecir(q), q.idioma || 'es-ES']], 'vera', hay)) faltan.push(`${m} ${i + 1} ${t[2]}: ${S.paraDecir(q)}`); }

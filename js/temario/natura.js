@@ -2,6 +2,7 @@
 import { pick, pares, may, mc, banco } from './util.js';
 import { NATURA1, NATURA2 } from './primero.js';
 import { NATURA5, NATURA6 } from './tercero.js';
+import { NATURA7, NATURA7B, NATURA8, NATURA8B } from './cuarto.js';
 import { MIN, DES, NATURA3, NATURA3B, NATURA4, NATURA4B } from './segundo.js';
 
 const CLASE = { mamífero: 'tiene pelo y da leche a sus crías', ave: 'tiene plumas y pico y pone huevos', reptil: 'tiene la piel con escamas', anfibio: 'de pequeño vive en el agua y de mayor también en tierra', pez: 'vive en el agua y respira por branquias', insecto: 'tiene seis patas' };
@@ -284,8 +285,8 @@ export const NATURA = [
   { nombre: 'Materiales, luz, sonido y esqueletos', temas: [['animales con y sin huesos', VERT, 'vertebrados', MIN], ['agua y materiales', AGUA, 'agua', MIN], ...NATURA4, ['los animales', animal, 'animales', MIN], ...NATURA4B] },
   { nombre: 'Mi cuerpo, los animales y las plantas', temas: [['el cuerpo humano', cuerpo, 'cuerpo', MIN], ['los animales y la salud', CUIDA3, 'salud', MIN], ['los reinos y las plantas', REINOS, 'reinos', MIN], ...NATURA5] },
   { nombre: 'Fuerzas, materia, energía y máquinas', temas: [['máquinas e imanes', MAQUINAS, 'maquinas', MIN], ['los reinos y las plantas', REINOS, 'reinos', MIN], ['los animales y la salud', CUIDA3, 'salud', MIN], ['las plantas', planta, 'plantas', MIN], ...NATURA6] },
-  { nombre: 'Ecosistemas y calor', temas: [['ecosistemas', ECO, 'ecosistemas'], ['el calor y los cambios de estado', CALOR, 'calor'], ['los reinos y las plantas', REINOS, 'reinos']] },
-  { nombre: 'Fuerzas, luz y experimentos', temas: [['fuerzas, luz y sonido', FUERZAS, 'fuerzas'], ['investigar como en la ciencia', INVESTIGAR, 'investigar'], ['ecosistemas', ECO, 'ecosistemas']] },
+  { nombre: 'Seres vivos, ecosistemas y calor', temas: [['ecosistemas', ECO, 'ecosistemas', MIN], ['el calor y los cambios de estado', CALOR, 'calor', MIN], ['los reinos y las plantas', REINOS, 'reinos', MIN], ...NATURA7, ...NATURA7B] },
+  { nombre: 'Fuerzas, máquinas, materia y proyectos', temas: [['fuerzas, luz y sonido', FUERZAS, 'fuerzas', MIN], ['investigar como en la ciencia', INVESTIGAR, 'investigar', MIN], ['ecosistemas', ECO, 'ecosistemas', MIN], ...NATURA8, ...NATURA8B] },
   { nombre: 'Aparatos del cuerpo, células y bienestar', temas: [['los aparatos del cuerpo', APARATOS, 'aparatos'], ['células y mezclas', CEL, 'celulas'], ['sentirse bien', BIENESTAR, 'bienestar']] },
   { nombre: 'Primeros auxilios y mezclas', temas: [['primeros auxilios', AUXILIOS, 'auxilios'], ['células y mezclas', CEL, 'celulas'], ['los aparatos del cuerpo', APARATOS, 'aparatos']] },
   { nombre: 'El cuerpo por dentro y la electricidad', temas: [['el cuerpo por dentro', CUERPO6, 'cuerpo6'], ['electricidad y cambios', FIS6, 'electricidad'], ['la Tierra por dentro', PLANETA6, 'planeta']] },

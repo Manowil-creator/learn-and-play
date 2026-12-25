@@ -4,10 +4,12 @@ const g = (idea, p, pasos, r, pista) => ({ idea, ej: { p, pasos, r }, pista, qui
 import { SOCIALES_1 } from './primero.js';
 import { SOCIALES_2 } from './segundo.js';
 import { SOCIALES_3 } from './tercero.js';
+import { SOCIALES_4 } from './cuarto.js';
 export const SOCIALES = {
   ...SOCIALES_1,
   ...SOCIALES_2,
   ...SOCIALES_3,
+  ...SOCIALES_4,
   familia: g('En casa y en clase vivimos con otras personas. Cada familia es distinta, y todos ayudamos y nos respetamos.', '¿Quién es el hermano de tu padre?', ['Es de la familia de papá.', 'El hermano de papá o de mamá es tu tío.'], 'Tu tío', [[/madre es|padre es|madre de|tíos/, 'Piensa en tu familia y pon un nombre a cada persona.'], [/dices/, 'Piensa qué te gusta que te digan a ti.'], ['', 'Piensa qué hace que todos estén a gusto.']]),
   estaciones: g('El año tiene 12 meses y 4 estaciones: primavera, verano, otoño e invierno. La semana tiene 7 días.', '¿Qué estación va después del verano?', ['Dilas en orden: primavera, verano…', 'La siguiente es otoño.'], 'El otoño', [[/mes|día/, 'Dilos en orden, en voz alta, hasta llegar.'], [/pones/, 'Piensa con cuál notarías menos el frío.'], [/noche/, 'Imagina que miras por la ventana antes de dormir.'], ['', 'Piensa cómo es el tiempo en cada estación y qué haces en ella.']]),
   vial: g('En la calle vamos por la acera y cruzamos por el paso de peatones, mirando a los dos lados.', 'Quieres cruzar la calle', ['Busca un paso de peatones.', 'Mira a los dos lados y espera a que paren.'], 'Cruzas por el paso de peatones', [[/número/, 'Es un número corto, de tres cifras.'], [/pierdes/, 'Piensa quién puede ayudarte sin que salgas de allí.'], [/noche/, 'De noche cuesta verte. ¿Con qué te verían mejor?'], ['', 'Piensa cómo vas por la calle. ¿Qué es lo más seguro?']]),

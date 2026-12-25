@@ -4,6 +4,23 @@ const banco = t => Object.fromEntries(t.trim().split('\n').map(l => { const [id,
 
 export const CASA = {
   ingles: banco(`
+presentar4 | presentarse y decir de dónde es en inglés | Elegid un famoso y que lo presente: «He's from France. He's French».
+semana4 | contar su semana en inglés | Con el horario delante: «On Mondays I play football».
+hay4 | decir qué hay en un sitio en inglés | Mirad una foto: «There are two dogs», «There isn't any snow».
+dequien4 | decir de quién son las cosas en inglés | Al recoger la ropa: «Whose is this?», «It's Dad's».
+ahoraSiempre4 | lo que hace ahora y lo que hace siempre, en inglés | Preguntad por sorpresa: «What are you doing?». Y luego: «What do you do on Sundays?».
+numeros1000 | los números hasta 999 en inglés | Leed en inglés los números de los portales o de las matrículas.
+conversar4 | seguir una conversación en inglés | Hablad dos minutos en inglés. Si se atasca, que pida ayuda en inglés.
+salud4 | decir qué le duele en inglés | Jugad a los médicos: «What's the matter?», «I've got a headache».
+normas4 | entender carteles y normas en inglés | Haced un cartel en inglés para su cuarto: «Please, close the door».
+natur4 | hablar de la naturaleza en inglés | En el campo o en la playa, que nombre en inglés cinco cosas que vea.
+libre4 | hablar de sus aficiones en inglés | Que diga tres cosas que se le dan bien: «I'm good at swimming».
+cuanto4 | cantidades y recetas en inglés | Haced un bocadillo diciendo en inglés lo que hace falta: «two slices of bread».
+cartas4 | leer correos y avisos en inglés | Dejadle una nota corta en inglés en la nevera y que os conteste.
+lugares4 | describir su pueblo o su ciudad en inglés | De paseo, que haga de guía: «This is the library. It's old and beautiful».
+sonidosI4 | cómo suena el inglés | Buscad parejas que suenen igual: «sea» y «see», «two» y «too».
+culturaI4 | fiestas y costumbres de otros países | Preparad tortitas el Pancake Day y contad de dónde viene.
+adivina4 | adivinanzas en inglés | Que os ponga una adivinanza en inglés durante la cena.
 escuelaI3 | las asignaturas en inglés | Al salir del cole, que diga qué ha tenido hoy: «Maths, English and P.E.».
 familiaI3 | hablar de la familia en inglés | Con fotos, que describa a alguien: «She's my aunt. She's got curly hair».
 casaI3 | la casa en inglés | Esconded un juguete y que diga dónde está: «It's under the bed».
@@ -64,6 +81,32 @@ notas2 | las fiestas y las notas en inglés | Que escriba una tarjeta de cumplea
 numeros50 | los números hasta 50 en inglés | Jugad al bingo cantando los números en inglés, del 20 al 50.
 `),
   maths: banco(`
+descomponer4 | qué vale cada cifra de un número grande | Leed los kilómetros del coche y preguntad cuánto vale cada cifra.
+sumar4 | sumas y restas con números grandes | Sumad los precios de dos muebles de un folleto y calculad la diferencia.
+propiedades4 | trucos para multiplicar y sumar | Preguntad 6 × 14 y que lo parta: 6 × 10 y 6 × 4.
+prueba4 | comprobar una división | Al repartir galletas, que compruebe: lo de cada uno, por cuántos sois, más lo que sobra.
+mental4 | calcular de cabeza | De camino al cole, tres cuentas de cabeza y que diga cómo las ha hecho.
+ordenFrac4 | comparar fracciones | Con la pizza: ¿qué es más, un cuarto o un octavo?
+estimar4 | saber si un resultado puede ser | En el súper, que diga a ojo cuánto va a costar todo antes de pagar.
+rectas4 | rectas paralelas y perpendiculares | En la calle, buscad líneas que nunca se juntan y esquinas rectas.
+patrones4 | descubrir la regla de una serie | Turnaos: uno dice cuatro números y el otro adivina el siguiente.
+romanos4 | los números romanos | Buscad números romanos en relojes, iglesias y tomos de libros.
+logica4 | acertijos de pensar | Poneos un acertijo en la sobremesa y dejad tiempo para pensar.
+figuras4 | las clases de polígonos | Buscad por casa figuras de tres, cuatro, cinco y seis lados.
+cuerpos4 | prismas y pirámides | Desmontad una caja de cartón y contad sus caras.
+perimetro4 | medir el borde de las cosas | Medid el borde de una mesa y de una alfombra. ¿Cuál gana?
+gastos4 | lo que entra, lo que sale y lo que se guarda | Que apunte su paga y sus gastos durante un mes.
+duracion4 | calcular cuánto dura algo | Preguntad: «Son las seis y diez y la peli dura hora y media, ¿a qué hora acaba?».
+compara4 | comparar medidas | Buscad en la cocina qué pesa más: 1 kilo y medio o 1200 gramos.
+tablas4 | tablas y gráficos | Apuntad una semana qué fruta come cada uno y haced un gráfico.
+azar4 | lo más y lo menos probable | Meted botones de dos colores en una bolsa y adivinad cuál saldrá.
+incognita4 | encontrar el número que falta | Pensad un número: «le sumo 8 y me da 20». ¿Cuál es?
+robot4 | arreglar una lista de órdenes | Escribid cómo se hace un bocadillo con un error y que lo encuentre.
+plano4 | seguir caminos en un plano | Dibujad un plano de casa y esconded un tesoro.
+datos4 | entender un problema | Contadle un problema con un dato que sobre y que diga cuál es.
+mover4 | reflejar y mover figuras | Doblad un papel con pintura fresca y mirad la figura que sale.
+cubos4 | contar cubos, también los que no se ven | Haced una torre con dados y contad los escondidos.
+combinar4 | de cuántas maneras se puede elegir | Con tres camisetas y dos pantalones, ¿cuántos conjuntos salen?
 leer9999 | los números hasta 9999 | Que lea en voz alta matrículas, años y los precios de los coches en los anuncios.
 orden4 | ordenar números grandes | Buscad el año en que nacisteis todos y ordenadlos en una línea.
 grupos3 | entender qué es multiplicar | Haced filas iguales de garbanzos y que diga la multiplicación.
@@ -202,6 +245,30 @@ repartir | repartir a partes iguales | Que reparta las uvas o los cromos entre t
 dosPasos | los problemas con dos cuentas | Que os cuente con sus palabras qué pasa primero y qué pasa después, antes de calcular.
 `),
   lengua: banco(`
+inferir4 | entender lo que un texto no dice | Leed un cuento juntos y preguntad: «¿Cómo lo sabes, si no lo pone?».
+escuchar4 | escuchar y sacar conclusiones | Oíd una noticia de la radio y que os cuente lo más importante.
+adjetivo4 | los adjetivos | Describid una comida con tres adjetivos sin repetir ninguno.
+signos4 | los signos de puntuación | Leed un diálogo de un cuento, cada uno con la voz de un personaje.
+reglas4 | las reglas de b, v, g, j y h | Haced una lista en la nevera con las palabras que más se le resisten.
+varios4 | palabras con varios significados | Buscad dos significados para «banco», «hoja», «planta» y «copa».
+exponer4 | textos que explican algo | Elegid un animal en un libro o una enciclopedia y que os cuente tres datos.
+parrafos4 | escribir en párrafos | Que escriba tres párrafos sobre su fin de semana: viernes, sábado y domingo.
+comunicar4 | adaptar cómo habla a cada persona | Que pida lo mismo de dos maneras: a su primo y a la directora.
+hablas4 | las distintas formas de hablar | Preguntad a los abuelos por palabras de su pueblo.
+xs4 | palabras con x o con s | Buscad en el súper palabras con x en las etiquetas.
+acento4 | palabras agudas, llanas y esdrújulas | Llamad a los de casa «gritando» su nombre: ¿qué sílaba suena más?
+quien4 | el sujeto y el predicado | Uno dice quién y otro dice qué hace. Salen frases muy graciosas.
+verbo4 | los verbos | Decid una frase de hoy y que la pase a ayer y a mañana.
+resumir4 | resumir | Después de una película, que la cuente en tres frases.
+personajes4 | personajes, tema y argumento | Preguntad quién era el malo y qué quería, y si él habría hecho lo mismo.
+poemas4 | los poemas | Aprended juntos un poema corto y recitadlo.
+opinar4 | distinguir hechos de opiniones | En la cena, cada uno dice un hecho y una opinión. Los demás adivinan cuál es cuál.
+fiable4 | saber si una información es de fiar | Ante un vídeo sorprendente, buscadlo juntos en otros dos sitios.
+planear4 | planear, escribir y revisar | Antes de escribir, que haga una lista de ideas. Al acabar, que lo lea en voz alta.
+imagenes4 | leer carteles, cómics y tablas | Mirad juntos el horario del autobús o el folleto de un museo.
+dichos4 | refranes y frases hechas | Elegid un refrán de la semana y usadlo cuando venga a cuento.
+prestamos4 | de dónde vienen las palabras | Buscad el origen de «chocolate», «sofá» o «aceituna».
+juegoPal4 | jugar con las palabras | Jugad en el coche a encadenar palabras o a buscar palíndromos.
 ideaPrincipal | encontrar la idea principal | Tras leer un cuento o una noticia, que lo cuente en una sola frase.
 escuchar3 | escuchar y entender | Escuchad una noticia de la radio y que diga qué ha pasado y dónde.
 diccionario | usar el diccionario | Elegid una palabra rara al día y buscadla juntos.
@@ -295,6 +362,25 @@ diminutivos | las palabras con -ito, -ico y -azo | Coged un objeto de la mesa y 
 dosSentidos | las palabras con dos significados | Buscad palabras con dos significados, como «banco» u «hoja», y haced un dibujo de cada uno.
 `),
   natura: banco(`
+animales4 | cómo comen, nacen y viven los animales | Elegid un animal y pensad para qué le sirve cada parte del cuerpo.
+plantas4 | cómo viven las plantas | Plantad una lenteja o una alubia y medidla cada semana.
+redes4 | cómo dependen unos seres vivos de otros | En el campo, pensad quién se come a quién.
+biodiver4 | cuidar la variedad de seres vivos | Poned en la ventana una planta con flores y contad qué insectos vienen.
+regalos4 | lo que nos da la naturaleza | En la mesa, pensad de qué planta o animal sale cada cosa.
+estudio4 | aprender a estudiar | Que os explique la lección como si fuera el maestro.
+emociones4 | entender y calmar las emociones | Contad cada uno un momento bueno y uno difícil del día.
+huesos4 | los huesos y los músculos | Tocaos el codo, las costillas y la rodilla y decid qué hacen.
+microbios4 | los microbios | Lavaos las manos juntos cantando una canción entera.
+maquinas4 | las máquinas simples | Buscad en la cocina tres palancas: tijeras, cascanueces, abrelatas.
+imanes4 | los imanes y las fuerzas | Con un imán de la nevera, probad qué cosas de casa atrae.
+cambios4 | los cambios de la materia | Haced hielo y luego un bizcocho: ¿qué se puede deshacer?
+conducir4 | el calor y los materiales | Tocad una cuchara de metal y otra de madera. ¿Cuál parece más fría?
+instrumentos4 | medir e investigar | Apuntad la temperatura de la calle una semana y buscad qué cambia.
+proyecto4 | inventar y construir | Con cartón y cinta, construid algo que resuelva un lío de casa.
+bloques4 | programar con bloques | Dadle órdenes de robot para llegar a la puerta: «avanza 3, gira».
+digital4 | usar bien los aparatos digitales | Cread juntos una contraseña larga que solo sepáis vosotros.
+luz4 | la luz, las sombras y el sonido | Haced sombras con las manos en la pared y acercadlas a la luz.
+inventoras4 | personas que hicieron ciencia | Elegid un invento de casa y buscad quién lo hizo.
 nutricion3 | cómo usa el cuerpo la comida | Mirad la etiqueta de los cereales y buscad cuánto azúcar llevan.
 vertebrados3 | los grupos de animales | Decid un animal y que diga si es mamífero, ave, reptil, anfibio o pez.
 invertebrados3 | los animales sin huesos | Levantad una piedra del campo, mirad qué hay y volved a ponerla.
@@ -359,6 +445,30 @@ aparatos2 | los aparatos y usarlos con cuidado | Que haga una lista de lo que se
 crecer | cómo crecen los animales y las plantas | Mirad fotos de cuando era bebé y ordenadlas. También podéis plantar una lenteja.
 `),
   sociales: banco(`
+mapas4 | leer mapas y orientarse | En un viaje, que siga el camino en un mapa y calcule la distancia.
+atmosfera4 | el aire y el tiempo | Mirad juntos el parte del tiempo y comprobad si acierta.
+agua4 | el ciclo del agua y los ríos | Tapad un vaso con agua caliente y mirad las gotas de la tapa. Hacedlo vosotros, que quema.
+climas4 | los climas del mundo | Elegid un lugar del mapa y decidid qué ropa llevaríais.
+poblacion4 | por qué cambia la población | Contad de dónde viene la familia: abuelos, bisabuelos, primos.
+sectores4 | los trabajos y sus sectores | Elegid algo de la nevera y pensad quién ha trabajado para que llegue.
+gobierno4 | quién gobierna y cómo se elige | El día de elecciones, que os acompañe a votar.
+servicios4 | los servicios públicos | De paseo, contad lo que se paga entre todos: farolas, bancos, colegios.
+espacios4 | cuidar lo natural y lo antiguo | Visitad un castillo, un museo o un parque natural cercano.
+europa4 | los países de Europa | Jugad a países y capitales con un mapa.
+linea4 | la línea del tiempo | Haced la línea del tiempo de la familia con fotos.
+piedra4 | la Prehistoria | Imaginad un día sin luz, sin grifo y sin tiendas. ¿Qué haríais primero?
+iberos4 | íberos, celtas, fenicios y griegos | Buscad la Dama de Elche o un poblado íbero que se pueda visitar cerca.
+roma4 | los romanos | Visitad el Teatro Romano de Cartagena o buscad fotos.
+huellas4 | cómo se sabe lo que pasó | Que entreviste a una persona mayor sobre su escuela.
+igualdad4 | la igualdad | Haced una lista de las tareas de casa y mirad si están bien repartidas.
+calentar4 | el cambio climático | Elegid un viaje de la semana que podáis hacer andando.
+sostenible4 | gastar menos y reciclar | Que sea el jefe del reciclaje durante una semana.
+trafico4 | moverse con seguridad | De camino al cole, que diga qué significa cada señal.
+enRed4 | convivir en internet | Preguntad qué haría si alguien se burla de otro en un grupo.
+convivir4 | respetar y resolver problemas | Ante una pelea, que cada uno diga lo que quiere y proponga una idea.
+egipto4 | Egipto, Grecia y los primeros escritos | Inventad una escritura con dibujos y mandaos un mensaje secreto.
+arte4 | el arte antiguo | Pintad con tierra mojada y los dedos, como en las cuevas.
+argar4 | los restos antiguos de la Región | Buscad en el mapa La Bastida, en Totana, y mirad si hay visitas.
 globo3 | el globo y los mapas | En un globo o en un mapa, que señale España, el ecuador y un océano.
 solar3 | el sistema solar | Con una linterna y una pelota, jugad a hacer el día y la noche.
 relieve3 | las formas del terreno | En el próximo viaje, que nombre lo que ve: llanura, colina, valle, cabo.
