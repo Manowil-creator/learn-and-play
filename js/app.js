@@ -18,7 +18,7 @@ import { pausas, borraPausas } from './pausa.js';
 import * as nube from './nube.js';
 import { cuentaHtml, cuentaActiva } from './cuenta.js';
 import { icon } from './art.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.1.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.2.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 import { robotGame } from './robot-juego.js';
@@ -27,7 +27,7 @@ import { enigmasGame } from './enigmas-juego.js';
 import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 
-const APP_VERSION = '4.1.0';
+const APP_VERSION = '4.2.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -53,17 +53,17 @@ async function loadTheme(name) {
 
 // clave: [nombre corto, juego, icono, nombre completo, color]
 const JUEGAS = {
-  ingles: ['Inglés', inglesGame, 'letters', 'Inglés', 'blue'], maths: ['Mates', mathsGame, 'numbers', 'Mates', 'green'],
-  lengua: ['Lengua', lenguaGame, 'books', 'Lengua', 'orange'],
-  natura: ['Naturaleza', naturaGame, 'seedling', 'Ciencias de la Naturaleza', 'teal'], sociales: ['Sociales', socialesGame, 'globe', 'Ciencias Sociales', 'purple'],
+  ingles: ['Inglés', inglesGame, 'ingles', 'Inglés', 'ingles'], maths: ['Mates', mathsGame, 'mates', 'Mates', 'mates'],
+  lengua: ['Lengua', lenguaGame, 'lengua', 'Lengua', 'lengua'],
+  natura: ['Naturaleza', naturaGame, 'natura', 'Ciencias de la Naturaleza', 'natura'], sociales: ['Sociales', socialesGame, 'sociales', 'Ciencias Sociales', 'sociales'],
 };
 // [clave, juego, dibujo, nombre, qué se hace, color]
 const PENSAR = [
   ['programar', (el, back) => robotGame(el, back, curso), 'robot', 'El robot Tuerca', 'Programa su camino', 'teal'],
   ['dinero', (el, back) => tiendaGame(el, back, curso), 'tienda', 'Mi tienda', 'Compra, vende y ahorra', 'orange'],
-  ['enigmas', (el, back) => enigmasGame(el, back, curso), 'enigmas', 'La mansión de los enigmas', 'Pistas, luces y misterios', 'purple'],
+  ['enigmas', (el, back) => enigmasGame(el, back, curso), 'mansion', 'La mansión de los enigmas', 'Pistas, luces y misterios', 'purple'],
   ['internet', (el, back) => internetGame(el, back, curso), 'escudo', 'Escudo en la red', 'Que no te líe el mapache', 'blue'],
-  ['inventos', (el, back) => inventosGame(el, back, curso), 'toolbox', 'Taller de inventos', 'Monta máquinas y pruébalas', 'orange'],
+  ['inventos', (el, back) => inventosGame(el, back, curso), 'taller', 'Taller de inventos', 'Monta máquinas y pruébalas', 'orange'],
   ['ajedrez', ajedrez, 'ajedrez', 'Ajedrez', 'Lecciones, retos y 5 rivales', 'blue'],
   ['damas', damas, 'damas', 'Damas', 'Piensa, salta y corona', 'purple'],
   ['2048', game2048, 'numbers', '2048', 'Suma iguales', 'green'],
@@ -99,7 +99,7 @@ function siguientePaso(p) {
 }
 
 // ---------- Las cuatro pestañas ----------
-const NAV = [['home', 'home', 'Hoy'], ['learn', 'rocket', 'Aprender'], ['games', 'game', 'Jugar'], ['yo', 'medal', 'Yo']];
+const NAV = [['home', 'hoy', 'Hoy'], ['learn', 'aprender', 'Aprender'], ['games', 'jugar', 'Jugar'], ['yo', 'yo', 'Yo']];
 
 function hoyHtml({ p, yo, nombre, personaje, paso, nuevas }) {
   const plan = planHoy(p), m = minutos(p);
@@ -122,7 +122,7 @@ function hoyHtml({ p, yo, nombre, personaje, paso, nuevas }) {
 function aprenderHtml({ p }) {
   const L = learnState(p), medias = new Set(pausas().map(x => x.id));
   return `<section class="aprender"><div class="titulo"><h2>¿Qué quieres aprender?</h2></div><div class="materias-10">${MATERIAS.map(s => { const n = L.lvl[s] || startLevel(s, curso), [t, , ic, , color] = JUEGAS[s];
-    return `<button class="materia ${color}" data-ir="camino:${s}">${icon(ic)}<b>${t}</b><small>${medias.has(s) ? 'A medias. Toca para seguir' : TEMARIO[s][n - 1].nombre}</small></button>`; }).join('')}<button class="materia robot" data-ir="programar">${icon('robot')}<b>Programar</b><small>Dale órdenes al robot Tuerca</small></button><button class="materia dinero" data-ir="dinero">${icon('tienda')}<b>Dinero</b><small>Lleva tu propia tienda</small></button><button class="materia enigmas" data-ir="enigmas">${icon('enigmas')}<b>Enigmas</b><small>Resuelve los misterios</small></button><button class="materia internet" data-ir="internet">${icon('escudo')}<b>Internet</b><small>Esquiva las trampas</small></button><button class="materia inventos" data-ir="inventos">${icon('toolbox')}<b>Inventos</b><small>Crea máquinas</small></button></div></section>`;
+    return `<button class="materia ${color}" data-ir="camino:${s}">${icon(ic)}<b>${t}</b><small>${medias.has(s) ? 'A medias. Toca para seguir' : TEMARIO[s][n - 1].nombre}</small></button>`; }).join('')}<button class="materia calle" data-ir="programar">${icon('robot')}<b>Programar</b><small>Dale órdenes al robot Tuerca</small></button><button class="materia calle" data-ir="dinero">${icon('tienda')}<b>Dinero</b><small>Lleva tu propia tienda</small></button><button class="materia calle" data-ir="enigmas">${icon('mansion')}<b>Enigmas</b><small>Resuelve los misterios</small></button><button class="materia calle" data-ir="internet">${icon('escudo')}<b>Internet</b><small>Esquiva las trampas</small></button><button class="materia calle" data-ir="inventos">${icon('taller')}<b>Inventos</b><small>Crea máquinas</small></button></div></section>`;
 }
 function materiaHtml({ p, themes }) {
   const [, , ic, t] = JUEGAS[materia], ingles = materia === 'ingles', enCamino = !ingles || zona === 'camino';

@@ -15,13 +15,13 @@
     abierta = new Promise(fin => {
       const d = document.createElement('div');
       d.id = 'lp-padres'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Zona de adultos');
-      d.style.cssText = 'position:fixed;inset:0;z-index:100001;background:rgba(23,32,79,.92);display:flex;overflow:auto;padding:12px;font-family:system-ui,sans-serif';
+      d.style.cssText = "position:fixed;inset:0;z-index:100001;background:rgba(23,32,79,.92);display:flex;overflow:auto;padding:12px;font-family:'Nunito',system-ui,sans-serif";
       d.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') cerrar(false); };
       document.body.appendChild(d);
       const cerrar = ok => { d.remove(); abierta = null; fin(ok); };
-      const campo = (id, texto, tipo) => `<label style="display:block;margin:.5rem 0;font-weight:700">${texto}<br><input id="${id}" type="${tipo}" inputmode="numeric" autocomplete="off" maxlength="4" style="font-size:1.4rem;width:7rem;text-align:center;padding:.35rem;margin-top:.25rem;border:3px solid #4361ee;border-radius:.8rem;color:#14213d;background:#fff"></label>`;
-      const boton = (id, texto, fuerte) => `<button type="button" id="${id}" style="font:700 1rem system-ui,sans-serif;padding:.65rem 1.1rem;margin:.25rem;border:0;border-radius:999px;background:${fuerte ? '#4361ee' : '#e6ebff'};color:${fuerte ? '#fff' : '#14213d'}">${texto}</button>`;
-      const pinta = html => { d.innerHTML = `<div style="margin:auto;background:#fff;color:#14213d;border-radius:1.4rem;padding:1rem 1.3rem;max-width:460px;width:100%;text-align:center;line-height:1.4"><h2 style="margin:.2rem 0;font:800 1.3rem system-ui,sans-serif;color:#14213d;text-shadow:none">Zona de adultos</h2>${html}<p id="pd-msg" role="alert" style="min-height:1.3em;margin:.4rem 0;font-weight:700;color:#b3261e"></p></div>`; };
+      const campo = (id, texto, tipo) => `<label style="display:block;margin:.5rem 0;font-weight:700">${texto}<br><input id="${id}" type="${tipo}" inputmode="numeric" autocomplete="off" maxlength="4" style="font-size:1.4rem;width:7rem;text-align:center;padding:.35rem;margin-top:.25rem;border:3px solid #1d1440;border-radius:.75rem;color:#1d1440;background:#fff"></label>`;
+      const boton = (id, texto, fuerte) => `<button type="button" id="${id}" style="font:800 1.1rem 'Nunito',system-ui,sans-serif;padding:.65rem 1.1rem;margin:.25rem;min-height:56px;border:3px solid #1d1440;border-radius:1.25rem;background:${fuerte ? '#4361ee' : '#e6ebff'};color:${fuerte ? '#fff' : '#1d1440'}">${texto}</button>`;
+      const pinta = html => { d.innerHTML = `<div style="margin:auto;background:#fff;color:#1d1440;border:3px solid #1d1440;border-radius:1.25rem;padding:1rem 1.3rem;max-width:460px;width:100%;text-align:center;line-height:1.4"><h2 style="margin:.2rem 0;font:400 1.5rem 'Lilita One',system-ui,sans-serif;color:#1d1440;text-shadow:none">Zona de adultos</h2>${html}<p id="pd-msg" role="alert" style="min-height:1.3em;margin:.4rem 0;font-weight:700;color:#b3261e"></p></div>`; };
       const $ = id => d.querySelector('#' + id), msg = t => { $('pd-msg').textContent = t; };
       const intro = document.createElement('p'); intro.textContent = motivo;
 

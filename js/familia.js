@@ -7,7 +7,7 @@ import { casaDe } from './guias/casa.js';
 import { interpreta, FRASES } from './ritmo.js';
 import { icon } from './art.js';
 
-export const SUBJ = [['ingles', 'letters', 'Inglés'], ['maths', 'numbers', 'Mates'], ['lengua', 'books', 'Lengua'], ['natura', 'seedling', 'Naturaleza'], ['sociales', 'globe', 'Sociales']];
+export const SUBJ = [['ingles', 'ingles', 'Inglés'], ['maths', 'mates', 'Mates'], ['lengua', 'lengua', 'Lengua'], ['natura', 'natura', 'Naturaleza'], ['sociales', 'sociales', 'Sociales']];
 const MATERIA = Object.fromEntries(SUBJ.map(([id, , n]) => [id, n]));
 const min = n => `${n} ${n === 1 ? 'minuto' : 'minutos'}`, suma = (l, f) => l.reduce((s, x) => s + f(x), 0);
 const CUESTA = 2; // un fallo suelto no es una dificultad: hacen falta dos señales

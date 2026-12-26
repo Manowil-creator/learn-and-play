@@ -25,7 +25,7 @@ export function guarda(e) {
 }
 
 // ---------- Dibujos ----------
-const TINTA = '#17324f';
+const TINTA = '#1d1440';
 // El puesto crece con las mejoras: m, lista de las que tiene
 export function puestoSVG(m, clima = 'nublado') {
   const si = id => m.includes(id), local = si('local'), S = `stroke="${TINTA}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;

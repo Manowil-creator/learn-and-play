@@ -34,7 +34,7 @@ export function apunta(v, ayudado) {
 }
 
 // ---------- Dibujos ----------
-const TINTA = '#17324f', S = `stroke="${TINTA}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const TINTA = '#1d1440', S = `stroke="${TINTA}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
 export function monstruo({ color, ojos, cuernos, gorro }) {
   const x = [[], [50], [36, 64], [26, 50, 74]][ojos], r = ojos === 1 ? 15 : ojos === 2 ? 11 : 9;
   return `<svg viewBox="0 0 100 104" aria-hidden="true"><path d="M32 92V100M68 92V100" ${S} stroke-width="7"/>
@@ -54,7 +54,7 @@ export function mansionSVG(l) {
     <path d="M232 150V122Q244 108 256 122V150Z" fill="#e8a25c" ${S}/><circle cx="251" cy="136" r="2.500" fill="${TINTA}"/>
     ${V.map(([x, y], i) => `<rect x="${x - (i === 3 ? 10 : 0)}" y="${y}" width="26" height="24" rx="4" fill="#2b2d6e" ${S}/><rect x="${x - (i === 3 ? 10 : 0)}" y="${y}" width="26" height="24" rx="4" fill="#ffd43b" opacity="${(l[i] || 0) && .25 + l[i] * .75}" ${S}/><path d="M${x + 13 - (i === 3 ? 10 : 0)} ${y}V${y + 24}M${x - (i === 3 ? 10 : 0)} ${y + 12}h26" ${S} stroke-width="2"/>`).join('')}</svg>`;
 }
-const ventana = '<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="6" y="6" width="48" height="48" rx="8" class="en-cristal" stroke="#17324f" stroke-width="4"/><path d="M30 6V54M6 30H54" stroke="#17324f" stroke-width="3"/></svg>';
+const ventana = '<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="6" y="6" width="48" height="48" rx="8" class="en-cristal" stroke="#1d1440" stroke-width="4"/><path d="M30 6V54M6 30H54" stroke="#1d1440" stroke-width="3"/></svg>';
 const NOMBRE = { dog: 'el perro', cat: 'el gato', fox: 'el zorro', duck: 'el pato', ball: 'el balón', rabbit: 'el conejo', carrot: 'la zanahoria', mouse: 'un ratón', cheese: 'el queso', elephant: 'un elefante', ovejita: 'una oveja', wolf: 'un lobo' };
 const lista = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} y ${l.at(-1)}`, a = n => ('a ' + n).replace(/^a el /, 'al ');
 const litros = n => `${n} ${n === 1 ? 'litro' : 'litros'}`;
@@ -67,7 +67,7 @@ export function enigmasGame(app, back, curso = cursoActual()) {
   // ---------- Menú ----------
   function menu(abre) {
     viva++; decir([]); const d = datos(load()), sig = siguiente(d, curso), n = SALAS.map(s => hechos(d, s)), llaves = n.filter(x => x === 8).length, foco = abre || sig?.sala, hoy = d.dia === localDay();
-    app.innerHTML = `<section class="game-screen en-menu"><div class="mat-cab"><button id="en-x" class="ghost">◀ Volver</button><h2>${icon('enigmas')} Enigmas</h2></div>
+    app.innerHTML = `<section class="game-screen en-menu"><div class="mat-cab"><button id="en-x" class="ghost">◀ Volver</button><h2>${icon('mansion')} Enigmas</h2></div>
       <div class="ti-marco">${mansionSVG(n.map(x => x / 8))}</div>
       ${sig ? `<button class="rb-sigue" id="en-sigue">${icon(salaDe(sig).ic)}<span><b>${n.some(Boolean) ? 'Seguir' : 'Entrar'}</b><small>${salaDe(sig).n}: ${salaDe(sig).lema}</small></span><em>▶</em></button>` : ''}
       <button class="rb-sigue en-hoy" id="en-hoy">${icon('calendar')}<span><b>Enigma de hoy</b><small>${hoy ? 'Ya lo has resuelto. Mañana hay otro' : 'Uno distinto cada día'}</small></span>${hoy ? icon('check', 'art-icon', 'Resuelto') : '<em>▶</em>'}</button>

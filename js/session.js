@@ -53,7 +53,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     el.innerHTML = `<section class="session-screen">
       <div class="session-top">${botonPausa}<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><strong>${icon('star')} ${score}</strong></div>
       <p class="objective">${icon('target')} Objetivo: ${objective}</p>${exercises[index].repite ? `<p class="hint">${icon('repeat')} Vamos a repetir esta, ¡tú puedes!</p>` : ''}${content}</section>`;
-    el.querySelector('#pausa').onclick = () => pantallaPausa(el, { icono: icon('letters'), hechas: Math.min(index + (answered ? 1 : 0), total), total, seguir: () => sessionGame(el, themes, back, curso, volver), salir: back });
+    el.querySelector('#pausa').onclick = () => pantallaPausa(el, { icono: icon('ingles'), hechas: Math.min(index + (answered ? 1 : 0), total), total, seguir: () => sessionGame(el, themes, back, curso, volver), salir: back });
     window.scrollTo({ top: 0 });
   }
   function options(word, key) {

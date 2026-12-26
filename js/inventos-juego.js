@@ -26,7 +26,7 @@ export function apunta(v, limpio) {
 }
 
 // ---------- Dibujos ----------
-const T = '#17324f', S = `stroke="${T}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const T = '#1d1440', S = `stroke="${T}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
 // El autogiro de Juan de la Cierva: cada banco trae una pieza. l: de 0 a 1, una por banco
 export function autogiroSVG(l) {
   const todo = l.every(x => x === 1), pieza = (i, d) => `<g opacity="${l[i] ? .3 + l[i] * .7 : .13}">${d}</g>`;
@@ -38,13 +38,13 @@ export function autogiroSVG(l) {
     ${pieza(3, `<path d="M160 72V30" ${S} stroke-width="6"/><rect class="iv-rotor" x="70" y="20" width="180" height="10" rx="5" fill="#ff922b" ${S}/>`)}</g></svg>`;
 }
 const PIEZA = {
-  '#': '<rect x="2" y="2" width="96" height="96" rx="14" fill="#8c6bd6" stroke="#17324f" stroke-width="5"/><path d="M16 34H84M16 66H84" stroke="#6741d9" stroke-width="6"/>',
-  R: '<path d="M4 6L96 96H4Z" fill="#ff922b" stroke="#17324f" stroke-width="6" stroke-linejoin="round"/>',
-  L: '<path d="M96 6L4 96H96Z" fill="#ff922b" stroke="#17324f" stroke-width="6" stroke-linejoin="round"/>',
-  '>': '<rect x="3" y="6" width="94" height="42" rx="21" fill="#495057" stroke="#17324f" stroke-width="6"/><path d="M26 15L40 27L26 39M56 15L70 27L56 39" fill="none" stroke="#ffd43b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>',
-  '<': '<rect x="3" y="6" width="94" height="42" rx="21" fill="#495057" stroke="#17324f" stroke-width="6"/><path d="M44 15L30 27L44 39M74 15L60 27L74 39" fill="none" stroke="#ffd43b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>',
-  T: '<path d="M20 88L80 72L20 56L80 40L50 24" fill="none" stroke="#868e96" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><rect x="6" y="6" width="88" height="20" rx="10" fill="#e64980" stroke="#17324f" stroke-width="6"/>',
-  P: '<path d="M14 4H86V34H76V74H24V34H14Z" fill="#40c057" stroke="#17324f" stroke-width="6" stroke-linejoin="round"/>',
+  '#': '<rect x="2" y="2" width="96" height="96" rx="14" fill="#8c6bd6" stroke="#1d1440" stroke-width="5"/><path d="M16 34H84M16 66H84" stroke="#6741d9" stroke-width="6"/>',
+  R: '<path d="M4 6L96 96H4Z" fill="#ff922b" stroke="#1d1440" stroke-width="6" stroke-linejoin="round"/>',
+  L: '<path d="M96 6L4 96H96Z" fill="#ff922b" stroke="#1d1440" stroke-width="6" stroke-linejoin="round"/>',
+  '>': '<rect x="3" y="6" width="94" height="42" rx="21" fill="#495057" stroke="#1d1440" stroke-width="6"/><path d="M26 15L40 27L26 39M56 15L70 27L56 39" fill="none" stroke="#ffd43b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>',
+  '<': '<rect x="3" y="6" width="94" height="42" rx="21" fill="#495057" stroke="#1d1440" stroke-width="6"/><path d="M44 15L30 27L44 39M74 15L60 27L74 39" fill="none" stroke="#ffd43b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>',
+  T: '<path d="M20 88L80 72L20 56L80 40L50 24" fill="none" stroke="#868e96" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><rect x="6" y="6" width="88" height="20" rx="10" fill="#e64980" stroke="#1d1440" stroke-width="6"/>',
+  P: '<path d="M14 4H86V34H76V74H24V34H14Z" fill="#40c057" stroke="#1d1440" stroke-width="6" stroke-linejoin="round"/>',
 };
 const dib = q => q === 'C' ? icon('basket') : `<svg viewBox="0 0 100 100" aria-hidden="true">${PIEZA[q]}</svg>`;
 const NOMBRE = { ...I.PIEZAS, '#': 'Bloque', P: 'Salida de la bola', C: 'Cesta', '.': 'Vacío' };
@@ -60,7 +60,7 @@ export function inventosGame(app, back, curso = cursoActual()) {
   // ---------- Menú ----------
   function menu(abre) {
     viva++; decir([]); const d = datos(load()), sig = siguiente(d, curso), n = BANCOS.map(b => hechos(d, b)), foco = abre || sig?.banco;
-    app.innerHTML = `<section class="game-screen iv-menu"><div class="mat-cab"><button id="iv-x" class="ghost">◀ Volver</button><h2>${icon('toolbox')} Taller de inventos</h2></div>
+    app.innerHTML = `<section class="game-screen iv-menu"><div class="mat-cab"><button id="iv-x" class="ghost">◀ Volver</button><h2>${icon('taller')} Taller de inventos</h2></div>
       <div class="ti-marco">${autogiroSVG(n.map(x => x / 8))}</div>
       ${sig ? `<button class="rb-sigue" id="iv-sigue">${icon(bancoDe(sig).ic)}<span><b>${n.some(Boolean) ? 'Seguir' : 'Empezar'}</b><small>${bancoDe(sig).n}: ${bancoDe(sig).lema}</small></span><em>▶</em></button>` : ''}
       <button class="rb-sigue iv-libre" id="iv-libre">${icon('basket')}<span><b>Inventa tu máquina</b><small>Con las piezas que quieras</small></span><em>▶</em></button>
@@ -118,10 +118,10 @@ export function inventosGame(app, back, curso = cursoActual()) {
       const quedan = () => { const l = [...v.ruedas]; for (const t of Object.values(pu)) l.splice(l.indexOf(t), 1); return l; };
       // Gira cada rueda lo justo para que sus dientes encajen con los de la vecina
       const fases = g => { const f = g.r.map((t, i) => i === u ? 0 : t ? Math.PI / (t * 4) : 0), ok = new Set([0]), cola = [0]; for (const i of cola) g.r.forEach((t, j) => { if (!t || ok.has(j)) return; const dx = ejes[j][0] - ejes[i][0], dy = ejes[j][1] - ejes[i][1]; if (Math.abs(Math.hypot(dx, dy) - g.r[i] - t) > .12) return; const a = Math.atan2(dy, dx), pi = 2 * Math.PI / (g.r[i] * 4), pj = 2 * Math.PI / (t * 4); f[j] = a + Math.PI - pj * (.5 - (a - f[i]) / pi); ok.add(j); cola.push(j); }); return f; };
-      const flecha = d => `<path d="M-1.300 .75A1.500 1.500 0 1 1 1.300 .75" transform="scale(${d} 1)" fill="none" stroke="#17324f" stroke-width=".4" stroke-linecap="round"/><path d="M.6 .5L1.200 1.250L1.900 .55" transform="scale(${d} 1)" fill="none" stroke="#17324f" stroke-width=".4" stroke-linecap="round" stroke-linejoin="round"/>`;
+      const flecha = d => `<path d="M-1.300 .75A1.500 1.500 0 1 1 1.300 .75" transform="scale(${d} 1)" fill="none" stroke="#1d1440" stroke-width=".4" stroke-linecap="round"/><path d="M.6 .5L1.200 1.250L1.900 .55" transform="scale(${d} 1)" fill="none" stroke="#1d1440" stroke-width=".4" stroke-linecap="round" stroke-linejoin="round"/>`;
       const pinta = () => {
         const g = I.gira(v, pu), quieto = g.choca.length || g.traba, f = fases(g), l = quedan(); if (!l.includes(sel)) sel = l[0];
-        const rueda = (t, i) => `<g transform="translate(${ejes[i][0]} ${ejes[i][1]})" class="${g.choca.includes(i) || g.traba && g.dir[i] ? 'mal' : ''}"><g transform="rotate(${(f[i] * 180 / Math.PI).toFixed(1)})"><g class="${!quieto && g.dir[i] ? 'gira' : ''}" style="animation-duration:${t * 2}s;animation-direction:${g.dir[i] < 0 ? 'reverse' : 'normal'}"><path d="${dentada(t)}" fill="${i === u ? '#ffd43b' : i ? TONO[t] : '#adb5bd'}" stroke="${T}" stroke-width=".22" stroke-linejoin="round"/>${i === u ? `<path d="M0 -1.700L.5 -.6L1.700 -.5L.8 .3L1.100 1.500L0 .85L-1.100 1.500L-.8 .3L-1.700 -.5L-.5 -.6Z" fill="#fff" stroke="${T}" stroke-width=".2" stroke-linejoin="round"/>` : `<circle r="${t * .62}" fill="none" stroke="#fff" stroke-width=".35" stroke-dasharray="${(t * .62 * Math.PI / 3).toFixed(2)}" opacity=".85"/><circle r=".45" fill="${T}"/>`}</g></g>${i ? '' : '<path d="M.35 -1.200L-.75 .2H0L-.35 1.200L.75 -.2H0Z" fill="#ffd43b" stroke="#17324f" stroke-width=".15"/>'}</g>`;
+        const rueda = (t, i) => `<g transform="translate(${ejes[i][0]} ${ejes[i][1]})" class="${g.choca.includes(i) || g.traba && g.dir[i] ? 'mal' : ''}"><g transform="rotate(${(f[i] * 180 / Math.PI).toFixed(1)})"><g class="${!quieto && g.dir[i] ? 'gira' : ''}" style="animation-duration:${t * 2}s;animation-direction:${g.dir[i] < 0 ? 'reverse' : 'normal'}"><path d="${dentada(t)}" fill="${i === u ? '#ffd43b' : i ? TONO[t] : '#adb5bd'}" stroke="${T}" stroke-width=".22" stroke-linejoin="round"/>${i === u ? `<path d="M0 -1.700L.5 -.6L1.700 -.5L.8 .3L1.100 1.500L0 .85L-1.100 1.500L-.8 .3L-1.700 -.5L-.5 -.6Z" fill="#fff" stroke="${T}" stroke-width=".2" stroke-linejoin="round"/>` : `<circle r="${t * .62}" fill="none" stroke="#fff" stroke-width=".35" stroke-dasharray="${(t * .62 * Math.PI / 3).toFixed(2)}" opacity=".85"/><circle r=".45" fill="${T}"/>`}</g></g>${i ? '' : '<path d="M.35 -1.200L-.75 .2H0L-.35 1.200L.75 -.2H0Z" fill="#ffd43b" stroke="#1d1440" stroke-width=".15"/>'}</g>`;
         z.caja.innerHTML = `<svg class="iv-ejes" viewBox="0 0 ${W} ${H}" role="group" aria-label="Tablero de ruedas">${ejes.map((e, i) => e[2] || pu[i] ? '' : `<g data-e="${i}" role="button" tabindex="0" aria-label="Eje vacío ${i}"><circle cx="${e[0]}" cy="${e[1]}" r="1.900" class="hueco"/><circle cx="${e[0]}" cy="${e[1]}" r=".45" fill="${T}"/></g>`).join('')}${ejes.map((e, i) => { const t = e[2] || pu[i]; return !t ? '' : e[2] ? rueda(t, i) : `<g data-e="${i}" role="button" tabindex="0" aria-label="Quitar la rueda del eje ${i}">${rueda(t, i)}</g>`; }).join('')}${v.quiere ? `<g transform="translate(${ejes[u][0]} ${ejes[u][1]})" class="iv-flecha">${flecha(v.quiere)}</g>` : ''}</svg>
           <div class="iv-cola">${l.map((t, i) => `<button data-t="${t}" class="${t === sel && l.indexOf(t) === i ? 'sel' : ''}" aria-label="Rueda ${['', '', 'pequeña', 'mediana', 'grande'][t]}"><svg viewBox="-4.500 -4.500 9 9" aria-hidden="true"><path d="${dentada(t)}" fill="${TONO[t]}" stroke="${T}" stroke-width=".3"/><circle r=".6" fill="${T}"/></svg></button>`).join('') || '<small>No quedan ruedas. Toca una puesta para quitarla.</small>'}</div>`;
         todos('[data-t]', b => { b.onclick = () => { if (z.acabado()) return; sel = +b.dataset.t; sfx('click'); pinta(); }; });
@@ -176,7 +176,7 @@ export function inventosGame(app, back, curso = cursoActual()) {
     circuito(z) {
       const P = I.hazCircuito(z.v), { n } = P; let g, giros, dado;
       const cable = t => t === 'r' ? 'M0 50H100' : 'M50 0V30Q50 50 70 50H100';
-      const cosa = q => q === 'b' ? '<rect x="22" y="30" width="50" height="40" rx="7" fill="#40c057" stroke="#17324f" stroke-width="6"/><rect x="72" y="41" width="9" height="18" rx="3" fill="#17324f"/><path d="M34 50H46M60 42V58M53 50H67" stroke="#fff" stroke-width="6" stroke-linecap="round"/>' : q === 'l' ? '<circle cx="50" cy="50" r="27" class="iv-luz" stroke="#17324f" stroke-width="6"/><path d="M38 52L45 42L52 56L62 44" fill="none" stroke="#17324f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>' : q === 'i' ? `<rect x="18" y="24" width="64" height="52" rx="10" fill="#fff" stroke="#17324f" stroke-width="6"/><path class="iv-llave" d="M30 58L${dado ? '70 58' : '62 34'}" stroke="#e03131" stroke-width="9" stroke-linecap="round"/><circle cx="30" cy="58" r="6" fill="#17324f"/><circle cx="70" cy="58" r="6" fill="#17324f"/>` : '';
+      const cosa = q => q === 'b' ? '<rect x="22" y="30" width="50" height="40" rx="7" fill="#40c057" stroke="#1d1440" stroke-width="6"/><rect x="72" y="41" width="9" height="18" rx="3" fill="#1d1440"/><path d="M34 50H46M60 42V58M53 50H67" stroke="#fff" stroke-width="6" stroke-linecap="round"/>' : q === 'l' ? '<circle cx="50" cy="50" r="27" class="iv-luz" stroke="#1d1440" stroke-width="6"/><path d="M38 52L45 42L52 56L62 44" fill="none" stroke="#1d1440" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>' : q === 'i' ? `<rect x="18" y="24" width="64" height="52" rx="10" fill="#fff" stroke="#1d1440" stroke-width="6"/><path class="iv-llave" d="M30 58L${dado ? '70 58' : '62 34'}" stroke="#e03131" stroke-width="9" stroke-linecap="round"/><circle cx="30" cy="58" r="6" fill="#1d1440"/><circle cx="70" cy="58" r="6" fill="#1d1440"/>` : '';
       const pinta = () => {
         const c = I.corriente(P, g), on = I.luce(P, g, dado);
         todos('[data-c]', b => { const i = +b.dataset.c, t = P.t[i], s = b.firstChild; s.style.transform = `rotate(${giros[i] * 90}deg)`; s.querySelector('.iv-llave')?.setAttribute('d', `M30 58L${dado ? '70 58' : '62 34'}`); b.classList.toggle('va', c.via.includes(i)); b.classList.toggle('on', on && c.via.includes(i)); b.classList.remove('ojo'); b.setAttribute('aria-label', `${t.q === 'b' ? 'Pila' : t.q === 'l' ? 'Bombilla' : t.q === 'i' ? 'Interruptor' : 'Cable'}, une ${I.lados(t.t, g[i]).map(l => ['arriba', 'derecha', 'abajo', 'izquierda'][l]).join(' y ')}`); });

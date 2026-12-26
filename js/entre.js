@@ -13,9 +13,9 @@ import { sfx, isMuted } from './audio.js';
 
 export const PREGUNTAS = 2, CADA = 5; // preguntas de cada vez, y cada cuántas partidas
 export const MATERIAS = {
-  ingles: { nombre: 'Inglés', icono: 'letters' },
-  maths: { nombre: 'Matemáticas', icono: 'numbers' },
-  lengua: { nombre: 'Lengua', icono: 'books' },
+  ingles: { nombre: 'Inglés', icono: 'ingles' },
+  maths: { nombre: 'Matemáticas', icono: 'mates' },
+  lengua: { nombre: 'Lengua', icono: 'lengua' },
 };
 const FACILES = ['animals', 'food', 'family', 'school', 'colors', 'body', 'house', 'farm'];
 const TEMAS = [...FACILES, 'weather', 'transport', 'actions', 'city', 'clothes', 'feelings', 'jobs', 'nature', 'sea', 'space', 'sports', 'time', 'music'];

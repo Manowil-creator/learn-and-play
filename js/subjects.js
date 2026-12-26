@@ -434,8 +434,8 @@ export const temaHtml = (nombre, e, visto = true) => { const pct = avanceTema(e)
 const resumenRepaso = (n, bien) => bien >= n ? `Te has acordado de todo: ${n} de ${n}.` : bien ? `Te has acordado de ${bien} de ${n}. ${n - bien === 1 ? 'La otra vuelve' : 'Las otras vuelven'} mañana.` : 'Hoy ha costado. Mañana lo repasamos otra vez.';
 
 export const repasoGame = (el, back, curso = '4') => quiz(el, back, 'Repaso', 'brain', '', curso);
-export const inglesGame = (el, back, curso = '4', level) => quiz(el, back, 'Inglés', 'letters', 'ingles', curso, level);
-export const mathsGame = (el, back, curso = '4', level) => quiz(el, back, 'Matemáticas', 'numbers', 'maths', curso, level);
-export const lenguaGame = (el, back, curso = '4', level) => quiz(el, back, 'Lengua castellana', 'books', 'lengua', curso, level);
-export const naturaGame = (el, back, curso = '4', level) => quiz(el, back, 'Ciencias de la Naturaleza', 'seedling', 'natura', curso, level);
-export const socialesGame = (el, back, curso = '4', level) => quiz(el, back, 'Ciencias Sociales', 'globe', 'sociales', curso, level);
+export const inglesGame = (el, back, curso = '4', level) => quiz(el, back, 'Inglés', 'ingles', 'ingles', curso, level);
+export const mathsGame = (el, back, curso = '4', level) => quiz(el, back, 'Matemáticas', 'mates', 'maths', curso, level);
+export const lenguaGame = (el, back, curso = '4', level) => quiz(el, back, 'Lengua castellana', 'lengua', 'lengua', curso, level);
+export const naturaGame = (el, back, curso = '4', level) => quiz(el, back, 'Ciencias de la Naturaleza', 'natura', 'natura', curso, level);
+export const socialesGame = (el, back, curso = '4', level) => quiz(el, back, 'Ciencias Sociales', 'sociales', 'sociales', curso, level);
