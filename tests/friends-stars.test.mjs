@@ -99,3 +99,22 @@ test('las misiones del día salen sin azar, todas se pueden cumplir y se cobran 
     assert.equal(r.uno.length, 3); assert.equal(r.uno[1].ch, 'robot'); assert.ok(r.fin.every(q => q.ok), 'día ' + d); assert.deepEqual(cobros, [80, 80, 80]);
   }
 });
+
+test('en línea todos llevan el mismo taller', () => {
+  assert.match(html, /upNet=human=>Object\.fromEntries\(UPKEYS\.map\(k=>\[k,human\?3:2\]\)\)/); assert.match(html, /armor:0,human,up:upNet\(human\)\}/);
+  assert.doesNotMatch(html.match(/function myState\(extra\)\{.*?\n/)[0], /playerState\.up/); // el nivel de cada uno ni se envía
+});
+
+test('el invitado se mueve al momento y solo corrige el error de verdad, no el retraso de la red', () => {
+  const src = html.slice(html.indexOf('const PRED='), html.indexOf('function applySnap(sn)')); let ahora = 1000;
+  const c = { x: 0, y: 0, tx: 0, ty: 0, air: 0, spin: 0, trapT: 0 }, box = { state: 'play', GM: 'batalla', goalT: 0, T: { CONV: 8 }, tAt: () => 0, convPush() {}, collide() {}, hyp: Math.hypot, clamp: (v, a, b) => Math.max(a, Math.min(b, v)),
+    performance: { now: () => ahora }, mandoXY: () => [1, 0], moveChar: (o, jx, jy, dt) => { o.x += jx * 200 * dt; o.moving = true; }, Math, Map, c };
+  vm.runInNewContext(src + ';this.P=PRED;this.mueve=dt=>predMueve(c,dt);this.foto=(n,ms)=>predFoto(c,n,ms);', box);
+  box.P.t.set(1, 1000); const paso = () => { ahora += 20; box.mueve(.02); };
+  paso(); assert.ok(c.x > 3.9); // primer fotograma: ya se ha movido
+  for (let i = 0; i < 24; i++) paso(); // llega una foto de hace 200 ms: el creador iba por donde yo estaba entonces
+  const antes = c.x; c.tx = 200 * .3; box.foto(1, 300); assert.ok(Math.abs(box.P.ex) < 5, 'el retraso no cuenta como error'); assert.equal(c.x, antes);
+  c.tx = 200 * .3 - 60; box.foto(1, 300); assert.ok(box.P.ex < -50); for (let i = 0; i < 40; i++) paso(); assert.ok(Math.abs(box.P.ex) < 1); // un choque se corrige poco a poco
+  c.tx = -400; box.foto(1, 300); assert.ok(c.x < 0); // y si está muy lejos, de golpe
+  box.c.air = 1; assert.equal(box.mueve(.02), false); assert.equal(box.P.on, false); // en un salto manda el creador
+});
