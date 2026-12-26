@@ -1,15 +1,16 @@
 // Ajedrez en pantalla: tablero en canvas, lecciones, retos de mate, rivales y dos jugadores. Las reglas y el rival están en ajedrez.js.
 import { load, save, addStars as sumaEstrellas } from './progress.js';
 import { ponVoz } from './voz.js';
-import { shell, text, fxMake, bucle, nota, addStars } from './fun.js?v=4.13.0';
+import { shell, text, fxMake, bucle, nota, addStars } from './fun.js?v=4.14.0';
 import { sfx, haptic, isMuted } from './audio.js';
 import { speak } from './speech.js';
 import { icon } from './art.js';
 import { capa, escenaCastillo } from './escenarios.js';
 import { rivalSVG } from './rivales.js';
+import { quedan, gasta, recupera, SIN_PISTAS } from './pistas.js';
 import { NIVELES, LECCIONES, RETOS, PIEZAS, VALOR, ROCA, INICIO, PEONES, casilla, nombre, leer, leerJugada, partida, jugadas, jugar, comida, enJaque, atacada, fin, jugadaRival, riesgo, peligros, pista, pensar, mateEn, fuerza, solucion } from './ajedrez.js';
 
-const AYUDAS = 3; // pistas y deshacer por partida
+const AYUDAS = 3; // pistas y deshacer por partida. En los retos se gastan las del día (pistas.js); en las lecciones son libres
 const SEG = .32; // segundos por jugada
 const SERIE = 3; // retos seguidos para ganar estrellas
 
@@ -39,7 +40,7 @@ export function ajedrez(app, back) {
   const esc = escenaCastillo(), madera = capa(), fx = fxMake(), P2 = DIBUJO.map(d => d && { r: d.r.map(s => new Path2D(s)), l: d.l.map(s => new Path2D(s)), ojo: d.ojo });
   hud.style.display = 'none'; start.style.display = 'none';
   let modo = null, p = partida(), sel = -1, anim = null, cola = [], hist = [], ayudas = { pista: 0, atras: 0 }, guia = null, tiembla = { i: -1, t: 0 }, reloj = 0, activo = false, marca = null, avisos = null, enPeligro = [], ops = [], jaqueEn = -1, vetadas = [];
-  let ej = null, paso = 0, fallos = 0, estrellas = [], tocar = [], siguiente = null; // ejercicio en curso (lecciones y retos)
+  let ej = null, paso = 0, fallos = 0, estrellas = [], tocar = [], siguiente = null, pagada = ''; // ejercicio en curso (lecciones y retos)
 
   const ui = document.createElement('div'); ui.className = 'damas-ui ajedrez-ui'; ui.hidden = true;
   ui.innerHTML = `<div class="damas-rival"><div class="damas-cara"></div><p class="damas-globo"></p></div>
@@ -111,13 +112,13 @@ export function ajedrez(app, back) {
     const a = $('#aj-pista'), b = $('#aj-atras'), c = $('#aj-sig'), pts = l => p.b.reduce((s, v) => s + (v * l > 0 && v !== ROCA ? VALOR[Math.abs(v)] : 0), 0);
     $('.damas-cuenta').innerHTML = modo.tipo === 'leccion' ? `Ejercicio ${modo.e + 1} de ${LECCIONES[modo.i].ej.length}` : modo.tipo === 'reto' ? `Reto ${modo.i + 1} · Mate en ${RETOS[modo.i].mate}` : `Puntos: <span class="a">${pts(1)}</span> blancas · <span class="m">${pts(-1)}</span> negras`;
     c.hidden = !siguiente; a.hidden = modo.tipo === 'dos' || !!siguiente || !!ej?.toca; b.hidden = clase();
-    a.innerHTML = `${icon('bulb')} Pista${clase() ? '' : ' ' + ayudas.pista}`; a.disabled = !mio() || (!clase() && !ayudas.pista);
+    a.innerHTML = `${icon('bulb')} Pista${modo.tipo === 'leccion' ? '' : ' ' + (modo.tipo === 'reto' ? quedan(load()) : ayudas.pista)}`; a.disabled = !mio() || (!clase() && !ayudas.pista);
     b.innerHTML = `↶ Deshacer${modo.tipo === 'rival' ? ' ' + ayudas.atras : ''}`; b.disabled = !mio() || !ayudas.atras || !hist.length;
   }
   $('#aj-sig').onclick = () => { const f = siguiente; if (!f) return; sfx('click'); siguiente = null; f(); };
   $('#aj-pista').onclick = () => {
     if (!mio()) return;
-    if (clase()) { const m = solucion(ej, p, paso, estrellas); if (!m) return; sfx('coin'); marcarSel(-1); guia = m; return msg('Prueba por aquí: sigue la flecha.'); }
+    if (clase()) { const m = solucion(ej, p, paso, estrellas); if (!m) return; if (modo.tipo === 'reto' && !guia && pagada !== `${modo.i}-${paso}`) { if (!gasta('a:' + modo.i)) return msg(SIN_PISTAS); pagada = `${modo.i}-${paso}`; } sfx('coin'); botones(); marcarSel(-1); guia = m; return msg('Prueba por aquí: sigue la flecha.'); }
     if (!ayudas.pista) return;
     ayudas.pista--; marcarSel(-1); sfx('coin'); botones();
     const r = pista(p); guia = r.m; msg(r.por);
@@ -216,9 +217,9 @@ export function ajedrez(app, back) {
     botones();
   }
   function retoBien() {
-    const pr = load(), d = datos(pr); if (modo.i === d.ret) { d.ret++; pr.ajedrez = d; save(pr); }
+    const pr = load(), d = datos(pr); let mas = false; if (modo.i === d.ret) { mas = recupera(pr, 'a:' + modo.i); d.ret++; pr.ajedrez = d; save(pr); }
     const serie = modo.serie + 1, sig = { tipo: 'reto', i: (modo.i + 1) % RETOS.length, serie: serie % SERIE };
-    msg('¡Jaque mate! Lo has visto.'); dice('Checkmate!', '¡Jaque mate!', true);
+    msg(`¡Jaque mate! Lo has visto.${mas ? ' Ganas una pista.' : ''}`); dice('Checkmate!', '¡Jaque mate!', true);
     if (serie < SERIE) siguiente = () => { modo = sig; empezar(); };
     else { addStars(3); siguiente = () => tarjeta({ svg: rivalSVG('memory', 100, 'smirk'), h: `¡${SERIE} retos seguidos!`, t: `Piensas como un gran jugador. +3 ${icon('star', 'art-icon', 'estrellas')}`, en: 'Brilliant!', b: [['Más retos ▶', () => { modo = sig; start.click(); }], ['Menú', menu]] }); }
     botones();

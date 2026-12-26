@@ -30,8 +30,8 @@ test('el enigma del día se resuelve un año entero en todos los cursos', () => 
 });
 test('estrellas: una por resolver, otra sin pistas, cinco por la sala y nunca dos veces', () => {
   mem.clear(); const [a, ...resto] = de('quien');
-  assert.deepEqual(J.apunta(a, true), { estrellas: 1, sala: false }); assert.equal(J.apunta(a, true).estrellas, 0); assert.equal(J.apunta(a, false).estrellas, 1); assert.equal(J.apunta(a, true).estrellas, 0);
-  const l = resto.map(v => J.apunta(v, false)); assert.deepEqual(l.at(-1), { estrellas: 7, sala: true }); assert.equal(J.apunta(a, false).sala, false);
+  assert.deepEqual(J.apunta(a, true), { estrellas: 1, sala: false, pista: false }); assert.equal(J.apunta(a, true).estrellas, 0); assert.equal(J.apunta(a, false).estrellas, 1); assert.equal(J.apunta(a, true).estrellas, 0);
+  const l = resto.map(v => J.apunta(v, false)); assert.deepEqual(l.at(-1), { estrellas: 7, sala: true, pista: false }); assert.equal(J.apunta(a, false).sala, false);
   const hoy = E.delDia(P.localDay(), 3); assert.equal(J.apunta(hoy, true).estrellas, 2); assert.equal(J.apunta(hoy, false).estrellas, 0);
   const p = P.load(); assert.equal(p.stars, 23); assert.equal(P.diario(p)[P.localDay()].enigmas, 9); assert.equal(P.planHoy(p).leccion, false);
   assert.equal(medallas(p).find(m => m.id === 'enigmas').valor, 8); assert.equal(medallas(p).find(m => m.id === 'partidas').valor, 0);

@@ -7,6 +7,7 @@ import { icon } from './art.js';
 import { sfx, haptic } from './audio.js';
 import { decir as dice } from './speech.js';
 import { ponVoz, avisa as aviso, conVoz, JUSTO, TODO } from './voz.js';
+import { gasta, vistas, recupera, cuentaPistas, pintaBoton, SIN_PISTAS, MAS_PISTA } from './pistas.js';
 const decir = partes => dice(partes, 'hugo'), avisa = (partes, desde = TODO) => aviso(partes, desde, 'hugo'); // quien habla aquí
 
 // ---------- Progreso ----------
@@ -27,15 +28,15 @@ export function siguiente(d, curso, tras = -1) {
   const puede = x => !d.n[x.id] && abierto(d, x.mundo, curso) && nivelAbierto(d, x.mundo, x.mundo.niveles.findIndex(y => y.id === x.id));
   return NIVELES.slice(tras + 1).find(puede) || NIVELES.find(puede) || null;
 }
-// Apunta un nivel superado y da sus estrellas una sola vez: 1 por superarlo, 1 por el programa corto y 5 al acabar el mundo. Con la solución a la vista, ninguna
-export function apuntaNivel(nivel, corto, ayudado) {
+// Apunta un nivel superado y da sus estrellas una sola vez: 1 por superarlo, 1 por el programa corto y 5 al acabar el mundo. Con la solución a la vista, ninguna. limpio: sin ninguna pista
+export function apuntaNivel(nivel, corto, ayudado, limpio = !ayudado) {
   const p = load(), d = datos(p), antes = d.n[nivel.id] || 0, vale = corto && !ayudado ? 2 : 1, falta = hechos(d, nivel.mundo) === nivel.mundo.niveles.length;
   d.n[nivel.id] = Math.max(antes, vale);
   const mundo = !falta && hechos(d, nivel.mundo) === nivel.mundo.niveles.length;
-  const estrellas = (ayudado ? 0 : (antes ? 0 : 1) + (vale === 2 && antes < 2 ? 1 : 0)) + (mundo ? PREMIO_MUNDO : 0);
+  const estrellas = (ayudado ? 0 : (antes ? 0 : 1) + (vale === 2 && antes < 2 ? 1 : 0)) + (mundo ? PREMIO_MUNDO : 0), pista = !antes && limpio && recupera(p, 'r:' + nivel.id);
   p.robot = { ...obj(p.robot), ...d }; p.stars += estrellas;
   if (!antes) { p.played.programar = (p.played.programar || 0) + 1; anota(p, 'programar'); marcarDia(p); }
-  save(p); return { estrellas, mundo };
+  save(p); return { estrellas, mundo, pista };
 }
 const guarda = f => { const p = load(), d = datos(p); f(d); p.robot = { ...obj(p.robot), ...d }; save(p); };
 
@@ -85,7 +86,7 @@ export function robotGame(app, back, curso = '4') {
     const d = datos(load()), sig = siguiente(d, curso), total = Object.keys(d.n).length, foco = abre || sig?.mundo.id;
     app.innerHTML = `<section class="game-screen rb-menu"><div class="mat-cab"><button id="rb-x" class="ghost">◀ Volver</button><h2>${icon('robot')} Programar</h2></div>
       <button class="rb-sigue" id="rb-sigue">${icon('robot')}<span><b>${total ? sig ? 'Seguir' : '¡Todo superado!' : 'Empezar'}</b><small>${sig ? `${sig.mundo.n}: ${sig.t}` : 'Inventa ahora tus propios niveles'}</small></span><em>▶</em></button>
-      <p class="hint">Dale órdenes al robot Tuerca y mira qué hace. Si falla, cámbialas y prueba otra vez.</p>
+      <p class="hint">Dale órdenes al robot Tuerca y mira qué hace. Si falla, cámbialas y prueba otra vez.</p>${cuentaPistas()}
       ${MUNDOS.map((m, i) => { const ok = abierto(d, m, curso), n = hechos(d, m); return `<details class="rb-mundo" ${m.id === foco ? 'open' : ''}><summary style="--s:${m.suelo[1]}"><i>${ok ? icon(m.ic) : icon('lock')}</i><span><b>${i + 1}. ${m.n}</b><small>${m.idea}</small></span><em>${n === 8 ? icon('trophy', 'art-icon', 'Mundo superado') : `${n} de 8`}</em></summary>
         ${ok ? `<div class="rb-niveles">${m.niveles.map((x, j) => { const v = d.n[x.id], a = v || nivelAbierto(d, m, j); return `<button data-n="${x.id}" class="${v ? 'hecho' : ''} ${sig?.id === x.id ? 'sig' : ''}" ${a ? '' : 'disabled'} aria-label="Nivel ${j + 1}: ${x.t}${v ? ', superado' : ''}"><b>${j + 1}</b><small>${x.t}</small>${v === 2 ? icon('star', 'art-icon', 'Programa corto') : v ? icon('check', 'art-icon', 'Superado') : a ? '' : icon('lock')}</button>`; }).join('')}</div>` : `<p class="hint">Se abre con ${PASAR} niveles de «${MUNDOS[i - 1].n}».</p>`}</details>`; }).join('')}
       <h3>${icon('pencil')} Inventa tu nivel</h3><p class="hint">Dibuja un mapa, prográmalo y rétale a alguien a superarlo.</p>
@@ -198,21 +199,22 @@ export function robotGame(app, back, curso = '4') {
       dile(t, 'pista'); avisa([t], JUSTO);
     }
     function gana() {
-      const n = cuenta(prog), meta = propio ? n : cuenta(lee(nivel.sol)), corto = n <= meta, da = propio ? { estrellas: 0 } : apuntaNivel(nivel, corto, ayudado), d = datos(load()), otra = propio ? null : siguiente(d, curso, NIVELES.findIndex(x => x.id === nivel.id));
+      const n = cuenta(prog), meta = propio ? n : cuenta(lee(nivel.sol)), corto = n <= meta, da = propio ? { estrellas: 0 } : apuntaNivel(nivel, corto, ayudado, !pistas), d = datos(load()), otra = propio ? null : siguiente(d, curso, NIVELES.findIndex(x => x.id === nivel.id));
       tab.t.classList.add('baila'); sfx('win'); haptic(40);
       const h = da.mundo ? `¡Mundo «${mundo.n}» superado!` : '¡Lo has conseguido!';
       const t = propio ? 'Tu nivel se puede superar. ¡Rétale a alguien de casa!' : ayudado ? 'Ahora ya sabes cómo se hace. Bórralo cuando quieras y prueba tú.' : corto ? `Con ${n} ${n === 1 ? 'orden' : 'órdenes'}. ¡Programa corto!` : `Has usado ${n} órdenes. También se puede con ${meta}. ¿Lo intentas?`;
-      const c = document.createElement('div'); c.className = 'rb-fin'; c.innerHTML = `<div role="dialog" aria-label="${h}">${icon(da.mundo ? 'trophy' : 'robot')}<h3>${h}</h3><p>${t}</p>${da.estrellas ? `<p class="rb-mas">+${da.estrellas} ${icon('star', 'art-icon', 'estrellas')}</p>` : ''}
+      const c = document.createElement('div'); c.className = 'rb-fin'; c.innerHTML = `<div role="dialog" aria-label="${h}">${icon(da.mundo ? 'trophy' : 'robot')}<h3>${h}</h3><p>${t}</p>${da.estrellas || da.pista ? `<p class="rb-mas">${da.estrellas ? `+${da.estrellas} ${icon('star', 'art-icon', 'estrellas')}` : ''}${da.pista ? ' ' + MAS_PISTA : ''}</p>` : ''}
         ${+curso >= 3 ? `<details><summary>Así se escribe en Python</summary><pre>${python(prog)}</pre></details>` : ''}<div class="row">${otra ? `<button id="rb-otra">${otra.mundo === mundo ? 'Siguiente' : otra.mundo.n} ▶</button>` : ''}<button id="rb-rep" class="ghost">↻ ${corto ? 'Otra vez' : 'Mejorarlo'}</button><button id="rb-lista" class="ghost">${propio ? 'Volver al mapa' : 'Niveles'}</button></div></div>`;
       setTimeout(() => { if (!enPie()) return; $('.rb').append(c); (c.querySelector('#rb-otra') || c.querySelector('#rb-lista')).focus({ preventScroll: true });
         if (otra) c.querySelector('#rb-otra').onclick = () => { sfx('click'); jugar(otra); };
         c.querySelector('#rb-rep').onclick = () => { c.remove(); tablero(0); dile(nivel.p); pinta(); }; c.querySelector('#rb-lista').onclick = salir; avisa([h, t]); }, 700);
     }
-    // Tres ayudas, de menos a más: una frase, el camino pintado y la solución (que no da estrellas)
+    // Tres ayudas, de menos a más: una frase, el camino pintado y la solución (que no da estrellas). Cada una gasta una pista del día; las que ya vio hoy en este nivel, no
     function pista() {
-      para(); pistas++;
+      para(); const clave = 'r:' + nivel.id;
+      if (pistas < 3) { if (pistas >= vistas(load(), clave) && !gasta(clave)) return dile(SIN_PISTAS, 'pista'), avisa([SIN_PISTAS], JUSTO); pistas++; pintaBoton($('#rb-pista'), pistas > 1 ? 'Solución' : 'Pista'); }
       if (pistas === 1) { dile(nivel.h, 'pista'); avisa([nivel.h], JUSTO); return; }
-      if (pistas === 2) { const M = tab.M; [...new Set(ejecuta(lee(nivel.sol), nivel.m[vista]).ev.map(e => e.y * M.w + e.x))].forEach(i => tab.casilla(i).classList.add('camino')); $('#rb-pista small').textContent = 'Solución'; return dile('Este es el camino. Si tocas otra vez, verás una solución.', 'pista'); }
+      if (pistas === 2) { const M = tab.M; [...new Set(ejecuta(lee(nivel.sol), nivel.m[vista]).ev.map(e => e.y * M.w + e.x))].forEach(i => tab.casilla(i).classList.add('camino')); return dile('Este es el camino. Si tocas otra vez, verás una solución.', 'pista'); }
       apunta(); ayudado = true; carga(nivel.sol); dile('Esta es una solución. Dale a «¡Ya!» y mira cómo funciona.', 'pista');
     }
 
@@ -222,7 +224,7 @@ export function robotGame(app, back, curso = '4') {
     app.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { para(); tablero(+b.dataset.tab); }; });
     $('#rb-borra').onclick = borra;
     $('#rb-atras').onclick = () => { para(); if (atras.length) { sfx('click'); carga(atras.pop()); } };
-    if (!propio) $('#rb-pista').onclick = pista;
+    if (!propio) { $('#rb-pista').onclick = pista; pintaBoton($('#rb-pista')); }
     $('#rb-paso').onclick = () => { if (run) { run.auto = false; clearTimeout(run.reloj); $('#rb-ya').textContent = '▶ ¡Ya!'; sigue(); } else empieza(false); };
     $('#rb-ya').onclick = () => { if (run?.auto) { para(); pinta(); return dile(nivel.p); } if (run) { run.auto = true; $('#rb-ya').textContent = '■ Parar'; return sigue(); } empieza(true); };
     tablero(0); pinta(); dile(nivel.p); avisa([nivel.p], JUSTO);

@@ -86,6 +86,7 @@ const deEnigma = v => {
   if (P.t) cuenta(P.t, ...(P.mal || []).map(x => `${x[2]} Volvemos atrás: prueba otra cosa.`));
   if (P.c) { cuenta(`${P.grifo ? 'Llena, vacía o pasa agua de una jarra a otra' : 'Pasa agua de una jarra a otra'} hasta que en una queden justo ${L(P.meta)}. Para pasarla, toca una jarra y luego la otra.`, `¡Justo ${L(P.meta)}!`); for (const a of P.c) { cuenta(`Llena la jarra de ${L(a)}.`, `Vacía la jarra de ${L(a)}.`); for (const b of P.c) if (a !== b) cuenta(`Pasa el agua de la jarra de ${L(a)} a la de ${L(b)}.`); } }
 };
+cuenta((await m('pistas.js')).SIN_PISTAS);
 E.NIVELES.forEach(deEnigma);
 for (let d = 0; d < 730; d++) for (const c of [1, 3, 5]) deEnigma(E.delDia(new Date(Date.UTC(2025, 11, 25 + d)).toISOString().slice(0, 10), c));
 E.SALAS.forEach(x => cuenta(`Has encendido la ventana ${('de ' + x.n.toLowerCase()).replace('de el ', 'del ')}.`));

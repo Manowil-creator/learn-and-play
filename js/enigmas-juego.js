@@ -1,11 +1,12 @@
 // «La mansión de los enigmas» en pantalla: seis salas con ocho enigmas cada una y un enigma nuevo cada día. Las reglas, los niveles y las soluciones están en enigmas.js.
-// No hay tiempo ni se pierde nada por fallar. La pista da el siguiente paso de verdad, contando con lo que ya ha hecho el niño.
+// No hay tiempo ni se pierde nada por fallar. La pista da el siguiente paso de verdad, contando con lo que ya ha hecho el niño, y hay cinco al día (pistas.js).
 import { load, save, marcarDia, anota, localDay, cursoActual } from './progress.js';
 import * as E from './enigmas.js';
 import { icon } from './art.js';
 import { sfx, haptic } from './audio.js';
 import { decir as dice, paraVoz } from './speech.js';
 import { ponVoz, avisa as aviso, JUSTO, TODO } from './voz.js';
+import { botonPista, cuentaPistas, recupera, MAS_PISTA } from './pistas.js';
 const decir = partes => dice(partes, 'hugo'), avisa = (partes, desde = TODO) => aviso(partes, desde, 'hugo'); // quien habla aquí
 
 // ---------- Progreso ----------
@@ -21,7 +22,7 @@ const pendiente = (d, s, curso) => s.niveles.find((x, i) => !d.n[x.id] && i >= i
 // Para seguir se propone la sala con menos enigmas resueltos, y así van cambiando
 export const siguiente = (d, curso) => { const s = SALAS.filter(x => hechos(d, x) < x.niveles.length).sort((a, b) => hechos(d, a) - hechos(d, b))[0]; return s ? pendiente(d, s, curso) : null; };
 export function apunta(v, ayudado) {
-  const p = load(), d = datos(p), hoy = localDay(); let estrellas = 0, sala = false, nuevo = false;
+  const p = load(), d = datos(p), hoy = localDay(); let estrellas = 0, sala = false, nuevo = false, pista = false;
   if (v.id === 'dia') { if (d.dia !== hoy) { d.dia = hoy; estrellas = PREMIO_DIA; nuevo = true; } }
   else {
     const s = salaDe(v), antes = d.n[v.id] || 0, llena = hechos(d, s) === s.niveles.length; nuevo = !antes;
@@ -29,8 +30,8 @@ export function apunta(v, ayudado) {
     estrellas = d.n[v.id] - antes + (sala ? PREMIO_SALA : 0);
   }
   p.enigmas = { ...obj(p.enigmas), ...d }; p.stars += estrellas;
-  if (nuevo) { p.played.enigmas = (p.played.enigmas || 0) + 1; anota(p, 'enigmas'); marcarDia(p); }
-  save(p); return { estrellas, sala };
+  if (nuevo) { pista = !ayudado && recupera(p, 'e:' + v.id); p.played.enigmas = (p.played.enigmas || 0) + 1; anota(p, 'enigmas'); marcarDia(p); }
+  save(p); return { estrellas, sala, pista };
 }
 
 // ---------- Dibujos ----------
@@ -71,7 +72,7 @@ export function enigmasGame(app, back, curso = cursoActual()) {
       <div class="ti-marco">${mansionSVG(n.map(x => x / 8))}</div>
       ${sig ? `<button class="rb-sigue" id="en-sigue">${icon(salaDe(sig).ic)}<span><b>${n.some(Boolean) ? 'Seguir' : 'Entrar'}</b><small>${salaDe(sig).n}: ${salaDe(sig).lema}</small></span><em>▶</em></button>` : ''}
       <button class="rb-sigue en-hoy" id="en-hoy">${icon('calendar')}<span><b>Enigma de hoy</b><small>${hoy ? 'Ya lo has resuelto. Mañana hay otro' : 'Uno distinto cada día'}</small></span>${hoy ? icon('check', 'art-icon', 'Resuelto') : '<em>▶</em>'}</button>
-      <p class="hint">${llaves === 6 ? '¡Tienes las seis llaves! La mansión entera está encendida.' : 'Resuelve los enigmas de cada sala para encender su ventana y ganar su llave.'}</p>
+      <p class="hint">${llaves === 6 ? '¡Tienes las seis llaves! La mansión entera está encendida.' : 'Resuelve los enigmas de cada sala para encender su ventana y ganar su llave.'}</p>${cuentaPistas()}
       ${SALAS.map((s, j) => `<details class="rb-mundo" ${s.id === foco ? 'open' : ''}><summary style="--s:${s.color}"><i>${icon(s.ic)}</i><span><b>${s.n}</b><small>${s.lema}</small></span><em>${n[j] === 8 ? icon('llave', 'art-icon', 'Tienes la llave') : `${n[j]} de 8`}</em></summary><div class="rb-niveles">${s.niveles.map((x, i) => { const v = d.n[x.id], ok = v || abierto(d, s, i, curso); return `<button data-n="${x.id}" class="${v ? 'hecho' : ''} ${sig?.id === x.id ? 'sig' : ''}" ${ok ? '' : 'disabled'} aria-label="${s.n}, enigma ${i + 1}${v ? ', resuelto' : ''}"><b>${i + 1}</b>${v === 2 ? icon('star', 'art-icon', 'Sin pistas') : v ? icon('check', 'art-icon', 'Resuelto') : ok ? '' : icon('lock')}</button>`; }).join('')}</div></details>`).join('')}</section>`;
     $('#en-x').onclick = () => { viva++; decir([]); back(); };
     if (sig) $('#en-sigue').onclick = () => { sfx('click'); jugar(sig); };
@@ -93,7 +94,7 @@ export function enigmasGame(app, back, curso = cursoActual()) {
       luego: (f, ms) => setTimeout(() => { if (viva === yo && !fin) f(); }, ms),
       gana(t = '¡Resuelto!') {
         if (fin) return; fin = true; const r = apunta(v, ayudado), i = s.niveles.indexOf(v), sig = diario ? null : s.niveles[i + 1]; sfx('win'); haptic(30); z.caja.classList.add('en-fin');
-        di(`${t}${r.estrellas ? ` <span class="ti-junto">+${r.estrellas} ${icon('star', 'art-icon', 'estrellas')}</span>` : ''}`, 'bien');
+        di(`${t}${r.estrellas ? ` <span class="ti-junto">+${r.estrellas} ${icon('star', 'art-icon', 'estrellas')}</span>` : ''}${r.pista ? ' ' + MAS_PISTA : ''}`, 'bien');
         const pie = $('.ti-pie');
         const sigue = () => { pie.innerHTML = `${sig ? '<button id="en-sala" class="en-sec ancho">La mansión</button>' : ''}<button id="en-sig" class="rb-ya">${sig ? 'Siguiente ▶' : 'Volver a la mansión'}</button>`; if (sig) $('#en-sala').onclick = () => { sfx('click'); salir(); }; $('#en-sig').onclick = () => { sfx('click'); if (sig) jugar(sig); else salir(); }; };
         if (!r.sala) return sigue();
@@ -104,8 +105,8 @@ export function enigmasGame(app, back, curso = cursoActual()) {
     };
     const juego = JUEGOS[s.id](z);
     $('#en-otra').onclick = () => { if (!fin) { sfx('click'); juego.empieza(); } };
-    $('#en-pista').onclick = () => { if (!fin) { ayudado = true; sfx('click'); di(juego.pista(), 'pista'); } };
-    juego.empieza(); window.scrollTo({ top: 0 });
+    juego.empieza();
+    botonPista($('#en-pista'), { clave: 'e:' + v.id, caja: z.caja, pista: () => juego.pista(), usada: x => { ayudado = x; }, di: t => { sfx('click'); di(t, 'pista'); } }); window.scrollTo({ top: 0 });
   }
 
   // Pistas escritas: al tocarlas se escuchan

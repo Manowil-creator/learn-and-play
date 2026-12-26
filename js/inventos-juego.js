@@ -1,11 +1,12 @@
 // «El taller de inventos» en pantalla: cinco bancos de máquinas que se montan y se prueban, y uno libre para inventar. Las reglas, los niveles y las soluciones están en inventos.js.
-// No hay tiempo ni se pierde nada por fallar: se cambia una pieza y se prueba otra vez. La pista parte de lo que ya ha montado el niño.
+// No hay tiempo ni se pierde nada por fallar: se cambia una pieza y se prueba otra vez. La pista parte de lo que ya ha montado el niño, y hay cinco al día (pistas.js).
 import { load, save, marcarDia, anota, cursoActual } from './progress.js';
 import * as I from './inventos.js';
 import { icon } from './art.js';
 import { sfx, haptic } from './audio.js';
 import { decir as dice, paraVoz } from './speech.js';
 import { ponVoz, avisa as aviso, JUSTO, TODO } from './voz.js';
+import { botonPista, cuentaPistas, recupera, MAS_PISTA } from './pistas.js';
 const decir = partes => dice(partes, 'hugo'), avisa = (partes, desde = TODO) => aviso(partes, desde, 'hugo'); // quien habla aquí
 
 // ---------- Progreso ----------
@@ -20,9 +21,9 @@ export const abierto = (d, b, i, curso) => i <= inicio(curso) + 1 + b.niveles.fi
 export function siguiente(d, curso) { const b = BANCOS.filter(x => hechos(d, x) < x.niveles.length).sort((a, c) => hechos(d, a) - hechos(d, c))[0]; return b ? b.niveles.find((x, i) => !d.n[x.id] && i >= inicio(curso)) || b.niveles.find(x => !d.n[x.id]) : null; }
 export function apunta(v, limpio) {
   const p = load(), d = datos(p), b = bancoDe(v), antes = d.n[v.id] || 0, lleno = hechos(d, b) === b.niveles.length;
-  d.n[v.id] = Math.max(antes, limpio ? 2 : 1); const pieza = !lleno && hechos(d, b) === b.niveles.length, estrellas = d.n[v.id] - antes + (pieza ? PREMIO_BANCO : 0);
+  d.n[v.id] = Math.max(antes, limpio ? 2 : 1); const pieza = !lleno && hechos(d, b) === b.niveles.length, estrellas = d.n[v.id] - antes + (pieza ? PREMIO_BANCO : 0), pista = !antes && limpio && recupera(p, 'i:' + v.id);
   p.inventos = { ...obj(p.inventos), ...d }; p.stars += estrellas; if (!antes) { p.played.inventos = (p.played.inventos || 0) + 1; anota(p, 'inventos'); marcarDia(p); }
-  save(p); return { estrellas, pieza };
+  save(p); return { estrellas, pieza, pista };
 }
 
 // ---------- Dibujos ----------
@@ -64,7 +65,7 @@ export function inventosGame(app, back, curso = cursoActual()) {
       <div class="ti-marco">${autogiroSVG(n.map(x => x / 8))}</div>
       ${sig ? `<button class="rb-sigue" id="iv-sigue">${icon(bancoDe(sig).ic)}<span><b>${n.some(Boolean) ? 'Seguir' : 'Empezar'}</b><small>${bancoDe(sig).n}: ${bancoDe(sig).lema}</small></span><em>▶</em></button>` : ''}
       <button class="rb-sigue iv-libre" id="iv-libre">${icon('basket')}<span><b>Inventa tu máquina</b><small>Con las piezas que quieras</small></span><em>▶</em></button>
-      <p class="hint">${sig ? 'Cada banco del taller trae una pieza del autogiro, la máquina voladora que inventó un murciano: Juan de la Cierva.' : '¡Autogiro terminado! Ya puede volar.'}</p>
+      <p class="hint">${sig ? 'Cada banco del taller trae una pieza del autogiro, la máquina voladora que inventó un murciano: Juan de la Cierva.' : '¡Autogiro terminado! Ya puede volar.'}</p>${cuentaPistas()}
       ${BANCOS.map((b, j) => `<details class="rb-mundo" ${b.id === foco ? 'open' : ''}><summary style="--s:${b.color}"><i>${icon(b.ic)}</i><span><b>${b.n}</b><small>${b.lema}</small></span><em>${n[j] === 8 ? icon('check', 'art-icon', 'Pieza conseguida') : `${n[j]} de 8`}</em></summary><div class="rb-niveles">${b.niveles.map((x, i) => { const v = d.n[x.id], ok = v || abierto(d, b, i, curso); return `<button data-n="${x.id}" class="${v ? 'hecho' : ''} ${sig?.id === x.id ? 'sig' : ''}" ${ok ? '' : 'disabled'} aria-label="${b.n}, máquina ${i + 1}${v ? ', hecha' : ''}"><b>${i + 1}</b>${v === 2 ? icon('star', 'art-icon', 'Sin pistas') : v ? icon('check', 'art-icon', 'Hecha') : ok ? '' : icon('lock')}</button>`; }).join('')}</div></details>`).join('')}</section>`;
     $('#iv-x').onclick = () => { viva++; decir([]); back(); }; if (sig) toca('#iv-sigue', () => jugar(sig)); toca('#iv-libre', () => inventa());
     todos('[data-n]', b => { b.onclick = () => { sfx('click'); jugar(NIVELES.find(x => x.id === b.dataset.n)); }; });
@@ -83,7 +84,7 @@ export function inventosGame(app, back, curso = cursoActual()) {
       mal: t => { sfx('bad'); haptic(20); di(t, 'pista'); }, luego: (f, ms) => setTimeout(() => { if (viva === yo && !fin) f(); }, ms),
       gana(t) {
         if (fin) return; fin = true; const r = apunta(v, !ayudado), pie = $('.ti-pie'); sfx('win'); haptic(30); z.caja.classList.add('iv-fin');
-        di(`${t}${r.estrellas ? ` <span class="ti-junto">+${r.estrellas} ${icon('star', 'art-icon', 'estrellas')}</span>` : ''}`, 'bien');
+        di(`${t}${r.estrellas ? ` <span class="ti-junto">+${r.estrellas} ${icon('star', 'art-icon', 'estrellas')}</span>` : ''}${r.pista ? ' ' + MAS_PISTA : ''}`, 'bien');
         if (!r.pieza) { pie.innerHTML = `${sig ? '<button id="iv-taller" class="en-sec ancho">El taller</button>' : ''}<button id="iv-sig" class="rb-ya">${sig ? 'Siguiente ▶' : 'Volver al taller'}</button>`; if (sig) toca('#iv-taller', sale); return toca('#iv-sig', () => sig ? jugar(sig) : sale()); }
         pie.innerHTML = '<button id="iv-sig" class="rb-ya">Recoger la pieza ▶</button>';
         $('#iv-sig').onclick = () => {
@@ -95,8 +96,8 @@ export function inventosGame(app, back, curso = cursoActual()) {
     };
     const juego = JUEGOS[b.id](z);
     $('#iv-otra').onclick = () => { if (!fin) { sfx('click'); juego.empieza(); } };
-    $('#iv-pista').onclick = () => { if (!fin) { ayudado = true; sfx('click'); const t = juego.pista(); if (t && !fin) di(t, 'pista'); } };
-    juego.empieza(); di(z.regla);
+    juego.empieza();
+    botonPista($('#iv-pista'), { clave: 'i:' + v.id, caja: z.caja, pista: () => juego.pista(), usada: x => { ayudado = x; }, di: t => { sfx('click'); di(t, 'pista'); } }); di(z.regla);
   }
 
   // Tablero de la máquina loca, para los niveles y para inventar
