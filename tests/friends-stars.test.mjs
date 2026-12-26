@@ -33,3 +33,14 @@ test('los objetos especiales viajan por la red y los premios no salen al azar', 
   const premios = html.slice(html.indexOf('const GIFT_WEEK'), html.indexOf('async function openGift')) + html.slice(html.indexOf('function grantPendingCap'), html.indexOf('function nextAch'));
   assert.ok(premios.length > 500); assert.doesNotMatch(premios, /Math\.random/);
 });
+
+test('«¡JUGAR!» entra directo y la primera vez abre la práctica', () => {
+  assert.match(html, /const jugar=\(\)=>\{uiSound\('tap'\);startGame\(false,!playerState\.tut\);\}/); assert.match(html, /\$\('play'\)\.onclick=jugar/);
+  assert.match(html, /playerState\.tut=o\.tut\|\|playerState\.games>0\?1:0/); // quien ya jugaba no la repite
+});
+
+test('cada paso de la práctica tiene su voz grabada y guardada sin conexión', () => {
+  const pasos = [...html.match(/const TUTS=(\[\[.*?\]\])/)[1].matchAll(/\['(\w+)',/g)].map(m => m[1]);
+  assert.equal(pasos.length, 5);
+  for (const k of pasos) { assert.ok(fs.statSync(`friends-stars/voz/${k}.mp3`).size > 5000, k); assert.ok(sw.includes(`'./voz/${k}.mp3'`), k); }
+});
