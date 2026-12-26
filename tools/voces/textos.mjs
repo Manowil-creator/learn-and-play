@@ -52,6 +52,10 @@ for (let k = 0; k < 300; k++) for (const c of [1, 2, 3, 4, 5, 6]) { const r = R.
 // Cuentos, sonidos y taller
 const { STORIES, PHONICS } = await m('stories.js');
 for (const s of STORIES) { [...s.pages, s.question].forEach(x => pon('cuentos', x, 'emma')); s.pages.join(' ').split(' ').forEach(w => pon('cuentos', w.replace(/[^a-zA-Z']/g, ''), 'emma')); }
+// El viaje del inglés: títulos, diálogos, preguntas y lo que se sabe al final
+const { CAPITULOS } = await m('temario/viajes.js');
+for (const c of CAPITULOS) { const g = 'viaje'; for (const x of [c.en, ...c.dialogo.map(l => l.en.replace(/"/g, ''))]) pon(g, x, 'emma'); c.preguntas.forEach(q => pon(g, q.prompt, c.curso <= 2 ? 'vera' : 'emma')); pon(g, `Ya sé ${c.puedo}, en inglés.`); }
+for (const x of ['¡Has entendido un cuento en inglés!', '¡Sello nuevo!', '¡Muy bien hablado!']) pon('viaje', x);
 for (const p of PHONICS) pon('palabras', p.example, 'emma');
 const { TALLER } = await m('temario/taller.js');
 for (const [mat, cursos] of Object.entries(TALLER)) cursos.forEach(c => [...c.escribir, ...c.hablar].forEach(t => {
@@ -119,7 +123,7 @@ for (const x of PRODUCTOS) {
 for (const c of [50, 100, 150, 300, 350]) { const e = euros(c), z = c < 100 ? `${c} céntimos` : e; for (const t of [`Son ${e}.`, `Son ${e}: haz tú la cuenta.`, `Te da ${e}.`, `Faltan ${e}.`, `Falta ${e}.`, `Sobran ${e}.`, `Sobra ${e}.`, `Te deja ${e} de propina.`, `Tienes que llegar a ${e}.`, `Llevas ${e}.`, `Recuerda: esta noche tienes que pagar ${e}.`, `Cuenta desde ${e} hasta ${e}: ${e}, ${e}.`, `Cuenta desde ${z} hasta ${z}: ${z}.`, `${e} y sigue sumando.`]) pon('tienda', t, 'hugo', tr); }
 // Finales de lección y plan de hoy
 for (const n of [1, 5, 10]) for (const t of [`Hoy has practicado ${n} y te han salido todas.`, `Hoy has practicado ${n}.`, `Ya te salen ${n} y otro día repasamos las otras.`, `Ya te salen ${n} y otro día repasamos la otra.`, `Te quedan ${n} minutos de`, `Vas a practicar ${n} palabras.`]) pon('comun', t, 'vera', tr);
-for (const t of ['¡Lección terminada!', '¡Repaso terminado!', '¡Misión terminada!', 'Ya te sale 1 y otro día repasamos las otras.', 'Ya te sale 1 y otro día repasamos la otra.', 'Otro día las repasamos.', '¡Plan de hoy hecho!', 'Esta misión era difícil.', '¿La hacemos otra vez?', ...['el repaso', 'la misión de inglés', 'una lección', 'el repaso y la misión de inglés', 'el repaso y una lección', 'la misión de inglés y una lección', 'el repaso, la misión de inglés y una lección'].map(x => `Para acabar el plan de hoy, haz ${x}.`)]) pon('comun', t);
+for (const t of ['¡Lección terminada!', '¡Repaso terminado!', '¡Misión terminada!', 'Ya te sale 1 y otro día repasamos las otras.', 'Ya te sale 1 y otro día repasamos la otra.', 'Otro día las repasamos.', '¡Plan de hoy hecho!', 'Esta misión era difícil.', '¿La hacemos otra vez?', ...['el repaso', 'la misión de inglés', 'una lección', 'el repaso y la misión de inglés', 'la misión de inglés y el repaso', 'el repaso y una lección', 'la misión de inglés y una lección', 'el repaso, la misión de inglés y una lección'].map(x => `Para acabar el plan de hoy, haz ${x}.`)]) pon('comun', t);
 // El valle (js/valle.js): carteles, títulos y, en 1.º y 2.º, los faroles del sendero
 for (const x of ['Repaso', 'Inglés', 'Mates', 'Lengua', 'Naturaleza', 'Sociales', 'Jugar', '¿Adónde vamos hoy?', 'Calle de los talleres', 'A medias', ...[1, 2, 3, 4, 5, 6].map(c => `${c}.º de primaria`)]) pon('comun', paraVoz(x));
 for (const niveles of Object.values(TEMARIO)) niveles.slice(0, 4).forEach(n => n.temas.forEach(t => pon('comun', paraVoz(t[0][0].toUpperCase() + t[0].slice(1)))));

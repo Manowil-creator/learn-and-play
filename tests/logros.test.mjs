@@ -6,7 +6,7 @@ const G = await import('../js/logros.js'), P = await import('../js/progress.js')
 const { panelHtml, PESTANAS } = await import('../js/panel.js'), { consejo } = await import('../js/camino.js');
 
 test('medallas: tres metas que suben, dibujo y texto en cada una', () => {
-  assert.equal(new Set(G.MEDALLAS.map(m => m.id)).size, 20);
+  assert.equal(new Set(G.MEDALLAS.map(m => m.id)).size, 21);
   for (const m of G.MEDALLAS) { assert.ok(m.m[0] < m.m[1] && m.m[1] < m.m[2], m.id); assert.ok(hasArt(m.i), m.i); m.m.forEach(n => assert.ok(m.t(n).length > 8)); }
 });
 

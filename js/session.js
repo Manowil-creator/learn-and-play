@@ -11,6 +11,8 @@ import { isMuted } from './audio.js';
 import { pide, reacciona, pantallaFinal } from './final.js';
 import { materialDe, conDibujo } from './material.js';
 import { botonPausa, pantallaPausa, guardaPausa, pausa, quitaPausa } from './pausa.js';
+import { capituloActual, palabrasDelViaje, marcha } from './viaje.js';
+import { hablaGame } from './viaje-juego.js';
 import { reloj, esperado, letrasDe, proporcion, anotaRitmo, PRISA } from './ritmo.js';
 
 const shuffle = a => [...a].sort(() => Math.random() - 0.5);
@@ -21,9 +23,10 @@ const FRASES = [0, 2, 2, 3, 3, 4, 5]; // frases, diálogos y gramática por misi
 // Los ejercicios de una misión nueva
 function preparaMision(all, n, curso, total) {
   const L = learnState(load()), nivel = L.lvl.ingles || startLevel('ingles', curso), tipos = TYPES[Math.min(3, n)];
-  const palabras = elegirPalabras(all, load().mastery || {}, n, total - FRASES[n]).map((word, i) => ({ word, type: tipos[i % tipos.length] }));
+  // Las palabras nuevas son las del capítulo de ahora, en el orden del viaje
+  const p = load(), cap = capituloActual(p, curso), palabras = elegirPalabras(all, p.mastery || {}, n, total - FRASES[n], Date.now(), palabrasDelViaje(p, curso)).map((word, i) => ({ word, type: tipos[i % tipos.length] }));
   // Las frases son de lo que ya se ha explicado y, si queda algo nuevo en su nivel, un tema: antes se enseña su ejemplo
-  const frases = [], sabe = L.guias.ingles || [], nueva = porEnsenar(L, 'ingles', nivel)[0], conNueva = nueva ? [...sabe, nueva] : sabe;
+  const frases = [], sabe = L.guias.ingles || [], porVer = porEnsenar(L, 'ingles', nivel), nueva = cap && porVer.includes(cap.guia) ? cap.guia : porVer[0], conNueva = nueva ? [...sabe, nueva] : sabe;
   for (let i = 0; i < FRASES[n]; i++) { const medio = !i && nueva && medioDe('ingles', nueva, nombreGuia('ingles', nueva)); if (medio) { frases.push({ type: 'frase', q: medio, ensena: nueva }); continue; } const vistas = [...(L.vis.ingles || []), ...frases.map(x => huella(x.q))]; frases.push({ type: 'frase', q: preguntaVista('ingles', nivel, conNueva, vistas, frases.length ? frases[i - 1].q.tema : '') }); }
   // Una frase cada dos o tres palabras, para que la misión vaya variando
   const exercises = [], cada = Math.ceil(palabras.length / frases.length);
@@ -32,7 +35,7 @@ function preparaMision(all, n, curso, total) {
   return exercises;
 }
 
-export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Hoy') {
+export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Hoy', otra = null) { // otra: cómo se empieza otra misión (app.js: con su cuento, si toca)
   const n = +curso || 4, age = n <= 2 ? '7-8' : n <= 4 ? '9-10' : '11-12';
   const all = themes.flatMap(t => t.words.map(w => ({ ...w, themeTitle: t.title_es })));
   const delCurso = all.filter(w => cursoPalabra(w.en) <= n); // las opciones falsas tampoco adelantan curso
@@ -55,7 +58,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     el.innerHTML = `<section class="session-screen">
       <div class="session-top">${botonPausa}<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><strong>${icon('star')} ${score}</strong></div>
       <p class="objective">${icon('target')} Objetivo: ${objective}</p>${exercises[index].repite ? `<p class="hint">${icon('repeat')} Vamos a repetir esta, ¡tú puedes!</p>` : ''}${content.replace(/<h2>.*?<\/h2>/s, h => pide(h))}</section>`; // la pregunta la hace el héroe
-    el.querySelector('#pausa').onclick = () => pantallaPausa(el, { icono: icon('ingles'), hechas: Math.min(index + (answered ? 1 : 0), total), total, seguir: () => sessionGame(el, themes, back, curso, volver), salir: back });
+    el.querySelector('#pausa').onclick = () => pantallaPausa(el, { icono: icon('ingles'), hechas: Math.min(index + (answered ? 1 : 0), total), total, seguir: () => sessionGame(el, themes, back, curso, volver, otra), salir: back });
     window.scrollTo({ top: 0 });
   }
   function options(word, key) {
@@ -237,9 +240,14 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
   function finish() {
     quitaPausa('mision');
     const p = load(), S = learnState(p); anotaVistas(S, 'ingles', deFrases); const sube = subeNivel(S, 'ingles', curso); p.learn = S; save(p);
-    const { progress, minutes, plan } = completeSession(score, total);
+    const { progress, minutes, plan } = completeSession(score, total), cap = capituloActual(load(), curso), m = cap && marcha(load(), cap);
+    // Con todas las palabras del capítulo acertadas, le toca hablar y ganar el sello. Lo de la misión ya está guardado
+    if (m && m.listo) return hablaGame(el, cap, { fin: () => final({ progress, minutes, plan, sube }), salir: back });
+    final({ progress, minutes, plan, sube });
+  }
+  function final({ progress, minutes, plan, sube }) {
     const dificil = score < total * 0.4, titulo = sube ? '¡Subes de nivel en Inglés!' : '¡Misión terminada!', frase = dificil ? 'Esta misión era difícil. ¿La hacemos otra vez?' : resumen(total, score);
-    pantallaFinal(el, { m: 'mision', curso, titulo, frase, estrellas: score, minutos: score ? minutes : 0, plan, volver, back, clase: 'session-screen', otra: { b: 'Otra misión', antes: dificil, ir: () => sessionGame(el, themes, back, curso, volver) },
+    pantallaFinal(el, { m: 'mision', curso, titulo, frase, estrellas: score, minutos: score ? minutes : 0, plan, volver, back, clase: 'session-screen', otra: { b: 'Otra misión', antes: dificil, ir: otra || (() => sessionGame(el, themes, back, curso, volver)) },
       mas: `${dificil ? `<p>${resumen(total, score)}</p>` : ''}<p>${icon('target')} ${textoPlan(progress)}${plan ? ` +${PREMIO_PLAN} ${icon('star')}` : ''}</p>` });
     avisa([titulo, frase], JUSTO);
   }

@@ -8,8 +8,8 @@ const CURSO_PALABRAS = {
   1: 'dog,cat,bird,fish,horse,duck,lion,frog,apple,banana,milk,water,egg,cake,pizza,bread,red,blue,green,yellow,one,two,three,four,five,big,small,happy,sad,mother,father,sister,brother,baby,family,house,head,arm,leg,hand,foot,mouth,book,pencil,bag,school,sun,moon,star,car,bus,ball,cow,pig,hat,shoes,run,jump,Christmas,Santa,tree,flower,eyes,nose,ears,friend',
   2: 'monkey,elephant,rabbit,bear,cheese,orange,carrot,grandmother,grandfather,garden,hair,teeth,finger,door,window,table,chair,bed,key,teacher,desk,read,write,sing,dance,eat,drink,sleep,play,swim,draw,sheep,goat,mouse,train,plane,bike,boat,shirt,dress,socks,coat,hot,cold,up,down,day,night,present,snow,snowman,bell,hero,fly,sunny,rainy,football,tired,hungry,beach,sea,park,shop,babies',
   3: 'strawberry,knee,back,heart,love,kitchen,bedroom,bathroom,stairs,roof,listen,speak,question,answer,truck,road,helicopter,trousers,skirt,gloves,scarf,jumper,pyjamas,doctor,farmer,nurse,cook,driver,cloudy,windy,snowy,rainbow,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday,today,birthday,basketball,tennis,swimming,running,dancing,team,fast,slow,strong,open,closed,angry,scared,thirsty,river,mountain,street,zoo,cinema,guitar,piano,drum,song,shark,turtle,crab,barn,tractor,candle,leaf,seeds',
-  5: 'lighthouse,shell,wave,telescope,orbit,astronaut,comet,concert,band,melody,trumpet,violin,flute,proud,shy,reindeer,sleigh,elf,family dinner,nutrition,interaction,living things,energy,power,shield,cape',
-  6: 'gravity,universe,rhythm,reproduction',
+  5: 'lighthouse,shell,wave,telescope,orbit,astronaut,comet,concert,band,melody,trumpet,violin,flute,proud,shy,reindeer,sleigh,elf,family dinner,nutrition,interaction,living things,energy,power,shield,cape,suitcase,ticket,passport,airport,map,hotel,camera,compass,tent,desert,ship,anchor,computer,laptop,keyboard,phone,password,battery,printer,message,headphones,robot,website,video,medicine,headache,fever,sneeze,plaster,ambulance,toothbrush,soap,thermometer,germs,bone,vaccine',
+  6: 'gravity,universe,rhythm,reproduction,recycle,rubbish,factory,volcano,wind,lightning,ice,polar bear,bee,butterfly,plant,electricity,salt,butter,knife,spoon,bowl,pan,onion,garlic,potato,tomato,rice,honey,castle,king,queen,crown,sword,jewel,pirate,dragon,detective,clue,footprints,scroll',
 };
 const DE = new Map(Object.entries(CURSO_PALABRAS).flatMap(([c, l]) => l.split(',').map(w => [w, +c])));
 export const cursoPalabra = en => DE.get(en) || 4;
@@ -19,9 +19,10 @@ export const cursoTema = words => { const l = words.map(w => cursoPalabra(w.en))
 
 // Orden para la misión diaria: lo que toca repasar, lo nuevo de su curso, lo de cursos anteriores y, al final, lo ya sabido.
 // Lo de cursos superiores solo sale si no queda otra cosa. El repaso ocupa como mucho el 60 %.
-export function elegirPalabras(words, mastery, curso, total, ahora = Date.now()) {
+// viaje: las palabras del capítulo de ahora y de los siguientes, en orden (js/viaje.js); lo nuevo sale de ahí
+export function elegirPalabras(words, mastery, curso, total, ahora = Date.now(), viaje = []) {
   const vistas = new Set(), todas = shuffle(words).filter(w => !vistas.has(w.en) && vistas.add(w.en));
-  const nota = w => { const m = mastery[w.en], c = cursoPalabra(w.en); return m ? (m.due <= ahora ? 0 : m.level < 3 ? 3 : 4) : c === curso ? 1 : c < curso ? 2 + (curso - c) / 10 : 5 + c; };
+  const nota = w => { const m = mastery[w.en], c = cursoPalabra(w.en), v = viaje.indexOf(w.en); return m ? (m.due <= ahora ? 0 : m.level < 3 ? 3 : 4) : v >= 0 ? .1 + v / 1000 : c === curso ? 1 : c < curso ? 2 + (curso - c) / 10 : 5 + c; };
   const orden = todas.map(w => [nota(w), w]).sort((a, b) => a[0] - b[0]), repaso = orden.filter(x => x[0] === 0), resto = orden.filter(x => x[0] !== 0);
   const n = Math.min(repaso.length, Math.ceil(total * .6)), l = [...repaso.slice(0, n), ...resto].slice(0, total);
   return shuffle([...l, ...repaso.slice(n, n + total - l.length)].map(x => x[1]));

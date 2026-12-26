@@ -1,0 +1,14 @@
+{"theme": "mystery", "title_es": "Historia y misterio", "level": 3,"words":[
+{"en":"castle","es":"castillo","art":"castle","example":"The castle is on the hill."},
+{"en":"king","es":"rey","art":"person-with-crown","example":"The king lives in the castle."},
+{"en":"queen","es":"reina","art":"princess","example":"The queen is wise."},
+{"en":"crown","es":"corona","art":"crown","example":"The crown is made of gold."},
+{"en":"sword","es":"espada","art":"crossed-swords","example":"The knight has a sword."},
+{"en":"jewel","es":"joya","art":"gem-stone","example":"The jewel is very old."},
+{"en":"pirate","es":"pirata","art":"pirate-flag","example":"The pirate has a map."},
+{"en":"dragon","es":"dragón","art":"dragon","example":"The dragon guards the treasure."},
+{"en":"detective","es":"detective","art":"detective","example":"The detective looks for clues."},
+{"en":"clue","es":"pista","art":"magnifying-glass-tilted-left","example":"I have found a clue."},
+{"en":"footprints","es":"huellas","art":"footprints","example":"There are footprints in the sand."},
+{"en":"scroll","es":"pergamino","art":"scroll","example":"The scroll tells a secret."}
+]}

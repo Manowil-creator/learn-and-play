@@ -1,0 +1,14 @@
+{"theme": "travel", "title_es": "De viaje", "level": 3,"words":[
+{"en":"suitcase","es":"maleta","art":"luggage","example":"My suitcase is heavy."},
+{"en":"ticket","es":"billete","art":"admission-tickets","example":"I need a ticket."},
+{"en":"passport","es":"pasaporte","art":"passport-control","example":"Show your passport, please."},
+{"en":"airport","es":"aeropuerto","art":"airplane-departure","example":"We are at the airport."},
+{"en":"map","es":"mapa","art":"world-map","example":"Look at the map."},
+{"en":"hotel","es":"hotel","art":"hotel","example":"The hotel is near the beach."},
+{"en":"camera","es":"cámara de fotos","art":"camera","example":"I take photos with my camera."},
+{"en":"compass","es":"brújula","art":"compass","example":"A compass shows the north."},
+{"en":"tent","es":"tienda de campaña","art":"tent","example":"We sleep in a tent."},
+{"en":"desert","es":"desierto","art":"desert","example":"It is hot in the desert."},
+{"en":"ship","es":"barco grande","art":"ship","example":"The ship crosses the ocean."},
+{"en":"anchor","es":"ancla","art":"anchor","example":"The anchor is very heavy."}
+]}

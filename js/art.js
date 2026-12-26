@@ -45,6 +45,8 @@ const ART = {
   // Rivales de la Copa Estrella
   raccoon: 'raccoon', owl: 'owl', cricket: 'cricket', octopus: 'octopus', chipmunk: 'chipmunk',
   rabbit: 'rabbit-face', wolf: 'wolf', eagle: 'eagle',
+  // Temas de palabras de 5.º y 6.º (v4.12)
+  luggage: 'luggage', laptop: 'laptop', ambulance: 'ambulance', volcano: 'volcano', cooking: 'cooking', castle: 'castle',
 };
 
 // Ruta local de un slug Fluent ('star') o propio ('own:family').
@@ -65,7 +67,7 @@ export function icon(key, cls = 'art-icon', label = '') {
   return `<img class="${esc(cls)}" src="${artPath(slug)}" alt="${esc(label)}" draggable="false">`;
 }
 
-// Dibujo de una palabra de vocabulario según su campo art (las 300 lo llevan).
+// Dibujo de una palabra de vocabulario según su campo art (todas lo llevan).
 export function wordArt(word, cls = 'art-icon') {
   if (!word?.art) return `<span class="${esc(cls)} art-emoji" aria-hidden="true">${esc(word?.emoji ?? '')}</span>`;
   return `<img class="${esc(cls)}" src="${artPath(word.art)}" alt="${esc(`${word.en} (${word.es})`)}" draggable="false">`;

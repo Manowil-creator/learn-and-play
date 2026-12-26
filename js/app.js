@@ -8,6 +8,8 @@ import { nivelVoz, ponNivelVoz, NIVELES_VOZ, ponVoz, avisa, JUSTO } from './voz.
 import { fichaImprimir } from './ficha-imprimir.js';
 import { storyGame, phonicsGame } from './stories.js';
 import { zonaHtml, pestanasIngles, ZONAS } from './zona-ingles.js';
+import { capituloActual, capitulo, marcha } from './viaje.js';
+import { viajeHtml, capituloGame, cuentoGame, inglesFamiliaHtml } from './viaje-juego.js';
 import { temaGame } from './games/mezcla.js';
 import { inglesGame, mathsGame, lenguaGame, naturaGame, socialesGame, repasoGame, learnState, startLevel, TEMARIO } from './subjects.js';
 import { tallerGame } from './taller.js';
@@ -23,7 +25,7 @@ import * as nube from './nube.js';
 import { cuentaHtml, cuentaActiva } from './cuenta.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.11.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.12.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 import { robotGame } from './robot-juego.js';
@@ -32,13 +34,14 @@ import { enigmasGame } from './enigmas-juego.js';
 import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 
-const APP_VERSION = '4.11.0';
+const APP_VERSION = '4.12.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
   weather: 'sun', house: 'home', transport: 'train', clothes: 'shirt', jobs: 'teacher', sports: 'soccer', nature: 'tree',
   city: 'city', time: 'calendar', farm: 'cow', space: 'rocket', feelings: 'happy', music: 'guitar', sea: 'dolphin',
   christmas: 'christmas', actions: 'run', opposites: 'opposites', life: 'seedling',
+  travel: 'luggage', technology: 'laptop', health: 'ambulance', planet: 'volcano', cooking: 'cooking', mystery: 'castle',
 };
 const ageOf = c => +c <= 2 ? '7-8' : +c <= 4 ? '9-10' : '11-12'; // los juegos usan 3 tramos
 let curso = cursoActual();
@@ -47,7 +50,7 @@ let age = ageOf(curso);
 let irAlPlan = () => {};
 addEventListener('lp-plan', () => irAlPlan()); // desde las preguntas entre partidas
 const CALLE = 'calle'; // la calle de los talleres se abre dentro de Aprender, como una materia más
-let view = 'home', materia = '', zona = 'camino', pestana = 'casa';
+let view = 'home', materia = '', zona = 'viaje', pestana = 'casa';
 const abiertos = new Set(); // los «Ver más» que se han dejado abiertos
 
 const ajuste = k => localStorage.getItem('lp-' + k) === '1';
@@ -98,12 +101,13 @@ const minutos = p => Math.ceil(tiempoFs(p).hoy), guardados = p => Math.ceil(tiem
 const nombrePausa = id => id === 'mision' ? 'la misión de inglés' : id === 'repaso' ? 'el repaso' : `la lección de ${JUEGAS[id.split(':')[0]][0]}`;
 // La materia de la parada de lección: la que ha hecho hoy o, si no, la que menos ha tocado
 const lugarDeHoy = p => materiaDeHoy(p) || [...MATERIAS.slice(1), MATERIAS[0]].sort((a, b) => lecciones(p, a) - lecciones(p, b))[0];
-// Un solo botón grande en Hoy con lo que toca ahora: lo que dejó a medias, los pasos del plan (repaso si toca, misión y lección) y, después, jugar
+// Un solo botón grande en Hoy con lo que toca ahora: lo que dejó a medias, los pasos del plan (misión de inglés, repaso si toca y lección) y, después, jugar
 function siguientePaso(p) {
   const plan = planHoy(p), m = minutos(p), media = !plan.hecho && pausas()[0];
   if (media) return { t: `Dejaste a medias ${nombrePausa(media.id)}. ¿Seguimos?`, b: '▶ Seguir', ir: 'sigue:' + media.id };
-  if (!plan.repaso && !plan.hecho) return { t: 'Primero, a la fuente. ¡Un repaso corto!', b: '▶ Empezar repaso', ir: 'repaso' };
-  if (!plan.mision) return { t: plan.leccion ? '¡Lección hecha! Ahora, al faro. ¡Misión de inglés!' : 'Vamos al faro. ¡Misión de inglés!', b: '▶ Empezar misión', ir: 'mision' };
+  // El inglés es el área principal: va siempre lo primero
+  if (!plan.mision && !plan.hecho) { const c = capituloActual(p, curso); return { t: plan.leccion ? '¡Lección hecha! Ahora, al faro. ¡Misión de inglés!' : 'Primero, al faro. ¡Misión de inglés!', cap: c, b: '▶ Empezar misión', ir: 'mision' }; }
+  if (!plan.repaso && !plan.hecho) return { t: 'Ahora, a la fuente. ¡Un repaso corto!', b: '▶ Empezar repaso', ir: 'repaso' };
   if (!plan.leccion) { const s = lugarDeHoy(p); return { t: LUGARES[s].va, b: '▶ Empezar lección', ir: 'materia:' + s }; }
   if (m > 0 && p.lastFsDay !== localDay()) return { t: `¡Plan de hoy hecho! Tienes ${min(m)} de Friends Stars.`, b: '▶ Ver mi premio', ir: 'reward' };
   return { t: '¡Plan de hoy hecho! Ahora, a la feria.', b: '▶ Jugar', ir: 'games' };
@@ -114,11 +118,11 @@ const NAV = [['home', 'hoy', 'Hoy'], ['learn', 'aprender', 'Aprender'], ['games'
 
 function hoyHtml({ p, yo, nombre, personaje, paso, nuevas, luces }) {
   const plan = planHoy(p);
-  const s = lugarDeHoy(p), paradas = [plan.conRepaso && { hecho: plan.repaso, ir: 'repaso', n: 'Repaso', ic: 'fuente' }, { hecho: plan.mision, ir: 'mision', n: 'Inglés', ic: 'ingles', m: 'ingles' }, { hecho: plan.leccion, ir: plan.leccion ? 'camino:' + s : 'materia:' + s, n: JUEGAS[s][0], ic: JUEGAS[s][2], m: s }, { hecho: false, ir: 'games', n: 'Jugar', ic: 'jugar' }].filter(Boolean);
+  const s = lugarDeHoy(p), paradas = [{ hecho: plan.mision, ir: 'mision', n: 'Inglés', ic: 'ingles', m: 'ingles', grande: true }, plan.conRepaso && { hecho: plan.repaso, ir: 'repaso', n: 'Repaso', ic: 'fuente' }, { hecho: plan.leccion, ir: plan.leccion ? 'camino:' + s : 'materia:' + s, n: JUEGAS[s][0], ic: JUEGAS[s][2], m: s }, { hecho: false, ir: 'games', n: 'Jugar', ic: 'jugar' }].filter(Boolean);
   const media = plan.hecho && pausas()[0]; // con el plan hecho no manda, pero se puede seguir
   const dias = semana(p), hechos = dias.filter(d => d[1]).length;
   return `<div class="hoy-p">${valleHoy({ p, curso, paradas, titulo: yo.conNombre ? `¡Hola, ${nombre}!` : '¡Hola!', heroe: characterArt(personaje, 'hero-art'), nuevas: luces })}
-    <div class="hoy-lado"><section class="paso-ahora"><p class="paso">${paso.t} <button id="oir-paso" aria-label="Escuchar">${icon('speaker')}</button></p><button class="play-big" data-ir="${paso.ir}">${paso.b}</button></section>
+    <div class="hoy-lado"><section class="paso-ahora"><p class="paso">${paso.t} <button id="oir-paso" aria-label="Escuchar">${icon('speaker')}</button></p>${paso.cap ? `<p class="paso-cap">Capítulo ${paso.cap.n}: <b lang="en">${paso.cap.en}</b></p>` : ''}<button class="play-big" data-ir="${paso.ir}">${paso.b}</button></section>
     <section class="semana"><b>${plan.hecho ? '¡Plan de hoy hecho!' : `Plan de hoy: +${PREMIO_PLAN} ${icon('star', 'art-icon', 'estrellas')}`}</b><ol role="img" aria-label="Esta semana: ${hechos} ${hechos === 1 ? 'día' : 'días'}">${dias.map(([l, si, hoy]) => `<li class="${si ? 'si' : ''}${hoy ? ' hoy' : ''}">${si ? icon('check') : ''}<small>${l}</small></li>`).join('')}</ol></section>
     ${media ? `<button data-ir="sigue:${media.id}" class="aviso-logros">${icon('book')}<span><b>Dejaste a medias ${nombrePausa(media.id)}</b><small>Toca para seguir</small></span><em>▶</em></button>` : ''}
     ${nuevas ? `<button data-ir="logros" class="aviso-logros hay">${icon('gift')}<span><b>${nuevas === 1 ? '¡Tienes una medalla nueva!' : `¡Tienes ${nuevas} medallas nuevas!`}</b><small>Toca para recoger tu premio</small></span><em>▶</em></button>` : ''}</div></div>`;
@@ -127,9 +131,9 @@ function hoyHtml({ p, yo, nombre, personaje, paso, nuevas, luces }) {
 const aprenderHtml = ({ p, personaje, luces }) => valleMapa({ p, curso, medias: new Set(pausas().map(x => x.id.split(':')[0])), donde: lugarDeHoy(p), heroe: characterArt(personaje, 'hero-art'), nuevas: luces });
 function materiaHtml({ p, themes, personaje }) {
   if (materia === CALLE) return calleHtml(TALLERES);
-  const [, , ic, t] = JUEGAS[materia], ingles = materia === 'ingles', enCamino = !ingles || zona === 'camino';
+  const [, , ic, t] = JUEGAS[materia], ingles = materia === 'ingles', enCamino = !ingles || zona === 'camino', enViaje = ingles && zona === 'viaje';
   return `<section class="camino"><div class="mat-cab"><button data-ir="learn" class="ghost">◀ Mapa</button><h2>${icon(ic)} ${t}</h2></div>${ingles ? pestanasIngles(zona) : ''}
-    <div ${ingles ? 'role="tabpanel"' : ''}>${enCamino ? caminoHtml(p, curso, materia, materia === 'lengua' || ingles ? `<button class="fila-b" data-ir="taller:${materia}">${icon('pencil')}<span><b>Escribir y hablar</b><small>Dictados, textos y hablar en voz alta. Si te apetece</small></span><em>▶</em></button>` : '', characterArt(personaje, 'mini')) : zonaHtml(zona, themes, curso, id => DIBUJO[id], abiertos)}</div></section>`;
+    <div ${ingles ? 'role="tabpanel"' : ''}>${enViaje ? viajeHtml(p, curso, abiertos, pausas().some(x => x.id === 'mision')) : enCamino ? caminoHtml(p, curso, materia, materia === 'lengua' || ingles ? `<button class="fila-b" data-ir="taller:${materia}">${icon('pencil')}<span><b>Escribir y hablar</b><small>Dictados, textos y hablar en voz alta. Si te apetece</small></span><em>▶</em></button>` : '', characterArt(personaje, 'mini')) : zonaHtml(zona, themes, curso, id => DIBUJO[id], abiertos)}</div></section>`;
 }
 
 // Lo que puede jugar hoy a Friends Stars
@@ -143,6 +147,7 @@ const jugarHtml = ({ p }) => feriaHtml({ p, tiempo: textoFs(p), accion: ACCION, 
 function familiaHtml({ p, yo, nombre, jugadores }) {
   return `<section class="parents"><div class="mat-cab"><button data-ir="home" class="ghost">◀ Salir</button><h2>${icon('family')} Familia</h2></div>
       <div class="hijos" role="group" aria-label="Elige de quién quieres ver el progreso">${jugadores.filter(x=>x.usado||x.id===yo.id).map(x=>`<button data-hijo="${x.id}" aria-pressed="${x.id===yo.id}">${characterArt(personajeDe(x.p, x.id ? 'captain' : undefined),'mini')} ${x.nombre}</button>`).join('')}<button id="hijo-mas">${icon('pencil')} Cambiar nombre</button>${jugadores.some(x=>!x.usado&&x.id!==yo.id)?'<button id="hijo-otro">+ Añadir otro niño o niña</button>':''}</div>
+      ${inglesFamiliaHtml(p, nombre, curso)}
       ${semanaHtml(p, nombre, consejo(p, nombre))}
       ${limiteHtml(p, nombre, limiteAbierto)}
       ${enLineaHtml(p, nombre, lineaAbierta)}
@@ -150,7 +155,7 @@ function familiaHtml({ p, yo, nombre, jugadores }) {
       <details><summary>${icon('target')} ${nombre}, materia a materia</summary>${familyReport(p)}
       ${(() => { const m = masteryStats(), weak = Object.entries(p.mastery || {}).filter(([,m]) => m.level < 3).sort((a,b) => a[1].level - b[1].level).slice(0,6).map(([en]) => en); return `<p>Palabras de inglés: <strong>${m.mastered}</strong> ${m.mastered === 1 ? 'aprendida' : 'aprendidas'} de ${m.seen} vistas${m.porConfirmar ? ` · <strong>${m.porConfirmar}</strong> por confirmar` : ''} · <strong>${m.due}</strong> para repasar hoy</p>${weak.length ? `<p>Palabras a reforzar: <strong lang="en">${weak.join(', ')}</strong></p>` : ''}`; })()}
       <div class="row"><button id="print-sheet">${icon('printer')} Ficha para imprimir</button></div><p class="hint">Lleva lo que ${nombre} falló o le toca repasar, con soluciones.</p></details>
-      <details ${p.sessions ? '' : 'open'}><summary>${icon('bulb')} Cómo funciona</summary><ol class="como"><li><b>Aprende.</b> El plan de cada día es un repaso corto si algo toca, una misión de inglés y una lección de la materia que elija. Son unos 10 minutos y, al completarlo, gana 10 estrellas. Puede parar cuando quiera con el botón de pausa: su sitio queda guardado tres días.</li><li><b>Recuerda.</b> Un tema está aprendido cuando acierta a la primera las 5 primeras preguntas u 8 de 10. La app lo vuelve a preguntar a los 2 días y después cada vez más tarde. Sube de nivel al aprender todos sus temas. Una palabra de inglés está aprendida cuando la acierta varias veces y en días distintos.</li><li><b>Gana.</b> Las estrellas muestran lo que practica y abren personajes: 1 por acierto a la primera, 2 si es de repaso y menos si repite un nivel ya pasado. Las medallas y los trofeos celebran metas grandes. Los minutos se gastan en Friends Stars, y los demás juegos no los gastan. Si queréis, podéis poner un límite al día.</li><li><b>Juega.</b> Con el plan de hoy hecho no hay más preguntas en todo el día. Si falta, salen dos cada cinco partidas; en ajedrez y damas, ninguna. Los juegos van sin cuentas ni preguntas: solo las llevan en su nivel experto, que se abre tras muchas partidas muy buenas y se puede apagar.</li></ol><p><b>Lo que la app no puede saber:</b> si alguien le ha ayudado, si tarda porque piensa o porque se ha distraído, cómo pronuncia cuando no usa el micrófono y si escribe bien los textos del taller.</p><p>Con el plan de hoy es suficiente. Lo que falla vuelve a salir otro día. En Lengua e Inglés hay además un taller para escribir y hablar: es voluntario, y la app no corrige la ortografía, así que conviene que leáis juntos sus textos. En Programar guía a un robot con bloques y aprende a ordenar pasos, repetir, decidir y buscar errores. En Dinero lleva una tienda: compra, pone precios, da el cambio, ahorra y aprende a distinguir lo necesario del capricho y a reconocer engaños. Las dos son voluntarias y no cuentan para el plan de hoy. Dentro de Friends Stars encontrará también créditos por lo que ha aprendido.</p></details>
+      <details ${p.sessions ? '' : 'open'}><summary>${icon('bulb')} Cómo funciona</summary><ol class="como"><li><b>Aprende.</b> El inglés es el área principal: el plan de cada día empieza por una misión de inglés y sigue con un repaso corto, si algo toca, y una lección de otra materia. Son unos 10 o 15 minutos y, al completarlo, gana 10 estrellas. Puede parar cuando quiera con el botón de pausa: su sitio queda guardado tres días.</li><li><b>Viaja en inglés.</b> Cada curso tiene un cuento de seis capítulos en el faro. En cada uno escucha un diálogo, aprende sus palabras y al final habla en la escena. Así gana un sello en su pasaporte por algo que ya sabe hacer en inglés.</li><li><b>Recuerda.</b> Un tema está aprendido cuando acierta a la primera las 5 primeras preguntas u 8 de 10. La app lo vuelve a preguntar a los 2 días y después cada vez más tarde. Sube de nivel al aprender todos sus temas. Una palabra de inglés está aprendida cuando la acierta varias veces y en días distintos.</li><li><b>Gana.</b> Las estrellas muestran lo que practica y abren personajes: 1 por acierto a la primera, 2 si es de repaso y menos si repite un nivel ya pasado. Las medallas y los trofeos celebran metas grandes. Los minutos se gastan en Friends Stars, y los demás juegos no los gastan. Si queréis, podéis poner un límite al día.</li><li><b>Juega.</b> Con el plan de hoy hecho no hay más preguntas en todo el día. Si falta, salen dos cada cinco partidas; en ajedrez y damas, ninguna. Los juegos van sin cuentas ni preguntas: solo las llevan en su nivel experto, que se abre tras muchas partidas muy buenas y se puede apagar.</li></ol><p><b>Lo que la app no puede saber:</b> si alguien le ha ayudado, si tarda porque piensa o porque se ha distraído, cómo pronuncia cuando no usa el micrófono y si escribe bien los textos del taller.</p><p>Con el plan de hoy es suficiente. Lo que falla vuelve a salir otro día. En Lengua e Inglés hay además un taller para escribir y hablar: es voluntario, y la app no corrige la ortografía, así que conviene que leáis juntos sus textos. En Programar guía a un robot con bloques y aprende a ordenar pasos, repetir, decidir y buscar errores. En Dinero lleva una tienda: compra, pone precios, da el cambio, ahorra y aprende a distinguir lo necesario del capricho y a reconocer engaños. Las dos son voluntarias y no cuentan para el plan de hoy. Dentro de Friends Stars encontrará también créditos por lo que ha aprendido.</p></details>
       ${cuentaHtml(cuentaAbierta)}
       <details ${ajustesAbiertos ? 'open' : ''}><summary>${icon('muscle')} Ajustes</summary><fieldset class="voz-n"><legend>${icon('speaker')} Cuánto lee la app en voz alta</legend>${NIVELES_VOZ.map(([n, t], i) => `<button data-voz="${i}" aria-pressed="${nivelVoz() === i}"><b>${n}</b><small>${t}</small></button>`).join('')}</fieldset><div class="row"><button id="toggle-text" aria-pressed="${ajuste('texto')}">Texto grande: ${ajuste('texto') ? 'sí' : 'no'}</button><button id="toggle-motion" aria-pressed="${ajuste('quieto')}">Menos movimiento: ${ajuste('quieto') ? 'sí' : 'no'}</button><button id="toggle-mic" aria-pressed="${localStorage.getItem('lp-micro') === '1'}">${icon('microphone')} Micrófono: ${localStorage.getItem('lp-micro') === '1' ? 'sí' : 'no'}</button></div>
       <p class="nota">En 1.º y 2.º viene puesto «Lo justo». Se cambia para cada jugador. Las voces son grabaciones hechas por ordenador y van dentro de la app: no se envía nada.</p><p class="nota">El micrófono comprueba lo que dice en voz alta en inglés y, en el taller, también en español. Al usarlo, algunos navegadores envían la voz a un servicio externo para reconocerla. Activarlo vuelve a pedir el código de adultos.</p></details>
@@ -162,7 +167,7 @@ const PARTES = { home: hoyHtml, learn: c => materia ? materiaHtml(c) : aprenderH
 // Lo que se dice al llegar a cada sitio
 const VISTAS = {
   home: (p, paso) => ['Hoy.', paso.t], games: p => ['Jugar.', ...(minutos(p) > 0 ? [`${textoFs(p)} de`, ['Friends Stars.', 'en-GB']] : ['Elige un juego.'])], yo: () => pestana === 'casa' ? ['Esta es tu casa.'] : [`${PESTANAS.find(x => x[0] === pestana)[2]}.`], family: () => [],
-  learn: () => !materia ? ['Este es el valle. Toca un lugar para aprender.'] : materia === CALLE ? ['Calle de los talleres. Elige uno.'] : materia === 'ingles' && zona !== 'camino' ? [`${ZONAS.find(z => z[0] === zona)[2]}.`] : [`${JUEGAS[materia][3]}. Toca Empezar.`],
+  learn: () => !materia ? ['Este es el valle. Toca un lugar para aprender.'] : materia === CALLE ? ['Calle de los talleres. Elige uno.'] : materia === 'ingles' ? [`${ZONAS.find(z => z[0] === zona)[2]}.`] : [`${JUEGAS[materia][3]}. Toca Empezar.`],
 };
 let temas = null, encendido = ''; // lo que se acaba de encender en el valle, para decirlo
 
@@ -189,16 +194,23 @@ async function home() {
   // Familia se abre con el código de adultos. Si aún no hay, ahí mismo se crea y se entra
   const familia = async () => { if (view === 'family') return ve('home'); if (await window.LPPadres.pedir('Para ver el progreso y cambiar el curso o los ajustes.')) ve('family'); };
   const leccion = (s, nivel) => { JUEGAS[s][1](app, vuelve, curso, nivel); window.scrollTo({ top: 0 }); };
+  const todas = () => themes.flatMap(t => t.words);
+  // La misión de inglés: si el capítulo es nuevo, empieza por su cuento; después, sus palabras y, al completarlas, hablar
+  const mision = volver => {
+    const c = capituloActual(load(), curso), practica = () => { sessionGame(app, themes, vuelve, curso, volver, () => mision(volver)); window.scrollTo({ top: 0 }); };
+    c && !marcha(load(), c).cuento && !pausas().some(x => x.id === 'mision') ? cuentoGame(app, c, { fin: practica, salir: vuelve }) : practica();
+  };
   // Destinos de los botones «ir a…»
   const ir = d => {
     const [a, b, c] = d.split(':');
     if (a === 'sigue') return b === 'mision' || b === 'repaso' ? ir(b) : leccion(b, c ? +c : undefined);
-    if (a === 'mision') { sessionGame(app, themes, vuelve, curso, b ? 'Volver a Inglés' : 'Volver a Hoy'); return window.scrollTo({ top: 0 }); }
+    if (a === 'mision') return mision(b ? 'Volver a Inglés' : 'Volver a Hoy');
+    if (a === 'capitulo') return capituloGame(app, capitulo(b), todas(), vuelve);
     if (a === 'repaso') { repasoGame(app, vuelve, curso); return window.scrollTo({ top: 0 }); }
     if (a === 'materia') return leccion(b);
     if (a === 'calle') return ve('learn', CALLE);
     if (a === 'taller') return tallerGame(app, vuelve, b, curso);
-    if (a === 'camino') { zona = 'camino'; return ve('learn', b); }
+    if (a === 'camino') { zona = b === 'ingles' ? 'viaje' : 'camino'; return ve('learn', b); }
     if (a === 'stories') { zona = 'cuentos'; return ve('learn', 'ingles'); }
     if (a === 'copa') return copaScreen(app, LAUNCH, vuelve);
     if (a === 'ajedrez') return ajedrez(app, vuelve);
@@ -224,6 +236,7 @@ async function home() {
     en('[data-zona]', b => { zona = b.dataset.zona; home().then(() => { const t = app.querySelector(`[data-zona=${zona}]`); if (t) t.focus({ preventScroll: true }); avisa(VISTAS.learn()); }); });
     en('[data-tema]', b => temaGame(app, themes.find(t => t.theme === b.dataset.tema), home, age, curso));
     en('[data-story]', b => { storyGame(app, home, b.dataset.story); window.scrollTo({ top: 0 }); });
+    en('[data-cap]', b => ir('capitulo:' + b.dataset.cap));
     en('#phonics', () => { phonicsGame(app, home); window.scrollTo({ top: 0 }); });
     app.querySelectorAll('[data-mas]').forEach(d => { d.ontoggle = () => { d.open ? abiertos.add(d.dataset.mas) : abiertos.delete(d.dataset.mas); }; });
   }

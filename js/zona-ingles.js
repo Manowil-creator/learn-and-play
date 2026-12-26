@@ -1,9 +1,9 @@
-// Todo el inglés en un sitio: el camino (camino.js), las palabras por temas, los cuentos y los sonidos.
+// Todo el inglés en un sitio: el viaje por capítulos (viaje-juego.js), las frases por niveles (camino.js), las palabras por temas, los cuentos y los sonidos.
 import { cursoTema } from './temario/ingles.js';
 import { cuentosDe, cuentoHtml } from './stories.js';
 import { icon } from './art.js';
 
-export const ZONAS = [['camino', 'map', 'Camino'], ['palabras', 'letters', 'Palabras'], ['cuentos', 'book', 'Cuentos'], ['sonidos', 'speaker', 'Sonidos']];
+export const ZONAS = [['viaje', 'map', 'Viaje'], ['camino', 'pencil', 'Frases'], ['palabras', 'letters', 'Palabras'], ['cuentos', 'book', 'Cuentos']];
 const SUYOS = 6;
 
 // Temas a la vista: los de su curso y, si son pocos, los anteriores más cercanos. El resto, tras «Ver más».
@@ -21,14 +21,11 @@ export function zonaHtml(zona, temas, curso, dibujo, abiertos) {
   const tema = t => `<button class="tema" data-tema="${t.theme}">${icon(dibujo(t.theme))}<b>${t.title_es}</b></button>`;
   if (zona === 'palabras') {
     const { suyos, repasar, luego } = temasDe(temas, curso), grupo = (n, l) => l.length ? `<h3>${n}</h3><div class="temas">${l.map(tema).join('')}</div>` : '';
-    return `<button class="fila-b" data-ir="mision:ingles">${icon('rocket')}<span><b>Misión de inglés</b><small>Mezcla palabras de todos los temas</small></span><em>▶</em></button>
-      <div class="titulo"><h3>Tus temas</h3><p>Elige uno y juega con sus palabras.</p></div><div class="temas">${suyos.map(tema).join('')}</div>
+    return `<div class="titulo"><h3>Tus temas</h3><p>Elige uno y juega con sus palabras.</p></div><div class="temas">${suyos.map(tema).join('')}</div>
+      <button class="fila-b" id="phonics">${icon('speaker')}<span><b>Sonidos del inglés</b><small>Escucha una palabra y elige su sonido</small></span><em>▶</em></button>
       ${mas('palabras', 'Ver más temas', grupo('Para repasar', repasar) + grupo('Para más adelante', luego), abiertos.has('palabras'))}`;
   }
-  if (zona === 'cuentos') {
-    const [suyos, otros] = cuentosDe(curso);
-    return `<div class="titulo"><h3>Tus cuentos</h3><p>Elige uno. Puedes tocar cada palabra para escucharla.</p></div><div class="temas">${suyos.map(cuentoHtml).join('')}</div>
+  const [suyos, otros] = cuentosDe(curso);
+  return `<div class="titulo"><h3>Tus cuentos</h3><p>Elige uno. Puedes tocar cada palabra para escucharla.</p></div><div class="temas">${suyos.map(cuentoHtml).join('')}</div>
       ${mas('cuentos', 'Ver más cuentos', `<div class="temas">${otros.map(cuentoHtml).join('')}</div>`, abiertos.has('cuentos'))}`;
-  }
-  return `<div class="nivel-ahora"><div><b>Sonidos del inglés</b><small>Escucha una palabra y elige su sonido.</small></div><button id="phonics" class="play-big">▶ Empezar</button></div>`;
 }

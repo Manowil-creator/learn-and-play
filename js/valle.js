@@ -52,12 +52,12 @@ const heroeEn = (heroe, [h, v], [hh, hv] = [h, v]) => `<span class="heroe" style
 // paradas: [{ hecho, ir, n, ic, m }]. La primera sin hacer es la de ahora, y allí está el héroe
 const HOY = {
   3: { en: [[22, 41], [77, 47], [37, 79]], heroe: [[49, 45], [50, 50], [65, 82]], d: 'M22 48C45 44 60 50 77 55S60 84 37 86' },
-  4: { en: [[22, 36], [77, 38], [24, 78], [77, 80]], heroe: [[49, 40], [51, 42], [50, 82], [51, 82]], d: 'M22 44C40 40 60 40 77 46S40 62 24 84S60 90 77 87' },
+  4: { en: [[22, 38], [77, 38], [24, 78], [77, 80]], heroe: [[49, 40], [51, 42], [50, 82], [51, 82]], d: 'M22 44C40 40 60 40 77 46S40 62 24 84S60 90 77 87' },
 };
 export function valleHoy({ p, curso, paradas, titulo, heroe, nuevas }) {
   const F = HOY[paradas.length], ahora = paradas.findIndex(x => !x.hecho);
   return `<div class="valle v-hoy${deNoche(curso) ? ' noche' : ''}">${paisaje(camino(F.d, ''))}<h1>${titulo}</h1>
-    <ol>${paradas.map((x, i) => `<li><button class="lugar${x.hecho ? ' hecho' : i === ahora ? ' ahora' : ''}" data-ir="${x.ir}" style="${sitio(F.en[i])}"${i === ahora ? ' aria-current="step"' : ''}>${edificio(x.ic, x.m && lucesDe(p, x.m, curso), nuevas[x.m])}<span class="cartel"><i>${x.hecho ? icon('check', 'art-icon', 'Hecho') : i + 1}</i><b>${x.n}</b></span></button></li>`).join('')}</ol>
+    <ol>${paradas.map((x, i) => `<li><button class="lugar${x.grande ? ' grande' : ''}${x.hecho ? ' hecho' : i === ahora ? ' ahora' : ''}" data-ir="${x.ir}" style="${sitio(F.en[i])}"${i === ahora ? ' aria-current="step"' : ''}>${edificio(x.ic, x.m && lucesDe(p, x.m, curso), nuevas[x.m])}<span class="cartel"><i>${x.hecho ? icon('check', 'art-icon', 'Hecho') : i + 1}</i><b>${x.n}</b></span></button></li>`).join('')}</ol>
     ${heroeEn(heroe, F.heroe[ahora])}${avisoLuces(nuevas)}</div>`;
 }
 // ---------- El final de una lección: el lugar, con el héroe delante ----------
@@ -71,16 +71,17 @@ export const fraseLuces = nuevas => { const [m, n] = Object.entries(nuevas)[0] |
 const avisoLuces = nuevas => { const t = fraseLuces(nuevas); return t && `<p class="luz-nueva" role="status">${icon('bulb')} ${t}</p>`; };
 
 // ---------- Aprender: el valle entero ----------
+// El faro, más grande y en el centro: el inglés es el área principal y de él salen los caminos a las demás.
 // Dos trazados: en vertical, tres filas; en horizontal, una sola
 const MAPA = {
-  ingles: [[22, 26], [11, 44], [49, 29], [21, 66]], maths: [[77, 28], [30, 52], [51, 30], [20, 66]], lengua: [[50, 49], [50, 44], [20, 50], [40, 66]],
-  natura: [[23, 70], [70, 52], [50, 74], [60, 66]], sociales: [[77, 71], [89, 44], [50, 74], [80, 66]],
+  ingles: [[50, 30], [50, 42], [50, 51], [50, 76]], maths: [[20, 50], [30, 56], [37, 60], [20, 74]], lengua: [[80, 50], [70, 56], [63, 60], [80, 74]],
+  natura: [[24, 75], [11, 44], [50, 78], [20, 66]], sociales: [[76, 75], [89, 44], [50, 78], [80, 66]],
 };
 export function valleMapa({ p, curso, medias, donde, heroe, nuevas }) {
   const [, , hv, hh] = MAPA[donde];
-  return `<section class="aprender"><div class="valle v-mapa${deNoche(curso) ? ' noche' : ''}">${paisaje(camino('M22 32C45 28 60 30 77 35S68 51 50 56S20 63 23 76S60 84 77 78', 'vert') + camino('M11 54C18 56 24 64 30 62S42 52 50 54S62 64 70 62S82 56 89 54', 'horiz'))}
+  return `<section class="aprender"><div class="valle v-mapa${deNoche(curso) ? ' noche' : ''}">${paisaje(camino('M50 34V57M20 55C30 61 40 59 50 57S70 61 80 55M50 57C48 66 36 72 24 80M50 57C52 66 64 72 76 80', 'vert') + camino('M11 54C18 56 24 64 30 66S42 58 50 58S62 66 70 66S82 56 89 54', 'horiz'))}
     <h2>¿Adónde vamos hoy?</h2>${MATERIAS.map(m => { const l = lucesDe(p, m, curso), [v, h] = MAPA[m];
-    return `<button class="lugar ${LUGARES[m].ic}" data-ir="camino:${m}" style="${sitio(v, h)}" aria-label="${LUGARES[m].n}: ${l.si} de ${l.de} luces encendidas${medias.has(m) ? '. A medias' : ''}">${edificio(LUGARES[m].ic, l, nuevas[m])}<span class="cartel"><b>${LUGARES[m].n}</b>${medias.has(m) ? '<small>A medias</small>' : conCifras(curso) ? `<em>${l.si}/${l.de}</em>` : ''}${l.niveles ? `<em class="pasados">${icon('star')}${l.niveles}</em>` : ''}</span></button>`; }).join('')}
+    return `<button class="lugar ${LUGARES[m].ic}${m === 'ingles' ? ' grande' : ''}" data-ir="camino:${m}" style="${sitio(v, h)}" aria-label="${LUGARES[m].n}: ${l.si} de ${l.de} luces encendidas${medias.has(m) ? '. A medias' : ''}">${edificio(LUGARES[m].ic, l, nuevas[m])}<span class="cartel"><b>${LUGARES[m].n}</b>${medias.has(m) ? '<small>A medias</small>' : conCifras(curso) ? `<em>${l.si}/${l.de}</em>` : ''}${l.niveles ? `<em class="pasados">${icon('star')}${l.niveles}</em>` : ''}</span></button>`; }).join('')}
     ${heroeEn(heroe, hv, hh)}${avisoLuces(nuevas)}<button class="a-calle" data-ir="calle">${icon('robot')}<b>Calle de los talleres</b> ▶</button></div></section>`;
 }
 // La calle: un puesto por taller. talleres: [clave, , dibujo, nombre, qué se hace]

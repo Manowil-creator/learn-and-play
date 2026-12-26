@@ -1,0 +1,14 @@
+{"theme": "health", "title_es": "La salud", "level": 3,"words":[
+{"en":"medicine","es":"medicina","art":"pill","example":"Take your medicine."},
+{"en":"headache","es":"dolor de cabeza","art":"face-with-head-bandage","example":"I have got a headache."},
+{"en":"fever","es":"fiebre","art":"face-with-thermometer","example":"She has got a fever."},
+{"en":"sneeze","es":"estornudar","art":"sneezing-face","example":"I sneeze in spring."},
+{"en":"plaster","es":"tirita","art":"adhesive-bandage","example":"Put a plaster on your knee."},
+{"en":"ambulance","es":"ambulancia","art":"ambulance","example":"The ambulance is fast."},
+{"en":"toothbrush","es":"cepillo de dientes","art":"toothbrush","example":"My toothbrush is green."},
+{"en":"soap","es":"jabón","art":"soap","example":"Wash your hands with soap."},
+{"en":"thermometer","es":"termómetro","art":"thermometer","example":"Look at the thermometer."},
+{"en":"germs","es":"gérmenes","art":"microbe","example":"Soap kills germs."},
+{"en":"bone","es":"hueso","art":"bone","example":"Milk is good for your bones."},
+{"en":"vaccine","es":"vacuna","art":"syringe","example":"The nurse gives me a vaccine."}
+]}

@@ -2,7 +2,9 @@
 
 Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años: inglés, Matemáticas, Lengua castellana, Ciencias de la Naturaleza y Ciencias Sociales. Aprender da créditos y tiempo para **Friends Stars**, el juego de recompensa.
 
-- 300 palabras de inglés en 25 temas, con dominio por palabra y repetición espaciada
+- El inglés es el área principal: es el primer paso del plan de cada día, el centro del valle y lo primero de Familia
+- El viaje del inglés (`js/temario/viajes.js`, `js/viaje.js`, `js/viaje-juego.js`): un cuento seguido en el faro, con seis capítulos por curso. En cada uno se escucha un diálogo, se aprenden sus palabras en las misiones y se habla en la escena; así se gana un sello del pasaporte. Las palabras de cada curso están repartidas entre sus capítulos: al añadir una palabra a `data/` hay que ponerla en uno (`tests/viaje.test.mjs` lo comprueba). Se guarda en `p.viaje`
+- 372 palabras de inglés en 31 temas, con dominio por palabra y repetición espaciada
 - Temario de 1.º a 6.º en `js/temario/`: 12 niveles por materia (dos por curso) en inglés, mates, lengua, naturaleza y sociales, con contenidos de la Región de Murcia. Los bancos son fichas de una línea fáciles de revisar: pregunta | correcta | falsa | falsa | falsa | explicación (con una o dos falsas si no hay más errores posibles). Corregido en la v3.22 con la revisión pedagógica; las preguntas que se quitaron están en `RETIRADAS` (`js/subjects.js`) y se borran de los repasos guardados
 - Primero se enseña y luego se pregunta (`js/guias/`): cada tema tiene su idea, un ejemplo resuelto y una pista para el primer fallo; en Mates e Inglés, también un ejemplo a medias y un reto. Una lección explica uno o dos temas nuevos. Para añadir un tema al temario hay que escribir su guía (`tests/guias.test.mjs` lo comprueba)
 - Avance por dominio (`js/dominio.js`): un tema se aprende con las 5 primeras a la primera u 8 de 10, y vuelve a preguntarse a los 2, 7, 14 y 30 días. Lo fallado vuelve a los 1, 4 y 10 días. El nivel sube al aprender sus temas. Se guarda en `learn.dom` con la clave `nivel:guía`: si un tema cambia de nivel, de guía o de materia hay que pasar su clave
@@ -28,7 +30,7 @@ Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años
 - Enigmas (`js/enigmas.js`, `js/enigmas-juego.js`): «La mansión de los enigmas», seis salas de lógica con ocho niveles (sospechosos, sillas, sin repetir, luces, cruzar el río y jarras) y un enigma nuevo cada día. Voluntario, sin contar para el plan de hoy. Los niveles se crean con semilla fija y solución única; las pistas dan el siguiente paso desde donde esté el niño. Se guarda en `p.enigmas`
 - Internet (`js/internet.js`, `js/internet-juego.js`): «Escudo en la red», seis juegos de seguridad con seis niveles (mensajes trampa, fotos, claves, ventanas, chat y bulos). Consejos cotejados con INCIBE; nunca pide datos ni contraseñas del niño. Voluntario, sin contar para el plan de hoy. Se guarda en `p.internet`
 - Inventos (`js/inventos.js`, `js/inventos-juego.js`): «Taller de inventos», cinco bancos de ocho máquinas (engranajes, balancín, circuitos, máquina en cadena y línea del tiempo) y un tablero libre para inventar. Voluntario, sin contar para el plan de hoy. Se guarda en `p.inventos`
-- Panel de cada niño (`js/panel.js`, `js/logros.js`): 20 medallas de bronce, plata y oro, trofeos, materias y personaje. Se calculan con el progreso ya guardado
+- Panel de cada niño (`js/panel.js`, `js/logros.js`): 21 medallas de bronce, plata y oro, trofeos, materias y personaje. Se calculan con el progreso ya guardado
 - Hasta tres jugadores locales con apodo, curso y personaje propios; nada sale del dispositivo sin la cuenta de familia
 - Instalable y sin conexión (PWA), panel familiar con ficha imprimible
 - Exportar/importar progreso y borrado de datos desde Familia
@@ -39,12 +41,12 @@ Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años
 - Cuenta de familia, opcional (`js/nube.js`, `js/cuenta.js`): usa el mismo Supabase y la misma sesión (`fs_auth`) que Friends Stars. Hay que ejecutar una vez `supabase/cuenta-familia.sql`. Cada jugador es una fila de `lp_jugadores`, sin nombre ni textos del taller. `js/fusion.js` une el progreso de dos dispositivos comparándolo con el de la última vez: un dato nuevo del progreso que sea un contador hay que apuntarlo en `SUMA`
 - Pausa (`js/pausa.js`): misión, lecciones y repaso se guardan solos en cada pregunta y se siguen por donde iban durante tres días (el repaso, solo ese día). Van en `lp-pausa` por jugador, fuera del progreso y de la copia
 - Ritmo de respuesta (`js/ritmo.js`): se mide el primer intento de cada pregunta frente a lo esperado para su curso, su longitud y la forma de responder, y se guarda en `p.ritmo` (40 por materia). Solo se ve en Familia; no cambia estrellas, dominio ni nivel. Las cifras de referencia son orientativas
-- Plan de hoy: un repaso corto si algo toca, una misión de inglés y una lección, la única meta diaria (`planHoy` en `js/progress.js`)
+- Plan de hoy: una misión de inglés, un repaso corto si algo toca y una lección, la única meta diaria (`planHoy` en `js/progress.js`)
 - Voz natural con tres lectores (`js/speech.js`, `js/habla.js`, grabaciones en `voces/`) y cuatro niveles de lectura por jugador en Familia > Ajustes (`js/voz.js`). Al cambiar o añadir textos hay que grabar los nuevos: `tools/voces/README.md`
 - Ficha para imprimir con lo que cada niño tiene pendiente (`js/ficha-imprimir.js`)
 - Cuatro pestañas: Hoy, Aprender, Jugar y Yo. Familia se abre desde el botón de arriba con el código de adultos (`js/padres.js`), y solo ahí se cambia el curso
 - El Valle (`js/valle.js`): Hoy es un camino con las paradas del plan y Aprender, un mapa con un lugar por materia. Cada tema aprendido enciende una luz. Los cinco talleres están en su calle, dentro de Aprender. Hay un altavoz por pantalla (`js/voz.js`): lee el título y después las tarjetas; mantener pulsada una tarjeta la lee
-- Todo el inglés junto en Aprender (`js/zona-ingles.js`): camino, palabras, cuentos y sonidos. Cada tema de palabras encadena sus cinco juegos en versión corta (`js/games/mezcla.js`)
+- Todo el inglés junto en Aprender (`js/zona-ingles.js`): viaje, frases por niveles, palabras (con los sonidos) y cuentos. Cada tema de palabras encadena sus cinco juegos en versión corta (`js/games/mezcla.js`)
 - Sin publicidad, sin compras, sin azar: premios seguros ligados a objetivos
 
 Web: https://manowil-creator.github.io/learn-and-play/
@@ -52,8 +54,8 @@ Privacidad: https://manowil-creator.github.io/learn-and-play/privacidad.html
 
 ## Arte (v3.8.0)
 
-Todo Learn and Play usa arte local, sin emoji del dispositivo: las 300 palabras de los
-25 temas, la interfaz, las historias, las materias y los 12 juegos. Vocabulario e iconos
+Todo Learn and Play usa arte local, sin emoji del dispositivo: las 372 palabras de los
+31 temas, la interfaz, las historias, las materias y los 12 juegos. Vocabulario e iconos
 son Fluent Emoji Flat de Microsoft (MIT), empaquetados en `assets/fluent/`; cada palabra
 de `data/*.json` lleva su campo `art` con el dibujo que representa el concepto en inglés.
 Los conceptos que Fluent no tiene (espalda, rodilla, pijama, falda, jersey, familia,

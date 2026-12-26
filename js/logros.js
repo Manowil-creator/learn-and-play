@@ -3,6 +3,7 @@
 import { avance, trofeos, COPAS } from './campeonatos.js';
 import { juegos } from './retos.js';
 import { totalDias } from './progress.js';
+import { sellos } from './viaje.js';
 
 export const RANGOS = [null, { n: 'Bronce', premio: 10 }, { n: 'Plata', premio: 20 }, { n: 'Oro', premio: 40 }]; // premio: créditos de Friends Stars
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
@@ -20,6 +21,7 @@ export const lecciones = (p, k) => veces(p, k) + (k === 'natura' || k === 'socia
 // ir: adónde lleva el botón «Ir». v(p): cuánto lleva. m: metas de bronce, plata y oro. t(n): qué hay que hacer
 export const MEDALLAS = [
   { id: 'misiones', g: 'Aprender', n: 'Explorador', i: 'rocket', ir: 'mision', m: [1, 10, 40], v: p => nat(p.sessions), t: n => n === 1 ? 'Termina tu primera misión de inglés' : `Termina ${n} misiones de inglés` },
+  { id: 'viaje', g: 'Aprender', n: 'Viajero del inglés', i: 'map', ir: 'mision', m: [1, 6, 18], v: p => sellos(p).length, t: n => n === 1 ? 'Consigue un sello en tu pasaporte de inglés' : `Consigue ${n} sellos en tu pasaporte de inglés` },
   { id: 'lecciones', g: 'Aprender', n: 'Buen estudiante', i: 'backpack', ir: 'learn', m: [5, 50, 200], v: p => [...MATERIAS, 'medio'].reduce((s, k) => s + veces(p, k), 0), t: n => `Haz ${n} lecciones o ejercicios` },
   { id: 'materias', g: 'Aprender', n: 'Todas las materias', i: 'books', ir: 'learn', m: [1, 5, 20], v: p => Math.min(...MATERIAS.map(k => lecciones(p, k))), t: n => n === 1 ? 'Haz una lección de cada materia' : `Haz ${n} lecciones de cada materia` },
   { id: 'palabras', g: 'Aprender', n: 'Coleccionista de palabras', i: 'letters', ir: 'mision', m: [10, 60, 200], v: p => Object.values(obj(p.mastery)).filter(m => m && m.level >= 4).length, t: n => `Apréndete ${n} palabras en inglés` },

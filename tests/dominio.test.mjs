@@ -63,7 +63,7 @@ test('repaso de hoy: hasta cinco, de varias materias, y entra en el plan', () =>
   const p = P.sanitize({ learn: L, lastSessionDay: P.localDay() }); p.learn.hist[P.localDay()] = 1;
   assert.deepEqual(P.planHoy(p), { conRepaso: true, repaso: false, mision: true, leccion: true, hecho: false }); assert.equal(P.cierraPlan(p), false); assert.match(P.textoPlan(p), /haz el repaso\.$/);
   p.learn.rdia = P.localDay(); assert.equal(P.cierraPlan(p), true);
-  const vacio = P.sanitize({ learn: { rep: { maths: [S.mathQ(5)] } } }); assert.equal(P.textoPlan(vacio), 'Para acabar el plan de hoy, haz el repaso, la misión de inglés y una lección.');
+  const vacio = P.sanitize({ learn: { rep: { maths: [S.mathQ(5)] } } }); assert.equal(P.textoPlan(vacio), 'Para acabar el plan de hoy, haz la misión de inglés, el repaso y una lección.');
   assert.ok(P.planHoy(P.sanitize({ ...vacio, lastComboDay: P.localDay() })).hecho); // quien ya lo cerró antes de actualizar no lo pierde
 });
 

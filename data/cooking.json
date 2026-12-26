@@ -1,0 +1,14 @@
+{"theme": "cooking", "title_es": "Cocinar", "level": 3,"words":[
+{"en":"salt","es":"sal","art":"salt","example":"Add some salt."},
+{"en":"butter","es":"mantequilla","art":"butter","example":"I like bread and butter."},
+{"en":"knife","es":"cuchillo","art":"kitchen-knife","example":"Be careful with the knife."},
+{"en":"spoon","es":"cuchara","art":"spoon","example":"I eat soup with a spoon."},
+{"en":"bowl","es":"cuenco","art":"bowl-with-spoon","example":"Mix it in a bowl."},
+{"en":"pan","es":"sartén","art":"cooking","example":"The pan is very hot."},
+{"en":"onion","es":"cebolla","art":"onion","example":"Cut the onion."},
+{"en":"garlic","es":"ajo","art":"garlic","example":"This soup has a lot of garlic."},
+{"en":"potato","es":"patata","art":"potato","example":"I peel the potato."},
+{"en":"tomato","es":"tomate","art":"tomato","example":"The tomato is ripe."},
+{"en":"rice","es":"arroz","art":"cooked-rice","example":"We need rice for the paella."},
+{"en":"honey","es":"miel","art":"honey-pot","example":"Bees make honey."}
+]}

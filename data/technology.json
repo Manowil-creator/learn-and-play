@@ -1,0 +1,14 @@
+{"theme": "technology", "title_es": "Tecnología", "level": 3,"words":[
+{"en":"computer","es":"ordenador","art":"desktop-computer","example":"I use a computer at school."},
+{"en":"laptop","es":"ordenador portátil","art":"laptop","example":"My laptop is on the table."},
+{"en":"keyboard","es":"teclado","art":"keyboard","example":"I type on the keyboard."},
+{"en":"phone","es":"móvil","art":"mobile-phone","example":"My phone is ringing."},
+{"en":"password","es":"contraseña","art":"locked-with-key","example":"Keep your password secret."},
+{"en":"battery","es":"batería","art":"battery","example":"The battery is low."},
+{"en":"printer","es":"impresora","art":"printer","example":"The printer has no paper."},
+{"en":"message","es":"mensaje","art":"speech-balloon","example":"I have a new message."},
+{"en":"headphones","es":"auriculares","art":"headphone","example":"I listen with headphones."},
+{"en":"robot","es":"robot","art":"robot","example":"The robot can walk."},
+{"en":"website","es":"página web","art":"globe-with-meridians","example":"This website is about animals."},
+{"en":"video","es":"vídeo","art":"video-camera","example":"Let's watch a video."}
+]}
