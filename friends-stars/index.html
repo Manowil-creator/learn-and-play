@@ -127,6 +127,9 @@ body:not([data-scr=menu]) #sndBtn{display:none}
 .vs{font-size:24px;color:#ff4d5e;margin:0 8px}
 .slot{position:relative}.slot b{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:var(--y);border:2px solid var(--ink);border-radius:8px;font-size:12px;font-weight:400;padding:0 4px;line-height:1.2}
 .setc .big{margin-top:10px}
+@media (max-height:430px){.setc{padding:12px 16px 14px}.setc .opt{margin:0 0 7px;gap:8px}.setc .ob{gap:7px}.setc .ch{height:46px;min-width:70px;font-size:18px;padding:0 9px}.setc .slots canvas{width:34px;height:34px}.setc .big{margin-top:6px;padding:5px 40px}}
+@media (max-height:370px){.setc .slots{display:none}}
+@media (max-height:345px){#prep .card{zoom:.84}#end .card{zoom:.74;max-height:none}}
 .lg{margin-top:8px}.lgh{font-size:17px;color:#6a5aa8;margin-bottom:2px}
 .lgr{display:flex;align-items:center;gap:10px;border:4px solid var(--ink);border-radius:16px;padding:4px 12px;margin:6px 0}
 .lgr.b{background:#dcecff}.lgr.r{background:#ffe0e3}
@@ -648,7 +651,7 @@ body:not([data-scr=menu]) #goalBar{display:none}
   <div>¡Gira el móvil para jugar!</div>
 </div>
 
-<script src="characters.js?v=1"></script>
+<script src="characters.js?v=2"></script>
 <script>
 {
 'use strict';
@@ -1345,7 +1348,7 @@ function applyUps(c,u){
   c.dmgM=UPG.dmg.v(c.up.dmg);c.rateK=UPG.rate.v(c.up.rate);c.spdM=UPG.spd.v(c.up.spd);c.tier=wTier(c.up);
   c.dmgM0=c.dmgM;c.rateK0=c.rateK;c.max0b=c.max0;c.esMax=UPG.cap.v(c.up.cap);c.es=c.esMax;c.esRate=UPG.reg.v(c.up.reg);c.esDelay=regDelay(c.up.reg);c.ifrT=UPG.inv.v(c.up.inv);c.esT=9;c.ifr=0;c.esF=-9;
 }
-const ITEMS=['cohete','fuego','burbuja','rayo','hielo','atrapa','bomba','granada','grande','doble','cubo'],DROPS=ITEMS.filter(k=>k!=='cubo');
+const ITEMS=['cohete','fuego','burbuja','rayo','hielo','atrapa','bomba','granada','grande','doble','cubo'],DROPS=ITEMS.filter(k=>k!=='cubo'),NETITEMS=[...ITEMS,...ITKEYS]; // NETITEMS: orden con el que viajan por la red; añadir siempre al final
 const ITEMNAME={rayo:'¡RAYO ELÉCTRICO!',hielo:'¡PISTOLA DE HIELO!',atrapa:'¡BURBUJA ATRAPADORA!',emp:'¡BOMBA EMP!',sob:'¡SOBRECARGA DE ESCUDO!',iman:'¡IMÁN DE MONEDAS!',cohete:'¡LANZACOHETES!',fuego:'¡LANZALLAMAS!',burbuja:'¡BURBUJAS!',bomba:'¡BOMBAS!',granada:'¡MEGA GRANADAS!',grande:'¡DISPARO GIGANTE!',doble:'¡DISPARO DOBLE!',cubo:'¡+1 CUBO DE PODER!'};
 let items=[],throws=[],itemT=4;
 function dropItem(x,y,kind){items.push({x,y,kind,t:rnd(0,9),life:30,pop:.4});}
@@ -2466,7 +2469,7 @@ function endLocal(win){
     const bs=playerState.boost;if(bs&&bs.games>0){rw.c*=bs.mult;rw.t*=bs.mult;bs.games--;rw.bon=(rw.bon?rw.bon+' · ':'')+`Regalo x${bs.mult}`+(bs.games?` (quedan ${bs.games})`:'');if(!bs.games)playerState.boost=null;}}
   earn(rw.c);playerState.trophies+=rw.t;playerState.games++;playerState.rec.lvl=Math.max(playerState.rec.lvl,Lm);if(res===0)playerState.wins++;
   {const r=playerState.rec,kk=player?player.kills|0:0;r.kills=Math.max(r.kills,kk);r.tk+=kk;r.row=res===0?r.row+1:0;r.best=Math.max(r.best,r.row);}
-  {try{const lp=JSON.parse(localStorage.getItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''))||'{}');lp.fsGames=(lp.fsGames||0)+1;const _ld=new Date(),today=_ld.getFullYear()+'-'+String(_ld.getMonth()+1).padStart(2,'0')+'-'+String(_ld.getDate()).padStart(2,'0');lp.lastFsDay=today;localStorage.setItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''),JSON.stringify(lp));const el=document.getElementById('lp-stars');if(el)el.textContent='· ⭐ '+(lp.stars||0);}catch(e){}}
+  {try{const lp=JSON.parse(localStorage.getItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''))||'{}');lp.fsGames=(lp.fsGames||0)+1;const _ld=new Date(),today=_ld.getFullYear()+'-'+String(_ld.getMonth()+1).padStart(2,'0')+'-'+String(_ld.getDate()).padStart(2,'0');lp.lastFsDay=today;localStorage.setItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''),JSON.stringify(lp));}catch(e){}}
   persist();lastReward=rw;setTimeout(()=>progressSaved('partida',true),1700);
   setTimeout(showEnd,1500,win);
 }
@@ -2651,18 +2654,16 @@ $('shopGrid').addEventListener('click',e=>{const b=e.target.closest('[data-buy]'
 /* ================= personajes: colección, cápsulas y equipar ================= */
 const CH=window.FS_CHARS;
 const cleanCh=v=>CH.LIST.some(c=>c.id===v)?v:null;
-const chancePct=def=>{const R=CH.RARITY[def.rar],n=CH.LIST.filter(c=>c.rar===def.rar).length;return Math.round(R.p/n*10)/10;};
 function bonusTxt(def){if(!def.bonus)return '';return `+${Math.round(CH.bonusOf(def)*100)}% de ${CH.BONUSN[def.bonus]}`;}
 function equipChar(id){const st=playerState;if(!st.chars.includes(id))return false;st.sel.ch=id;st.sel.av=CH.byId(id).av;persist();return true;}
 let chView=null;
 function buildChars(){
   const st=playerState;if(!chView||!cleanCh(chView))chView=st.sel.ch;
   $('chCount').textContent=`Tienes ${st.chars.length} de ${CH.LIST.length} personajes`;
-  $('capPrice').textContent=CH.CAPSULE.price;$('capBtn').classList.toggle('poor',st.coins<CH.CAPSULE.price);
-  const left=CH.CAPSULE.pity-(st.pity|0);
-  $('pityTxt').innerHTML='Sin azar: la próxima cápsula trae un personaje nuevo seguro.';
+  const all=CH.allOwned(st);$('capPrice').textContent=CH.CAPSULE.price;$('capBtn').classList.toggle('poor',st.coins<CH.CAPSULE.price);$('capBtn').classList.toggle('hidden',all);
+  $('pityTxt').innerHTML=all?'¡Los tienes todos!':'Cada cápsula trae un personaje nuevo seguro.';
   $('chList').innerHTML=CH.ORDER.map(r=>{const R=CH.RARITY[r],L=CH.LIST.filter(c=>c.rar===r);
-    return `<div class="rgh"><span class="rar ${r}">${R.n}</span><small>${R.p}% · ${R.bonus?'+'+Math.round(R.bonus*100)+'%':'base'}</small></div><div class="ctl">`+
+    return `<div class="rgh"><span class="rar ${r}">${R.n}</span><small>${R.bonus?'Bonus +'+Math.round(R.bonus*100)+'%':''}</small></div><div class="ctl">`+
       L.map(c=>{const own=st.chars.includes(c.id);return `<button class="ctile ${r} ${own?'':'lock'} ${c.id===chView?'view':''}" data-cid="${c.id}" aria-label="${own?c.n:'Bloqueado'}">`+
         `<canvas data-ch="${c.id}" ${own?'':'data-lock="1"'}></canvas>${own?'':'<b class="q">?</b>'}<span>${own?c.n:'???'}</span>${st.sel.ch===c.id?'<i class="eq">'+ICO.check+'</i>':''}</button>`;}).join('')+'</div>';}).join('');
   paintCanvases($('chList'));showChDetail();
@@ -2686,6 +2687,7 @@ $('chEquip').onclick=()=>{if(equipChar(chView)){uiSound('buy');triggerHaptic('ta
 let capRes=null,capTimers=[];
 function openCapsuleUI(){
   const st=playerState;if(capRes&&!$('capsule').classList.contains('hidden')&&$('capRes').classList.contains('hidden'))return;
+  if(CH.allOwned(st)){uiSound('no');toast('¡Ya tienes todos los personajes!');return;}
   const res=CH.openCapsule(st);
   if(!res){const b=$('capBtn');b.classList.remove('no');void b.offsetWidth;b.classList.add('no');uiSound('no');toast(`Necesitas ${CH.CAPSULE.price} monedas: ¡juega partidas para ganarlas!`);return;}
   if(res.dup)playerState.rec.ce+=res.coins;
@@ -2710,7 +2712,7 @@ function revealCapsule(res){
   const rb=$('capRar');rb.className='rar '+res.rar;rb.textContent=R.n;$('capName').textContent=res.ch.n;
   $('capMsg').textContent=res.dup?`Repetido: ¡+${res.coins} monedas!`:res.pity?'¡NUEVO! ¡Legendario asegurado!':'¡NUEVO PERSONAJE!';
   $('capEq').style.display=res.dup&&playerState.sel.ch===res.ch.id?'none':'';
-  $('capAgain').classList.toggle('poor',playerState.coins<CH.CAPSULE.price);
+  $('capAgain').classList.toggle('hidden',CH.allOwned(playerState));$('capAgain').classList.toggle('poor',playerState.coins<CH.CAPSULE.price);
   $('capRes').classList.remove('hidden');$('capRays').classList.toggle('on',res.rar!=='comun');paintCv(cv);
   if(res.rar==='legend'){uiSound('buy');setTimeout(()=>uiSound('buy'),180);celebrate(90);triggerHaptic('success');}
   else if(res.rar==='mega'){uiSound('buy');celebrate(50);triggerHaptic('heavy');}
@@ -2725,13 +2727,15 @@ $('capBtn').onclick=()=>openCapsuleUI();
 $('capAgain').onclick=()=>{if(playerState.coins<CH.CAPSULE.price){uiSound('no');return;}const egg=$('capEgg');egg.style.display='';openCapsuleUI();};
 $('capOk').onclick=()=>{uiSound('tap');closeCapsule();};
 $('capEq').onclick=()=>{if(capRes&&equipChar(capRes.ch.id)){uiSound('buy');triggerHaptic('tap');}closeCapsule();};
-/* ================= regalo diario sorpresa ================= */
+/* ================= regalo diario ================= */
 // La hora buena es la del servidor (cabecera Date de una petición HEAD sin caché), no el reloj del móvil.
 const GIFT={every:24*3600e3,off:null,offT:0,busy:false,res:null};
-const GIFT_TABLE=[ // premios ponderados (suman 100)
-  {w:35,k:'coins',n:50},{w:20,k:'coins',n:100},{w:8,k:'coins',n:200},
-  {w:22,k:'boost',mult:2,games:3},
-  {w:12,k:'char',rar:'super'},{w:3,k:'char',rar:'mega'}];
+// Sin azar: siete regalos en orden que se repiten. Si un día no se abre, no se pierde nada: espera el mismo.
+const GIFT_WEEK=[{k:'coins',n:50},{k:'coins',n:100},{k:'boost',mult:2,games:3},{k:'coins',n:100},{k:'coins',n:200},{k:'boost',mult:2,games:3},{k:'char',rar:'super'}];
+const giftAt=n=>GIFT_WEEK[(n|0)%7];
+const giftNew=()=>CH.LIST.find(c=>c.rar==='super'&&!playerState.chars.includes(c.id))||null; // el personaje del séptimo día; si ya están todos, monedas
+const giftName=n=>{const g=giftAt(n);return g.k==='coins'?`${g.n} monedas`:g.k==='boost'?`puntos x${g.mult} en ${g.games} partidas`:giftNew()?'un personaje Súper':`${GIFT_FULL} monedas`;};
+const GIFT_FULL=300;
 function serverNow(){ // devuelve la hora del servidor (ms) o null si no hay conexión
   const ctl=typeof AbortController!=='undefined'?new AbortController():null,tm=setTimeout(()=>ctl&&ctl.abort(),4000),t0=Date.now();
   return fetch(location.href.split('#')[0].split('?')[0]+'?hora='+t0,{method:'HEAD',cache:'no-store',signal:ctl&&ctl.signal}).then(r=>{
@@ -2749,24 +2753,22 @@ function refreshGiftBtn(){
   $('boostChip').classList.toggle('hidden',!(playerState.boost&&playerState.boost.games>0));
   if(playerState.boost&&playerState.boost.games>0)$('boostChip').textContent=`x${playerState.boost.mult} · ${playerState.boost.games} ${playerState.boost.games===1?'partida':'partidas'}`;
 }
-function rollGift(){
-  let r=Math.random()*100;let g=GIFT_TABLE[0];for(const q of GIFT_TABLE){r-=q.w;if(r<0){g=q;break;}}
-  const st=playerState,res={k:g.k};
-  if(g.k==='coins'){res.n=g.n;earn(g.n);}
-  else if(g.k==='boost'){const b=st.boost&&st.boost.games>0?st.boost:{mult:g.mult,games:0};b.mult=Math.max(b.mult,g.mult);b.games+=g.games;st.boost=b;res.mult=b.mult;res.games=g.games;}
-  else{const pool=CH.LIST.filter(c=>c.rar===g.rar),nu=pool.filter(c=>!st.chars.includes(c.id)),c=(nu.length?nu:pool)[Math.floor(Math.random()*(nu.length?nu:pool).length)];
-    res.ch=c;res.rar=g.rar;if(st.chars.includes(c.id)){res.dup=true;res.n=CH.RARITY[g.rar].dup;earn(res.n);}else st.chars.push(c.id);}
-  return res;
+function takeGift(){
+  const st=playerState,g=giftAt(st.gifts),c=g.k==='char'?giftNew():null,res={k:g.k==='char'&&!c?'coins':g.k};
+  if(res.k==='coins'){res.n=g.n||GIFT_FULL;earn(res.n);}
+  else if(res.k==='boost'){const b=st.boost&&st.boost.games>0?st.boost:{mult:g.mult,games:0};b.mult=Math.max(b.mult,g.mult);b.games+=g.games;st.boost=b;res.mult=b.mult;res.games=g.games;}
+  else{res.ch=c;res.rar=c.rar;st.chars.push(c.id);}
+  st.gifts=(st.gifts|0)+1;return res;
 }
 async function openGift(){
   if(GIFT.busy)return;unlockAudio();
-  if(giftLeft(estNow())>0&&GIFT.off!=null){uiSound('no');toast(`¡Tu próximo regalo llega en ${fmtLeft(giftLeft(estNow()))}!`);return;}
+  if(giftLeft(estNow())>0&&GIFT.off!=null){uiSound('no');toast(`Próximo regalo: ${giftName(playerState.gifts)}, en ${fmtLeft(giftLeft(estNow()))}`);return;}
   GIFT.busy=true;$('giftBtn').classList.add('wait');
   const now=await serverNow();$('giftBtn').classList.remove('wait');
   if(now==null){GIFT.busy=false;uiSound('no');toast('Necesitas conexión a internet para abrir el regalo diario.');return;}
-  if(giftLeft(now)>0){GIFT.busy=false;refreshGiftBtn();uiSound('no');toast(`¡Tu próximo regalo llega en ${fmtLeft(giftLeft(now))}!`);return;}
+  if(giftLeft(now)>0){GIFT.busy=false;refreshGiftBtn();uiSound('no');toast(`Próximo regalo: ${giftName(playerState.gifts)}, en ${fmtLeft(giftLeft(now))}`);return;}
   // se decide y se guarda ANTES de la animación: cerrar la app a medias no deja repetir
-  playerState.giftLast=now;playerState.gifts=(playerState.gifts|0)+1;const res=GIFT.res=rollGift();persist();refreshGiftBtn();cloudSave('regalo');
+  playerState.giftLast=now;const res=GIFT.res=takeGift();persist();refreshGiftBtn();cloudSave('regalo');
   const ov=$('giftOv'),box=$('giftBox');ov.classList.remove('hidden');$('giftRes').classList.add('hidden');box.style.display='';box.className='gbox shake1';$('giftRays').classList.remove('on');
   // suspense: la caja tiembla cada vez más, toques hápticos cada vez más seguidos y un sonido que sube
   const T0=performance.now(),DUR=2300;let lastTick=0,n=0;
@@ -2782,11 +2784,11 @@ function revealGift(res){
   setTimeout(()=>{box.style.display='none';},330);
   const ic=$('giftIcon'),cv=$('giftCv');cv.classList.add('hidden');ic.classList.remove('hidden');$('giftEq').style.display='none';
   let title='',msg='';
-  if(res.k==='coins'){ic.innerHTML=ICO.coin;title=`¡+${res.n} monedas!`;msg='Para tus cápsulas sorpresa';}
+  if(res.k==='coins'){ic.innerHTML=ICO.coin;title=`¡+${res.n} monedas!`;msg='¡A la hucha!';}
   else if(res.k==='boost'){ic.innerHTML=`<span class="gx">x${res.mult}</span>`;title=`¡Puntos x${res.mult}!`;msg=`Ganas el doble de monedas y trofeos en tus próximas ${res.games} partidas`;}
   else{ic.classList.add('hidden');cv.classList.remove('hidden');cv.dataset.ch=res.ch.id;paintCv(cv);title=res.ch.n;
-    msg=res.dup?`Ya lo tenías: ¡+${res.n} monedas!`:`¡Nuevo personaje ${CH.RARITY[res.rar].n}!`;if(!res.dup)$('giftEq').style.display='';}
-  $('giftTitle').textContent=title;$('giftMsg').textContent=msg;$('giftRes').classList.remove('hidden');$('giftRays').classList.add('on');
+    msg=`¡Nuevo personaje ${CH.RARITY[res.rar].n}!`;$('giftEq').style.display='';}
+  $('giftTitle').textContent=title;$('giftMsg').textContent=`${msg} · Mañana: ${giftName(playerState.gifts)}`;$('giftRes').classList.remove('hidden');$('giftRays').classList.add('on');
   uiSound('buy');setTimeout(()=>uiSound('coin'),160);celebrate(res.k==='char'?80:50);triggerHaptic(res.k==='char'?'success':'heavy');refreshWallet(true);GIFT.busy=false;setTimeout(()=>progressSaved('regalo'),1200);
 }
 function closeGift(){$('giftOv').classList.add('hidden');GIFT.busy=false;refreshGiftBtn();if(!$('chars').classList.contains('hidden'))buildChars();}
@@ -3103,7 +3105,7 @@ function buildSnap(){
     mn:minis.map(m=>[R(m.x),R(m.y),m.team,r2(m.face)]),
     ge:GM==='gemas'?gems.slice(0,40).map(g=>[R(g.x),R(g.y)]):undefined,gc:GM==='gemas'?[gemCD.team,r2(gemCD.t),r2(mineT)]:undefined,
     bl:ball?[R(ball.x),R(ball.y),ball.out?1:0,r2(ball.rot)]:undefined,gt:GM==='futbol'?[r2(goalT),goalBy]:undefined,
-    it:items.map(it=>[ITEMS.indexOf(it.kind),R(it.x),R(it.y),R(it.life)]),
+    it:items.map(it=>[NETITEMS.indexOf(it.kind),R(it.x),R(it.y),R(it.life)]),
     br,th,dr:doorIdx.map(i=>R(door[i]*10)),fx:NET.fxq,
     lg:league?{rd:league.round,rs:league.rounds,pts:league.pts,kl:league.kills,res:league.res,dn:league.done,ch:league.champ}:null};
   let js=JSON.stringify(sn);
@@ -3154,7 +3156,7 @@ function applySnap(sn){
   if(Array.isArray(sn.bl)&&ball){ball.tx=+sn.bl[0];ball.ty=+sn.bl[1];ball.out=!!sn.bl[2];ball.rot=+sn.bl[3]||0;if(ball.out||hyp(ball.tx-ball.x,ball.ty-ball.y)>200){ball.x=ball.tx;ball.y=ball.ty;}}
   if(Array.isArray(sn.gt)){goalT=+sn.gt[0]||0;goalBy=sn.gt[1]|0;}
   if(Array.isArray(sn.mn))minis=sn.mn.map((a,i)=>{const o=minis[i]||{x:+a[0],y:+a[1]};return{x:o.x,y:o.y,tx:+a[0],ty:+a[1],team:a[2]?1:0,face:+a[3]||0,r:15};});
-  if(Array.isArray(sn.it))items=sn.it.map(a=>({kind:ITEMS[a[0]]||'burbuja',x:+a[1],y:+a[2],life:+a[3],t:clock+(a[1]+a[2])*.01,pop:0}));
+  if(Array.isArray(sn.it))items=sn.it.map(a=>({kind:NETITEMS[a[0]]||'burbuja',x:+a[1],y:+a[2],life:+a[3],t:clock+(a[1]+a[2])*.01,pop:0}));
   if(Array.isArray(sn.br))for(const i of sn.br)if(i>=0&&i<map.length&&isBreak(map[i]))map[i]=T.F;
   if(Array.isArray(sn.th))for(let k=0;k+1<sn.th.length;k+=2){const i=sn.th[k];if(i>=0&&i<map.length)thp[i]=+sn.th[k+1];}
   if(Array.isArray(sn.dr))sn.dr.forEach((v,k)=>{if(doorIdx[k]!=null)door[doorIdx[k]]=(+v||0)/10;});
@@ -3284,7 +3286,7 @@ const CHAINS=[
   {id:'lvl',i:'🔥',n:'Nivel de arena',v:s=>s.rec.lvl,t:[3,5,7,10]},
   {id:'best',i:'💥',n:'Rescates en una partida',v:s=>s.rec.kills,t:[3,6,10,15]},
   {id:'chars',i:'🧸',n:'Personajes',v:s=>s.chars.length,t:[3,7,12,17]},
-  {id:'caps',i:'🥚',n:'Cápsulas abiertas',v:s=>s.capsules,t:[5,25,100,400]},
+  {id:'caps',i:'🥚',n:'Cápsulas abiertas',v:s=>s.capsules,t:[2,5,8,12]},
   {id:'up',i:'🔧',n:'Niveles de taller',v:upSum,t:[5,25,60,129]},
   {id:'gifts',i:'🎁',n:'Regalos diarios',v:s=>s.gifts|0,t:[3,10,30,100]}];
 const fmtN=n=>String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
@@ -3326,8 +3328,9 @@ refreshGoal();
 setTimeout(()=>{refreshGoal();if(document.body.dataset.scr==='menu'||!document.body.dataset.scr)checkAch();},1500); // al abrir: premios pendientes (también de partidas antiguas)
 function grantPendingCap(){
   const s=playerState;if(!s.pcap.length||!$('capsule').classList.contains('hidden'))return;const min=s.pcap.shift();
-  const rar=min==='legend'||Math.random()<.2?'legend':'mega',pool=CH.LIST.filter(c=>c.rar===rar),nu=pool.filter(c=>!s.chars.includes(c.id)),ch=(nu.length?nu:pool)[Math.floor(Math.random()*(nu.length?nu:pool).length)];
-  const dup=s.chars.includes(ch.id),coins=dup?CH.RARITY[rar].dup:0;if(dup)earn(coins);else s.chars.push(ch.id);persist();cloudSave('personaje');
+  // sin azar: el siguiente de su rareza que falte; si ya están, el de la otra; con todos conseguidos, monedas
+  const falta=r=>CH.LIST.find(c=>c.rar===r&&!s.chars.includes(c.id)),ch=falta(min)||falta(min==='legend'?'mega':'legend')||CH.LIST.find(c=>c.rar===min),rar=ch.rar;
+  s.capsules++;const dup=s.chars.includes(ch.id),coins=dup?CH.RARITY[rar].dup:0;if(dup)earn(coins);else s.chars.push(ch.id);persist();cloudSave('personaje');
   show('chars');animCapsule({ch,rar,dup,coins,pity:false,gift:true});
 }
 function nextAch(){
@@ -3531,7 +3534,9 @@ if(/localnet/.test(location.hash))window.__fs={NET,fireBolt,switchWeapon,bagAdd,
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 }
 </script>
-<style>/* que no tape los ajustes del menú ni el código de la sala */body:is([data-scr=menu],[data-scr=lobby]) #lp-back{top:auto!important;bottom:max(8px,env(safe-area-inset-bottom))!important}body[data-scr=menu] #lp-back{left:max(6px,env(safe-area-inset-left))!important;max-width:98px;box-sizing:border-box;padding:.45rem .5rem!important;border-radius:16px!important;font-size:.8rem;line-height:1.25;text-align:center}</style><a href="../" id="lp-back" style="position:fixed;left:12px;top:12px;z-index:99999;background:#ffd166;color:#17324f;font-family:system-ui,sans-serif;font-weight:900;text-decoration:none;padding:.65rem 1rem;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3)">← Learn and Play <span id="lp-stars"></span></a><script>try{var p=JSON.parse(localStorage.getItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''))||'{}');if(p.stars)document.getElementById('lp-stars').textContent='· ⭐ '+p.stars;}catch(e){}</script><script src="../js/padres.js"></script><script type="module" src="../js/premio.js"></script>
+<style>/* el botón de salir solo se ve donde no tapa nada: menú, sala, pausa y final. En la partida y en las pantallas con ✕ se esconde */
+body:not(:is([data-scr=menu],[data-scr=lobby],[data-scr=pause],[data-scr=end])) #lp-back{display:none}
+#lp-back{position:fixed;left:max(6px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));z-index:99999;max-width:98px;box-sizing:border-box;padding:.45rem .5rem;background:#ffd166;color:#17324f;font:900 .8rem/1.25 system-ui,sans-serif;text-align:center;text-decoration:none;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.3)}</style><a href="../" id="lp-back">← Learn and Play <span id="lp-stars"></span></a><script>try{var p=JSON.parse(localStorage.getItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''))||'{}');if(p.stars)document.getElementById('lp-stars').textContent='· ⭐ '+p.stars;}catch(e){}</script><script src="../js/padres.js"></script><script type="module" src="../js/premio.js"></script>
 
 </body>
 </html>

@@ -50,17 +50,15 @@ window.FS_CHARS=(function(){
   // personaje al azar para los bots (con las mismas probabilidades)
   function randomChar(rng){const rar=rollRarity(rng),pool=LIST.filter(c=>c.rar===rar);return pool[Math.floor(rng()*pool.length)];}
   // abre una cápsula: cobra, elige rareza (o la garantiza), personaje, y convierte los repetidos en monedas
+  const allOwned=state=>LIST.every(c=>state.chars.includes(c.id));
   function openCapsule(state,rng){
     rng=rng||Math.random;
-    if(!state||state.coins<CAPSULE.price)return null;
+    if(!state||state.coins<CAPSULE.price||allOwned(state))return null; // con todos conseguidos no se vende: un repetido devolvía más de lo que cuesta
     state.coins-=CAPSULE.price;state.capsules=(state.capsules|0)+1;
     // Premio determinista (sin azar): la cápsula trae el siguiente personaje que aún no tienes.
-    const ch=LIST.find(c=>!state.chars.includes(c.id))||LIST[LIST.length-1];
-    const rar=ch.rar; const pity=false;
-    state.pity=0;
-    const dup=state.chars.includes(ch.id);let coins=0;
-    if(dup){coins=RARITY[rar].dup;state.coins+=coins;}else state.chars.push(ch.id);
+    const ch=LIST.find(c=>!state.chars.includes(c.id)),rar=ch.rar,dup=false,coins=0,pity=false;
+    state.pity=0;state.chars.push(ch.id);
     return {ch,rar,dup,coins,pity};
   }
-  return {RARITY,ORDER,BONUSN,PASSIVES,LIST,CAPSULE,byId,bonusOf,rollRarity,randomChar,openCapsule};
+  return {RARITY,ORDER,BONUSN,PASSIVES,LIST,CAPSULE,byId,bonusOf,rollRarity,randomChar,openCapsule,allOwned};
 })();

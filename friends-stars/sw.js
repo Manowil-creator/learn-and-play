@@ -1,6 +1,6 @@
 // Service worker: guarda el juego para que funcione sin conexión.
-const CACHE='learn-and-play-friends-stars-v4';
-const FILES=['./','./index.html','./manifest.json','./icon.svg','./vendor/supabase.js','./characters.js?v=1','../js/padres.js','../js/premio.js','../js/progress.js','../css/Lilita.css'];
+const CACHE='learn-and-play-friends-stars-v5';
+const FILES=['./','./index.html','./manifest.json','./icon.svg','./icon-512.png','./vendor/supabase.js','./characters.js?v=2','../js/padres.js','../js/premio.js','../js/progress.js','../css/Lilita.css'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('learn-and-play-friends-stars-')&&k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});
 self.addEventListener('fetch',e=>{
