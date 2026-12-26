@@ -4,7 +4,7 @@ import { characterArt } from './characters.js';
 import { panelHtml, panelActivo, quienJuega, ficha, personajeDe, CURSOS } from './panel.js';
 import { medallas, MATERIAS, lecciones } from './logros.js';
 import { decir, paraVoz } from './speech.js';
-import { nivelVoz, ponNivelVoz, NIVELES_VOZ, ponVoz, avisa } from './voz.js';
+import { nivelVoz, ponNivelVoz, NIVELES_VOZ, ponVoz, avisa, JUSTO } from './voz.js';
 import { fichaImprimir } from './ficha-imprimir.js';
 import { storyGame, phonicsGame } from './stories.js';
 import { zonaHtml, pestanasIngles, ZONAS } from './zona-ingles.js';
@@ -12,13 +12,15 @@ import { temaGame } from './games/mezcla.js';
 import { inglesGame, mathsGame, lenguaGame, naturaGame, socialesGame, repasoGame, learnState, startLevel, TEMARIO } from './subjects.js';
 import { tallerGame } from './taller.js';
 import { copaScreen } from './copa.js';
+import { LUGARES, valleHoy, valleMapa, calleHtml, lucesNuevas, fraseLuces, materiaDeHoy } from './valle.js';
 import { caminoHtml, caminoActivo, familyReport, consejo } from './camino.js';
 import { semanaHtml, limiteHtml, ponLimite, enLineaHtml, ponEnLinea } from './familia.js';
 import { pausas, borraPausas } from './pausa.js';
 import * as nube from './nube.js';
 import { cuentaHtml, cuentaActiva } from './cuenta.js';
 import { icon } from './art.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.2.0';
+import { sfx } from './audio.js';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.3.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 import { robotGame } from './robot-juego.js';
@@ -27,7 +29,7 @@ import { enigmasGame } from './enigmas-juego.js';
 import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 
-const APP_VERSION = '4.2.0';
+const APP_VERSION = '4.3.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -41,6 +43,7 @@ let age = ageOf(curso);
 // Dónde está el niño: pestaña (home, learn, games, yo) o la zona de familia; materia abierta en Aprender y parte de Inglés
 let irAlPlan = () => {};
 addEventListener('lp-plan', () => irAlPlan()); // desde las preguntas entre partidas
+const CALLE = 'calle'; // la calle de los talleres se abre dentro de Aprender, como una materia más
 let view = 'home', materia = '', zona = 'camino', pestana = 'sabe';
 const abiertos = new Set(); // los «Ver más» que se han dejado abiertos
 
@@ -58,12 +61,15 @@ const JUEGAS = {
   natura: ['Naturaleza', naturaGame, 'natura', 'Ciencias de la Naturaleza', 'natura'], sociales: ['Sociales', socialesGame, 'sociales', 'Ciencias Sociales', 'sociales'],
 };
 // [clave, juego, dibujo, nombre, qué se hace, color]
-const PENSAR = [
+// Los cinco talleres viven en su calle del valle (Aprender); desde Jugar solo hay una señal que lleva allí
+const TALLERES = [
   ['programar', (el, back) => robotGame(el, back, curso), 'robot', 'El robot Tuerca', 'Programa su camino', 'teal'],
   ['dinero', (el, back) => tiendaGame(el, back, curso), 'tienda', 'Mi tienda', 'Compra, vende y ahorra', 'orange'],
   ['enigmas', (el, back) => enigmasGame(el, back, curso), 'mansion', 'La mansión de los enigmas', 'Pistas, luces y misterios', 'purple'],
   ['internet', (el, back) => internetGame(el, back, curso), 'escudo', 'Escudo en la red', 'Que no te líe el mapache', 'blue'],
   ['inventos', (el, back) => inventosGame(el, back, curso), 'taller', 'Taller de inventos', 'Monta máquinas y pruébalas', 'orange'],
+];
+const PENSAR = [
   ['ajedrez', ajedrez, 'ajedrez', 'Ajedrez', 'Lecciones, retos y 5 rivales', 'blue'],
   ['damas', damas, 'damas', 'Damas', 'Piensa, salta y corona', 'purple'],
   ['2048', game2048, 'numbers', '2048', 'Suma iguales', 'green'],
@@ -87,47 +93,40 @@ const minutos = p => Math.ceil(tiempoFs(p).hoy), guardados = p => Math.ceil(tiem
 
 // Una lección a medias, por su nombre: 'mision', 'repaso', 'maths' o 'maths:3'
 const nombrePausa = id => id === 'mision' ? 'la misión de inglés' : id === 'repaso' ? 'el repaso' : `la lección de ${JUEGAS[id.split(':')[0]][0]}`;
+// La materia de la parada de lección: la que ha hecho hoy o, si no, la que menos ha tocado
+const lugarDeHoy = p => materiaDeHoy(p) || [...MATERIAS.slice(1), MATERIAS[0]].sort((a, b) => lecciones(p, a) - lecciones(p, b))[0];
 // Un solo botón grande en Hoy con lo que toca ahora: lo que dejó a medias, los pasos del plan (repaso si toca, misión y lección) y, después, jugar
 function siguientePaso(p) {
   const plan = planHoy(p), m = minutos(p), media = !plan.hecho && pausas()[0];
   if (media) return { t: `Dejaste a medias ${nombrePausa(media.id)}. ¿Seguimos?`, b: '▶ Seguir', ir: 'sigue:' + media.id };
-  if (!plan.repaso && !plan.hecho) return { t: 'Primero, un repaso corto. ¿Te acuerdas?', b: '▶ Empezar repaso', ir: 'repaso' };
-  if (!plan.mision) return { t: plan.leccion ? '¡Lección hecha! Ahora, la misión de inglés.' : 'Hoy te espera una misión de inglés.', b: '▶ Empezar misión', ir: 'mision' };
-  if (!plan.leccion) { const s = [...MATERIAS.slice(1), MATERIAS[0]].sort((a, b) => lecciones(p, a) - lecciones(p, b))[0]; return { t: `¡Misión hecha! Ahora, una lección de ${JUEGAS[s][0]}.`, b: '▶ Empezar lección', ir: 'materia:' + s }; }
+  if (!plan.repaso && !plan.hecho) return { t: 'Primero, a la fuente. ¡Un repaso corto!', b: '▶ Empezar repaso', ir: 'repaso' };
+  if (!plan.mision) return { t: plan.leccion ? '¡Lección hecha! Ahora, al faro. ¡Misión de inglés!' : 'Vamos al faro. ¡Misión de inglés!', b: '▶ Empezar misión', ir: 'mision' };
+  if (!plan.leccion) { const s = lugarDeHoy(p); return { t: LUGARES[s].va, b: '▶ Empezar lección', ir: 'materia:' + s }; }
   if (m > 0 && p.lastFsDay !== localDay()) return { t: `¡Plan de hoy hecho! Tienes ${min(m)} de Friends Stars.`, b: '▶ Ver mi premio', ir: 'reward' };
-  return { t: '¡Plan de hoy hecho! Ahora, a jugar.', b: '▶ Jugar', ir: 'games' };
+  return { t: '¡Plan de hoy hecho! Ahora, a la feria.', b: '▶ Jugar', ir: 'games' };
 }
 
 // ---------- Las cuatro pestañas ----------
 const NAV = [['home', 'hoy', 'Hoy'], ['learn', 'aprender', 'Aprender'], ['games', 'jugar', 'Jugar'], ['yo', 'yo', 'Yo']];
 
-function hoyHtml({ p, yo, nombre, personaje, paso, nuevas }) {
-  const plan = planHoy(p), m = minutos(p);
-  const linea = (n, hecho, ir, t, d) => `<li><button class="paso-b ${hecho ? 'hecho' : ''}" data-ir="${ir}"><i>${hecho ? icon('check', 'art-icon', 'Hecho') : n}</i><span><b>${t}</b><small>${d}</small></span></button></li>`;
-  const pasos = [plan.conRepaso && [plan.repaso, 'repaso', 'Repasar', plan.repaso ? '¡Hecho!' : 'Lo que toca recordar'], [plan.mision, 'mision', 'Misión de inglés', plan.mision ? '¡Hecha!' : 'Escucha y elige'], [plan.leccion, 'learn', 'Una lección', plan.leccion ? '¡Hecha!' : 'Elige una materia'], [false, 'games', 'Jugar', m > 0 ? `Tienes ${min(m)} de Friends Stars` : 'Elige un juego']].filter(Boolean);
+function hoyHtml({ p, yo, nombre, personaje, paso, nuevas, luces }) {
+  const plan = planHoy(p);
+  const s = lugarDeHoy(p), paradas = [plan.conRepaso && { hecho: plan.repaso, ir: 'repaso', n: 'Repaso', ic: 'fuente' }, { hecho: plan.mision, ir: 'mision', n: 'Inglés', ic: 'ingles', m: 'ingles' }, { hecho: plan.leccion, ir: plan.leccion ? 'camino:' + s : 'materia:' + s, n: JUEGAS[s][0], ic: JUEGAS[s][2], m: s }, { hecho: false, ir: 'games', n: 'Jugar', ic: 'jugar' }].filter(Boolean);
   const media = plan.hecho && pausas()[0]; // con el plan hecho no manda, pero se puede seguir
   const dias = semana(p), hechos = dias.filter(d => d[1]).length;
-  return `<header class="hero saludo">
-      <div class="hero-copy"><h1>${yo.conNombre ? `¡Hola, ${nombre}!` : '¡Hola!'}</h1><p class="paso">${paso.t} <button id="oir-paso" aria-label="Escuchar">${icon('speaker')}</button></p><button class="play-big" data-ir="${paso.ir}">${paso.b}</button></div>
-      <div class="hero-scene"><span class="cloud c1"></span><span class="cloud c2"></span>${characterArt(personaje, 'hero-art')}</div>
-    </header>
-    <section class="plan-hoy"><h2>${icon('target')} Plan de hoy</h2><ol class="${plan.conRepaso ? 'cuatro' : ''}">
-      ${pasos.map((x, i) => linea(i + 1, ...x)).join('')}
-    </ol><p class="exchange">${plan.hecho ? '¡Plan de hoy hecho!' : `Haz ${plan.conRepaso ? 'los pasos 1, 2 y 3' : 'los pasos 1 y 2'} y gana ${PREMIO_PLAN} ${icon('star')}`}</p>
-    <div class="semana"><b>Esta semana: ${hechos} ${hechos === 1 ? 'día' : 'días'}</b><ol aria-hidden="true">${dias.map(([l, si, hoy]) => `<li class="${si ? 'si' : ''}${hoy ? ' hoy' : ''}">${si ? icon('check') : ''}<small>${l}</small></li>`).join('')}</ol></div></section>
+  return `<div class="hoy-p">${valleHoy({ p, curso, paradas, titulo: yo.conNombre ? `¡Hola, ${nombre}!` : '¡Hola!', heroe: characterArt(personaje, 'hero-art'), nuevas: luces })}
+    <div class="hoy-lado"><section class="paso-ahora"><p class="paso">${paso.t} <button id="oir-paso" aria-label="Escuchar">${icon('speaker')}</button></p><button class="play-big" data-ir="${paso.ir}">${paso.b}</button></section>
+    <section class="semana"><b>${plan.hecho ? '¡Plan de hoy hecho!' : `Plan de hoy: +${PREMIO_PLAN} ${icon('star', 'art-icon', 'estrellas')}`}</b><ol role="img" aria-label="Esta semana: ${hechos} ${hechos === 1 ? 'día' : 'días'}">${dias.map(([l, si, hoy]) => `<li class="${si ? 'si' : ''}${hoy ? ' hoy' : ''}">${si ? icon('check') : ''}<small>${l}</small></li>`).join('')}</ol></section>
     ${media ? `<button data-ir="sigue:${media.id}" class="aviso-logros">${icon('book')}<span><b>Dejaste a medias ${nombrePausa(media.id)}</b><small>Toca para seguir</small></span><em>▶</em></button>` : ''}
-    ${nuevas ? `<button data-ir="logros" class="aviso-logros hay">${icon('gift')}<span><b>${nuevas === 1 ? '¡Tienes una medalla nueva!' : `¡Tienes ${nuevas} medallas nuevas!`}</b><small>Toca para recoger tu premio</small></span><em>▶</em></button>` : ''}`;
+    ${nuevas ? `<button data-ir="logros" class="aviso-logros hay">${icon('gift')}<span><b>${nuevas === 1 ? '¡Tienes una medalla nueva!' : `¡Tienes ${nuevas} medallas nuevas!`}</b><small>Toca para recoger tu premio</small></span><em>▶</em></button>` : ''}</div></div>`;
 }
 
-function aprenderHtml({ p }) {
-  const L = learnState(p), medias = new Set(pausas().map(x => x.id));
-  return `<section class="aprender"><div class="titulo"><h2>¿Qué quieres aprender?</h2></div><div class="materias-10">${MATERIAS.map(s => { const n = L.lvl[s] || startLevel(s, curso), [t, , ic, , color] = JUEGAS[s];
-    return `<button class="materia ${color}" data-ir="camino:${s}">${icon(ic)}<b>${t}</b><small>${medias.has(s) ? 'A medias. Toca para seguir' : TEMARIO[s][n - 1].nombre}</small></button>`; }).join('')}<button class="materia calle" data-ir="programar">${icon('robot')}<b>Programar</b><small>Dale órdenes al robot Tuerca</small></button><button class="materia calle" data-ir="dinero">${icon('tienda')}<b>Dinero</b><small>Lleva tu propia tienda</small></button><button class="materia calle" data-ir="enigmas">${icon('mansion')}<b>Enigmas</b><small>Resuelve los misterios</small></button><button class="materia calle" data-ir="internet">${icon('escudo')}<b>Internet</b><small>Esquiva las trampas</small></button><button class="materia calle" data-ir="inventos">${icon('taller')}<b>Inventos</b><small>Crea máquinas</small></button></div></section>`;
-}
-function materiaHtml({ p, themes }) {
+const aprenderHtml = ({ p, personaje, luces }) => valleMapa({ p, curso, medias: new Set(pausas().map(x => x.id.split(':')[0])), donde: lugarDeHoy(p), heroe: characterArt(personaje, 'hero-art'), nuevas: luces });
+function materiaHtml({ p, themes, personaje }) {
+  if (materia === CALLE) return calleHtml(TALLERES);
   const [, , ic, t] = JUEGAS[materia], ingles = materia === 'ingles', enCamino = !ingles || zona === 'camino';
-  return `<section class="camino"><div class="mat-cab"><button data-ir="learn" class="ghost">◀ Aprender</button><h2>${icon(ic)} ${t}</h2></div>${ingles ? pestanasIngles(zona) : ''}
-    <div ${ingles ? 'role="tabpanel"' : ''}>${enCamino ? caminoHtml(p, curso, materia, materia === 'lengua' || ingles ? `<button class="fila-b" data-ir="taller:${materia}">${icon('pencil')}<span><b>Escribir y hablar</b><small>Dictados, textos y hablar en voz alta. Si te apetece</small></span><em>▶</em></button>` : '') : zonaHtml(zona, themes, curso, id => DIBUJO[id], abiertos)}</div></section>`;
+  return `<section class="camino"><div class="mat-cab"><button data-ir="learn" class="ghost">◀ Mapa</button><h2>${icon(ic)} ${t}</h2></div>${ingles ? pestanasIngles(zona) : ''}
+    <div ${ingles ? 'role="tabpanel"' : ''}>${enCamino ? caminoHtml(p, curso, materia, materia === 'lengua' || ingles ? `<button class="fila-b" data-ir="taller:${materia}">${icon('pencil')}<span><b>Escribir y hablar</b><small>Dictados, textos y hablar en voz alta. Si te apetece</small></span><em>▶</em></button>` : '', characterArt(personaje, 'mini')) : zonaHtml(zona, themes, curso, id => DIBUJO[id], abiertos)}</div></section>`;
 }
 
 // Lo que puede jugar hoy a Friends Stars
@@ -140,7 +139,7 @@ function jugarHtml({ p }) {
   const grupo = (t, d, l) => `<section class="grupo-j"><div class="titulo"><h2>${t}</h2><p>${d}</p></div><div class="juegos">${l.map(([id, , ic, n, que, color]) => `<button class="juego ${color}" data-juego="${id}">${icon(ic)}<b>${n}</b><small>${que}</small></button>`).join('')}</div></section>`;
   return `<section class="friends-stars"><div><h2>${icon('star')} Friends Stars</h2><p class="time-bank">${icon('stopwatch')} ${textoFs(p)}</p></div><a class="play-big" href="friends-stars/">▶ Jugar</a></section>
     <button data-ir="copa" class="copa-banner">${icon('trophy')} <b>Campeonatos</b><small>7 trofeos y 41 rivales</small></button>
-    ${grupo('Pensar', 'Juegos para ir con calma.', PENSAR)}${grupo('Acción', 'Juegos para ser rápido.', ACCION)}
+    ${grupo('Pensar', 'Juegos para ir con calma.', PENSAR)}<button class="fila-b" data-ir="calle">${icon('robot')}<span><b>Calle de los talleres</b><small>El robot, la tienda, la mansión y más</small></span><em>▶</em></button>${grupo('Acción', 'Juegos para ser rápido.', ACCION)}
     <p class="hint">${planHoy(p).hecho ? 'Plan de hoy hecho: hoy juegas sin preguntas.' : 'Acaba el plan de hoy y juega sin preguntas.'}</p>`;
 }
 
@@ -166,23 +165,26 @@ const PARTES = { home: hoyHtml, learn: c => materia ? materiaHtml(c) : aprenderH
 // Lo que se dice al llegar a cada sitio
 const VISTAS = {
   home: (p, paso) => ['Hoy.', paso.t], games: p => ['Jugar.', ...(minutos(p) > 0 ? [`${textoFs(p)} de`, ['Friends Stars.', 'en-GB']] : ['Elige un juego.'])], yo: () => ['Yo. Aquí ves lo que ya sabes.'], family: () => [],
-  learn: () => !materia ? ['Aprender. Elige una materia.'] : materia === 'ingles' && zona !== 'camino' ? [`${ZONAS.find(z => z[0] === zona)[2]}.`] : [`${JUEGAS[materia][3]}. Toca Empezar.`],
+  learn: () => !materia ? ['Este es el valle. Toca un lugar para aprender.'] : materia === CALLE ? ['Calle de los talleres. Elige uno.'] : materia === 'ingles' && zona !== 'camino' ? [`${ZONAS.find(z => z[0] === zona)[2]}.`] : [`${JUEGAS[materia][3]}. Toca Empezar.`],
 };
-let temas = null;
+let temas = null, encendido = ''; // lo que se acaba de encender en el valle, para decirlo
 
 async function home() {
   const themes = temas = temas || await Promise.all(Object.keys(DIBUJO).map(loadTheme));
   const p = load(), jugadores = perfiles(), yo = jugadores.find(x => x.id === perfilActual()), nombre = yo.nombre, personaje = personajeDe(p);
   const paso = siguientePaso(p), nuevas = medallas(p).filter(m => m.nueva).length, ganadas = medallas(p).reduce((s, m) => s + m.rango, 0);
+  const luces = view === 'home' || (view === 'learn' && !materia) ? lucesNuevas(p) : {};
+  encendido = fraseLuces(luces);
   app.innerHTML = `
     <div class="topbar"><button id="jugador" aria-label="${nombre}. Cambiar de jugador">${characterArt(personaje, 'mini')}<b>${nombre}</b><i>▼</i></button><span title="Estrellas">${icon('star','art-icon','Estrellas')} ${p.stars}</span><span class="t-medallas" title="Medallas">${icon('medal','art-icon','Medallas')} ${ganadas}</span><span title="Minutos de premio">${icon('stopwatch','art-icon','Minutos de premio')} ${guardados(p)}</span><button id="familia" class="${view === 'family' ? 'active' : ''}" aria-label="Familia, para los mayores">${icon('family')}<small>Familia</small></button></div>
-    ${PARTES[view]({ p, themes, jugadores, yo, nombre, personaje, paso, nuevas })}
+    ${PARTES[view]({ p, themes, jugadores, yo, nombre, personaje, paso, nuevas, luces })}
     <nav class="bottom-nav" aria-label="Navegación principal">${NAV.map(([id,ic,label])=>`<button data-nav="${id}" class="${view===id?'active':''}" ${view===id?'aria-current="page"':''}><span>${icon(ic)}</span>${label}${id==='yo'&&nuevas?`<i class="punto" aria-label="${nuevas} por recoger">${nuevas}</i>`:''}</button>`).join('')}</nav>`;
-  ponVoz(app);
+  if (view !== 'family') ponVoz(app);
+  if (encendido) { sfx('win'); avisa([encendido, view === 'home' && paso.t], JUSTO); }
   const en = (s, f) => app.querySelectorAll(s).forEach(b => { b.onclick = e => { e.preventDefault(); f(b); }; });
   const cambia = () => { curso = cursoActual(); age = ageOf(curso); home(); };
   // Va a una pestaña desde el principio y dice dónde está
-  const ve = (v, m = '') => { ajustesAbiertos = limiteAbierto = lineaAbierta = cuentaAbierta = false; view = v; materia = m; home().then(() => { window.scrollTo({ top: 0 }); avisa(VISTAS[v](load(), siguientePaso(load()))); }); };
+  const ve = (v, m = '') => { ajustesAbiertos = limiteAbierto = lineaAbierta = cuentaAbierta = false; view = v; materia = m; home().then(() => { window.scrollTo({ top: 0 }); if (!encendido) avisa(VISTAS[v](load(), siguientePaso(load())), v === 'home' ? JUSTO : undefined); }); };
   irAlPlan = () => ve('home');
   // Vuelve a pintar lo mismo sin mover la página, y deja el foco donde estaba
   const repinta = foco => { const y = window.scrollY; return home().then(() => { window.scrollTo(0, y); const b = app.querySelector(foco); if (b) b.focus({ preventScroll: true }); }); };
@@ -197,6 +199,7 @@ async function home() {
     if (a === 'mision') { sessionGame(app, themes, vuelve, curso, b ? 'Volver a Inglés' : 'Volver a Hoy'); return window.scrollTo({ top: 0 }); }
     if (a === 'repaso') { repasoGame(app, vuelve, curso); return window.scrollTo({ top: 0 }); }
     if (a === 'materia') return leccion(b);
+    if (a === 'calle') return ve('learn', CALLE);
     if (a === 'taller') return tallerGame(app, vuelve, b, curso);
     if (a === 'camino') { zona = 'camino'; return ve('learn', b); }
     if (a === 'stories') { zona = 'cuentos'; return ve('learn', 'ingles'); }
@@ -218,7 +221,7 @@ async function home() {
   en('[data-ir]', b => ir(b.dataset.ir));
   if (view === 'home') app.querySelector('#oir-paso').onclick = () => decir([paraVoz(paso.t)]);
   if (view === 'games') en('[data-juego]', b => { [...PENSAR, ...ACCION].find(j => j[0] === b.dataset.juego)[1](app, home); });
-  if (view === 'learn' && materia) {
+  if (view === 'learn' && materia && materia !== CALLE) {
     caminoActivo(app, materia, curso, nivel => leccion(materia, nivel));
     en('[data-zona]', b => { zona = b.dataset.zona; home().then(() => { const t = app.querySelector(`[data-zona=${zona}]`); if (t) t.focus({ preventScroll: true }); avisa(VISTAS.learn()); }); });
     en('[data-tema]', b => temaGame(app, themes.find(t => t.theme === b.dataset.tema), home, age, curso));

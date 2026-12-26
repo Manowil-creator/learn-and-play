@@ -2,23 +2,24 @@
 import { load, localDay, cursoActual } from './progress.js';
 import { temasDeNivel, estadoTema, cuantosSabe, cuantosComprobados, cuantosSeguros, aprendido, objetivos } from './dominio.js';
 import { lecciones as hechas } from './logros.js';
-import { learnState, startLevel, temaHtml, temaDe, TEMARIO, topeNivel, cursoDeNivel } from './subjects.js';
+import { learnState, startLevel, temaDe, TEMARIO, topeNivel, cursoDeNivel } from './subjects.js';
 import { juegos } from './retos.js';
 import { semanaDe, SUBJ } from './familia.js';
 import { pausa } from './pausa.js';
+import { senderoHtml } from './valle.js';
 import { icon } from './art.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
-// Camino de una materia: arriba, su nivel de ahora con el botón para empezar; debajo, todos los niveles
-export function caminoHtml(p, curso, subj, extra = '') {
+// Camino de una materia: arriba, su nivel de ahora con el botón para empezar; debajo, el sendero con un farol por tema y, plegados, todos los niveles
+export function caminoHtml(p, curso, subj, extra = '', heroe = '') {
   const L = learnState(p), cur = L.lvl[subj] || startLevel(subj, curso), nodes = TEMARIO[subj].map(x => x.nombre), tope = topeNivel(curso), suyos = temasDeNivel(subj, cur), sabe = suyos.filter(x => aprendido(L.dom, subj, x)).length;
-  return `<div class="nivel-ahora"><div><small>Ahora te toca</small><b>${nodes[cur - 1]}</b><small>${cursoDeNivel(cur)}.º de primaria</small></div><button class="play-big" data-l="${cur}">▶ ${pausa(subj) ? 'Seguir' : 'Empezar'}</button></div>${extra}
-  <h3>Temas de este nivel: ${sabe} de ${suyos.length}</h3><div class="van">${suyos.map(x => temaHtml(x.nombre, estadoTema(L.dom, subj, x), (L.guias[subj] || []).includes(x.id))).join('')}</div>
-  <p class="hint">Cuando aprendas todos, subes de nivel.${(l => l.length ? ` Con estos basta con probarlos, son un extra: ${l.join(', ')}.` : '')(suyos.filter(x => x.t[3] === 'ext').map(x => x.nombre))}</p>
-  <h3>Todos tus niveles</h3><ol class="cm-path">${nodes.map((label, i) => { const n = i + 1, st = n < cur ? 'done' : n === cur ? 'now' : 'lock';
+  return `<div class="nivel-ahora"><div><small>${cursoDeNivel(cur)}.º de primaria</small><b>${nodes[cur - 1]}</b></div><button class="play-big" data-l="${cur}">▶ ${pausa(subj) ? 'Seguir' : 'Empezar'}</button></div>
+  <h3>Luces encendidas: ${sabe} de ${suyos.length}</h3>${senderoHtml(suyos.map(x => ({ nombre: x.nombre, e: estadoTema(L.dom, subj, x), visto: (L.guias[subj] || []).includes(x.id) })), heroe)}${extra}
+  <details class="niveles"><summary>${icon('map')} Todos tus niveles</summary><p class="hint">Enciende todas las luces y subes de nivel.${(l => l.length ? ` Con estas basta con probar, son un extra: ${l.join(', ')}.` : '')(suyos.filter(x => x.t[3] === 'ext').map(x => x.nombre))}</p>
+  <ol class="cm-path">${nodes.map((label, i) => { const n = i + 1, st = n < cur ? 'done' : n === cur ? 'now' : 'lock';
     return `${i % 2 ? '' : `<li class="cm-curso${cursoDeNivel(n) === +curso ? ' tuyo' : ''}">${cursoDeNivel(n)}.º de primaria${cursoDeNivel(n) === +curso ? ' · tu curso' : ''}</li>`}<li class="${st}" style="--o:${[0, 1, 2, 1, 0, -1, -2, -1][i % 8]}"><button data-l="${n}" ${st === 'lock' ? 'disabled' : ''} aria-label="${label}">${st === 'done' ? icon('star') : st === 'now' ? '▶' : icon('lock')}</button><div><b>${label}</b><small>${st === 'now' ? 'Tu nivel: ¡a por él!' : st === 'done' ? 'Toca para practicar' : n <= tope ? 'Se desbloquea al subir de nivel' : 'De un curso más alto'}</small></div></li>`; }).join('')}</ol>
-  <p class="hint">Un tema se aprende al acertar a la primera las 5 primeras preguntas u 8 de 10. Otro día te lo volvemos a preguntar. Practicar un nivel anterior no cambia el tuyo y da menos estrellas.</p>`;
+  <p class="hint">Una luz se enciende al acertar a la primera las 5 primeras preguntas u 8 de 10. Otro día te lo volvemos a preguntar. Practicar un nivel anterior no cambia el tuyo y da menos estrellas.</p></details>`;
 }
 // launch(level|null): level = practicar ese nivel; null = lección normal en tu nivel actual
 export function caminoActivo(caja, subj, curso, launch) {

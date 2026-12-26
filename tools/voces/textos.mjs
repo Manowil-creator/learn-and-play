@@ -120,7 +120,10 @@ for (const c of [50, 100, 150, 300, 350]) { const e = euros(c), z = c < 100 ? `$
 // Finales de lección y plan de hoy
 for (const n of [1, 5, 10]) for (const t of [`Hoy has practicado ${n} y te han salido todas.`, `Hoy has practicado ${n}.`, `Ya te salen ${n} y otro día repasamos las otras.`, `Ya te salen ${n} y otro día repasamos la otra.`, `Te quedan ${n} minutos de`, `Vas a practicar ${n} palabras.`]) pon('comun', t, 'vera', tr);
 for (const t of ['Ya te sale 1 y otro día repasamos las otras.', 'Ya te sale 1 y otro día repasamos la otra.', 'Otro día las repasamos.', '¡Plan de hoy hecho!', 'Esta misión era difícil.', '¿La hacemos otra vez?', ...['el repaso', 'la misión de inglés', 'una lección', 'el repaso y la misión de inglés', 'el repaso y una lección', 'la misión de inglés y una lección', 'el repaso, la misión de inglés y una lección'].map(x => `Para acabar el plan de hoy, haz ${x}.`)]) pon('comun', t);
-literales(leer('js/voz.js')).concat(literales(leer('js/app.js')), literales(leer('js/logros.js')), literales(leer('js/panel.js'))).filter(parece).forEach(x => pon('comun', paraVoz(x)));
+// El valle (js/valle.js): carteles, títulos y, en 1.º y 2.º, los faroles del sendero
+for (const x of ['Repaso', 'Inglés', 'Mates', 'Lengua', 'Naturaleza', 'Sociales', 'Jugar', '¿Adónde vamos hoy?', 'Calle de los talleres', 'A medias', ...[1, 2, 3, 4, 5, 6].map(c => `${c}.º de primaria`)]) pon('comun', paraVoz(x));
+for (const niveles of Object.values(TEMARIO)) niveles.slice(0, 4).forEach(n => n.temas.forEach(t => pon('comun', paraVoz(t[0][0].toUpperCase() + t[0].slice(1)))));
+literales(leer('js/voz.js')).concat(literales(leer('js/app.js')), literales(leer('js/logros.js')), literales(leer('js/panel.js')), literales(leer('js/valle.js'))).filter(parece).forEach(x => pon('comun', paraVoz(x)));
 // Lo que solo se ve jugando
 try { for (const [voz, l] of Object.entries(JSON.parse(leer('tools/voces/extra.json')))) for (const x of l) pon({ hugo: 'juegos', emma: 'palabras' }[voz] || 'comun', x, voz, { trozos: /\d/.test(x), mezcla: voz === 'vera' }); } catch {}
 

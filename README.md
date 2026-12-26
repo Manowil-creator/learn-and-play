@@ -43,6 +43,7 @@ Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años
 - Voz natural con tres lectores (`js/speech.js`, `js/habla.js`, grabaciones en `voces/`) y cuatro niveles de lectura por jugador en Familia > Ajustes (`js/voz.js`). Al cambiar o añadir textos hay que grabar los nuevos: `tools/voces/README.md`
 - Ficha para imprimir con lo que cada niño tiene pendiente (`js/ficha-imprimir.js`)
 - Cuatro pestañas: Hoy, Aprender, Jugar y Yo. Familia se abre desde el botón de arriba con el código de adultos (`js/padres.js`), y solo ahí se cambia el curso
+- El Valle (`js/valle.js`): Hoy es un camino con las paradas del plan y Aprender, un mapa con un lugar por materia. Cada tema aprendido enciende una luz. Los cinco talleres están en su calle, dentro de Aprender. Hay un altavoz por pantalla (`js/voz.js`): lee el título y después las tarjetas; mantener pulsada una tarjeta la lee
 - Todo el inglés junto en Aprender (`js/zona-ingles.js`): camino, palabras, cuentos y sonidos. Cada tema de palabras encadena sus cinco juegos en versión corta (`js/games/mezcla.js`)
 - Sin publicidad, sin compras, sin azar: premios seguros ligados a objetivos
 

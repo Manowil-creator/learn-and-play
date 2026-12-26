@@ -21,7 +21,7 @@ async function juega(curso, destino) {
     if (document.querySelector('.quien')) { const x = todos('button').pop(); x && x.click(); await duerme(500); }
     if (destino === 'mirar') { while (Date.now() < fin) { for (const n of ['home', 'learn', 'games', 'yo']) { const x = document.querySelector(`[data-nav=${n}]`); if (!x) return; x.click(); await duerme(150); document.querySelectorAll('details').forEach(d => { d.open = true; }); await oye(); for (let i = 0; i < 6; i++) { const y = azar(todos('.pestanas button,.materia,.paso-b,[role=tab]')); if (y) { y.click(); await duerme(150); document.querySelectorAll('details').forEach(d => { d.open = true; }); await oye(); } if (!document.querySelector('.bottom-nav')) return; } } } return; }
     const abre = async () => {
-      if (destino === 'mision' || destino === 'leccion') { document.querySelector('[data-nav=learn]')?.click(); await duerme(150); azar(todos('.materia'))?.click(); await duerme(150); (azar(todos('.play-big')) || azar(todos('.paso-b')))?.click(); }
+      if (destino === 'mision' || destino === 'leccion') { document.querySelector('[data-nav=learn]')?.click(); await duerme(150); azar(todos('.lugar'))?.click(); await duerme(150); (azar(todos('.play-big')) || azar(todos('.paso-b')))?.click(); }
       else { document.querySelector('[data-nav=games]')?.click(); await duerme(200); todos('.juego,button').find(x => x.outerHTML.includes(destino) || x.textContent.includes({ programar: 'Tuerca', dinero: 'Mi tienda', enigmas: 'mansión', internet: 'Escudo', inventos: 'inventos' }[destino] || '#'))?.click(); }
       await duerme(250);
     };

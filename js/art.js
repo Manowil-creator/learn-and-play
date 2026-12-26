@@ -22,7 +22,7 @@ const ART = {
   // Pestañas, materias (lugares del valle) y talleres, dibujos propios (v4.2)
   hoy: 'own:hoy', aprender: 'own:aprender', jugar: 'own:jugar', yo: 'own:yo',
   ingles: 'own:ingles', mates: 'own:mates', lengua: 'own:lengua', natura: 'own:natura', sociales: 'own:sociales',
-  mansion: 'own:mansion', taller: 'own:inventos',
+  fuente: 'own:fuente', mansion: 'own:mansion', taller: 'own:inventos',
   // Temas y materias
   lion: 'lion', pizza: 'pizza', school: 'school', sun: 'sun', train: 'train', shirt: 't-shirt',
   teacher: 'teacher', soccer: 'soccer-ball', tree: 'deciduous-tree', city: 'cityscape',
