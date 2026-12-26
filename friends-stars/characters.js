@@ -55,16 +55,17 @@ window.FS_CHARS=(function(){
   function rollRarity(rng){let r=rng()*100;for(const k of ORDER){r-=RARITY[k].p;if(r<0)return k;}return 'comun';}
   // personaje al azar para los bots (con las mismas probabilidades)
   function randomChar(rng){const rar=rollRarity(rng),pool=LIST.filter(c=>c.rar===rar);return pool[Math.floor(rng()*pool.length)];}
-  // abre una cápsula: cobra, elige rareza (o la garantiza), personaje, y convierte los repetidos en monedas
+  // abre una cápsula: cobra y trae a un personaje nuevo
+  // los tres siguientes: el niño elige a cuál acercarse
+  const nextOf=state=>LIST.filter(c=>!state.chars.includes(c.id)).slice(0,3);
   const allOwned=state=>LIST.every(c=>state.chars.includes(c.id));
-  function openCapsule(state,rng){
-    rng=rng||Math.random;
+  function openCapsule(state,id){
     if(!state||state.coins<CAPSULE.price||allOwned(state))return null; // con todos conseguidos no se vende: un repetido devolvía más de lo que cuesta
     state.coins-=CAPSULE.price;state.capsules=(state.capsules|0)+1;
-    // Premio determinista (sin azar): la cápsula trae el siguiente personaje que aún no tienes.
-    const ch=LIST.find(c=>!state.chars.includes(c.id)),rar=ch.rar,dup=false,coins=0,pity=false;
+    // Sin azar: trae el personaje elegido entre los tres siguientes (o el primero de ellos).
+    const N=nextOf(state),ch=N.find(c=>c.id===id)||N[0],rar=ch.rar,dup=false,coins=0,pity=false;
     state.pity=0;state.chars.push(ch.id);
     return {ch,rar,dup,coins,pity};
   }
-  return {RARITY,ORDER,BONUSN,PASSIVES,LIST,CAPSULE,byId,bonusOf,rollRarity,randomChar,openCapsule,allOwned,atkOf,FUERZA,fuerzaOf};
+  return {RARITY,ORDER,BONUSN,PASSIVES,LIST,CAPSULE,byId,bonusOf,rollRarity,randomChar,openCapsule,nextOf,allOwned,atkOf,FUERZA,fuerzaOf};
 })();

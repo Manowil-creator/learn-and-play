@@ -47,7 +47,7 @@ test('cada paso de la práctica tiene su voz grabada y guardada sin conexión', 
 
 test('los rivales aprietan si vas ganando y aflojan si vas perdiendo', () => {
   const src = html.match(/const BAL=\{.*?\};/)[0] + html.match(/function rivalF\(\)\{.*?\n/)[0];
-  const f = (sc, timeLeft = 60, GM = 'batalla') => vm.runInNewContext(`${src};rivalF()`, { score: sc, timeLeft, GM, matchDur: 120, playerState: { cfg: { n: 3 } }, clamp: (v, a, b) => Math.max(a, Math.min(b, v)) });
+  const f = (sc, timeLeft = 60, GM = 'batalla') => vm.runInNewContext(`${src};rivalF()`, { score: sc, timeLeft, GM, matchDur: 120, playerState: { cfg: { n: 3 } }, upSum: () => 0, clamp: (v, a, b) => Math.max(a, Math.min(b, v)) });
   assert.ok(f([5, 0]) > f([0, 0]) && f([0, 0]) > f([0, 5])); assert.ok(f([0, 0], 10) > f([0, 0], 110));
   assert.ok(f([1, 0], 60, 'futbol') > f([0, 1], 60, 'futbol')); assert.ok(f([99, 0]) <= 8 && f([0, 99]) >= -3);
 });
@@ -68,4 +68,34 @@ test('las armas compradas y los planos se cambian por monedas una sola vez', () 
   const src = html.match(/const ARMAS_ANTES=.*?\nconst canjeDe=.*?\n/s)[0], canje = o => vm.runInNewContext(`${src};canjeDe(o)`, { o });
   assert.equal(canje({ wp: ['burbuja', 'granada', 'bomba', 'rayo', 'laser', 'laser'], planos: 1 }), 350 + 4000 + 500);
   assert.equal(canje({ wp: ['granada', 'bomba'] }), 0); assert.equal(canje({}), 0);
+});
+
+test('el niño elige a su próximo héroe entre los tres siguientes', () => {
+  const s = { coins: 400, chars: ['bolita'], capsules: 0 }, tres = CH.nextOf(s).map(c => c.id);
+  assert.equal(tres.length, 3); assert.equal(CH.openCapsule(s, tres[2]).ch.id, tres[2]);
+  assert.equal(CH.openCapsule(s, 'capitana_fenix').ch.id, tres[0]); // uno que aún no toca no se puede saltar la cola
+  assert.equal(CH.openCapsule(s, tres[1]), null); assert.equal(s.coins, 100);
+});
+
+test('el taller nuevo tiene 30 mejoras, nadie pierde fuerza y se devuelve lo pagado de más', () => {
+  const src = html.match(/const UPKEYS=.*?\nfunction tallerDe\(u\)\{.*?\n  return o;\}/s)[0] + ';' + html.match(/const UPG=\{.*?\}\};/s)[0];
+  const t = u => vm.runInNewContext(`${src}tallerDe(u)`, { u }), v = (k, L) => vm.runInNewContext(`${src}UPG[k].v(L)`, { k, L });
+  const viejo = { dmg: L => 1 + .03 * (L - 1), rate: L => 1 - .015 * (L - 1), spd: L => 1 + .025 * (L - 1), cap: L => 15 + 5 * (L - 1), reg: L => 5 + (L - 1), inv: L => .025 * (L - 1) };
+  for (const k in viejo) for (let L = 1; L <= (['dmg', 'rate', 'spd'].includes(k) ? 25 : 20); L++) {
+    const N = t({ [k]: L }).up[k], s = k === 'rate' ? -1 : 1;
+    assert.ok(N >= 1 && N <= 6); assert.ok(s * v(k, N) >= s * viejo[k](L) - 1e-9, `${k} ${L}`);
+  }
+  assert.equal(t({}).n, 0); assert.equal(t({}).antes, false); assert.ok(t({ dmg: 25 }).n > 10000);
+  assert.match(html, /if\(o\.upv===2\)/); // se convierte una sola vez
+});
+
+test('las misiones del día salen sin azar, todas se pueden cumplir y se cobran una vez', () => {
+  const src = html.slice(html.indexOf('const MISPREMIO='), html.indexOf('function refreshMis'));
+  assert.doesNotMatch(src, /Math\.random/);
+  for (let d = 0; d < 12; d++) {
+    const cobros = [], st = { chars: ['bolita', 'robot'], sel: { ch: 'bolita' }, mis: null }, ay = { a: 9, g: 20, b: 2, d: 5, s: 5, c: 20 };
+    const r = vm.runInNewContext(`${src};misFin(0);const uno=misiones();player.ch=uno[1].ch;GM=uno[2].gm||GM;misFin(0);misFin(0);({uno,fin:misiones()})`,
+      { playerState: st, player: { ay, kills: 9, ch: 'bolita' }, GM: 'batalla', CH, estNow: () => d * 864e5 + 432e5, persist() {}, earn: n => cobros.push(n), achQ: [] });
+    assert.equal(r.uno.length, 3); assert.equal(r.uno[1].ch, 'robot'); assert.ok(r.fin.every(q => q.ok), 'día ' + d); assert.deepEqual(cobros, [80, 80, 80]);
+  }
 });
