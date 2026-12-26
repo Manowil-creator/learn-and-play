@@ -13,7 +13,7 @@ const enteros = new Map(), pedidos = new Map(), listas = new Map(); // archivos 
 const guarda = (m, k, v, max) => { m.delete(k); m.set(k, v); while (m.size > max) m.delete(m.keys().next().value); return v; };
 export function leeIndice(j) {
   const m = new Map();
-  for (const [archivo, l] of j.archivos) { let en = 0; const x = l.split(' '); for (let i = 0; i < x.length; i += 2) { const n = parseInt(x[i + 1], 36); m.set(x[i], [archivo, en, n]); en += n; } }
+  for (const [archivo, l] of j.archivos) { let en = 0; const x = l.split(' '); for (let i = 0; i < x.length; i += 2) { const n = parseInt(x[i + 1], 36); if (x[i] !== '-') m.set(x[i], [archivo, en, n]); en += n; } }
   return m;
 }
 const cargaIndice = () => indice = indice || fetch(new URL('indice.json', base)).then(r => { if (!r.ok) throw 0; return r.json(); }).then(async j => {
@@ -138,4 +138,4 @@ if (typeof document !== 'undefined' && document.addEventListener) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) calla(); });
 }
 // Texto de pantalla → texto para leer en voz alta: sin etiquetas y con los signos dichos con palabras
-export const paraVoz = s => String(s).replace(/<[^>]*>/g, ' ').replace(/ = \?/, '').replace(/−/g, ' menos ').replace(/×/g, ' por ').replace(/÷/g, ' entre ').replace(/≠/g, ' no es igual a ').replace(/＞/g, ' mayor que ').replace(/＜/g, ' menor que ').replace(/(?<!\d)([1-6])\.º/g, (_, n) => ['', 'primero', 'segundo', 'tercero', 'cuarto', 'quinto', 'sexto'][n]).replace(/_+/g, ' … ').replace(/[«»|▶◀✕]/g, '').replace(/\s+/g, ' ').trim();
+export const paraVoz = s => String(s).replace(/<[^>]*>/g, ' ').replace(/ = \?(?! *\p{L})/u, '').replace(/−/g, ' menos ').replace(/×/g, ' por ').replace(/÷/g, ' entre ').replace(/≠/g, ' no es igual a ').replace(/＞/g, ' mayor que ').replace(/＜/g, ' menor que ').replace(/(?<!\d)([1-6])\.º/g, (_, n) => ['', 'primero', 'segundo', 'tercero', 'cuarto', 'quinto', 'sexto'][n]).replace(/_+/g, ' … ').replace(/[«»|▶◀✕]/g, '').replace(/\s+/g, ' ').trim();

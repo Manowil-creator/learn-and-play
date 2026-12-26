@@ -154,6 +154,8 @@ export { hayVoz };
 export const enunciado = q => q.oir && !hayVoz() ? q.prompt.replace('Escucha.', `«${q.decir}».`) : q.prompt;
 // Con un hueco dentro de una palabra («m_sa») se dice la palabra entera: el niño oye el sonido que tiene que buscar
 const sinHueco = q => /^\p{L}{1,3}$/u.test(q.correct) ? q.prompt.replace(/(?<=\p{L})_+|_+(?=\p{L})/gu, String(q.correct).toLowerCase()) : q.prompt;
+// El enunciado de una pregunta con la voz que le toca: Emma si está en inglés y Vera si está en español
+export const enunciadoVoz = q => q.idioma && /[a-z]/i.test(q.prompt) && !/[áéíóúñ¿¡]|(?<!\p{L})(el|la|los|las|de|del|que|un|una|en|con|es|se|por|para|y)(?!\p{L})/iu.test(q.prompt.replace(/\([^()]*\)\s*$/, '')) ? [paraVoz(sinHueco(q)), 'en-GB'] : [paraVoz(sinHueco(q)), 'es-ES'];
 export const paraDecir = q => q.decir || paraVoz([q.lee, sinHueco(q)].filter(Boolean).join(' '));
 
 // Niveles que ha pasado en la app: los que hay entre el primero de cada curso y el que tiene ahora
@@ -296,7 +298,7 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
       prisas = !ok && r !== null && r < PRISA ? prisas + 1 : 0;
       return prisas >= 2;
     };
-    const $ = s => el.querySelector(s), di = () => q.guiada ? decir([paraVoz(q.prompt), ...q.pasos.map(paraVoz)]) : q.ordena ? decir([/^¿Cómo se dice/.test(q.prompt) && paraVoz(q.prompt), 'Ordena las palabras.']) : speak(paraDecir(q), q.idioma || 'es-ES');
+    const $ = s => el.querySelector(s), di = () => q.guiada ? decir([enunciadoVoz(q), ...q.pasos.map(paraVoz)]) : q.ordena ? decir([/^¿Cómo se dice/.test(q.prompt) && paraVoz(q.prompt), 'Ordena las palabras.']) : speak(paraDecir(q), q.idioma || 'es-ES');
     const sy = $('#say'); if (sy) sy.onclick = () => { if (!q.oir) oye = letrasDe(paraDecir(q)); di(); };
     if (!isMuted() && (q.oir || (sy && nivelVoz() >= TODO))) { if (!q.oir) oye = letrasDe(paraDecir(q)); di(); }
     if ($('#saltar')) $('#saltar').onclick = finish;

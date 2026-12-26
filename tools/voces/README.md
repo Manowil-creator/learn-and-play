@@ -38,6 +38,9 @@ node --test tests/voces.test.mjs                                                
 ```
 
 `empaqueta.mjs` conserva los archivos que siguen valiendo: solo hay que subir los nuevos y `indice.json`.
+Si una frase suena mal, apúntala en un json como `[["emma", "it's a cat."]]` (voz y nombre, en minúsculas) y pasa
+`empaqueta.mjs … --repite=lista.json`: la quita del índice y al volver a grabar y empaquetar entra la nueva.
+Nunca borra grabaciones por su cuenta. `--limpia` rehace los archivos de los que se usa menos del 70 %; hay que tener grabado lo demás.
 No borres `voces/` antes de empaquetar ni uses `--todo` sin tener todas las grabaciones sueltas: habría que grabarlo todo otra vez.
 Los niños solo se bajan los archivos de lo que usan (unos 2 MB cada uno) y quedan guardados para usarlos sin conexión.
 
@@ -47,3 +50,6 @@ Los niños solo se bajan los archivos de lo que usan (unos 2 MB cada uno) y qued
 Cada frase se busca entera; las que solo cambian en los números se montan con trozos grabados aparte.
 La huella de una grabación sale de la voz y el texto (`huellaVoz`, y la misma cuenta en `graba.py`), así que
 cambiar una coma pide una grabación nueva. Si cambias las reglas de `habla.js`, vuelve a grabar lo que falte.
+Si un nombre extranjero suena mal en español (Jane Goodall, DJ), escríbelo como se oye en `SUENA`, en `graba.py`, y repítelo.
+Las preguntas de inglés las reparte `enunciadoVoz` (`js/subjects.js`): el enunciado en español lo lee Vera y la frase inglesa, Emma.
+Emma se graba a velocidad 1, sin punto final, y se frena después: más despacio o con punto alarga el final («cat» suena «cater»).

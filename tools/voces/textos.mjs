@@ -8,11 +8,11 @@ const { partir, trozosNumero, dosIdiomas } = await m('habla.js'), { paraVoz } = 
 const { TEMARIO } = await m('temario/index.js'), S = await m('subjects.js'), G = await m('guias/index.js'), R = await m('retos.js');
 const TOPE = 3, MUESTRAS = +process.env.MUESTRAS || 1500;
 
-const frases = new Map(); // voz|nombre -> { voz, grupo, f, mezcla }
+const frases = new Map(); // voz|nombre|trozos («1 kilo son» y «Un kilo son» suenan igual, pero se parten distinto) -> { voz, grupo, f, mezcla }
 function pon(grupo, texto, voz = 'vera', { mezcla = false, trozos = false } = {}) {
   if (!texto || !/[\p{L}\d]/u.test(texto)) return;
   if (voz === 'emma') { const l = dosIdiomas(texto); if (l.length > 1) return l.forEach(([t, i]) => pon(grupo, t, i === 'es-ES' ? 'vera' : 'emma')); }
-  for (const f of partir(texto, voz === 'emma')) { const k = voz + '|' + f.entera; if (!frases.has(k)) frases.set(k, { voz, grupo, f, mezcla, trozos }); }
+  for (const f of partir(texto, voz === 'emma')) { const k = [voz, f.entera, ...f.piezas.map(p => p.n)].join('|'); if (!frases.has(k)) frases.set(k, { voz, grupo, f, mezcla, trozos }); }
 }
 const partes = (grupo, l, voz, o) => l.filter(Boolean).forEach(x => Array.isArray(x) ? pon(grupo, x[0], x[1] === 'es-ES' ? voz : 'emma') : pon(grupo, x, voz, o));
 
@@ -25,8 +25,9 @@ for (const [mat, niveles] of Object.entries(TEMARIO)) niveles.forEach((n, i) => 
   const curso = Math.ceil((i + 1) / 2), g = `${mat}-${curso}`, voz = 'vera', o = { mezcla: mat === 'ingles' }, guia = G.guia(mat, t[2]);
   const una = q => {
     if (!q) return;
-    if (q.idioma) { pon(g, q.decir, 'emma'); if (q.lee) { pon(g, q.lee, 'emma'); pon(g, q.prompt, 'emma'); } else if (/[áéíóúñ¿¡]/i.test(q.prompt)) pon(g, paraVoz(q.prompt), voz, o); else pon(g, paraVoz(q.prompt), 'emma'); }
-    else pon(g, q.guiada ? [q.prompt, ...q.pasos].map(paraVoz).join(' ') : S.paraDecir(q), voz, o);
+    if (q.idioma) { const [t, l] = S.enunciadoVoz(q); pon(g, q.decir, 'emma'); pon(g, q.lee, 'emma'); if (l === 'es-ES') pon(g, t, voz, o); else pon(g, t, 'emma'); (q.pasos || []).forEach(x => pon(g, paraVoz(x), voz, o)); }
+    else if (q.guiada) [S.enunciadoVoz(q)[0], ...q.pasos.map(paraVoz)].forEach(x => pon(g, x, voz, o)); // la app los dice uno a uno
+    else pon(g, S.paraDecir(q), voz, o);
     if (q.ordena && /^¿Cómo se dice/.test(q.prompt)) pon(g, paraVoz(q.prompt), voz, o);
     if (!q.idioma && curso <= 1 && mat !== 'maths') pon(g, paraVoz(q.why || ''), voz, o); // la explicación, donde la app la lee (conPorque en js/subjects.js)
     if (curso <= 2) pon(g, paraVoz(G.pistaDe(mat, q).texto), voz, o);
@@ -34,7 +35,7 @@ for (const [mat, niveles] of Object.entries(TEMARIO)) niveles.forEach((n, i) => 
   if (guia) { partes(g, G.ejemploVoz(guia), voz, o); guia.ej.pasos.forEach(x => pon(g, paraVoz(x), voz, o)); // los pasos se dicen uno a uno (js/explica.js)
     una(G.medioDe(mat, t[2], t[0])); }
   for (let k = 0; k < MUESTRAS; k++) una(S.preguntaDeGuia(mat, i + 1, t[2], []));
-  if (guia) for (let k = 0; k < 200; k++) { if (guia.facil) una({ ...guia.facil(), guia: t[2], tema: t[0] }); una(G.retoDe(mat, t[2], t[0])); }
+  if (guia) for (let k = 0; k < 200; k++) { if (guia.facil) una({ ...guia.facil(), guia: t[2], tema: t[0] }); for (let j = 0; j < (mat === 'ingles' ? 5 : 1); j++) una(G.retoDe(mat, t[2], t[0])); }
 }));
 // Los cuentos que explican cada tema (js/cuentos)
 const Q = await m('cuentos/index.js');
@@ -46,7 +47,7 @@ for (const a of readdirSync(new URL('data/', raiz))) {
   pon('palabras', `¡Tema terminado! Hoy has practicado palabras de ${T.title_es}.`); pon('palabras', `Vas a practicar ${T.words.length} palabras.`); pon('palabras', T.title_es);
   for (const w of T.words) {
     const g = 'palabras'; pon(g, w.en, 'emma'); pon(g, w.example, 'emma'); pon(g, w.es);
-    if (cursoPalabra(w.en) <= 2) { pon(g, `¿Cómo se dice ${w.es} en inglés?`); pon(g, `significa ${w.es}`); pon(g, `es ${w.es}.`); }
+    pon(g, `¿Cómo se dice ${w.es} en inglés?`); pon(g, `significa ${w.es}`); pon(g, `es ${w.es}.`);
     if (cursoPalabra(w.en) <= 2) pon(g, `En español empieza por «${w.es[0]}».`); if (cursoPalabra(w.en) <= 2) pon(g, `Empieza por «${w.en[0]}» y tiene ${w.en.replace(/ /g, '').length} letras.`);
   }
 }
@@ -70,7 +71,7 @@ for (const [mat, cursos] of Object.entries(TALLER)) cursos.forEach(c => [...c.es
 const { LECCIONES, PIEZAS } = await m('ajedrez.js');
 LECCIONES.forEach(l => pon('cuentos', l.en, 'emma')); ['Check!', 'Checkmate!'].forEach(x => pon('cuentos', x, 'emma'));
 // Los juegos de pensar: los textos de sus módulos y los literales de su pantalla
-const parece = x => /[a-záéíóúñ]{2,}[ ,.!?]/i.test(x + ' ') && / |[.!?]$/.test(x) && !/=>|[{}]|\/>|^\.|^#|px|var\(|stroke|[a-z]-[a-z]+ |rgb|^[a-z]+(-[a-z]+)+$|^[MLHVQ]\d/.test(x) && /^[\p{L}¿¡«\d]/u.test(x);
+const parece = x => /[a-záéíóúñ]{2,}[ ,.!?]/i.test(x + ' ') && / |[.!?]$/.test(x) && !/=>|[{}]|\/>|^\.|^#|px|var\(|stroke|[a-z]-[a-z]+ |rgb|^[a-z]+(-[a-z]+)+$|^[MLHVQ]\d|^h1,|^Lilita|\.\p{L}/u.test(x) && /^[\p{L}¿¡«\d]/u.test(x);
 const hojas = (v, f, h = 0) => { if (typeof v === 'string') f(v); else if (v && typeof v === 'object' && h < 9) for (const x of Object.values(v)) hojas(x, f, h + 1); };
 const literales = t => [...t.matchAll(/'((?:[^'\\\n]|\\.)*)'|`([^`$\\]*)`/g)].map(x => (x[1] ?? x[2]).replace(/\\'/g, "'"));
 for (const [juego, voz] of [['robot', 'hugo'], ['tienda', 'hugo'], ['inventos', 'hugo'], ['enigmas', 'hugo'], ['internet', 'vera']]) {
@@ -132,9 +133,9 @@ for (const c of [50, 100, 150, 300, 350]) { const e = euros(c), z = c < 100 ? `$
 // Finales de lección y plan de hoy
 for (const n of [1, 5, 10]) for (const t of [`Hoy has practicado ${n} y te han salido todas.`, `Hoy has practicado ${n}.`, `Ya te salen ${n} y otro día repasamos las otras.`, `Ya te salen ${n} y otro día repasamos la otra.`, `Te quedan ${n} minutos de`, `Vas a practicar ${n} palabras.`]) pon('comun', t, 'vera', tr);
 for (const t of ['¡Lección terminada!', '¡Repaso terminado!', '¡Misión terminada!', 'Ya te sale 1 y otro día repasamos las otras.', 'Ya te sale 1 y otro día repasamos la otra.', 'Otro día las repasamos.', '¡Plan de hoy hecho!', 'Esta misión era difícil.', '¿La hacemos otra vez?', ...['el repaso', 'la misión de inglés', 'una lección', 'el repaso y la misión de inglés', 'la misión de inglés y el repaso', 'el repaso y una lección', 'la misión de inglés y una lección', 'el repaso, la misión de inglés y una lección'].map(x => `Para acabar el plan de hoy, haz ${x}.`)]) pon('comun', t);
-// El valle (js/valle.js): carteles, títulos y, en 1.º y 2.º, los faroles del sendero
+// El valle (js/valle.js): carteles, títulos y los faroles del sendero (los de Inglés llevan palabras inglesas)
 for (const x of ['Repaso', 'Inglés', 'Mates', 'Lengua', 'Naturaleza', 'Sociales', 'Jugar', '¿Adónde vamos hoy?', 'Toca un farol para ver cómo se hace.', 'Calle de los talleres', 'A medias', ...[1, 2, 3, 4, 5, 6].map(c => `${c}.º de primaria`)]) pon('comun', paraVoz(x));
-for (const niveles of Object.values(TEMARIO)) niveles.slice(0, 4).forEach(n => n.temas.forEach(t => pon('comun', paraVoz(t[0][0].toUpperCase() + t[0].slice(1)))));
+for (const [mat, niveles] of Object.entries(TEMARIO)) niveles.forEach(n => n.temas.forEach(t => pon('comun', paraVoz(t[0].replace(/\p{L}/u, l => l.toUpperCase())), 'vera', { mezcla: mat === 'ingles' })));
 literales(leer('js/voz.js')).concat(literales(leer('js/app.js')), literales(leer('js/logros.js')), literales(leer('js/panel.js')), literales(leer('js/valle.js')), literales(leer('js/entradas.js')), literales(leer('js/feria.js')), literales(leer('js/casa.js'))).filter(parece).forEach(x => pon('comun', paraVoz(x)));
 // Lo que solo se ve jugando
 try { for (const [voz, l] of Object.entries(JSON.parse(leer('tools/voces/extra.json')))) for (const x of l) pon({ hugo: 'juegos', emma: 'palabras' }[voz] || 'comun', x, voz, { trozos: /\d/.test(x), mezcla: voz === 'vera' }); } catch {}

@@ -35,8 +35,13 @@ const frases = s => { const l = s.trim().split('\n').map(x => x.split('|').map(y
   () => ({ prompt: `¿Qué significa «${en}»?`, correct: sp, options: [sp, ...o.map(x => x[1])], why: `«${en}» = «${sp}»`, decir: en, ...EN }),
   () => ({ prompt: `¿Cómo se dice «${sp}»?`, correct: en, options: [en, ...o.map(x => x[0])], why: `«${sp}» = «${en}»`, decir: en, ...EN, alFinal: true, ...(en.split(' ').length > 2 && en.split(' ').length < 9 && Math.random() < .5 ? { ordena: '=' + en } : {}) }),
 ])(); }; return f; };
-// Fichas en inglés: al responder se escucha la frase completa
-export const fichas = s => { const f = banco(s); return () => { const q = f(), full = q.prompt.includes('___') ? ((l = q.correct.split(', ')) => q.prompt.replace(/_+/g, () => l.length > 1 && q.prompt.split(/_+/).length > 2 ? l.shift() : q.correct))().replace(/\s+/g, ' ').replace(/\s*\(.*?\)\s*$/, '') : q.correct; return { ...q, decir: /[áéíóúñ¿¡]/i.test(full) ? undefined : full, ...EN, alFinal: true }; }; };
+// Una frase con su hueco, o sus dos huecos («is, on»), ya rellenos
+export const rellena = (frase, r) => { const l = String(r).split(', '), dos = l.length > 1 && l.length === (frase.match(/_+/g) || []).length; return frase.replace(/_+/g, () => dos ? l.shift() : r); };
+// Fichas en inglés: al responder se escucha la frase completa. Si la respuesta va en español («Go past the school. ¿Qué haces?»), Emma no la lee:
+// dice antes la frase inglesa, que está a la vista
+const EN_ESPANOL = /^(cerrado|tirar|mezclar|liso|no funciona|No tocar|Puedes venir o no|No estoy seguro|la hermana de Leo)$/;
+const soloIngles = q => { const x = q.prompt.match(/^([^¿]*[a-z][^¿]*)¿/i), t = x ? x[1] : EN_ESPANOL.test(q.correct) ? (q.prompt.match(/«([^»]+)»/) || [0, q.prompt.replace(/ \S+ es…$/, '')])[1] : ''; return t.replace(/[«»]/g, '').trim(); };
+export const fichas = s => { const f = banco(s); return () => { const q = f(), ing = soloIngles(q); if (ing) return { ...q, decir: ing, ...EN }; const full = q.prompt.includes('___') ? rellena(q.prompt, q.correct).replace(/\s+/g, ' ').replace(/\s*\(.*?\)\s*$/, '') : q.correct; return { ...q, decir: /[áéíóúñ¿¡]/i.test(full) ? undefined : full, ...EN, alFinal: true }; }; };
 const lee = s => { const f = lecturas(s); return () => { const q = f(); return { ...q, decir: q.lee, ...EN }; }; };
 
 const NUM = 'zero,one,two,three,four,five,six,seven,eight,nine,ten,eleven,twelve,thirteen,fourteen,fifteen,sixteen,seventeen,eighteen,nineteen'.split(','), DEC = ',,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety'.split(',');
@@ -329,7 +334,7 @@ You look ill. You ______ see a doctor. | should | shouldn't | did | are | Should
 You ______ eat so many sweets. | shouldn't | should | aren't | haven't | Shouldn't = no deberías.
 I ______ watching TV when the phone rang. | was | were | am | did | Pasado continuo: was + -ing.
 They ______ playing when it started to rain. | were | was | are | did | Con they: were + -ing.
-Next year I ______ in 1.º ESO. | will be | was | am being | were | Next year es futuro: will + verbo.
+Next year I ______ in secondary school. | will be | was | am being | were | Next year es futuro: will + verbo.
 ______ you come to my party? — Yes, I will. | Will | Did | Were | Are | Se responde con la misma palabra: will.
 We ______ be late. We have lots of time. | won't | will | didn't | aren't | Won't = will not.
 She ______ be ten next month. | will | did | was | has | Next month es futuro: will.

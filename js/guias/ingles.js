@@ -3,6 +3,7 @@
 import { fichas, numeros, enIngles } from '../temario/ingles.js';
 import { rnd, num, banco } from '../temario/util.js';
 
+const EN = { idioma: 'en-GB' };
 const QUIEN = 'Mira quién lo hace. ¿Es I, es una sola persona o cosa (he, she, it) o son varias?';
 const PASADO = 'Fíjate en cuándo pasó. ¿Es de los verbos que cambian enteros?';
 const LEER = 'Lee primero la pregunta y busca esas palabras en el texto. No hace falta entenderlo todo.';
@@ -34,7 +35,7 @@ It is time to go to bed. What do you say? | Good night! | Good morning! | Hello!
     medio: { p: '¿Qué número es «six»?', pasos: ['Cuenta: one, two, three, four, five, six.', '¿Cuántos has dicho?'], ok: '6', no: ['5', '7', '10'], oir: 'one, two, three, four, five, six' },
     pista: 'Cuenta en inglés desde el principio y levanta un dedo cada vez.',
     facil: numeros(1, 5),
-    reto: () => { const a = rnd(1, 6), b = rnd(1, 5); return num(`${enIngles(a)} + ${enIngles(b)} = ?`, a + b, [a + b + 1, a + b - 1, a], `${a} + ${b} = ${a + b}, «${enIngles(a + b)}».`, { pista: 'Escribe los números con cifras y súmalos.', escribir: false }); },
+    reto: () => { const a = rnd(1, 6), b = rnd(1, 5); return num(`${enIngles(a)} + ${enIngles(b)} = ?`, a + b, [a + b + 1, a + b - 1, a], `${a} + ${b} = ${a + b}, «${enIngles(a + b)}».`, { pista: 'Escribe los números con cifras y súmalos.', escribir: false, decir: `${enIngles(a)} plus ${enIngles(b)}`, ...EN }); },
   },
   aAn: {
     idea: '«A» y «an» son un o una. Delante de sonido de vocal se dice «an». Con «I like», lo que te gusta va en plural.',
@@ -224,7 +225,7 @@ What time is it in London when it is five o'clock in Madrid? | Four o'clock | Si
 «Lift» in the UK is «______» in the USA. | elevator | truck | cookie | subway | Son palabras distintas para el ascensor.
 Which sport started in England? | Football | Judo | Basketball | Sumo | Sus reglas se escribieron allí en 1863.`) },
   modismosI6: { idea: 'Un modismo no se traduce palabra por palabra: hay que saber qué quiere decir todo junto.',
-    ej: { p: '«I\'m over the moon»', pasos: ['No está en la Luna.', 'Está tan contento que flota.'], r: 'Estoy contentísimo', es: 'Estoy contentísimo.' },
+    ej: { p: '¿Qué significa «I\'m over the moon»?', pasos: ['No está en la Luna.', 'Está tan contento que flota.'], r: 'I\'m over the moon', es: 'Estoy contentísimo.' },
     medio: { p: 'What has got hands but can\'t clap?', pasos: ['Clap es aplaudir.', 'Tiene agujas, que en inglés son hands:…'], ok: 'A clock', no: ['A monkey', 'A teacher', 'A tree'], oir: 'What has got hands but can\'t clap? A clock.' },
     pista: 'Imagina la escena y piensa qué quiere decir de verdad.', quita: true,
     reto: fichas(`
@@ -763,7 +764,7 @@ You get a present. What do you say? | Thank you! | Goodbye! | Sorry! | Good nigh
     medio: { p: '¿Qué número es «fourteen»?', pasos: ['Four es 4.', 'Con -teen es diez más: el…'], ok: '14', no: ['4', '40', '15'], oir: 'fourteen' },
     pista: 'Busca un número pequeño al principio: six, seven, eight…',
     facil: numeros(1, 12),
-    reto: () => { const a = rnd(11, 18); return num(`${enIngles(a)} + one = ?`, a + 1, [a, a + 2, a - 1], `${a} + 1 = ${a + 1}.`, { pista: 'Escribe primero el número con cifras.' }); },
+    reto: () => { const a = rnd(11, 18); return num(`${enIngles(a)} + one = ?`, a + 1, [a, a + 2, a - 1], `${a} + 1 = ${a + 1}.`, { pista: 'Escribe primero el número con cifras.', decir: `${enIngles(a)} plus one`, ...EN }); },
   },
   // Temas añadidos a 2.º en la v3.35
   clase2: {
@@ -852,7 +853,7 @@ Which day comes first in the year? | New Year's Day | Christmas Day | Halloween 
     medio: { p: '¿Qué número es «twenty-six»?', pasos: ['Twenty es 20.', 'Six es 6. Juntos son…'], ok: '26', no: ['62', '16', '36'], oir: 'twenty-six' },
     pista: 'Escucha primero la decena: twenty, thirty, forty o fifty. Después la unidad.',
     facil: numeros(20, 29),
-    reto: () => { const a = rnd(1, 4) * 10 + rnd(1, 4), b = 5; return num(`${enIngles(a)} + five = ?`, a + b, [a + b + 10, a + b - 1, a], `${a} + 5 = ${a + b}.`, { pista: 'Escribe primero el número con cifras.' }); },
+    reto: () => { const a = rnd(1, 4) * 10 + rnd(1, 4), b = 5; return num(`${enIngles(a)} + five = ?`, a + b, [a + b + 10, a + b - 1, a], `${a} + 5 = ${a + b}.`, { pista: 'Escribe primero el número con cifras.', decir: `${enIngles(a)} plus five`, ...EN }); },
   },
   toBe: {
     idea: 'El verbo «to be» cambia según quién: I am, he/she/it is, you/we/they are.',
@@ -936,7 +937,7 @@ You find a hat on the floor. | Whose hat is this? | How much hat is it? | What t
     medio: { p: '¿Cómo se dice el 37?', pasos: ['30 es «thirty».', '7 es…'], ok: 'thirty-seven', no: ['thirteen-seven', 'seventy-three', 'thirty-six'], oir: 'thirty-seven' },
     pista: 'La primera palabra es la decena: twenty, thirty, forty, fifty… Mira a qué número se parece.',
     facil: numeros(13, 20),
-    reto: () => { const a = rnd(2, 6) * 10, b = rnd(1, 9), c = rnd(1, 3) * 10; return num(`${enIngles(a + b)} + ${enIngles(c)} = ?`, a + b + c, [a + b + c + 10, a + b - c, a + b + c + 1], `${a + b} + ${c} = ${a + b + c}, «${enIngles(a + b + c)}».`, { pista: 'Escribe los números con cifras y súmalos.', escribir: false }); },
+    reto: () => { const a = rnd(2, 6) * 10, b = rnd(1, 9), c = rnd(1, 3) * 10; return num(`${enIngles(a + b)} + ${enIngles(c)} = ?`, a + b + c, [a + b + c + 10, a + b - c, a + b + c + 1], `${a + b} + ${c} = ${a + b + c}, «${enIngles(a + b + c)}».`, { pista: 'Escribe los números con cifras y súmalos.', escribir: false, decir: `${enIngles(a + b)} plus ${enIngles(c)}`, ...EN }); },
   },
   plurales: {
     idea: 'Para decir varios se añade -s. Si acaba en s, x, ch o sh se añade -es. Unos pocos cambian enteros.',

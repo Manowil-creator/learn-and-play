@@ -5,7 +5,7 @@ import sys, os, json, re, glob, subprocess
 import numpy as np
 
 SID = {'vera': 1, 'hugo': 5}            # de las diez de Supertonic, las que distinguen la z de la s
-KOKORO = {'emma': ('bf_emma', .88)}
+KOKORO = {'emma': ('bf_emma', .92)}  # la velocidad se baja después de grabar: por debajo de 1, Kokoro alarga la última consonante («cat» sonaba «cat-er»)
 HZ, KBPS = 24000, 12
 
 textos, modelos, salida = sys.argv[1:4]
@@ -32,6 +32,15 @@ def supertonic(t, sid):
             vocoder=d + 'vocoder.int8.onnx', tts_json=d + 'tts.json', unicode_indexer=d + 'unicode_indexer.bin', voice_style=d + 'voice.bin'))))
     g = so.GenerationConfig(); g.sid = sid; g.num_steps = 8; g.speed = .95; g.extra = {'lang': 'es'}
     a = _es.generate(t, g); return np.array(a.samples, dtype='f'), a.sample_rate
+# Kokoro se entrenó con un solo signo para estos sonidos, y espeak da dos
+FONEMAS = [('əʊ', 'Q'), ('eɪ', 'A'), ('aɪ', 'I'), ('aʊ', 'W'), ('ɔɪ', 'Y'), ('tʃ', 'ʧ'), ('dʒ', 'ʤ'), ('eə', 'ɛː'), ('ɛə', 'ɛː'), ('iə', 'ɪə')]
+# «I am» pegado sonaba «yem», y los nombres españoles, a la inglesa («Ana», «honour»)
+ARREGLA = [('Iɐm', 'I am'), ('ˈɑːnə(ɹ(?= ))?', 'ˈanə'), ('ˈiːvə(ɹ(?= ))?', 'ˈɛvə')]
+def fonemas(t):
+    f = _en.tokenizer.phonemize(t, 'en-gb')
+    for a, b in FONEMAS: f = f.replace(a, b)
+    for a, b in ARREGLA: f = re.sub(a, b, f)
+    return f if f.endswith('?') else f.rstrip('.! ')   # el punto final alarga la última consonante
 def kokoro(t, voz):
     global _en
     from kokoro_onnx import Kokoro
@@ -39,11 +48,30 @@ def kokoro(t, voz):
         import onnxruntime as ort   # un solo hilo: van varios procesos a la vez
         o = ort.SessionOptions(); o.intra_op_num_threads = 1
         _en = Kokoro.from_session(ort.InferenceSession(modelos + '/kokoro-v1.0.onnx', o, providers=['CPUExecutionProvider']), modelos + '/voices.bin')
-    v, vel = KOKORO[voz]; return _en.create(t, voice=v, speed=vel, lang='en-gb')
+    v, vel = KOKORO[voz]; trozos = [x.strip(' ,') for x in re.split(r'…| , |^, | ,$', t)]; trozos = [x for x in trozos if re.search(r'\w', x)]
+    if t.rstrip().endswith('?') and not trozos[-1].endswith('?'): trozos[-1] += '?'
+    l = []
+    for x in trozos:   # el hueco es un silencio de verdad: seguido, «I … him» sonaba «ice him»
+        a, r = _en.create(PORTADORA + ': ' + fonemas(x) + '.', voice=v, speed=1, lang='en-gb', is_phonemes=True) if len(x.split()) < 3 else (None, 0)
+        a = tras_pausa(np.asarray(a, 'f').ravel(), r) if r else None
+        if a is None: a, r = _en.create(fonemas(x), voice=v, speed=1, lang='en-gb', is_phonemes=True); a = np.asarray(a, 'f').ravel()
+        l += [np.zeros(int(r * .32), 'f'), recorta(a, r, .004)] if l else [recorta(a, r, .004)]
+    return np.frombuffer(subprocess.run(f'ffmpeg -v error -f f32le -ar {r} -ac 1 -i - -filter:a atempo={vel} -f f32le -ar {r} -'.split(), input=np.concatenate(l).astype('f').tobytes(), capture_output=True, check=True).stdout, 'f').copy(), r
 
-def recorta(a, r):
+# Kokoro dice mal las palabras sueltas («cake» sonaba «take»). Se graban al final de una frase larga y se cortan por la pausa de los dos puntos
+PORTADORA = 'plˈiːz lˈɪsən, ænd ðˈɛn ɹᵻpˈiːt ðə wˈɜːd wɪð mˌiː'
+def tras_pausa(a, r):
+    h = int(r * .005); q = np.sqrt(np.convolve(a ** 2, np.ones(h * 3) / (h * 3), 'same'))[::h]; q = q < q.max() * .04; k = np.where(~q)[0]; corte = None; i = k[0]
+    while i < k[-1]:
+        z = i
+        while q[z]: z += 1
+        if z - i >= 26: corte = max(i + (z - i) // 2, z - 30)   # desde dentro de la pausa, para no comerse una f o una h suaves
+        i = z + 1
+    return None if corte is None else a[corte * h:]
+
+def recorta(a, r, suelo=.01):
     h = int(r * .005); e = np.sqrt(np.convolve(a ** 2, np.ones(h) / h, 'same'))[::h]
-    k = np.where(e > e.max() * .01)[0]; i = max(0, k[0] * h - int(.02 * r)); j = min(len(a), (k[-1] + 1) * h + int(.05 * r))
+    k = np.where(e > e.max() * suelo)[0]; i = max(0, k[0] * h - int(.02 * r)); j = min(len(a), (k[-1] + 1) * h + int(.05 * r))
     a = a[i:j].copy(); f = int(.008 * r); a[:f] *= np.linspace(0, 1, f); a[-f:] *= np.linspace(1, 0, f); return a
 def a24(a, r):
     if r == HZ: return a
@@ -53,8 +81,8 @@ def nivel(a):
 def dice(voz, t):
     f = (lambda: supertonic(t, SID[voz])) if voz in SID else (lambda: kokoro(t, voz))
     letras = len(re.sub(r'[^\w]', '', t)); mejor = None
-    for _ in range(4):   # si sale con una duración rara (se ha comido algo o se ha enrollado), otra vez
-        a, r = f(); a = nivel(a24(recorta(np.asarray(a, dtype='f'), r), r)); d = len(a) / HZ; esp = .25 + letras / 15.5
+    for _ in range(4 if voz in SID else 1):   # Kokoro siempre da lo mismo; en las otras, si sale con una duración rara (se ha comido algo o se ha enrollado), otra vez
+        a, r = f(); a = nivel(a24(recorta(np.asarray(a, dtype='f'), r, .01 if voz in SID else .004), r)); d = len(a) / HZ; esp = .25 + letras / 15.5
         raro = max(d / esp, esp / d)
         if mejor is None or raro < mejor[0]: mejor = (raro, a)
         if raro < 1.7: break
@@ -83,6 +111,9 @@ def tramos(t):
     W = re.findall(r"[^\W\d_]+(?:['’][^\W\d_]+)*[^\w]*|[\d][^\W]*[^\w]*|[^\w]+", t); m = []
     for w in W:
         p = pal(w); x = p[0] if p else ''; m.append(None if not x else 'es' if x in SOLO_ES else 'en' if x in SOLO_EN or x in ING and x not in ESP else 'es' if x not in ING else '?')
+    for i, w in enumerate(W):   # con tilde es español; «has dicho» y «once» (11) también, aunque se escriban como en inglés
+        sig = (pal(W[i + 1]) or [''])[0] if i + 1 < len(W) else ''; x = (pal(w) or [''])[0]
+        if re.search('[áéíóúñ]', x) or x in ('has', 'he') and re.search('(ado|ido|cho|to)$', sig) or x == 'once' and sig != 'in': m[i] = 'es'
     for i, x in enumerate(m):
         if x == '?': m[i] = 'en' if (i and m[i - 1] == 'en' and not re.search(r'[.:]\s*$', W[i - 1])) or (i + 1 < len(m) and m[i + 1] == 'en' and not re.search(r'[.:]\s*$', W[i])) else 'es'
         elif x is None: m[i] = m[i - 1] if i else 'es'
@@ -91,6 +122,13 @@ def tramos(t):
         if r and r[-1][0] == x: r[-1][1] += w
         else: r.append([x, w])
     return r
+
+# Nombres y palabras de fuera, escritos como suenan. El nombre de la grabación no cambia: solo lo que lee el modelo español
+SUENA = {'jane goodall': 'yein gúdol', 'neil armstrong': 'nil ármstrong', 'newton': 'niúton', 'marie curie': 'marí kiurí', 'graham bell': 'gréiam bel', 'berners lee': 'berners li', 'wright': 'rait', 'parks': 'parcs',
+    'apartheid': 'apartjéid', 'cookie': 'cuqui', 'nuit': 'nuí', 'stop': 'estop', 'dj': 'diyéi', 'sándwich': 'sánduich', 'wombat': 'uómbat', 'wallada': 'ualada', 'david y pintó': 'davíd y pintó', 'unicef': 'únicef'}
+def suena(t):  # en mayúsculas, el modelo deletrea o cambia las palabras («NO» sonaba «neo»)
+    t = re.sub(r'[A-ZÁÉÍÓÚÑÜ]{2,}', lambda m: m[0].lower(), t)
+    return re.sub(r'(?<!\w)(' + '|'.join(SUENA) + r')(?!\w)', lambda m: SUENA[m[0].lower()], t, flags=re.I)
 
 def texto(n, t):  # con mayúscula y signos: así entona mejor
     fin = n[-1]; t = re.sub(r'[\s,:.…?!]+$', '', t).strip(); t = t.replace('…', ',')
@@ -109,7 +147,7 @@ if __name__ == '__main__':
     trabajo.sort(key=lambda x: (x[0] in KOKORO or bool(x[2].get('mezcla')), huella(x[0], x[1])))
     trabajo = trabajo[turno::total]; print(len(trabajo), 'por grabar', flush=True)
     for i, (voz, n, c, f) in enumerate(trabajo):
-        t = texto(n, c['t'])
+        t = texto(n, c['t'] if voz in KOKORO or c.get('mezcla') else suena(c['t']))
         if voz in KOKORO: t = t.lstrip('¿¡')
         try:
             if c.get('mezcla') and len(tr := tramos(t)) > 0 and any(x == 'en' for x, _ in tr):

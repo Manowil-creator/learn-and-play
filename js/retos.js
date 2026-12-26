@@ -3,7 +3,7 @@
 // se enseña la solución y se sigue. Lo fallado vuelve a salir en las lecciones y cuenta para el informe de la familia.
 import { load, save, cursoActual, recordAnswer } from './progress.js';
 import { learnState, startLevel, preguntaNueva, huella, anotaVistas, anotaRepaso, entrada, paraDecir } from './subjects.js';
-import { cursoPalabra } from './temario/ingles.js';
+import { cursoPalabra, rellena } from './temario/ingles.js';
 import { rnd, pick, shuffle, es } from './temario/util.js';
 import { artPath } from './art.js';
 import { speak } from './speech.js';
@@ -26,12 +26,12 @@ export function preguntaCorta(materia, nivel, { n = 3, rapido = false, vistas = 
   }
   if (!q) return materia === 'maths' ? null : preguntaCorta('maths', nivel, { n, rapido, vistas });
   const ok = String(q.correct), ops = shuffle([ok, ...shuffle(q.options.map(String).filter(o => o !== ok)).slice(0, n - 1)]);
-  return { materia, q, prompt: q.prompt, solucion: solucion(q.prompt, ok), decir: paraDecir(q), idioma: q.idioma || 'es-ES', ops: ops.map(t => ({ t, ok: t === ok })) };
+  return { materia, q, prompt: q.prompt, solucion: solucion(q.prompt, ok), decir: paraDecir(q), idioma: q.idioma || 'es-ES', ...(q.alFinal ? { callada: true } : {}), ops: ops.map(t => ({ t, ok: t === ok })) };
 }
 // La frase ya resuelta, para enseñarla al acertar o fallar: «6 × 7 = 42», «She has got a cat»
 export function solucion(prompt, ok) {
   if (/= \?/.test(prompt)) return prompt.replace('?', ok);
-  if (/_/.test(prompt)) return prompt.replace(/_+/, ok).replace(/^¿Qué falta en (.*)\?( \(.*\))?$/, '$1');
+  if (/_/.test(prompt)) return rellena(prompt, ok).replace(/^¿Qué falta en (.*)\?( \(.*\))?$/, '$1');
   return `${prompt.replace(/…$/, '').replace(/:$/, '')} ${ok}`;
 }
 

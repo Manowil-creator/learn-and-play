@@ -4,7 +4,7 @@ import { conVoz, avisa, nivelVoz, JUSTO, TODO } from './voz.js';
 import { icon, wordArt } from './art.js';
 import { elegirPalabras, cursoPalabra } from './temario/ingles.js';
 import { figura } from './temario/figuras.js';
-import { learnState, startLevel, subeNivel, preguntaVista, porEnsenar, anotaGuias, anotaVistas, anotaRepaso, huella, clave, entrada, enunciado, paraDecir, largas } from './subjects.js';
+import { learnState, startLevel, subeNivel, preguntaVista, porEnsenar, anotaGuias, anotaVistas, anotaRepaso, huella, clave, entrada, enunciado, enunciadoVoz, paraDecir, largas } from './subjects.js';
 import { anotaRespuesta } from './dominio.js';
 import { guia, nombreGuia, medioDe, pistaDe, conMarca, sobra, pasosHtml } from './guias/index.js';
 import { cuentoVisto } from './cuentos/index.js';
@@ -182,7 +182,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
       shell(`<p class="exercise-kind">${q.tema}</p>${q.lee ? `<p class="lee">${q.lee}</p>` : ''}<h2>${enunciado(q)}</h2>${figura(q.fig)}${mat.html}${q.pasos ? pasosHtml(q.pasos) : ''}${q.decir && !q.alFinal ? `<button class="hear">${icon('speaker')} Escuchar</button>` : ''}<div class="answers${largas(opts)}${mat.opciones ? ' con-dib' : ''}">${opts.map(o => `<button class="answer" data-ok="${o === q.correct}">${conDibujo(dib[o], o)}</button>`).join('')}</div>${FB}`);
       const oir = el.querySelector('.hear'); if (oir) oir.onclick = () => speak(paraDecir(q));
       if (q.oir && !isMuted()) speak(q.decir);
-      if (voz && !oir) { const b = document.createElement('button'); b.className = 'hear'; b.innerHTML = icon('speaker') + ' Escuchar'; b.onclick = () => /[a-z]/i.test(q.prompt) && !/[áéíóúñ¿¡]/i.test(q.prompt) ? decir([q.lee && [q.lee, 'en-GB'], [paraVoz(q.prompt), 'en-GB']]) : decir([q.lee && [q.lee, 'en-GB'], paraVoz(q.prompt)]); el.querySelector('h2').after(b); }
+      if (voz && !oir) { const b = document.createElement('button'); b.className = 'hear'; b.innerHTML = icon('speaker') + ' Escuchar'; b.onclick = () => decir([q.lee && [q.lee, 'en-GB'], enunciadoVoz(q), ...(q.pasos || []).map(paraVoz)]); el.querySelector('h2').after(b); }
       activa();
       return;
     }
