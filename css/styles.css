@@ -500,3 +500,19 @@ h2 .art-icon{width:1.1em;height:1.1em}
 /* v4.0: cuenta de familia */
 #en-linea label{display:block;font-weight:800;margin:.8rem 0 .3rem}.alias-f{align-items:center}.alias-f .spell-input{width:auto;flex:1 1 180px;max-width:260px;min-height:48px;font-size:1.2rem;padding:.4rem .8rem}.linea-o{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem}.linea-o button{display:block;min-height:64px;text-align:left;background:#eef4ff;color:var(--ink);box-shadow:none;border:3px solid transparent;padding:.6rem .8rem}.linea-o button b,.linea-o button small{display:block}.linea-o button small{font:600 .9rem/1.3 system-ui;margin-top:.2rem}.linea-o button[aria-pressed=true]{border-color:#2b8a4b;background:#e6f7ea}#linea-msg{min-height:1.4em;font-weight:700;color:#1b6b3a}
 #cuenta summary .cta-est{font:700 .95rem system-ui;color:#4a5b78;margin-left:.4rem}#cuenta label{display:block;font-weight:800;margin:.8rem 0 .3rem}#cuenta .spell-input,#cuenta select{width:100%;max-width:420px;min-height:48px;font-size:1.1rem;text-align:left;padding:.5rem .8rem}#cuenta select{border:3px solid #d8e2f0;border-radius:.9rem;background:#fff;color:var(--ink)}#cuenta b{overflow-wrap:anywhere}#cta-msg{min-height:1.4em;font-weight:700;color:#b3261e}#cta-msg.ok{color:#1b6b3a}
+
+/* 4.1 Arreglos de uso: barra pegada al borde, letra más grande y colores con más contraste */
+:root{--barra:76px}
+body{padding-bottom:calc(var(--barra) + 1.2rem + env(safe-area-inset-bottom))}
+.blue{--f:linear-gradient(160deg,#2566c8,#3b46c9)}.green{--f:linear-gradient(160deg,#08775a,#0a6f8f)}.materia.inventos{--f:linear-gradient(160deg,#b8400a,#8f2f0c)}
+small{font-size:.95rem}
+#familia small,#jugador i{font-size:.85rem}.camp em,.liga-tabla th,.datos.tres small,.premio li,.camino .pestanas button{font-size:.95rem}
+.rb-niveles small,.ti-mejs small,.ti-mm small,.en-sec small,.en-cola small,.iv-cosa small,.rb-o small{font-size:.9rem}
+.saludo .paso{display:flex;align-items:center;gap:.6rem}.saludo .paso button{flex:none;margin:0}
+@media not all and (orientation:landscape) and (max-height:700px){
+  .bottom-nav{left:0;right:0;bottom:0;transform:none;width:auto;border-radius:0;background:#17204f;padding:.4rem max(.5rem,calc(50vw - 340px)) calc(.4rem + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(23,32,79,.22)}
+  .bottom-nav button{min-height:calc(var(--barra) - .8rem)}
+}
+@media(orientation:landscape) and (max-height:700px){body{padding-bottom:1rem}.bottom-nav{background:#17204f}}
+@media(max-width:600px){.materias-10 .materia small{font-size:.92rem;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.aviso-logros{margin:.8rem 0}}
+@media(orientation:landscape) and (max-height:480px){.materias-10 .materia small{font-size:.9rem}}
