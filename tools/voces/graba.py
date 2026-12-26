@@ -76,10 +76,13 @@ def opus(a):
 pal = lambda t: re.findall(r"[^\W\d_]+(?:['’][^\W\d_]+)*", t.lower())
 ING = {w for c in T.get('emma', {}).values() for w in pal(c['t'])} | set('he she it they we you i has does do did is are am don\'t doesn\'t isn\'t aren\'t can\'t must should'.split())
 ESP = {w for v in SID for c in T.get(v, {}).values() if not c.get('mezcla') for w in pal(c['t'])} | set('es son una uno el la los las de del al y o va van lleva usa usan con para que se ha dicho dice verbo delante plural solo otra otras acaba acaban igual pasado negar preguntar'.split())
+# Con estas no hay duda, esté donde esté cada una
+SOLO_ES = set('es son usa el la las los lo en del de que con y se al para por acaba pasado verbo delante frase muy voy tomo uno una unos casa familia quiere decir o no s e g x plan me un primero dicho estoy guardar gusta nunca'.split())
+SOLO_EN = set("is are am an have has got there he she it they we you his i'm i'd i'll will so go went ate eat clear small big boil play can fish box boxes bigger better worse i blue jump do on of and to when in ing er est th ly ty teen trophy boxs man subjects stockings".split())
 def tramos(t):
     W = re.findall(r"[^\W\d_]+(?:['’][^\W\d_]+)*[^\w]*|[\d][^\W]*[^\w]*|[^\w]+", t); m = []
     for w in W:
-        p = pal(w); x = p[0] if p else ''; m.append(None if not x else 'en' if x in ING and x not in ESP else 'es' if x not in ING else '?')
+        p = pal(w); x = p[0] if p else ''; m.append(None if not x else 'es' if x in SOLO_ES else 'en' if x in SOLO_EN or x in ING and x not in ESP else 'es' if x not in ING else '?')
     for i, x in enumerate(m):
         if x == '?': m[i] = 'en' if (i and m[i - 1] == 'en' and not re.search(r'[.:]\s*$', W[i - 1])) or (i + 1 < len(m) and m[i + 1] == 'en' and not re.search(r'[.:]\s*$', W[i])) else 'es'
         elif x is None: m[i] = m[i - 1] if i else 'es'

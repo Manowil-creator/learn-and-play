@@ -7,6 +7,8 @@ import { juegos } from './retos.js';
 import { semanaDe, SUBJ } from './familia.js';
 import { pausa } from './pausa.js';
 import { senderoHtml } from './valle.js';
+import { cuento } from './cuentos/index.js';
+import { abreExplica } from './explica.js';
 import { icon } from './art.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -15,7 +17,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'
 export function caminoHtml(p, curso, subj, extra = '', heroe = '') {
   const L = learnState(p), cur = L.lvl[subj] || startLevel(subj, curso), nodes = TEMARIO[subj].map(x => x.nombre), tope = topeNivel(curso), suyos = temasDeNivel(subj, cur), sabe = suyos.filter(x => aprendido(L.dom, subj, x)).length;
   return `<div class="nivel-ahora"><div><small>${cursoDeNivel(cur)}.º de primaria</small><b>${nodes[cur - 1]}</b></div><button class="play-big" data-l="${cur}">▶ ${pausa(subj) ? 'Seguir' : 'Empezar'}</button></div>
-  <h3>Luces encendidas: ${sabe} de ${suyos.length}</h3>${senderoHtml(suyos.map(x => ({ nombre: x.nombre, e: estadoTema(L.dom, subj, x), visto: (L.guias[subj] || []).includes(x.id) })), heroe)}${extra}
+  <h3>Luces encendidas: ${sabe} de ${suyos.length}</h3><p class="sendero-t">Toca un farol para ver cómo se hace.</p>${senderoHtml(suyos.map(x => ({ nombre: x.nombre, e: estadoTema(L.dom, subj, x), visto: (L.guias[subj] || []).includes(x.id), id: x.id, conCuento: !!cuento(subj, x.id) })), heroe)}${extra}
   <details class="niveles"><summary>${icon('map')} Todos tus niveles</summary><p class="hint">Enciende todas las luces y subes de nivel.${(l => l.length ? ` Con estas basta con probar, son un extra: ${l.join(', ')}.` : '')(suyos.filter(x => x.t[3] === 'ext').map(x => x.nombre))}</p>
   <ol class="cm-path">${nodes.map((label, i) => { const n = i + 1, st = n < cur ? 'done' : n === cur ? 'now' : 'lock';
     return `${i % 2 ? '' : `<li class="cm-curso${cursoDeNivel(n) === +curso ? ' tuyo' : ''}">${cursoDeNivel(n)}.º de primaria${cursoDeNivel(n) === +curso ? ' · tu curso' : ''}</li>`}<li class="${st}" style="--o:${[0, 1, 2, 1, 0, -1, -2, -1][i % 8]}"><button data-l="${n}" ${st === 'lock' ? 'disabled' : ''} aria-label="${label}">${st === 'done' ? icon('star') : st === 'now' ? '▶' : icon('lock')}</button><div><b>${label}</b><small>${st === 'now' ? 'Tu nivel: ¡a por él!' : st === 'done' ? 'Toca para practicar' : n <= tope ? 'Se desbloquea al subir de nivel' : 'De un curso más alto'}</small></div></li>`; }).join('')}</ol>
@@ -25,6 +27,7 @@ export function caminoHtml(p, curso, subj, extra = '', heroe = '') {
 export function caminoActivo(caja, subj, curso, launch) {
   const cur = learnState(load()).lvl[subj] || startLevel(subj, curso);
   caja.querySelectorAll('[data-l]:not([disabled])').forEach(b => { b.onclick = () => launch(+b.dataset.l === cur ? null : +b.dataset.l); });
+  caja.querySelectorAll('[data-explica]').forEach(b => { b.onclick = () => abreExplica(subj, b.dataset.explica); });
 }
 
 // Detalle por materias. Cuenta como aprendido solo lo que la app ha comprobado; lo que venía de antes se dice aparte

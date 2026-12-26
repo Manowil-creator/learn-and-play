@@ -31,10 +31,14 @@ for (const [mat, niveles] of Object.entries(TEMARIO)) niveles.forEach((n, i) => 
     if (!q.idioma && curso <= 1 && mat !== 'maths') pon(g, paraVoz(q.why || ''), voz, o); // la explicación, donde la app la lee (conPorque en js/subjects.js)
     if (curso <= 2) pon(g, paraVoz(G.pistaDe(mat, q).texto), voz, o);
   };
-  if (guia) { partes(g, G.ejemploVoz(guia), voz, o); una(G.medioDe(mat, t[2], t[0])); }
+  if (guia) { partes(g, G.ejemploVoz(guia), voz, o); guia.ej.pasos.forEach(x => pon(g, paraVoz(x), voz, o)); // los pasos se dicen uno a uno (js/explica.js)
+    una(G.medioDe(mat, t[2], t[0])); }
   for (let k = 0; k < MUESTRAS; k++) una(S.preguntaDeGuia(mat, i + 1, t[2], []));
   if (guia) for (let k = 0; k < 200; k++) { if (guia.facil) una({ ...guia.facil(), guia: t[2], tema: t[0] }); una(G.retoDe(mat, t[2], t[0])); }
 }));
+// Los cuentos que explican cada tema (js/cuentos)
+const Q = await m('cuentos/index.js');
+for (const [mat, l] of Object.entries(Q.CUENTOS)) for (const c of l) partes('explica', Q.textosCuento(c), 'vera', { mezcla: mat === 'ingles' });
 // Palabras en inglés: ella, su ejemplo y su significado
 const { cursoPalabra } = await m('temario/ingles.js');
 for (const a of readdirSync(new URL('data/', raiz))) {
@@ -125,7 +129,7 @@ for (const c of [50, 100, 150, 300, 350]) { const e = euros(c), z = c < 100 ? `$
 for (const n of [1, 5, 10]) for (const t of [`Hoy has practicado ${n} y te han salido todas.`, `Hoy has practicado ${n}.`, `Ya te salen ${n} y otro día repasamos las otras.`, `Ya te salen ${n} y otro día repasamos la otra.`, `Te quedan ${n} minutos de`, `Vas a practicar ${n} palabras.`]) pon('comun', t, 'vera', tr);
 for (const t of ['¡Lección terminada!', '¡Repaso terminado!', '¡Misión terminada!', 'Ya te sale 1 y otro día repasamos las otras.', 'Ya te sale 1 y otro día repasamos la otra.', 'Otro día las repasamos.', '¡Plan de hoy hecho!', 'Esta misión era difícil.', '¿La hacemos otra vez?', ...['el repaso', 'la misión de inglés', 'una lección', 'el repaso y la misión de inglés', 'la misión de inglés y el repaso', 'el repaso y una lección', 'la misión de inglés y una lección', 'el repaso, la misión de inglés y una lección'].map(x => `Para acabar el plan de hoy, haz ${x}.`)]) pon('comun', t);
 // El valle (js/valle.js): carteles, títulos y, en 1.º y 2.º, los faroles del sendero
-for (const x of ['Repaso', 'Inglés', 'Mates', 'Lengua', 'Naturaleza', 'Sociales', 'Jugar', '¿Adónde vamos hoy?', 'Calle de los talleres', 'A medias', ...[1, 2, 3, 4, 5, 6].map(c => `${c}.º de primaria`)]) pon('comun', paraVoz(x));
+for (const x of ['Repaso', 'Inglés', 'Mates', 'Lengua', 'Naturaleza', 'Sociales', 'Jugar', '¿Adónde vamos hoy?', 'Toca un farol para ver cómo se hace.', 'Calle de los talleres', 'A medias', ...[1, 2, 3, 4, 5, 6].map(c => `${c}.º de primaria`)]) pon('comun', paraVoz(x));
 for (const niveles of Object.values(TEMARIO)) niveles.slice(0, 4).forEach(n => n.temas.forEach(t => pon('comun', paraVoz(t[0][0].toUpperCase() + t[0].slice(1)))));
 literales(leer('js/voz.js')).concat(literales(leer('js/app.js')), literales(leer('js/logros.js')), literales(leer('js/panel.js')), literales(leer('js/valle.js')), literales(leer('js/entradas.js')), literales(leer('js/feria.js')), literales(leer('js/casa.js'))).filter(parece).forEach(x => pon('comun', paraVoz(x)));
 // Lo que solo se ve jugando

@@ -2,7 +2,7 @@
 // Reutilizan los juegos de fun.js: copaHook avisa de las estrellas de cada partida. Datos y reglas, en campeonatos.js.
 import { load, save } from './progress.js';
 import { ponVoz } from './voz.js';
-import { copaHook } from './fun.js?v=4.12.0';
+import { copaHook } from './fun.js?v=4.13.0';
 import { icon } from './art.js';
 import { estadioSVG } from './feria.js';
 import { rivalSVG, trofeoSVG } from './rivales.js';

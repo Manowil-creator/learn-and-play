@@ -18,7 +18,7 @@ test('cada tema del temario tiene su guía, y no sobra ninguna', () => {
     assert.ok(g.idea && g.pista && g.ej.p && g.ej.r && g.ej.pasos.length >= 2, d);
     if (g.ej.fig) assert.match(figura(g.ej.fig), /^<svg/, d);
     if (m === 'maths' || m === 'ingles') { assert.ok(g.medio, d); if (!/^lectura/.test(id)) assert.ok(g.reto, d); }
-    assert.doesNotMatch(X.temaNuevoHtml(m, id), RAROS, d);
+    assert.doesNotMatch(X.nombreGuia(m, id) + X.ejemploHtml(g), RAROS, d);
   }
 });
 

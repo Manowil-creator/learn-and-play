@@ -1,5 +1,5 @@
 // Ilustraciones de los rivales de la Copa Estrella (SVG, estilo cómic: contorno grueso, trama de puntos y expresiones).
-// rivalSVG(id, tamaño, ánimo): id = rival de campeonatos.js; ánimo = 'mad' (reto), 'smirk' (gana el rival) o 'sad' (pierde).
+// rivalSVG(id, tamaño, ánimo): id = rival de campeonatos.js; ánimo = 'mad' (reto), 'smirk' (gana el rival), 'sad' (pierde) o 'feliz' (en los cuentos).
 let uid = 0;
 const K = '#1d1440';
 const st = w => `stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`, S = st(6);
@@ -121,7 +121,7 @@ Object.assign(R, {
 export const RIVALES = Object.keys(R);
 export function rivalSVG(id, size = 160, mood = 'mad') {
   const r = R[id]; if (!r) return '';
-  const n = ++uid, brows = r.ojo === 'uno' ? (mood === 'sad' ? 'M76 62Q100 50 124 62' : 'M74 58L100 64L126 58') : mood === 'sad' ? 'M58 94 L90 80 M142 94 L110 80' : mood === 'smirk' ? 'M58 84 L90 88 M142 76 L110 90' : (r.mad ? 'M56 74 L92 92 M144 74 L108 92' : 'M58 80 L90 90 M142 80 L110 90');
+  const n = ++uid, brows = r.ojo === 'uno' ? (mood === 'sad' ? 'M76 62Q100 50 124 62' : 'M74 58L100 64L126 58') : mood === 'sad' ? 'M58 94 L90 80 M142 94 L110 80' : mood === 'feliz' ? 'M60 76 Q76 66 92 74 M140 76 Q124 66 108 74' : mood === 'smirk' ? 'M58 84 L90 88 M142 76 L110 90' : (r.mad ? 'M56 74 L92 92 M144 74 L108 92' : 'M58 80 L90 90 M142 80 L110 90');
   const mouth = mood === 'sad' ? 'M84 150 Q104 132 122 148' : 'M82 140 Q104 156 124 134';
   const nose = r.nose === 'mam' ? `<ellipse cx="100" cy="124" rx="10" ry="7" fill="${K}"/>` : r.nose === 'beak' ? `<path d="M82 116 L118 116 L100 148Z" fill="#ffb703" ${S}/>`
     : r.nose === 'snout' ? `<path d="M72 120 Q100 104 128 120 L116 152 Q100 160 84 152Z" fill="${r.f}" ${S}/><ellipse cx="100" cy="120" rx="11" ry="8" fill="${K}"/><path d="M92 152 L96 164 L101 152 M99 152 L104 164 L109 152" fill="#fff" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>` : '';

@@ -53,8 +53,7 @@ export function medioDe(materia, id, tema) {
 }
 
 export const pasosHtml = l => `<ol class="pasos">${l.map(x => `<li>${x}</li>`).join('')}</ol>`;
-// El ejemplo resuelto, para la tarjeta de tema nuevo y para el botón «Ver un ejemplo»
+// El ejemplo resuelto, para el botón «Ver un ejemplo»
 export const ejemploHtml = g => `<p class="idea">${icon('bulb')} <span>${g.idea.replace(/ -(?=[a-z])/g, ' \u2011')}</span></p><div class="ejemplo"><small>Ejemplo resuelto</small><h3>${g.ej.p}</h3>${figura(g.ej.fig)}${pasosHtml(g.ej.pasos)}<p class="sol">${icon('check')} <b>${g.ej.r}</b>${g.ej.es ? ` <span>${g.ej.es}</span>` : ''}</p></div>`;
 // Lo mismo, para decirlo en voz alta. Los ejemplos de inglés se dicen en inglés
 export const ejemploVoz = g => g.ej.es ? [paraVoz(g.idea), 'Ejemplo.', [g.ej.r, 'en-GB'], paraVoz(g.ej.es)] : [paraVoz(g.idea), 'Ejemplo.', paraVoz(g.ej.p), ...g.ej.pasos.map(paraVoz), paraVoz(g.ej.r)];
-export const temaNuevoHtml = (materia, id) => `<p class="nuevo">${icon('bulb')} Nuevo: <b>${nombreGuia(materia, id)}</b></p>${ejemploHtml(guia(materia, id))}`;

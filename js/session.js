@@ -6,7 +6,9 @@ import { elegirPalabras, cursoPalabra } from './temario/ingles.js';
 import { figura } from './temario/figuras.js';
 import { learnState, startLevel, subeNivel, preguntaVista, porEnsenar, anotaGuias, anotaVistas, anotaRepaso, huella, clave, entrada, enunciado, paraDecir, largas } from './subjects.js';
 import { anotaRespuesta } from './dominio.js';
-import { guia, nombreGuia, medioDe, pistaDe, conMarca, sobra, pasosHtml, ejemploVoz, temaNuevoHtml } from './guias/index.js';
+import { guia, nombreGuia, medioDe, pistaDe, conMarca, sobra, pasosHtml } from './guias/index.js';
+import { cuentoVisto } from './cuentos/index.js';
+import { explica } from './explica.js';
 import { isMuted } from './audio.js';
 import { pide, reacciona, pantallaFinal } from './final.js';
 import { materialDe, conDibujo } from './material.js';
@@ -156,11 +158,8 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     if (!isMuted()) decir([nivelVoz() >= JUSTO && titulo + '.', ...l.flatMap(w => [[w.en, 'en-GB'], nivelVoz() >= JUSTO && w.es])]);
   }
   function temaNuevo(id) {
-    shell(`<div class="lesson leccion-nueva">${temaNuevoHtml('ingles', id)}<div class="row"><button class="hear">${icon('speaker')} Escuchar</button><button class="seguir">Ahora tú</button></div></div>`);
-    const di = () => decir(ejemploVoz(guia('ingles', id)));
-    el.querySelector('.hear').onclick = di; el.querySelector('.seguir').onclick = () => { presentadas.add('§' + id); render(); };
-    const p = load(), S = learnState(p); anotaGuias(S, 'ingles', [id]); p.learn = S; save(p);
-    avisa(todo ? ejemploVoz(guia('ingles', id)) : [paraVoz(guia('ingles', id).idea)], JUSTO);
+    shell('<div class="lesson leccion-nueva"></div>');
+    explica(el.querySelector('.leccion-nueva'), 'ingles', id, { conCuento: !cuentoVisto(learnState(load()), 'ingles', id), fin: () => { const p = load(), S = learnState(p); anotaGuias(S, 'ingles', [id]); p.learn = S; save(p); presentadas.add('§' + id); render(); } });
   }
   function render() {
     answered = false; ayuda = false;

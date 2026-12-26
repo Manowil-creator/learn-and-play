@@ -90,9 +90,9 @@ export const calleHtml = talleres => `<section class="calle-t"><div class="mat-c
 
 // ---------- Sendero de temas de una materia ----------
 const farol = (id, pct) => `<svg class="farol" viewBox="0 0 48 60" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="${pct}%" stop-color="var(--amar)"/><stop offset="${pct}%" stop-color="var(--gris)"/></linearGradient></defs><path d="M18 42H30V54Q24 60 18 54Z" fill="var(--gris2)"/><path d="M24 4A19 19 0 0 1 34 39Q31 42 31 45H17Q17 42 14 39A19 19 0 0 1 24 4Z" fill="url(#${id})"/><path d="M18 50H30" fill="none"/></svg>`;
-// temas: [{ nombre, e, visto }]. Tres paradas por fila en el móvil y seis en pantalla ancha; en las filas pares se camina al revés
+// temas: [{ nombre, e, visto, id, conCuento }]. Con id, el farol se toca para ver su explicación (js/explica.js). Tres paradas por fila en el móvil y seis en pantalla ancha; en las filas pares se camina al revés
 export function senderoHtml(temas, heroe = '') {
   const aqui = temas.findIndex(x => !x.e.n), pos = (i, n) => { const f = Math.floor(i / n), c = i % n; return [f % 2 ? n - c : c + 1, f + 1, i === temas.length - 1 ? 'fin' : c === n - 1 ? 'baja' : f % 2 ? 'izq' : 'der']; };
-  return `<ol class="sendero">${temas.map(({ nombre, e, visto }, i) => { const pct = avanceTema(e), [a, b, c] = pos(i, 3), [d, f, g] = pos(i, 6);
-    return `<li class="parada m-${c} a-${g}${e.n ? ' sabe' : ''}" style="--c:${a};--f:${b};--ca:${d};--fa:${f}">${farol('farol' + i, pct)}${i === aqui ? `<span class="heroe">${heroe}</span>` : ''}<b>${nombre.replace(/\p{L}/u, l => l.toUpperCase())}</b><span class="solo-lector">${e.n ? 'Aprendido' : visto || pct ? `${pct} de 100` : 'Por ver'}</span></li>`; }).join('')}</ol>`;
+  return `<ol class="sendero">${temas.map(({ nombre, e, visto, id, conCuento }, i) => { const pct = avanceTema(e), [a, b, c] = pos(i, 3), [d, f, g] = pos(i, 6);
+    return `<li class="parada m-${c} a-${g}${e.n ? ' sabe' : ''}" style="--c:${a};--f:${b};--ca:${d};--fa:${f}">${farol('farol' + i, pct)}${i === aqui ? `<span class="heroe">${heroe}</span>` : ''}<b>${nombre.replace(/\p{L}/u, l => l.toUpperCase())}</b><span class="solo-lector">${e.n ? 'Aprendido' : visto || pct ? `${pct} de 100` : 'Por ver'}</span>${id ? `<button class="farol-b" data-explica="${id}" aria-label="Ver cómo se hace: ${nombre}">${icon(conCuento ? 'book' : 'bulb')}</button>` : ''}</li>`; }).join('')}</ol>`;
 }

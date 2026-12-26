@@ -69,13 +69,13 @@ test('Kenney: sprites PNG embebidos como data URI (animales y juegos)', () => {
   }
 });
 
-test('versión v4.12.0 y precarga PWA completa', () => {
-  assert.match(read('js/app.js'), /APP_VERSION = '4.12.0'/);
-  assert.match(read('js/app.js'), /fun\.js\?v=4.12.0/);
-  assert.match(read('js/copa.js'), /fun\.js\?v=4.12.0/);
+test('versión v4.13.0 y precarga PWA completa', () => {
+  assert.match(read('js/app.js'), /APP_VERSION = '4.13.0'/);
+  assert.match(read('js/app.js'), /fun\.js\?v=4.13.0/);
+  assert.match(read('js/copa.js'), /fun\.js\?v=4.13.0/);
   const sw = read('sw.js');
-  assert.match(sw, /learn-and-play-v4.12.0/);
-  for (const f of ['./js/art.js', './js/voz.js', './js/games/mezcla.js', './js/zona-ingles.js', './js/viaje.js', './js/viaje-juego.js', './js/temario/viajes.js', './js/ficha-imprimir.js', './js/logros.js', './js/panel.js', './js/campeonatos.js', './js/entre.js', './js/experto.js', './js/robot.js', './js/robot-niveles.js', './js/robot-juego.js', './js/tienda.js', './js/tienda-juego.js', './js/enigmas.js', './js/enigmas-juego.js', './js/internet.js', './js/internet-juego.js', './js/inventos.js', './js/inventos-juego.js', './js/temario/util.js', './js/temario/figuras.js', './js/temario/mates.js', './js/temario/lengua.js', './js/temario/natura.js', './js/temario/sociales.js', './js/temario/lecturas.js', './js/temario/ordenar.js', './js/temario/taller.js', './js/taller.js', './js/migra.js', './js/temario/ingles.js', './js/damas.js', './js/damas-juego.js', './js/ajedrez.js', './js/ajedrez-juego.js', './js/padres.js', './js/escenarios.js', './js/rana.js', './js/moto.js', './js/moto-escena.js', './js/kenney-animals.js', './js/kenney-games.js', './creditos.html']) {
+  assert.match(sw, /learn-and-play-v4.13.0/);
+  for (const f of ['./js/art.js', './js/voz.js', './js/games/mezcla.js', './js/zona-ingles.js', './js/viaje.js', './js/explica.js', './js/viaje-juego.js', './js/temario/viajes.js', './js/ficha-imprimir.js', './js/logros.js', './js/panel.js', './js/campeonatos.js', './js/entre.js', './js/experto.js', './js/robot.js', './js/robot-niveles.js', './js/robot-juego.js', './js/tienda.js', './js/tienda-juego.js', './js/enigmas.js', './js/enigmas-juego.js', './js/internet.js', './js/internet-juego.js', './js/inventos.js', './js/inventos-juego.js', './js/temario/util.js', './js/temario/figuras.js', './js/temario/mates.js', './js/temario/lengua.js', './js/temario/natura.js', './js/temario/sociales.js', './js/temario/lecturas.js', './js/temario/ordenar.js', './js/temario/taller.js', './js/taller.js', './js/migra.js', './js/temario/ingles.js', './js/damas.js', './js/damas-juego.js', './js/ajedrez.js', './js/ajedrez-juego.js', './js/padres.js', './js/escenarios.js', './js/rana.js', './js/moto.js', './js/moto-escena.js', './js/kenney-animals.js', './js/kenney-games.js', './creditos.html']) {
     assert.ok(sw.includes(`"${f}"`), `sw.js no precarga ${f}`);
   }
   for (const dir of ['assets/fluent', 'assets/own']) {
