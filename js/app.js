@@ -1,7 +1,7 @@
 import { load, save, cursoActual, guardarCurso, masteryStats, parseProgress, localDay, semana, perfiles, perfilActual, elegirPerfil, planHoy, PREMIO_PLAN, tiempoFs } from './progress.js';
 import { sessionGame } from './session.js';
 import { characterArt } from './characters.js';
-import { panelHtml, panelActivo, quienJuega, ficha, personajeDe, CURSOS } from './panel.js';
+import { PESTANAS, panelHtml, panelActivo, quienJuega, ficha, personajeDe, CURSOS } from './panel.js';
 import { medallas, MATERIAS, lecciones } from './logros.js';
 import { decir, paraVoz } from './speech.js';
 import { nivelVoz, ponNivelVoz, NIVELES_VOZ, ponVoz, avisa, JUSTO } from './voz.js';
@@ -13,6 +13,7 @@ import { inglesGame, mathsGame, lenguaGame, naturaGame, socialesGame, repasoGame
 import { tallerGame } from './taller.js';
 import { copaScreen } from './copa.js';
 import { LUGARES, valleHoy, valleMapa, calleHtml, lucesNuevas, fraseLuces, materiaDeHoy } from './valle.js';
+import { cosasNuevas } from './casa.js';
 import { feriaHtml } from './feria.js';
 import { ponSiguiente } from './final.js';
 import { caminoHtml, caminoActivo, familyReport, consejo } from './camino.js';
@@ -22,7 +23,7 @@ import * as nube from './nube.js';
 import { cuentaHtml, cuentaActiva } from './cuenta.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.5.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.6.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 import { robotGame } from './robot-juego.js';
@@ -31,7 +32,7 @@ import { enigmasGame } from './enigmas-juego.js';
 import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 
-const APP_VERSION = '4.5.0';
+const APP_VERSION = '4.6.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -46,7 +47,7 @@ let age = ageOf(curso);
 let irAlPlan = () => {};
 addEventListener('lp-plan', () => irAlPlan()); // desde las preguntas entre partidas
 const CALLE = 'calle'; // la calle de los talleres se abre dentro de Aprender, como una materia más
-let view = 'home', materia = '', zona = 'camino', pestana = 'sabe';
+let view = 'home', materia = '', zona = 'camino', pestana = 'casa';
 const abiertos = new Set(); // los «Ver más» que se han dejado abiertos
 
 const ajuste = k => localStorage.getItem('lp-' + k) === '1';
@@ -160,7 +161,7 @@ function familiaHtml({ p, yo, nombre, jugadores }) {
 const PARTES = { home: hoyHtml, learn: c => materia ? materiaHtml(c) : aprenderHtml(c), games: jugarHtml, yo: c => panelHtml(c.p, c.nombre, pestana, c.themes.flatMap(t => t.words)), family: familiaHtml };
 // Lo que se dice al llegar a cada sitio
 const VISTAS = {
-  home: (p, paso) => ['Hoy.', paso.t], games: p => ['Jugar.', ...(minutos(p) > 0 ? [`${textoFs(p)} de`, ['Friends Stars.', 'en-GB']] : ['Elige un juego.'])], yo: () => ['Yo. Aquí ves lo que ya sabes.'], family: () => [],
+  home: (p, paso) => ['Hoy.', paso.t], games: p => ['Jugar.', ...(minutos(p) > 0 ? [`${textoFs(p)} de`, ['Friends Stars.', 'en-GB']] : ['Elige un juego.'])], yo: () => pestana === 'casa' ? ['Esta es tu casa.'] : [`${PESTANAS.find(x => x[0] === pestana)[2]}.`], family: () => [],
   learn: () => !materia ? ['Este es el valle. Toca un lugar para aprender.'] : materia === CALLE ? ['Calle de los talleres. Elige uno.'] : materia === 'ingles' && zona !== 'camino' ? [`${ZONAS.find(z => z[0] === zona)[2]}.`] : [`${JUEGAS[materia][3]}. Toca Empezar.`],
 };
 let temas = null, encendido = ''; // lo que se acaba de encender en el valle, para decirlo
@@ -168,7 +169,7 @@ let temas = null, encendido = ''; // lo que se acaba de encender en el valle, pa
 async function home() {
   const themes = temas = temas || await Promise.all(Object.keys(DIBUJO).map(loadTheme));
   const p = load(), jugadores = perfiles(), yo = jugadores.find(x => x.id === perfilActual()), nombre = yo.nombre, personaje = personajeDe(p);
-  const paso = siguientePaso(p), nuevas = medallas(p).filter(m => m.nueva).length, ganadas = medallas(p).reduce((s, m) => s + m.rango, 0);
+  const paso = siguientePaso(p), nuevas = medallas(p).filter(m => m.nueva).length + cosasNuevas(p).length, ganadas = medallas(p).reduce((s, m) => s + m.rango, 0);
   const luces = view === 'home' || (view === 'learn' && !materia) ? lucesNuevas(p) : {};
   encendido = fraseLuces(luces);
   app.innerHTML = `
@@ -211,10 +212,10 @@ async function home() {
     ve(a === 'reward' ? 'games' : a);
   };
   ponSiguiente(() => { const s = siguientePaso(load()); return { b: s.b, ir: () => ir(s.ir) }; });
-  app.querySelector('#jugador').onclick = () => quienJuega(app, () => { view = 'home'; materia = ''; pestana = 'sabe'; cambia(); }, home);
+  app.querySelector('#jugador').onclick = () => quienJuega(app, () => { view = 'home'; materia = ''; pestana = 'casa'; cambia(); }, home);
   app.querySelector('#familia').onclick = familia;
-  en('[data-nav]', b => { if (b.dataset.nav === 'yo') pestana = 'sabe'; ve(b.dataset.nav); });
-  if (view === 'yo') return panelActivo(app, { ir, materia: s => ir('camino:' + s), pinta: home, editar: () => ficha(app, yo.id, cambia, home, { conCurso: false }), pestana: t => { pestana = t; repinta(`[data-pestana=${t}]`); } });
+  en('[data-nav]', b => { if (b.dataset.nav === 'yo') pestana = 'casa'; ve(b.dataset.nav); });
+  if (view === 'yo') return panelActivo(app, { ir, materia: s => ir('camino:' + s), pinta: home, editar: () => ficha(app, yo.id, cambia, home, { conCurso: false }), pestana: t => { pestana = t; ve('yo'); } });
   en('[data-ir]', b => ir(b.dataset.ir));
   if (view === 'home') app.querySelector('#oir-paso').onclick = () => decir([paraVoz(paso.t)]);
   if (view === 'games') en('[data-juego]', b => { [...PENSAR, ...ACCION].find(j => j[0] === b.dataset.juego)[1](app, home); });

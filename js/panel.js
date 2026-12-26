@@ -1,4 +1,4 @@
-// Panel de cada niño («Mis logros»), elección de jugador y ficha con apodo y curso. Todo se queda en el dispositivo.
+// La pestaña Yo por dentro (vitrina, lo que sabe, sus cosas y su héroe; el cuarto está en casa.js), elección de jugador y ficha con apodo y curso. Todo se queda en el dispositivo.
 import { load, save, perfiles, perfilActual, elegirPerfil, limpiaNombre, guardarCurso, cursoActual, sumarCreditos, limiteHeredado } from './progress.js';
 import { medallas, siguientes, recoger, RANGOS, MATERIAS } from './logros.js';
 import { trofeos, COPAS, avance } from './campeonatos.js';
@@ -6,9 +6,10 @@ import { learnState, startLevel, superados, TEMARIO } from './subjects.js';
 import { sabidos } from './dominio.js';
 import { trofeoSVG } from './rivales.js';
 import { CHARACTERS, characterArt } from './characters.js';
-import { icon, wordArt } from './art.js';
+import { icon, wordArt, artPath } from './art.js';
 import { sfx } from './audio.js';
 import { decir } from './speech.js';
+import { cuartoSVG, cosasDe, cosasNuevas, cosasVistas, cambiaCosa } from './casa.js';
 import { ponVoz } from './voz.js';
 
 export const CURSOS = [['1', '6-7 años'], ['2', '7-8 años'], ['3', '8-9 años'], ['4', '9-10 años'], ['5', '10-11 años'], ['6', '11-12 años']];
@@ -27,10 +28,12 @@ export function proximoPersonaje(p) {
   const next = CHARACTERS.find(c => c.stars > p.stars), antes = Math.max(0, ...CHARACTERS.filter(c => c.stars <= p.stars).map(c => c.stars));
   return next && { ...next, faltan: next.stars - p.stars, pct: Math.min(100, Math.round((p.stars - antes) / (next.stars - antes) * 100)) };
 }
+const dibujo = d => `<img src="${artPath(d)}" alt="" draggable="false">`;
 export const medallaSVG = (m, r = m.rango) => `<span class="medalla r${r}">${icon(m.i)}</span>`;
 
 // ---------- Panel ----------
-export const PESTANAS = [['sabe', 'bulb', 'Lo que ya sé'], ['medallas', 'medal', 'Medallas'], ['trofeos', 'trophy', 'Trofeos'], ['heroe', 'hero', 'Mi héroe']];
+// La casa es la primera; las demás se abren desde ella
+export const PESTANAS = [['casa', 'yo', 'Mi casa'], ['medallas', 'trophy', 'Mi vitrina'], ['sabe', 'bulb', 'Lo que ya sé'], ['cosas', 'gift', 'Mis cosas'], ['heroe', 'hero', 'Mi héroe']];
 // Palabras que ya domina, primero las últimas; palabras: las de los temas, con su dibujo
 export function palabrasSabidas(p, palabras) {
   const M = p.mastery || {}, vistas = new Set();
@@ -39,25 +42,32 @@ export function palabrasSabidas(p, palabras) {
 export function panelHtml(p, nombre, pestana, palabras = []) {
   const curso = cursoActual(), L = learnState(p), lista = medallas(p), nuevas = lista.filter(m => m.nueva), next = proximoPersonaje(p);
   const insignias = INSIGNIAS.filter(([id]) => p.badges.includes(id)), dominadas = Object.values(p.mastery || {}).filter(m => m.level >= 4).length;
+  const cosas = cosasDe(p), regalo = nuevas.length ? `<button id="recoger" class="recoger">${icon('gift')}<span><b>${nuevas.length === 1 ? '¡Una medalla nueva!' : `¡${nuevas.length} medallas nuevas!`}</b></span></button>` : '';
   const cuerpo = {
     sabe: () => {
       const sabidas = palabrasSabidas(p, palabras);
       return `<div class="materias">${MATERIAS.map(s => { const n = L.lvl[s] || startLevel(s, curso), [ic, t] = SUBJ[s], ya = sabidos(L.dom, s); return `<button data-materia="${s}">${icon(ic)}<span><b>${t}</b>${ya.length ? `<ul class="ya">${ya.slice(0, 4).map(x => `<li>${x.nombre[0].toUpperCase() + x.nombre.slice(1)}</li>`).join('')}</ul>${ya.length > 4 ? `<small>Y ${ya.length - 4} ${ya.length === 5 ? 'tema' : 'temas'} más</small>` : ''}` : ''}<small>${ya.length ? 'Ahora' : 'Estás aprendiendo'}: ${TEMARIO[s][n - 1].nombre}</small></span><em>▶</em></button>`; }).join('')}</div>
       <h3>Palabras en inglés: ${dominadas}</h3>${sabidas.length ? `<ul class="sabidas">${sabidas.slice(0, 12).map(w => `<li>${wordArt(w)}<b lang="en">${w.en}</b><small>${w.es}</small></li>`).join('')}</ul>${sabidas.length > 12 ? `<p class="hint">Y ${sabidas.length - 12} más.</p>` : ''}` : '<p class="hint">Haz la misión de inglés y aquí saldrán tus palabras.</p>'}`;
     },
-    medallas: () => `<div class="datos tres"><div>${icon('star')}<b>${miles(p.stars)}</b><small>estrellas: abren personajes</small></div><div>${icon('medal')}<b>${lista.reduce((s, m) => s + m.rango, 0)}</b><small>medallas: tus metas grandes</small></div><div>${icon('stopwatch')}<b>${Math.ceil(p.playMinutes || 0)}</b><small>minutos: para Friends Stars</small></div></div>
-      <h3>A por la siguiente</h3><div class="proximas">${siguientes(p).map(m => `<button class="proxima" data-ir="${m.ir}">${medallaSVG(m, m.rango + 1)}<span><b>${m.n}</b><small>${m.texto}</small>${barra(m.pct, m.n)}<small>Llevas ${miles(m.valor)} de ${miles(m.meta)}</small></span><em>Ir ▶</em></button>`).join('')}</div>
-      ${['Aprender', 'Jugar', 'Cada día'].map(g => `<h3>${g}</h3><ul class="medallero">${lista.filter(m => m.g === g).map(m => `<li class="${m.nueva ? 'nueva' : ''}">${m.nueva ? '<em>¡Nueva!</em>' : ''}${medallaSVG(m)}<b>${m.n}</b><small class="rango">${m.rango ? 'Medalla de ' + RANGOS[m.rango].n.toLowerCase() : 'Por ganar'}</small><small>${m.meta ? m.texto : '¡La tienes toda!'}</small>${m.meta ? barra(m.pct, m.n) + `<small>${miles(m.valor)} de ${miles(m.meta)}</small>` : ''}</li>`).join('')}</ul>`).join('')}
-      ${insignias.length ? `<h3>También ganaste</h3><div class="badge-shelf">${insignias.map(([, ic, t]) => `<span>${icon(ic)} ${t}</span>`).join('')}</div>` : ''}`,
-    trofeos: () => `<div class="vitrina grande"><b>Tus trofeos</b><div>${trofeos(p).map(x => `<span>${trofeoSVG(x.id, 92, x.ganado > 0)}${x.ganado > 1 ? `<i>x${x.ganado}</i>` : ''}<small>${x.n}${x.ganado ? '' : ' · por ganar'}</small></span>`).join('')}</div></div>
-      <h3>Cómo van tus copas</h3><ul class="filas">${COPAS.map(c => { const a = avance(p, c.id), n = c.rondas.length; return `<li><b>${c.nombre}</b>${barra(Math.round(100 * a.cur / n), c.nombre)}<small>${a.campeon ? '¡Copa ganada!' : `${a.w.filter(Boolean).length} de ${n} rivales`}</small></li>`; }).join('')}</ul><button class="grande-b" data-ir="copa">${icon('trophy')} Ir a los campeonatos</button>`,
-    heroe: () => `<h3>Elige tu personaje</h3><div class="character-grid">${CHARACTERS.map(c => { const ok = p.stars >= c.stars, yo = personajeDe(p) === c.id; return `<button class="character ${yo ? 'selected' : ''}" data-character="${c.id}" ${ok ? '' : 'disabled'}>${ok ? characterArt(c.id) : `<span class="lock">${icon('lock')}</span>`}<strong>${c.name}</strong><small>${ok ? (yo ? '¡Eres tú!' : 'Tócame') : `Con ${c.stars} estrellas`}</small></button>`; }).join('')}</div>`,
+    medallas: () => {
+      const ganadas = lista.filter(m => m.rango).sort((a, b) => b.rango - a.rango);
+      return `${regalo}<div class="mueble"><div>${trofeos(p).map(x => `<span title="${x.n}">${trofeoSVG(x.id, 62, x.ganado > 0)}${x.ganado > 1 ? `<i>x${x.ganado}</i>` : ''}<span class="solo-lector">${x.n}: ${x.ganado ? 'ganado' : 'por ganar'}</span></span>`).join('')}</div><div>${ganadas.map(m => `<span title="${m.n}">${medallaSVG(m)}<span class="solo-lector">${m.n}: ${RANGOS[m.rango].n}</span></span>`).join('') || '<p>Aquí van tus medallas.</p>'}</div></div>
+      <h3>Las más cercanas</h3><div class="proximas">${siguientes(p).map(m => `<button class="proxima" data-ir="${m.ir}">${medallaSVG(m, m.rango + 1)}<span><b>${m.n}</b><small>${m.texto}</small>${barra(m.pct, m.n)}<small>${miles(m.valor)} de ${miles(m.meta)}</small></span><em>▶</em></button>`).join('')}</div>
+      <details class="mas-v"><summary>${icon('medal')} Todas las medallas</summary>${['Aprender', 'Jugar', 'Cada día'].map(g => `<h3>${g}</h3><ul class="medallero">${lista.filter(m => m.g === g).map(m => `<li class="${m.nueva ? 'nueva' : ''}">${m.nueva ? '<em>¡Nueva!</em>' : ''}${medallaSVG(m)}<b>${m.n}</b><small>${m.meta ? m.texto : '¡La tienes toda!'}</small>${m.meta ? barra(m.pct, m.n) + `<small>${miles(m.valor)} de ${miles(m.meta)}</small>` : ''}</li>`).join('')}</ul>`).join('')}
+      ${insignias.length ? `<h3>También ganaste</h3><div class="badge-shelf">${insignias.map(([, ic, t]) => `<span>${icon(ic)} ${t}</span>`).join('')}</div>` : ''}</details>
+      <details class="mas-v"><summary>${icon('trophy')} Cómo van tus copas</summary><ul class="filas">${COPAS.map(c => { const a = avance(p, c.id), n = c.rondas.length; return `<li><b>${c.nombre}</b>${barra(Math.round(100 * a.cur / n), c.nombre)}<small>${a.campeon ? '¡Copa ganada!' : `${a.w.filter(Boolean).length} de ${n} rivales`}</small></li>`; }).join('')}</ul><button class="grande-b" data-ir="copa">${icon('trophy')} Ir al estadio</button></details>`;
+    },
+    cosas: () => `<p class="hint">Enciende luces en el valle y gana cosas para tu cuarto.</p><div class="cosas">${cosas.map(c => c.ganada ? `<button class="cosa" data-cosa="${c.id}" aria-pressed="${c.puesta}">${dibujo(c.d)}<b>${c.n}</b><small>${c.puesta ? 'En mi cuarto' : 'Guardado'}</small></button>` : `<button class="cosa falta" ${c.m ? `data-materia="${c.m}"` : `data-ir="${c.ir}"`}><span class="sombra">${dibujo(c.d)}</span><b>${c.m ? SUBJ[c.m][1] : c.que}</b><small>${c.m ? `${c.faltan === 1 ? 'Falta 1 luz' : `Faltan ${c.faltan} luces`}` : 'Gana su medalla'}</small></button>`).join('')}</div>`,
+    heroe: () => `<div class="ficha"><div class="ficha-cara">${characterArt(personajeDe(p))}</div><div class="ficha-txt"><b class="ficha-n1">${nombre}</b><p>${curso}.º de primaria </p>${next ? barra(next.pct, 'Próximo personaje') : ''}<p class="ficha-falta">${next ? `${next.faltan === 1 ? 'Te falta 1' : `Te faltan ${next.faltan}`} ${icon('star')} para abrir a ${next.name}` : '¡Has abierto todos los personajes!'}</p></div><button id="editar" class="ghost">${icon('pencil')} Cambiar nombre</button></div>
+      <h3>Elige tu personaje</h3><div class="character-grid">${CHARACTERS.map(c => { const ok = p.stars >= c.stars, yo = personajeDe(p) === c.id; return `<button class="character ${yo ? 'selected' : ''}" data-character="${c.id}" ${ok ? '' : 'disabled'}><span class="${ok ? '' : 'sombra'}">${characterArt(c.id)}</span><strong>${c.name}</strong><small>${ok ? (yo ? '¡Eres tú!' : 'Tócame') : `Con ${c.stars} ${icon('star')}`}</small></button>`; }).join('')}</div>`,
   };
-  return `<section class="panel">
-    <div class="ficha"><div class="ficha-cara">${characterArt(personajeDe(p))}</div><div class="ficha-txt"><h2>${nombre}</h2><p>${curso}.º de primaria </p>${next ? barra(next.pct, 'Próximo personaje') : ''}<p class="ficha-falta">${next ? `${next.faltan === 1 ? 'Te falta 1' : `Te faltan ${next.faltan}`} ${icon('star')} para abrir a ${next.name}` : '¡Has abierto todos los personajes!'}</p></div><button id="editar" class="ghost">${icon('pencil')} Cambiar nombre</button></div>
-    ${nuevas.length ? `<button id="recoger" class="recoger">${icon('gift')}<span><b>${nuevas.length === 1 ? '¡Tienes una medalla nueva!' : `¡Tienes ${nuevas.length} medallas nuevas!`}</b><small>Tócame para recoger tu premio</small></span></button>` : ''}
-    <div class="pestanas" role="tablist">${PESTANAS.map(([id, ic, t]) => `<button role="tab" data-pestana="${id}" aria-selected="${id === pestana}">${icon(ic)} ${t}</button>`).join('')}</div>
-    <div role="tabpanel">${cuerpo[pestana]()}</div></section>`;
+  if (!cuerpo[pestana]) { // la casa: cabe entera, sin deslizar
+    const nuevo = cosasNuevas(p)[0], cuantas = cosas.filter(c => c.ganada).length;
+    return `<section class="panel casa"><h1>La casa de ${nombre}</h1><div class="c-cuadro">${cuartoSVG(p, personajeDe(p))}${nuevo ? `<p class="c-nuevo" role="status">¡Nuevo! ${nuevo.n}</p>` : ''}${regalo && `<button id="recoger" class="recoger">${icon('gift')}<b aria-hidden="true">${nuevas.length}</b><span class="solo-lector">Tienes un premio</span></button>`}</div>
+      <div class="c-puertas">${PESTANAS.slice(1).map(([id, ic, t]) => `<button data-pestana="${id}">${icon(ic)}<b>${t}</b>${id === 'cosas' ? `<em>${cuantas}/${cosas.length}</em>` : ''}</button>`).join('')}</div></section>`;
+  }
+  const [, ic, titulo] = PESTANAS.find(x => x[0] === pestana);
+  return `<section class="panel"><div class="mat-cab"><button data-pestana="casa" class="ghost">◀ Casa</button><h2>${icon(ic)} ${titulo}</h2></div>${cuerpo[pestana]()}</section>`;
 }
 
 // acciones: ir(destino), materia(id), pestana(id), pinta() y editar()
@@ -66,6 +76,8 @@ export function panelActivo(app, acciones) {
   en('[data-ir]', b => acciones.ir(b.dataset.ir));
   en('[data-materia]', b => acciones.materia(b.dataset.materia));
   en('[data-pestana]', b => acciones.pestana(b.dataset.pestana));
+  if (caja.classList.contains('casa')) cosasVistas(load());
+  en('[data-cosa]', b => { const p = load(); cambiaCosa(p, b.dataset.cosa); save(p); acciones.pinta(); });
   en('[data-character]', b => { const p = load(); p.personaje = b.dataset.character; save(p); acciones.pinta(); });
   en('#editar', acciones.editar);
   en('#recoger', () => {

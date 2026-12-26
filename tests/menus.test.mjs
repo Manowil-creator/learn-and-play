@@ -34,7 +34,7 @@ test('lo que ya sé: solo cuenta los niveles pasados en la app, también los de 
   const p = P.sanitize({ learn: { niv: { 3: { maths: 6 }, 4: { maths: 9, lengua: 6 } } }, mastery: { cat: { level: 5, due: 2 }, dog: { level: 3, due: 9 } } }), L = S.learnState(p);
   assert.deepEqual(S.superados(L, 'maths'), [5, 7, 8]); assert.deepEqual(S.superados(L, 'lengua'), []);
   const palabras = temas.flatMap(t => t.words); assert.deepEqual(Pa.palabrasSabidas(p, palabras).map(w => w.en), ['cat']);
-  assert.equal(Pa.PESTANAS[0][0], 'sabe'); assert.ok(!/undefined|NaN/.test(Pa.panelHtml(p, 'Ana', 'sabe', palabras)));
+  assert.ok(Pa.PESTANAS.some(x => x[0] === 'sabe')); assert.ok(!/undefined|NaN/.test(Pa.panelHtml(p, 'Ana', 'sabe', palabras)));
 });
 
 test('el curso solo se cambia en Familia, y Familia pide el código', () => {
