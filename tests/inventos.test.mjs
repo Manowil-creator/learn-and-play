@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as I from '../js/inventos.js';
-import { hasArt } from '../js/art.js';
+import { existsSync } from 'node:fs';
+import { hasArt, artPath } from '../js/art.js';
+import { ESCENAS, escena, metaDe } from '../js/inventos-escenas.js';
 
 const banco = id => I.BANCOS.find(b => b.id === id);
-test('hay cinco bancos de ocho máquinas con identificadores únicos', () => {
-  assert.equal(I.BANCOS.length, 5); assert.ok(I.BANCOS.every(b => b.niveles.length === 8 && hasArt(b.ic))); assert.equal(new Set(I.NIVELES.map(x => x.id)).size, 40);
+test('hay ocho bancos de ocho máquinas con identificadores únicos', () => {
+  assert.equal(I.BANCOS.length, 8); assert.ok(I.BANCOS.every(b => b.niveles.length === 8 && hasArt(b.ic))); assert.equal(new Set(I.NIVELES.map(x => x.id)).size, 64);
 });
 test('engranajes: el primer nivel se resuelve con una rueda, todos tienen solución y ninguno está ya resuelto', () => {
   for (const v of banco('giro').niveles) { const s = I.solucionesGiro(v); assert.ok(s.length, v.id); assert.ok(!I.funciona(v, {}), v.id); }
@@ -36,3 +38,25 @@ test('línea del tiempo: años distintos, dibujos que existen y cosas sin repeti
   const usadas = new Set(banco('linea').niveles.flatMap(v => [...v.pon, ...v.van])); assert.equal(usadas.size, l.length);
 });
 test('las máquinas inventadas se validan', () => { assert.equal(I.mia('<img>'), I.VACIA); assert.equal(I.mia(I.VACIA.replace('C', 'P')), I.VACIA); const m = I.VACIA.replace('..', '#T'); assert.equal(I.mia(m), m); });
+
+const hay = s => existsSync(new URL('../' + artPath(s), import.meta.url));
+test('cada máquina tiene una meta propia, lo que pasa al lograrla y su dibujo', () => {
+  const l = I.NIVELES.filter(v => v.banco !== 'linea'); assert.equal(l.length, 56);
+  for (const v of l) { assert.ok(v.meta && v.si && hay(v.ic), v.id); assert.ok(v.meta.length <= 40, v.meta); }
+  assert.equal(new Set(l.map(v => v.meta)).size, 56);
+  for (const v of l) if (['giro', 'palanca', 'circuito'].includes(v.banco)) { assert.notEqual(escena(v.id), escena(v.id, true)); for (const [d] of ESCENAS[v.id][1]) if (d[0] !== '<') assert.ok(hay(d), d); }
+  for (const v of banco('loca').niveles) assert.match(metaDe(v.id), /class="no".*class="si"/s);
+});
+test('los circuitos de siempre no cambian al añadir bancos', () => { assert.deepEqual(banco('circuito').niveles.map(v => v.s), [201, 202, 203, 204, 205, 206, 207, 208]); });
+test('grúas: toda carga se puede subir, y con una sola polea y un metro no basta', () => {
+  for (const v of banco('grua').niveles) for (const c of v.cargas) { const s = I.solGrua(v, c); assert.ok(s && hay(c.c), c.n); assert.equal(I.sube(c, ...s), c.h); assert.ok(s[1] <= v.cuerda && s[0] <= v.poleas); assert.notEqual(I.sube(c, 1, 1), c.h); }
+  assert.equal(I.sube({ w: 6, f: 2 }, 2, 4), -1); assert.equal(I.sube({ w: 6, f: 2 }, 3, 6), 2);
+});
+test('averías: todas tienen arreglo, ninguna empieza arreglada y el cable pelado hace cortocircuito', () => {
+  for (const v of banco('averia').niveles) { const l = I.arreglos(v), inter = I.interDe(v); assert.ok(l.length, v.id); assert.ok(l.every(s => I.arreglada(v, s.pu, s.inter))); assert.ok(!I.arreglada(v, {}, inter), v.id); assert.ok(v.obj.every(o => I.OBJETOS[o] && hay(o))); assert.ok(v.filas.every(f => !I.aparato(f) || hay(I.aparato(f).c))); }
+  const v = banco('averia').niveles[2]; assert.ok(I.enciende(v, { '1-0': 'own:cuerda' }, {}).corto); assert.match(I.AVISO, /avisa a un adulto/); assert.ok(I.enciende(v, { '0-0': 'own:cable' }, {}).corto); assert.ok(I.enciende(v, { '0-0': 'own:cable', '1-0': 'own:cable' }, {}).corto); assert.ok(!I.enciende(v, { '0-0': 'own:cable', '1-0': 'own:cinta' }, {}).corto); assert.ok(!I.arreglada(v, { '0-0': 'own:cuerda', '1-0': 'own:cinta' }, {}));
+});
+test('electrónica: todos los chips tienen solución y se comprueban todos los casos', () => {
+  for (const v of banco('cerebro').niveles) { const l = I.chips(v); assert.ok(l.length, v.id); assert.equal(I.casos(v).length, 2 ** v.sens.length); assert.ok(l.every(q => I.entero(v, q))); assert.ok(v.sens.every(s => hay(I.SENSORES[s][1])) && hay(v.sal[0])); }
+  const v = banco('cerebro').niveles[2]; assert.deepEqual(I.falla(v, { a: 'noche', y: 'O', b: 'gente' }), { noche: true, gente: false }); assert.equal(I.falla(v, { a: 'gente', y: 'Y', b: 'noche' }), null);
+});
