@@ -547,3 +547,33 @@ input,select,textarea,#cuenta .spell-input{font-family:var(--letra);font-weight:
 }
 @media(orientation:landscape) and (max-height:700px){.v-hoy,.v-mapa{height:max(280px,calc(100vh - 102px))}.luz-nueva{top:.4rem;left:auto;right:.6rem;transform:none}}
 @media(max-width:400px){.cartel{padding:.15rem .6rem}.hoy-p .semana{padding:.4rem}}
+
+/* ---------- 4.4 Lecciones que se ven: el héroe pregunta, el material dibujado y el final con escena ---------- */
+.pide{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.9rem;max-width:760px;margin:.4rem auto .7rem}
+.pide-h{width:76px;line-height:0}.pide-h .hero-art{width:100%;height:auto;margin:0}.big .pide-h{width:96px}
+.bocadillo{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.3rem .6rem;min-height:76px;padding:.6rem .8rem;background:var(--blanco);border:var(--borde);border-radius:var(--r2)}
+.bocadillo::before{content:'';position:absolute;left:-10px;top:calc(50% - 9px);width:16px;height:16px;background:var(--blanco);border:var(--borde);border-top:0;border-right:0;transform:rotate(45deg)}
+.lesson .bocadillo h2,.session-screen .bocadillo h2{flex:1 1 8rem;min-width:0;margin:0;overflow-wrap:anywhere}.bocadillo .say,.bocadillo .hear{flex:none;margin:0}
+.pide-h.bien{animation:salta .55s ease-out 2}.pide-h.casi{animation:ladea .7s ease-in-out}
+@keyframes salta{40%{transform:translateY(-18px) scale(1.05)}}@keyframes ladea{30%,70%{transform:rotate(-9deg)}}
+.material{display:flex;justify-content:center;align-items:center;gap:.8rem;margin:.3rem auto .7rem;max-width:760px}
+.lesson .figura.material,.figura.material{display:block;width:100%;height:auto;max-width:380px;max-height:200px;margin:.3rem auto .7rem}.cosas .art-icon{width:clamp(76px,22vw,104px);height:clamp(76px,22vw,104px)}
+.con-dib .answer{display:flex;align-items:center;justify-content:center;gap:.5rem}.con-dib .art-icon{flex:none;width:2.8rem;height:2.8rem}.con-dib span{min-width:0}
+.final{display:flex;flex-direction:column;position:relative;overflow:hidden;padding:.8rem}.v-final{flex:1 1 300px;min-height:260px;max-height:460px}
+.valle.v-final h2{left:50%;right:auto;top:.6rem;width:max-content;max-width:94%;transform:translateX(-50%);justify-content:center;text-align:center;padding:.4rem 1rem;background:var(--blanco);color:var(--tinta);border:var(--borde);border-radius:var(--r2);font:400 var(--t4)/1.1 var(--titulo)}
+.v-final .lugar{--x:62%;--y:62%}.v-final .edificio>.art-icon{width:min(46cqw,52cqh);height:min(46cqw,52cqh)}
+.v-final .heroe{width:min(34cqw,42cqh);transform:translate(-50%,-100%)}.v-final .heroe svg{animation:salta .8s ease-out 3}
+.final-pie{display:grid;justify-items:center;gap:.7rem;padding:.8rem 0 .2rem}.final-pie p{margin:0}.final-pie .resumen{font-size:var(--t3)}.final-pie .row{margin:0;gap:.75rem;justify-content:center}.final-pie .ghost{min-height:56px}
+.final .play-big{background:var(--verde);margin:0;min-height:72px}.final-premio{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}.final-premio span{padding:.3rem .9rem;background:var(--amarc);border:var(--borde);border-radius:var(--r3);font:400 var(--t3)/1.3 var(--titulo)}
+.ver-mas{width:100%;max-width:620px}.ver-mas summary{min-height:48px;display:grid;place-items:center;font-weight:800;cursor:pointer}.ver-mas p{margin:.5rem 0}
+.confeti{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}.confeti i{position:absolute;left:var(--x);top:-20px;width:12px;height:16px;border:2px solid var(--tinta);transform:rotate(var(--g));animation:cae 2.4s var(--t) ease-in both}
+@media(max-height:700px){.cosas:has(+.pasos){display:none}}
+@keyframes cae{to{top:105%;transform:rotate(calc(var(--g) + 540deg))}}body.reduce-motion .confeti{display:none}
+.lesson .figura{margin:.3rem auto}
+@media(max-width:600px),(max-height:480px){.lesson .hud,.lesson>.hint{font-size:var(--t1)}.lesson>.hint{margin:.4rem 0}.bocadillo:has(.say,.hear){padding-bottom:1.5rem;margin-bottom:1rem}.bocadillo .say,.bocadillo .hear{position:absolute;right:-6px;bottom:-26px}.pide{gap:.8rem}.session-screen .exercise-kind,.session-screen .objective{margin:.3rem 0;padding:.2rem .6rem}.session-screen .bocadillo h2{font-size:var(--t4)}
+  .valle.v-final h2{font-size:var(--t3)}.bocadillo .say,.bocadillo .hear{width:56px;height:56px;padding:0;font-size:0}.bocadillo .say .art-icon,.bocadillo .hear .art-icon{width:30px;height:30px}.lesson .answers{gap:.75rem}}
+@media(orientation:landscape) and (max-height:480px){
+  .lesson{padding:.6rem .8rem}.lesson .lbar{margin:.2rem 0 .4rem}.lesson .hud{padding:.3rem .8rem}.lesson .cuerpo .figura{max-height:130px}.lesson .bocadillo h2{font-size:var(--t3)!important}
+  .cuerpo{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;align-items:start}.cuerpo .answers{grid-template-columns:1fr 1fr!important;gap:.6rem;margin:.3rem 0}.big .pide-h,.pide-h{width:60px}.bocadillo{min-height:56px;padding:.4rem .6rem}.lesson .figura.material{max-height:120px}.cosas .art-icon{width:76px;height:76px}
+  .final{display:grid;grid-template-columns:1.2fr 1fr;gap:.8rem;min-height:0}.v-final{height:calc(100vh - 60px)}
+}

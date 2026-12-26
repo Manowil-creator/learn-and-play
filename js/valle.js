@@ -8,11 +8,11 @@ import { icon } from './art.js';
 
 // Cada materia es un lugar. Las frases van enteras porque están grabadas (tools/voces)
 export const LUGARES = {
-  ingles: { n: 'Inglés', ic: 'ingles', va: 'Ahora, al faro. ¡Lección de Inglés!', luz: '¡Una luz nueva en el faro!', luces: '¡Luces nuevas en el faro!' },
-  maths: { n: 'Mates', ic: 'mates', va: 'Ahora, a la torre. ¡Lección de Mates!', luz: '¡Una luz nueva en la torre!', luces: '¡Luces nuevas en la torre!' },
-  lengua: { n: 'Lengua', ic: 'lengua', va: 'Ahora, a la biblioteca. ¡Lección de Lengua!', luz: '¡Una luz nueva en la biblioteca!', luces: '¡Luces nuevas en la biblioteca!' },
-  natura: { n: 'Naturaleza', ic: 'natura', va: 'Ahora, al bosque. ¡Lección de Naturaleza!', luz: '¡Una luz nueva en el bosque!', luces: '¡Luces nuevas en el bosque!' },
-  sociales: { n: 'Sociales', ic: 'sociales', va: 'Ahora, al observatorio. ¡Lección de Sociales!', luz: '¡Una luz nueva en el observatorio!', luces: '¡Luces nuevas en el observatorio!' },
+  ingles: { n: 'Inglés', ic: 'ingles', brilla: '¡El faro brilla!', va: 'Ahora, al faro. ¡Lección de Inglés!', luz: '¡Una luz nueva en el faro!', luces: '¡Luces nuevas en el faro!' },
+  maths: { n: 'Mates', ic: 'mates', brilla: '¡La torre brilla!', va: 'Ahora, a la torre. ¡Lección de Mates!', luz: '¡Una luz nueva en la torre!', luces: '¡Luces nuevas en la torre!' },
+  lengua: { n: 'Lengua', ic: 'lengua', brilla: '¡La biblioteca brilla!', va: 'Ahora, a la biblioteca. ¡Lección de Lengua!', luz: '¡Una luz nueva en la biblioteca!', luces: '¡Luces nuevas en la biblioteca!' },
+  natura: { n: 'Naturaleza', ic: 'natura', brilla: '¡El bosque brilla!', va: 'Ahora, al bosque. ¡Lección de Naturaleza!', luz: '¡Una luz nueva en el bosque!', luces: '¡Luces nuevas en el bosque!' },
+  sociales: { n: 'Sociales', ic: 'sociales', brilla: '¡El observatorio brilla!', va: 'Ahora, al observatorio. ¡Lección de Sociales!', luz: '¡Una luz nueva en el observatorio!', luces: '¡Luces nuevas en el observatorio!' },
 };
 // 5.º y 6.º ven el mismo valle de noche; los pequeños, sin cifras
 const deNoche = curso => +curso >= 5, conCifras = curso => +curso >= 3;
@@ -59,6 +59,12 @@ export function valleHoy({ p, curso, paradas, titulo, heroe, nuevas }) {
   return `<div class="valle v-hoy${deNoche(curso) ? ' noche' : ''}">${paisaje(camino(F.d, ''))}<h1>${titulo}</h1>
     <ol>${paradas.map((x, i) => `<li><button class="lugar${x.hecho ? ' hecho' : i === ahora ? ' ahora' : ''}" data-ir="${x.ir}" style="${sitio(F.en[i])}"${i === ahora ? ' aria-current="step"' : ''}>${edificio(x.ic, x.m && lucesDe(p, x.m, curso), nuevas[x.m])}<span class="cartel"><i>${x.hecho ? icon('check', 'art-icon', 'Hecho') : i + 1}</i><b>${x.n}</b></span></button></li>`).join('')}</ol>
     ${heroeEn(heroe, F.heroe[ahora])}${avisoLuces(nuevas)}</div>`;
+}
+// ---------- El final de una lección: el lugar, con el héroe delante ----------
+export function escenaFinal({ p, m, curso, luces, titulo, heroe }) {
+  const l = LUGARES[m === 'mision' ? 'ingles' : m];
+  return `<div class="valle v-final${deNoche(curso) ? ' noche' : ''}">${paisaje(camino('M50 104C46 92 50 84 50 74', ''))}<h2>${titulo}</h2>
+    <span class="lugar">${l ? edificio(l.ic, lucesDe(p, m === 'mision' ? 'ingles' : m, curso), luces) : edificio('fuente')}</span>${heroeEn(heroe, [24, 90])}</div>`;
 }
 // Lo que se ha encendido desde la última vez
 export const fraseLuces = nuevas => { const [m, n] = Object.entries(nuevas)[0] || []; return m ? LUGARES[m][n > 1 ? 'luces' : 'luz'] : ''; };

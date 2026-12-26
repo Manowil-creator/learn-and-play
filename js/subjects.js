@@ -3,6 +3,9 @@ import { icon as artIcon } from './art.js';
 import { speak, decir, calla, hayVoz, paraVoz } from './speech.js';
 import { conVoz, avisa, nivelVoz, JUSTO, TODO } from './voz.js';
 import { isMuted } from './audio.js';
+import { pide, reacciona, pantallaFinal } from './final.js';
+import { materialDe, conDibujo } from './material.js';
+import { LUGARES } from './valle.js';
 import { shuffle, pick, may, generador, deTema, NIVELES, nivelOk } from './temario/util.js';
 import { figura, figuraOk } from './temario/figuras.js';
 import { TEMARIO } from './temario/index.js';
@@ -274,16 +277,17 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
   function pregunta(q, id, como = {}) {
     const m = matDe(q), g = guia(m, id), opts = shuffle(q.options), aMano = !q.retry && !q.extra && (como.modo ?? Math.random() < .4), teclado = q.escribir && n >= 3 && aMano; // a veces se escribe el resultado: así no vale acertar por descarte
     // Escribir la palabra: con las letras a la vista en 1.º y 2.º y con el teclado desde 3.º. Construir la frase: tocando sus palabras
+    const mat = materialDe(m, q, id), dib = Object.fromEntries((mat.opciones || []).map((s, i) => [q.options[i], s]));
     const letras = q.teclea && aMano && n <= 2, palabra = q.teclea && aMano && n >= 3, piezas = q.ordena ? palabrasDeFrase(q.correct) : letras ? [...String(q.correct)] : null
     const oir = q.decir && !q.guiada ? !q.alFinal : conVoz();
     let ayuda = false, r = como.modo === undefined ? undefined : null; // ayuda: ya ha fallado una vez y ha visto la pista; r: su ritmo en el primer intento (null: no se mide)
     guarda(q, { ...como, modo: aMano });
-    el.innerHTML = `<section class="game-screen lesson${big ? ' big' : ''}">${hud()}${nota(q)}${q.lee ? `<p class="lee">${q.lee}</p>` : ''}<h2>${q.ordena ? `${/^¿Cómo se dice/.test(q.prompt) ? `${q.prompt} ` : ''}Ordena las palabras.` : enunciado(q)}</h2>${figura(q.fig)}${q.pasos ? pasosHtml(q.pasos) : ''}${oir ? `<button id="say" class="say" aria-label="Escuchar">${artIcon('speaker')} Escuchar</button>` : ''}${teclado ? `<div class="teclado"><input id="num" inputmode="none" autocomplete="off" aria-label="Escribe el resultado" placeholder="Escribe el resultado"><div>${[...'1234567890,'].map(t => `<button data-t="${t}">${t}</button>`).join('')}<button data-t="x" aria-label="Borrar">⌫</button></div><button id="ok">Comprobar</button></div>` : palabra ? `<form class="escribe-r"><input id="txt" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="40" ${q.idioma ? 'lang="en"' : ''} aria-label="Escribe la respuesta" placeholder="Escribe la respuesta"><button id="ok">Comprobar</button></form>` : piezas ? piezasHtml(piezas, letras) : `<div class="answers${largas(opts)}">${opts.map((o, k) => `<button class="answer" data-i="${k}">${o}</button>`).join('')}</div>`}<div id="feedback" class="fb" role="status" aria-live="polite"></div>${q.reto ? '<button id="saltar" class="ver-ejemplo">Hoy no</button>' : g && !q.guiada ? `<button id="ver" class="ver-ejemplo" aria-expanded="false">${artIcon('bulb')} Ver un ejemplo</button><div id="ejemplo" hidden></div>` : ''}</section>`;
+    el.innerHTML = `<section class="game-screen lesson${big ? ' big' : ''}">${hud()}${nota(q)}<div class="cuerpo"><div class="enun">${q.lee ? `<p class="lee">${q.lee}</p>` : ''}${pide(`<h2>${q.ordena ? `${/^¿Cómo se dice/.test(q.prompt) ? `${q.prompt} ` : ''}Ordena las palabras.` : enunciado(q)}</h2>${oir ? `<button id="say" class="say" aria-label="Escuchar">${artIcon('speaker')} <span>Escuchar</span></button>` : ''}`)}${figura(q.fig)}${mat.html}${q.pasos ? pasosHtml(q.pasos) : ''}</div><div class="resp">${teclado ? `<div class="teclado"><input id="num" inputmode="none" autocomplete="off" aria-label="Escribe el resultado" placeholder="Escribe el resultado"><div>${[...'1234567890,'].map(t => `<button data-t="${t}">${t}</button>`).join('')}<button data-t="x" aria-label="Borrar">⌫</button></div><button id="ok">Comprobar</button></div>` : palabra ? `<form class="escribe-r"><input id="txt" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="40" ${q.idioma ? 'lang="en"' : ''} aria-label="Escribe la respuesta" placeholder="Escribe la respuesta"><button id="ok">Comprobar</button></form>` : piezas ? piezasHtml(piezas, letras) : `<div class="answers${largas(opts)}${mat.opciones ? ' con-dib' : ''}">${opts.map((o, k) => `<button class="answer" data-i="${k}">${conDibujo(dib[o], o)}</button>`).join('')}</div>`}<div id="feedback" class="fb" role="status" aria-live="polite"></div>${q.reto ? '<button id="saltar" class="ver-ejemplo">Hoy no</button>' : g && !q.guiada ? `<button id="ver" class="ver-ejemplo" aria-expanded="false">${artIcon('bulb')} Ver un ejemplo</button><div id="ejemplo" hidden></div>` : ''}</div></div></section>`;
     activaPausa();
     const modo = teclado ? 'numero' : palabra ? 'escribir' : piezas ? 'piezas' : 'elegir', van = reloj(); let oye = q.oir ? letrasDe(q.decir) : 0;
     // Primer intento: a qué ritmo ha respondido. Dice si ha fallado sin tiempo de leer, dos veces seguidas
     const midete = ok => {
-      if (r === undefined) r = proporcion(van(), esperado({ materia: m, letras: letrasDe(q.lee, q.oir ? '' : q.prompt, piezas ? '' : modo === 'elegir' ? q.options : ''), figura: !!q.fig, modo, n: piezas ? piezas.length : String(q.correct).length, oye }, n));
+      if (r === undefined) r = proporcion(van(), esperado({ materia: m, letras: letrasDe(q.lee, q.oir ? '' : q.prompt, piezas ? '' : modo === 'elegir' ? q.options : ''), figura: !!(q.fig || mat.html), modo, n: piezas ? piezas.length : String(q.correct).length, oye }, n));
       prisas = !ok && r !== null && r < PRISA ? prisas + 1 : 0;
       return prisas >= 2;
     };
@@ -299,7 +303,7 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
       const p = pistaDe(m, q), fuera = p.quita && !teclado && !palabra && !piezas ? sobra(q.options, q.correct, dado) : null;
       el.querySelectorAll('.answer').forEach(x => { if (x === b || String(opts[+x.dataset.i]) === String(dado) || (fuera !== null && String(opts[+x.dataset.i]) === String(fuera))) { x.disabled = true; x.classList.add('fuera'); } });
       if (p.marca) $('.lee').innerHTML = conMarca(q);
-      fb.className = 'fb pista'; fb.innerHTML = `${artIcon('bulb')} <span><b>Casi.${corre ? ' Léela entera, sin prisa.' : ''} Una pista:</b> ${p.texto}</span>`; ver();
+      fb.className = 'fb pista'; fb.innerHTML = `${artIcon('bulb')} <span><b>Casi.${corre ? ' Léela entera, sin prisa.' : ''} Una pista:</b> ${p.texto}</span>`; if (!como.pista) reacciona(el, 'casi'); ver();
       avisa(['Casi. Una pista.', nivelDe(q) <= 4 && paraVoz(p.texto)], JUSTO);
     };
     const responde = (ok, b) => {
@@ -307,6 +311,7 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
       el.querySelectorAll('.answer').forEach(x => { x.disabled = true; if (String(opts[+x.dataset.i]) === String(q.correct)) x.classList.add('ok'); });
       const ala = ok && !ayuda, suya = !q.extra && !q.retry; // suya: una de las diez de la lección
       if (!ok) b.classList.add('bad');
+      reacciona(el, ok ? 'bien' : 'casi');
       if (id && !ala && !q.reto) mal.add(id);
       if (q.reto) { if (ok) retoBien = 1; }
       else if (suya) {
@@ -383,15 +388,15 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
     p.learn = S;
     const plan = cierraPlan(p); save(p);
     const ahoraLvl = S.lvl[subject] || startLvl;
-    const lvlLine = mixto || fixed ? '' : `<p>${artIcon('map')} ${sube ? '<b>¡Subes de nivel!</b> Ahora' : baja ? 'Vamos a practicar un poco más' : `${cursoDeNivel(ahoraLvl)}.º`}: ${TEMARIO[subject][ahoraLvl - 1].nombre}</p>`;
-    const nuevo = aprendidos.length ? `${aprendidos.length > 1 ? '¡Temas aprendidos!' : '¡Tema aprendido!'} ${aprendidos.map(may).join(' · ')}` : ensenados.length ? `Hoy has visto algo nuevo: ${[...new Set(ensenados.map(id => nombreGuia(subject, id)))].join(' · ')}` : '';
+    const lvlLine = mixto || fixed ? '' : `<p>${artIcon('map')} ${sube ? 'Ahora' : baja ? 'Vamos a practicar un poco más' : `${cursoDeNivel(ahoraLvl)}.º`}: ${TEMARIO[subject][ahoraLvl - 1].nombre}</p>`;
     // Cómo van los temas de hoy que aún no están aprendidos
     const van = mixto ? [] : [...tocados.values()].map(({ m, q }) => ({ t: q.tema, e: estadoTema(S.dom, m, temasDeNivel(m, q.nivel).find(x => x.id === q.guia)) })).filter(x => !x.e.n).slice(0, 4);
-    const cuerpo = mixto ? resumenRepaso(total, firstTry) : resumen(total, firstTry);
-    el.innerHTML = `<section class="game-screen celebration"><div class="burst">${artIcon(aprendidos.length ? 'medal' : iconKey)}</div><h2>${mixto ? '¡Repaso terminado!' : '¡Lección terminada!'}</h2>${nuevo ? `<p class="resumen">${artIcon('bulb')} ${nuevo}</p>` : ''}<p class="resumen">${cuerpo}</p>${retoBien ? `<p>${artIcon('trophy')} ¡Y te ha salido el reto!</p>` : ''}${lvlLine}${van.length ? `<div class="van"><p>Vas aprendiendo:</p>${van.map(x => temaHtml(x.t, x.e)).join('')}</div>` : ''}<p class="plan-linea">${artIcon('target')} ${textoPlan(p)}${plan ? ` +${PREMIO_PLAN} ${artIcon('star')}` : ''}</p><p>${artIcon('star')} +${gana} · ${artIcon('stopwatch')} +${Math.min(10, gana)} min de Friends Stars</p>${fixed ? '<p class="hint">Practicar un nivel que ya pasaste da menos estrellas que tu nivel de ahora.</p>' : ''}<button id="back">Volver</button></section>`;
-    el.querySelector('#back').onclick = back;
-    window.scrollTo({ top: 0 });
-    avisa([aprendidos.length ? (aprendidos.length > 1 ? '¡Temas aprendidos!' : '¡Tema aprendido!') : '', cuerpo, sube && '¡Subes de nivel!', textoPlan(p)]);
+    const cuerpo = mixto ? resumenRepaso(total, firstTry) : resumen(total, firstTry), n = aprendidos.length, nuevo = n ? `${n > 1 ? '¡Temas aprendidos!' : '¡Tema aprendido!'} ${aprendidos.map(may).join(' · ')}` : '';
+    const titulo = sube ? '¡Subes de nivel!' : n && !mixto ? LUGARES[subject].brilla : mixto ? '¡Repaso terminado!' : '¡Lección terminada!';
+    const visto = !n && ensenados.length ? `<p>${artIcon('bulb')} Hoy has visto algo nuevo: ${[...new Set(ensenados.map(id => nombreGuia(subject, id)))].join(' · ')}</p>` : '';
+    pantallaFinal(el, { m: subject || 'repaso', curso, titulo, frase: nuevo || cuerpo, luces: n, estrellas: gana, minutos: Math.min(10, gana), plan, reto: !!retoBien, volver: 'Volver', back,
+      mas: `${nuevo ? `<p>${cuerpo}</p>` : ''}${visto}${lvlLine}${van.length ? `<div class="van"><p>Vas aprendiendo:</p>${van.map(x => temaHtml(x.t, x.e)).join('')}</div>` : ''}<p>${artIcon('target')} ${textoPlan(p)}${plan ? ` +${PREMIO_PLAN} ${artIcon('star')}` : ''}</p>${fixed ? '<p class="hint">Practicar un nivel que ya pasaste da menos estrellas que tu nivel de ahora.</p>' : ''}` });
+    avisa([titulo, n ? (n > 1 ? '¡Temas aprendidos!' : '¡Tema aprendido!') : cuerpo], JUSTO);
   }
   render();
 }

@@ -13,6 +13,7 @@ import { inglesGame, mathsGame, lenguaGame, naturaGame, socialesGame, repasoGame
 import { tallerGame } from './taller.js';
 import { copaScreen } from './copa.js';
 import { LUGARES, valleHoy, valleMapa, calleHtml, lucesNuevas, fraseLuces, materiaDeHoy } from './valle.js';
+import { ponSiguiente } from './final.js';
 import { caminoHtml, caminoActivo, familyReport, consejo } from './camino.js';
 import { semanaHtml, limiteHtml, ponLimite, enLineaHtml, ponEnLinea } from './familia.js';
 import { pausas, borraPausas } from './pausa.js';
@@ -20,7 +21,7 @@ import * as nube from './nube.js';
 import { cuentaHtml, cuentaActiva } from './cuenta.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.3.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.4.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 import { robotGame } from './robot-juego.js';
@@ -29,7 +30,7 @@ import { enigmasGame } from './enigmas-juego.js';
 import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 
-const APP_VERSION = '4.3.0';
+const APP_VERSION = '4.4.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -214,6 +215,7 @@ async function home() {
     if (a === 'logros') { pestana = 'medallas'; return ve('yo'); }
     ve(a === 'reward' ? 'games' : a);
   };
+  ponSiguiente(() => { const s = siguientePaso(load()); return { b: s.b, ir: () => ir(s.ir) }; });
   app.querySelector('#jugador').onclick = () => quienJuega(app, () => { view = 'home'; materia = ''; pestana = 'sabe'; cambia(); }, home);
   app.querySelector('#familia').onclick = familia;
   en('[data-nav]', b => { if (b.dataset.nav === 'yo') pestana = 'sabe'; ve(b.dataset.nav); });

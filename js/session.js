@@ -8,6 +8,8 @@ import { learnState, startLevel, subeNivel, preguntaVista, porEnsenar, anotaGuia
 import { anotaRespuesta } from './dominio.js';
 import { guia, nombreGuia, medioDe, pistaDe, conMarca, sobra, pasosHtml, ejemploVoz, temaNuevoHtml } from './guias/index.js';
 import { isMuted } from './audio.js';
+import { pide, reacciona, pantallaFinal } from './final.js';
+import { materialDe, conDibujo } from './material.js';
 import { botonPausa, pantallaPausa, guardaPausa, pausa, quitaPausa } from './pausa.js';
 import { reloj, esperado, letrasDe, proporcion, anotaRitmo, PRISA } from './ritmo.js';
 
@@ -52,7 +54,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     const pct = Math.round(Math.min(index, total) / total * 100);
     el.innerHTML = `<section class="session-screen">
       <div class="session-top">${botonPausa}<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><strong>${icon('star')} ${score}</strong></div>
-      <p class="objective">${icon('target')} Objetivo: ${objective}</p>${exercises[index].repite ? `<p class="hint">${icon('repeat')} Vamos a repetir esta, ¡tú puedes!</p>` : ''}${content}</section>`;
+      <p class="objective">${icon('target')} Objetivo: ${objective}</p>${exercises[index].repite ? `<p class="hint">${icon('repeat')} Vamos a repetir esta, ¡tú puedes!</p>` : ''}${content.replace(/<h2>.*?<\/h2>/s, h => pide(h))}</section>`; // la pregunta la hace el héroe
     el.querySelector('#pausa').onclick = () => pantallaPausa(el, { icono: icon('ingles'), hechas: Math.min(index + (answered ? 1 : 0), total), total, seguir: () => sessionGame(el, themes, back, curso, volver), salir: back });
     window.scrollTo({ top: 0 });
   }
@@ -102,7 +104,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     const dejar = botones.filter(b => b !== boton && b.dataset.ok !== 'true'), fuera = quita && dejar.length > 1 ? shuffle(dejar)[0] : null;
     [boton, fuera].forEach(b => { if (b) { b.disabled = true; b.classList.add('fuera'); } });
     if (marca) el.querySelector('.lee').innerHTML = conMarca(q);
-    const msg = el.querySelector('#feedback'); msg.className = 'fb pista'; msg.innerHTML = `${icon('bulb')} <span><b>Casi.${corre ? ' Léela entera, sin prisa.' : ''} Una pista:</b> ${texto}</span>`; msg.scrollIntoView({ block: 'nearest' });
+    const msg = el.querySelector('#feedback'); msg.className = 'fb pista'; msg.innerHTML = `${icon('bulb')} <span><b>Casi.${corre ? ' Léela entera, sin prisa.' : ''} Una pista:</b> ${texto}</span>`; if (boton !== null) reacciona(el, 'casi'); msg.scrollIntoView({ block: 'nearest' });
     if (type === 'listen' || type === 'picture') { if (!isMuted()) decir([nivelVoz() >= JUSTO && 'Casi. Una pista.', nivelVoz() >= JUSTO && +cursoActual() <= 2 && paraVoz(texto), [word.en, 'en-GB']]); } else avisa(['Casi. Una pista.', +cursoActual() <= 2 && paraVoz(texto)], JUSTO);
     return true;
   }
@@ -132,7 +134,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     const msg = el.querySelector('#feedback');
     msg.className = 'fb ' + (ok ? 'good' : 'bad');
     msg.innerHTML = `${mensaje(ok, ej)}<button class="seguir">Continuar</button>`;
-    leeMensaje(ok, ej); guarda();
+    reacciona(el, ok ? 'bien' : 'casi'); leeMensaje(ok, ej); guarda();
     const b = msg.querySelector('.seguir'); b.onclick = () => { index++; index >= exercises.length ? finish() : render(); };
     b.focus({ preventScroll: true }); msg.scrollIntoView({ block: 'nearest' }); // cada niño lee a su ritmo
   }
@@ -174,8 +176,8 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
   }
   function pinta({ word, type, q }) {
     if (type === 'frase') {
-      const opts = shuffle(q.options);
-      shell(`<p class="exercise-kind">${q.tema}</p>${q.lee ? `<p class="lee">${q.lee}</p>` : ''}<h2>${enunciado(q)}</h2>${figura(q.fig)}${q.pasos ? pasosHtml(q.pasos) : ''}${q.decir && !q.alFinal ? `<button class="hear">${icon('speaker')} Escuchar</button>` : ''}<div class="answers${largas(opts)}">${opts.map(o => `<button class="answer" data-ok="${o === q.correct}">${o}</button>`).join('')}</div>${FB}`);
+      const opts = shuffle(q.options), mat = materialDe('ingles', q), dib = Object.fromEntries((mat.opciones || []).map((s, i) => [q.options[i], s]));
+      shell(`<p class="exercise-kind">${q.tema}</p>${q.lee ? `<p class="lee">${q.lee}</p>` : ''}<h2>${enunciado(q)}</h2>${figura(q.fig)}${mat.html}${q.pasos ? pasosHtml(q.pasos) : ''}${q.decir && !q.alFinal ? `<button class="hear">${icon('speaker')} Escuchar</button>` : ''}<div class="answers${largas(opts)}${mat.opciones ? ' con-dib' : ''}">${opts.map(o => `<button class="answer" data-ok="${o === q.correct}">${conDibujo(dib[o], o)}</button>`).join('')}</div>${FB}`);
       const oir = el.querySelector('.hear'); if (oir) oir.onclick = () => speak(paraDecir(q));
       if (q.oir && !isMuted()) speak(q.decir);
       if (voz && !oir) { const b = document.createElement('button'); b.className = 'hear'; b.innerHTML = icon('speaker') + ' Escuchar'; b.onclick = () => /[a-z]/i.test(q.prompt) && !/[áéíóúñ¿¡]/i.test(q.prompt) ? decir([q.lee && [q.lee, 'en-GB'], [paraVoz(q.prompt), 'en-GB']]) : decir([q.lee && [q.lee, 'en-GB'], paraVoz(q.prompt)]); el.querySelector('h2').after(b); }
@@ -236,12 +238,10 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     quitaPausa('mision');
     const p = load(), S = learnState(p); anotaVistas(S, 'ingles', deFrases); const sube = subeNivel(S, 'ingles', curso); p.learn = S; save(p);
     const { progress, minutes, plan } = completeSession(score, total);
-    const dificil = score < total * 0.4, medal = icon(score === total ? 'trophy' : score >= total * 0.7 ? 'gold' : score >= total * 0.4 ? 'silver' : 'seedling','art-icon','Medalla');
-    el.innerHTML = `<section class="session-screen celebration"><div class="burst">${medal}</div><h2>¡Misión terminada!</h2><p class="resumen">${resumen(total, score)}</p>${sube ? `<p>${icon('map')} <b>¡Subes de nivel en Inglés!</b></p>` : ''}${dificil ? '<p>Esta misión era difícil. ¿La hacemos otra vez?</p>' : ''}<p class="plan-linea">${icon('target')} ${textoPlan(progress)}${plan ? ` +${PREMIO_PLAN} ${icon('star')}` : ''}</p>${score ? `<p>${icon('star')} +${score} · ${icon('stopwatch')} +${minutes} min de Friends Stars</p>` : ''}<div class="row"><button id="again">Otra misión</button><button id="back">${volver}</button></div></section>`;
-    el.querySelector('#back').onclick = back;
-    window.scrollTo({ top: 0 });
-    avisa([resumen(total, score), sube && '¡Subes de nivel en Inglés!', dificil && 'Esta misión era difícil. ¿La hacemos otra vez?', textoPlan(progress)]);
-    el.querySelector('#again').onclick = () => sessionGame(el, themes, back, curso, volver);
+    const dificil = score < total * 0.4, titulo = sube ? '¡Subes de nivel en Inglés!' : '¡Misión terminada!', frase = dificil ? 'Esta misión era difícil. ¿La hacemos otra vez?' : resumen(total, score);
+    pantallaFinal(el, { m: 'mision', curso, titulo, frase, estrellas: score, minutos: score ? minutes : 0, plan, volver, back, clase: 'session-screen', otra: { b: 'Otra misión', antes: dificil, ir: () => sessionGame(el, themes, back, curso, volver) },
+      mas: `${dificil ? `<p>${resumen(total, score)}</p>` : ''}<p>${icon('target')} ${textoPlan(progress)}${plan ? ` +${PREMIO_PLAN} ${icon('star')}` : ''}</p>` });
+    avisa([titulo, frase], JUSTO);
   }
   render();
 }

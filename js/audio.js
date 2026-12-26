@@ -17,6 +17,7 @@ const SFX = {
   pop: () => tone(520, 0, .09, 'sine', .12, 500),
   good: () => { tone(660, 0, .09, 'triangle'); tone(880, .08, .12, 'triangle'); },
   bad: () => tone(220, 0, .22, 'sawtooth', .09, -120),
+  casi: () => { tone(392, 0, .12, 'sine', .08); tone(330, .11, .18, 'sine', .08); }, // un fallo en una lección: suave, no riñe
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .11, .2, 'triangle', .13)),
   click: () => tone(700, 0, .04, 'square', .05),
   coin: () => { tone(988, 0, .07, 'square', .07); tone(1319, .06, .14, 'square', .07); },
