@@ -19,8 +19,8 @@ export function reacciona(el, que) {
 // Qué toca después lo sabe app.js, que lo da al arrancar: () => ({ b: texto del botón, ir: función })
 let siguiente = () => null;
 export const ponSiguiente = f => { siguiente = f; };
-const COLORES = ['amar', 'roja', 'azul', 'morado', 'cielo'];
-const confeti = () => `<span class="confeti" aria-hidden="true">${[...Array(24)].map((_, i) => `<i style="--x:${(i * 37 + 9) % 100}%;--t:${(i * 7 % 12) / 10}s;--g:${i * 53 % 360}deg;background:var(--${COLORES[i % COLORES.length]})"></i>`).join('')}</span>`;
+const COLORES = ['amar', 'rojo', 'azul', 'morado', 'cielo'];
+const confeti = () => `<span class="confeti-f" aria-hidden="true">${[...Array(24)].map((_, i) => `<i style="--x:${(i * 37 + 9) % 100}%;--t:${(i * 7 % 12) / 10}s;--g:${i * 53 % 360}deg;background:var(--${COLORES[i % COLORES.length]})"></i>`).join('')}</span>`;
 
 // m: la materia, 'mision' o 'repaso'; frase: una sola; mas: lo demás, plegado; otra: { b, ir, antes } para repetir (antes: es lo que se propone)
 export function pantallaFinal(el, { m, curso, titulo, frase, luces = 0, estrellas, minutos = 0, plan = false, reto = false, mas = '', volver, back, otra = null, clase = 'game-screen' }) {

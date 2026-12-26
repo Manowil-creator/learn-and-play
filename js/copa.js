@@ -2,8 +2,9 @@
 // Reutilizan los juegos de fun.js: copaHook avisa de las estrellas de cada partida. Datos y reglas, en campeonatos.js.
 import { load, save } from './progress.js';
 import { ponVoz } from './voz.js';
-import { copaHook } from './fun.js?v=4.4.0';
+import { copaHook } from './fun.js?v=4.5.0';
 import { icon } from './art.js';
+import { estadioSVG } from './feria.js';
 import { rivalSVG, trofeoSVG } from './rivales.js';
 import { COPAS, JUEGOS, DIVISIONES, JORNADAS, FASES, copaDe, rival, avance, apuntar, objetivo, meta, paso, marca, trofeos,
   ligaNueva, leerLiga, jugarJornada, partidos, clasificacion, rayoNuevo, leerRayo, rivalRayo, nivelRayo, jugarRayo } from './campeonatos.js';
@@ -19,13 +20,13 @@ const cabecera = (titulo, salir) => `<div class="mission-head"><h2>${titulo}</h2
 export function copaScreen(app, L, back) {
   soltar();
   const p = load(), l = leerLiga(p), t = leerRayo(p), ganados = trofeos(p), menu = () => copaScreen(app, L, back);
-  const tarjeta = (id, nombre, etiqueta, lema, estado, pct) => `<button class="camp camp-${id}" data-c="${id}">${trofeoSVG(id, 92)}<span><em>${etiqueta}</em><b>${nombre}</b><small>${lema}</small><i class="camp-barra"><i style="width:${pct}%"></i></i><small>${estado}</small></span></button>`;
+  const tarjeta = (id, nombre, etiqueta, estado, pct, cara) => `<button class="camp camp-${id}" data-c="${id}">${trofeoSVG(id, 92)}${cara ? `<span class="rival">${rivalSVG(cara, 46)}</span>` : ''}<span><em>${etiqueta}</em><b>${nombre}</b><i class="camp-barra"><i style="width:${pct}%"></i></i><small>${estado}</small></span></button>`;
   app.innerHTML = `<section class="copa">${cabecera(`${icon('trophy')} Campeonatos`, '✕ Salir')}
-    <div class="vitrina"><b>Tus trofeos</b><div>${ganados.map(x => `<span title="${x.n}">${trofeoSVG(x.id, 58, x.ganado > 0)}${x.ganado > 1 ? `<i>x${x.ganado}</i>` : ''}<span class="solo-lector">${x.n}: ${x.ganado ? 'ganado' : 'por ganar'}</span></span>`).join('')}</div></div>
-    <h3>Copas con historia</h3><div class="camps">${COPAS.map(c => { const a = avance(p, c.id), n = c.rondas.length; return tarjeta(c.id, c.nombre, c.nivel, c.lema, a.campeon ? '¡Copa ganada! Puedes repetirla' : a.cur ? `Rival ${a.cur + 1} de ${n}` : `${n} rivales te esperan`, 100 * a.cur / n); }).join('')}</div>
-    <h3>Torneos con rivales de todas las copas</h3><div class="camps">
-      ${tarjeta('liga', 'Liga de las Estrellas', `División ${DIVISIONES[l.div].n}`, '5 partidos, puntos y clasificación', l.empezada && l.j ? (l.j >= JORNADAS ? 'Liga terminada: mira cómo has quedado' : `Jornada ${l.j + 1} de ${JORNADAS}`) : 'Cada liga trae rivales nuevos', 100 * (l.empezada ? l.j : 0) / JORNADAS)}
-      ${tarjeta('rayo', 'Copa Relámpago', 'Rápida', 'Solo 3 partidos hasta la final', t.empezada && !t.fin ? FASES[t.fase] : 'Cada torneo es distinto', t.empezada && !t.fin ? 100 * t.fase / 3 : 0)}</div></section>`;
+    <div class="estadio">${estadioSVG()}<b class="marcador">${ganados.filter(x => x.ganado).length} de ${ganados.length} trofeos</b><div class="podio">${ganados.map(x => `<span title="${x.n}">${trofeoSVG(x.id, 58, x.ganado > 0)}${x.ganado > 1 ? `<i>x${x.ganado}</i>` : ''}<span class="solo-lector">${x.n}: ${x.ganado ? 'ganado' : 'por ganar'}</span></span>`).join('')}</div></div>
+    <h3>Copas</h3><div class="camps">${COPAS.map(c => { const a = avance(p, c.id), n = c.rondas.length; return tarjeta(c.id, c.nombre, c.nivel, a.campeon ? '¡Copa ganada!' : `Rival ${a.cur + 1} de ${n}`, 100 * a.cur / n, a.campeon ? '' : c.rondas[a.cur].id); }).join('')}</div>
+    <h3>Torneos</h3><div class="camps">
+      ${tarjeta('liga', 'Liga de las Estrellas', `División ${DIVISIONES[l.div].n}`, l.empezada && l.j >= JORNADAS ? 'Liga terminada' : `Partido ${(l.empezada ? l.j : 0) + 1} de ${JORNADAS}`, 100 * (l.empezada ? l.j : 0) / JORNADAS)}
+      ${tarjeta('rayo', 'Copa Relámpago', 'Rápida', t.empezada && !t.fin ? FASES[t.fase] : '3 partidos', t.empezada && !t.fin ? 100 * t.fase / 3 : 0)}</div></section>`;
   ponVoz(app);
   app.querySelector('#copa-x').onclick = back;
   app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { ({ liga: ligaScreen, rayo: rayoScreen }[b.dataset.c] || ((a, j, m) => historia(a, j, m, b.dataset.c)))(app, L, menu); arriba(); });

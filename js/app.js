@@ -13,6 +13,7 @@ import { inglesGame, mathsGame, lenguaGame, naturaGame, socialesGame, repasoGame
 import { tallerGame } from './taller.js';
 import { copaScreen } from './copa.js';
 import { LUGARES, valleHoy, valleMapa, calleHtml, lucesNuevas, fraseLuces, materiaDeHoy } from './valle.js';
+import { feriaHtml } from './feria.js';
 import { ponSiguiente } from './final.js';
 import { caminoHtml, caminoActivo, familyReport, consejo } from './camino.js';
 import { semanaHtml, limiteHtml, ponLimite, enLineaHtml, ponEnLinea } from './familia.js';
@@ -21,7 +22,7 @@ import * as nube from './nube.js';
 import { cuentaHtml, cuentaActiva } from './cuenta.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.4.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.5.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 import { robotGame } from './robot-juego.js';
@@ -30,7 +31,7 @@ import { enigmasGame } from './enigmas-juego.js';
 import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 
-const APP_VERSION = '4.4.0';
+const APP_VERSION = '4.5.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -136,13 +137,7 @@ function textoFs(p) {
   if (t.tope) return `Por hoy ya está.${g ? ` ${queda(g)} para otro día` : ' Mañana, más'}`;
   return m > 0 ? `${queda(m)}${t.limite ? ' hoy' : ''}` : 'Acierta preguntas y gana minutos';
 }
-function jugarHtml({ p }) {
-  const grupo = (t, d, l) => `<section class="grupo-j"><div class="titulo"><h2>${t}</h2><p>${d}</p></div><div class="juegos">${l.map(([id, , ic, n, que, color]) => `<button class="juego ${color}" data-juego="${id}">${icon(ic)}<b>${n}</b><small>${que}</small></button>`).join('')}</div></section>`;
-  return `<section class="friends-stars"><div><h2>${icon('star')} Friends Stars</h2><p class="time-bank">${icon('stopwatch')} ${textoFs(p)}</p></div><a class="play-big" href="friends-stars/">▶ Jugar</a></section>
-    <button data-ir="copa" class="copa-banner">${icon('trophy')} <b>Campeonatos</b><small>7 trofeos y 41 rivales</small></button>
-    ${grupo('Pensar', 'Juegos para ir con calma.', PENSAR)}<button class="fila-b" data-ir="calle">${icon('robot')}<span><b>Calle de los talleres</b><small>El robot, la tienda, la mansión y más</small></span><em>▶</em></button>${grupo('Acción', 'Juegos para ser rápido.', ACCION)}
-    <p class="hint">${planHoy(p).hecho ? 'Plan de hoy hecho: hoy juegas sin preguntas.' : 'Acaba el plan de hoy y juega sin preguntas.'}</p>`;
-}
+const jugarHtml = ({ p }) => feriaHtml({ p, tiempo: textoFs(p), accion: ACCION, pensar: PENSAR, hecho: planHoy(p).hecho });
 
 function familiaHtml({ p, yo, nombre, jugadores }) {
   return `<section class="parents"><div class="mat-cab"><button data-ir="home" class="ghost">◀ Salir</button><h2>${icon('family')} Familia</h2></div>

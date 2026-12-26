@@ -47,5 +47,5 @@ test('cada final tiene su lugar y su frase', () => {
 test('el final propone el paso siguiente, y la calma quita el confeti', () => {
   assert.match(lee('js/app.js'), /ponSiguiente\(\(\) =>/);
   for (const f of ['js/subjects.js', 'js/session.js']) { assert.match(lee(f), /pantallaFinal\(el/); assert.match(lee(f), /reacciona\(el, ok \? 'bien' : 'casi'\)/); }
-  assert.match(lee('css/styles.css'), /body\.reduce-motion \.confeti\{display:none\}/);
+  assert.match(lee('css/styles.css'), /body\.reduce-motion \.confeti-f\{display:none\}/);
 });
