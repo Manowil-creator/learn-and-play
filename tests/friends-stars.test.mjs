@@ -56,3 +56,16 @@ test('se vuelve pronto a la partida y los empates van a oro', () => {
   assert.match(html, /e\.respawn=BAL\.espera/); assert.ok(+html.match(/BAL=\{espera:([\d.]+)/)[1] <= 4);
   assert.match(html, /GM!=='gemas'&&!GOLD&&score\[0\]===score\[1\]\)\{timeLeft=45;FX\('gold'\)/);
 });
+
+test('cada personaje tiene su ataque y ninguno se compra', () => {
+  const armas = html.match(/const WEAPKEYS=\[(.*?)\]/)[1];
+  for (const c of CH.LIST) { assert.ok(armas.includes(`'${CH.atkOf(c)}'`), c.id); assert.ok(CH.fuerzaOf(c) > .3 && CH.fuerzaOf(c) < 2.5, c.id); }
+  assert.ok(new Set(CH.LIST.filter(c => c.rar === 'comun').map(CH.atkOf)).size === 7); // los siete primeros, todos distintos
+  assert.doesNotMatch(html.match(/const SHOPW=.*?\n/)[0], /cohete|laser|rayo/);
+});
+
+test('las armas compradas y los planos se cambian por monedas una sola vez', () => {
+  const src = html.match(/const ARMAS_ANTES=.*?\nconst canjeDe=.*?\n/s)[0], canje = o => vm.runInNewContext(`${src};canjeDe(o)`, { o });
+  assert.equal(canje({ wp: ['burbuja', 'granada', 'bomba', 'rayo', 'laser', 'laser'], planos: 1 }), 350 + 4000 + 500);
+  assert.equal(canje({ wp: ['granada', 'bomba'] }), 0); assert.equal(canje({}), 0);
+});
