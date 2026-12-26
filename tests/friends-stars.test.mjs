@@ -44,3 +44,15 @@ test('cada paso de la práctica tiene su voz grabada y guardada sin conexión', 
   assert.equal(pasos.length, 5);
   for (const k of pasos) { assert.ok(fs.statSync(`friends-stars/voz/${k}.mp3`).size > 5000, k); assert.ok(sw.includes(`'./voz/${k}.mp3'`), k); }
 });
+
+test('los rivales aprietan si vas ganando y aflojan si vas perdiendo', () => {
+  const src = html.match(/const BAL=\{.*?\};/)[0] + html.match(/function rivalF\(\)\{.*?\n/)[0];
+  const f = (sc, timeLeft = 60, GM = 'batalla') => vm.runInNewContext(`${src};rivalF()`, { score: sc, timeLeft, GM, matchDur: 120, playerState: { cfg: { n: 3 } }, clamp: (v, a, b) => Math.max(a, Math.min(b, v)) });
+  assert.ok(f([5, 0]) > f([0, 0]) && f([0, 0]) > f([0, 5])); assert.ok(f([0, 0], 10) > f([0, 0], 110));
+  assert.ok(f([1, 0], 60, 'futbol') > f([0, 1], 60, 'futbol')); assert.ok(f([99, 0]) <= 8 && f([0, 99]) >= -3);
+});
+
+test('se vuelve pronto a la partida y los empates van a oro', () => {
+  assert.match(html, /e\.respawn=BAL\.espera/); assert.ok(+html.match(/BAL=\{espera:([\d.]+)/)[1] <= 4);
+  assert.match(html, /GM!=='gemas'&&!GOLD&&score\[0\]===score\[1\]\)\{timeLeft=45;FX\('gold'\)/);
+});
