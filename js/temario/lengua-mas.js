@@ -1,5 +1,5 @@
 // Junta las preguntas de más de Lengua (v4.20 y v4.21) con las de siempre. El formato de los textos está explicado en lengua-mas1.js
-import { pick, may, mc } from './util.js';
+import { pick, may, mc, conservaTema } from './util.js';
 import { MAS1, OYE1, OYE2 } from './lengua-mas1.js';
 import { MAS2, OYE3 } from './lengua-mas2.js';
 import { MAS3, OYE4 } from './lengua-mas3.js';
@@ -34,10 +34,10 @@ export function fichas(texto) {
 export const MAS = { ...MAS1, ...MAS2, ...MAS3, ...MAS4, ...MAS5 }, OYE = { escuchar1: OYE1, escuchar: OYE2, escuchar3: OYE3, escuchar4: OYE4, escuchar5: OYE5, escuchar6: OYE6 };
 
 // cuantas: las que ya tenía el tema, para que todas salgan lo mismo
-export function conMas(f, id, cuantas = 10) {
+export const conMas = conservaTema((f, id, cuantas = 10) => {
   const l = MAS[id] ? fichas(MAS[id]) : OYE[id];
   if (!l) return f;
   const nueva = MAS[id] ? () => { const x = pick(l); return mc(x.prompt, x.correct, x.pool, x.why, x.lee ? { lee: x.lee } : {}); }
     : () => { const [t, p, c, ...o] = pick(l); return mc(`Escucha. ${p}`, c, o, `Decía: «${t}»`, { decir: `${t} ${p}`, oir: true }); };
   return () => Math.random() < l.length / (l.length + cuantas) ? nueva() : f();
-}
+});

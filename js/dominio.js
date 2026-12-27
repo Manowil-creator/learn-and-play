@@ -37,9 +37,10 @@ export function dominioOk(o) {
   const D = {};
   for (const m of Object.keys(TEMAS)) {
     D[m] = {};
-    if (obj(o) && obj(o[m])) for (const x of TEMAS[m]) {
-      const e = Object.hasOwn(o[m], x.clave) ? o[m][x.clave] : null; if (!obj(e)) continue;
-      const n = nat(e.n, RECUERDO.length);
+    // De la v4.19 a la v4.22, diez temas de Inglés y Lengua que salen en dos niveles se guardaban dos veces: vale el que va por delante
+    if (obj(o) && obj(o[m])) for (const x of TEMAS[m]) for (const k of new Set([x.clave, `${x.nivel}:${x.id}`])) {
+      const e = Object.hasOwn(o[m], k) ? o[m][k] : null; if (!obj(e)) continue;
+      const n = nat(e.n, RECUERDO.length), ya = D[m][x.clave]; if (ya && (ya.n > n || (ya.n === n && ya.v >= nat(e.v, 9999)))) continue;
       D[m][x.clave] = { n, dia: n && DIA.test(e.dia) ? e.dia : '', v: nat(e.v, 9999), r: Array.isArray(e.r) && !n ? e.r.filter(y => Array.isArray(y) && y.length === 3 && y.every(Number.isInteger)).slice(-VENTANA) : [], ...(n && DIA.test(e.a) ? { a: e.a } : {}), ...(n === 1 && e.p ? { p: 1 } : {}) };
     }
   }

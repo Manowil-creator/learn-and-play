@@ -1,5 +1,6 @@
 // Ciencias de la Naturaleza de 1.º a 6.º: 12 niveles, dos por curso. Hasta la v3.24 iba con Sociales en «Conocimiento del medio».
 import { pick, pares, may, mc, banco } from './util.js';
+import { conMas } from './natura-mas.js';
 import { NATURA1, NATURA2 } from './primero.js';
 import { NATURA5, NATURA6 } from './tercero.js';
 import { NATURA7, NATURA7B, NATURA8, NATURA8B } from './cuarto.js';
@@ -280,7 +281,7 @@ const PLANETA6 = banco(`
 ¿En qué galaxia estamos? | En la Vía Láctea | En Andrómeda | En Orión | En Marte | Tiene miles de millones de estrellas.`);
 
 // Cada tema: [nombre, preguntas, su guía en js/guias/]
-export const NATURA = [
+const NATURA_BASE = [
   { nombre: 'Mi cuerpo, lo que siento y los seres vivos', temas: [['los sentidos y el cuerpo', SENT, 'sentidos', MIN], ['los seres vivos', VIVOS, 'vivos', MIN], ['hábitos sanos', HIGIENE, 'higiene', MIN], ...NATURA1] },
   { nombre: 'Animales, materiales, luz y aparatos', temas: [['hábitos sanos', HIGIENE, 'higiene', MIN], ['dónde viven los animales', CASAS, 'casas', MIN], ['los seres vivos', VIVOS, 'vivos', MIN], ...NATURA2] },
   { nombre: 'Animales, plantas y cuidarme', temas: [['los animales', animal, 'animales', MIN], ['las plantas', planta, 'plantas', MIN], ...NATURA3, ['qué comen los animales', comida, 'comida', DES], ...NATURA3B] },
@@ -294,3 +295,4 @@ export const NATURA = [
   { nombre: 'El cuerpo, crecer y cuidarse', temas: [['el cuerpo por dentro', CUERPO6, 'cuerpo6', MIN], ['electricidad y cambios', FIS6, 'electricidad', MIN], ['la Tierra por dentro', PLANETA6, 'planeta', MIN], ...NATURA11, ...NATURA11B] },
   { nombre: 'Fuerzas, energía, inventos e investigar', temas: [['la energía', RENOV, 'energia', MIN], ['electricidad y cambios', FIS6, 'electricidad', MIN], ['investigar como en la ciencia', INVESTIGAR, 'investigar', MIN], ['la Tierra por dentro', PLANETA6, 'planeta', MIN], ...NATURA12, ...NATURA12B] },
 ];
+export const NATURA = NATURA_BASE.map(n => ({ ...n, temas: n.temas.map(([t, f, id, ...x]) => [t, conMas(f, id), id, ...x]) }));

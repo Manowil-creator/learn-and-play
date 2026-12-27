@@ -1,6 +1,6 @@
 // Learn and Play — modo sin conexión para la parte de aprendizaje.
 // Friends Stars queda fuera: tiene su propio service worker y su online.
-const CACHE = "learn-and-play-v4.22.0";
+const CACHE = "learn-and-play-v4.23.0";
 const CORE = [
   "./",
   "./index.html",
@@ -107,6 +107,8 @@ const CORE = [
   "./js/temario/mates.js",
   "./js/temario/lengua.js",
   "./js/temario/natura.js",
+  "./js/temario/natura-mas.js",
+  "./js/temario/natura-mas1.js",
   "./js/temario/sociales.js",
   "./js/temario/lecturas.js",
   "./js/temario/ordenar.js",

@@ -21,6 +21,7 @@ Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años
 - De elegir a responder (`js/formas.js`, `js/formas-juego.js`): cualquier pregunta con opciones puede salir para escribir la cifra o la palabra, construir la respuesta con piezas, clasificar o unir. Se decide sola según la pregunta; las que no se entienden sin ver las opciones se siguen eligiendo
 - Inglés, al menos 40 preguntas por tema (`js/temario/ingles-mas.js` y `ingles-mas1.js` a `ingles-mas4.js`, 2.900 nuevas): cada línea `>` da las opciones y la explicación de las que van debajo. `tests/ingles-mas.test.mjs` comprueba que no falte ni se repita nada
 - Lengua, al menos 40 preguntas por tema de 1.º a 6.º (`js/temario/lengua-mas.js`, `lengua-mas1.js` a `lengua-mas5.js`): mismo formato, y además la línea `>` puede llevar una plantilla para las que solo cambian en una palabra, y `#` un texto para leer. Lo comprueba `tests/lengua-mas.test.mjs`
+- Naturaleza, al menos 40 preguntas por tema en 1.º y 2.º (`js/temario/natura-mas.js` y `natura-mas1.js`): mismo formato que Lengua. Lo comprueba `tests/natura-mas.test.mjs`
 - Taller «Escribir y hablar» de Lengua e Inglés (`js/taller.js`, tareas en `js/temario/taller.js`): dictados, textos y hablar en voz alta. Es voluntario, no corrige la ortografía y el micrófono solo aparece si un adulto lo activa
 - Tres premios: estrellas (abren personajes), medallas y trofeos, y minutos de Friends Stars. Sin corazones ni rachas que se rompan
 - 12 historias cortas con lectura palabra a palabra y pregunta de comprensión

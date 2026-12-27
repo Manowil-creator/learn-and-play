@@ -1,5 +1,5 @@
 // Junta las preguntas de más de Inglés (v4.19) con las de siempre. El formato de los textos está explicado en ingles-mas1.js
-import { pick, may, mc } from './util.js';
+import { pick, may, mc, conservaTema } from './util.js';
 import { MAS1, LEE1 } from './ingles-mas1.js';
 import { MAS2, LEE2 } from './ingles-mas2.js';
 import { MAS3, LEE3 } from './ingles-mas3.js';
@@ -22,9 +22,9 @@ const una = l => () => { const x = pick(l); return mc(x.prompt, x.correct, x.poo
 
 export const MAS = { ...MAS1, ...MAS2, ...MAS3, ...MAS4 }, LEE = { ...LEE1, ...LEE2, ...LEE3 };
 // En inglés: hace la ficha con su voz (se la da ingles.js). cuantas: las que ya tenía el tema, para que todas salgan lo mismo
-export function conMas(f, id, { fichasDe, leeDe, cuantas }) {
+export const conMas = conservaTema((f, id, { fichasDe, leeDe, cuantas }) => {
   const nuevas = MAS[id] ? fichasDe(una(grupos(MAS[id]))) : LEE[id] ? leeDe(LEE[id]) : null;
   if (!nuevas) return f;
   const n = (MAS[id] ? grupos(MAS[id]) : LEE[id].trim().split('\n').filter(x => x[0] !== '#')).length;
   return () => Math.random() < n / (n + cuantas) ? nuevas() : f();
-}
+});

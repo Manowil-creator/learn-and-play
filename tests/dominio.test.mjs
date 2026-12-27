@@ -145,3 +145,12 @@ test('premios: sin corazones, sin créditos a la vista del niño, y Friends Star
 test('«Lo he dicho» sin micrófono es práctica: la palabra deja de ser nueva, pero no sube', () => {
   nueva('4'); P.recordPractice('cat'); assert.equal(P.load().mastery.cat.level, 0); P.recordAnswer('cat', true); P.recordPractice('cat'); assert.equal(P.load().mastery.cat.level, 1);
 });
+
+test('un tema que sale en dos niveles es uno solo, también con las preguntas de más, y se recupera lo que se guardó dos veces', () => {
+  const clave = (m, id) => new Set(Array.from({ length: 12 }, (_, i) => D.temasDeNivel(m, i + 1)).flat().filter(x => x.id === id).map(x => x.clave));
+  for (const [m, l] of [['ingles', ['saludos', 'puedoHay', 'preguntas3', 'reglasPasado', 'lectura3', 'pasadoPlanes', 'futuro']], ['lengua', ['sujeto', 'dichos', 'conectores']], ['natura', ['vivos', 'higiene', 'animales', 'plantas']]]) for (const id of l) assert.equal(clave(m, id).size, 1, id);
+  const e = (n, v) => ({ n, dia: '2026-12-30', v, r: [] });
+  assert.deepEqual(D.dominioOk({ ingles: { '2:saludos': e(1, 5) } }).ingles['1:saludos'], e(1, 5));
+  assert.equal(D.dominioOk({ ingles: { '1:saludos': e(2, 9), '2:saludos': e(1, 5) } }).ingles['1:saludos'].n, 2);
+  assert.equal(D.dominioOk({ ingles: { '1:saludos': e(0, 3), '2:saludos': e(1, 5) } }).ingles['1:saludos'].n, 1);
+});

@@ -54,3 +54,10 @@ export const generador = temario => (lvl, estricto = false) => {
   if (!estricto && n > 1 && Math.random() < .25) n = Math.max(1, n - rnd(1, 2));
   return deTema(pick(temario[n - 1].temas), n);
 };
+
+// Un tema que sale en dos niveles tiene en los dos la misma función: así saben js/dominio.js y js/migra.js que es uno solo.
+// Al añadirle preguntas hay que conservarlo: a la misma función de siempre, la misma nueva
+export const conservaTema = conMas => {
+  const hechas = new Map();
+  return (f, id, ...x) => { if (!hechas.has(f)) hechas.set(f, {}); const h = hechas.get(f); return h[id] || (h[id] = conMas(f, id, ...x)); };
+};
