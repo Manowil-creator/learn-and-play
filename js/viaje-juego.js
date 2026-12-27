@@ -8,7 +8,8 @@ import { icon, artPath } from './art.js';
 import { decir, speak } from './speech.js';
 import { avisa, JUSTO } from './voz.js';
 import { isMuted, sfx } from './audio.js';
-import { pronuncia, escucha, compara, modoMicro, VALE } from './pronuncia.js';
+import { pronuncia, compara, VALE } from './pronuncia.js';
+import { escucha, modoMicro, paraMicro } from './microfono.js';
 
 const dib = (slug, cls = 'art-icon') => `<img class="${cls}" src="${artPath(slug)}" alt="" draggable="false">`;
 const mezcla = a => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
@@ -119,14 +120,16 @@ export function hablaGame(el, cap, { fin, salir, conSello = true }) {
     turno.innerHTML = `<p class="vj-di">Tú dices: <b>${l.es}</b></p><div class="answers largas">${o.map(x => `<button class="answer" lang="en">${x.en}</button>`).join('')}</div>${modoMicro() === 'reconoce' ? `<div class="row"><button class="vj-voz">${icon('microphone')} Contestar hablando</button></div><p class="pr-msg" role="status" aria-live="polite"></p>` : ''}`;
     // Con el micrófono puede contestar sin tocar: vale si se le entiende su frase
     const v = turno.querySelector('.vj-voz'), msg = turno.querySelector('.pr-msg');
+    let oyendo = false;
     if (v) v.onclick = async () => {
-      v.disabled = true; msg.textContent = 'Te escucho…';
+      if (oyendo) return paraMicro(); oyendo = true; const normal = v.innerHTML; msg.textContent = 'Un momento…'; v.classList.add('oyendo'); v.innerHTML = `${icon('microphone')} Ya está`;
       try {
-        const oido = await escucha(); if (!msg.isConnected) return;
-        const r = compara(l.en, oido); v.disabled = false;
+        const { l: oido } = await escucha(t => { msg.textContent = t; }, () => msg.isConnected); if (!msg.isConnected) return;
+        const r = compara(l.en, oido);
         if (r.parte >= VALE) { sfx('good'); pon(l); return dilo(l, r); }
         msg.textContent = oido.length ? 'No te he entendido bien. Prueba otra vez o elige una.' : 'No te he oído. Acércate un poco y prueba otra vez.';
-      } catch { if (msg.isConnected) { v.remove(); msg.textContent = 'Ahora no puedo escucharte. Elige una respuesta.'; } }
+      } catch { if (msg.isConnected) { msg.textContent = 'Ahora no puedo escucharte. Elige una respuesta.'; if (modoMicro() !== 'reconoce') v.remove(); } }
+      finally { oyendo = false; v.classList.remove('oyendo'); v.innerHTML = normal; }
     };
     turno.querySelectorAll('.answer').forEach((b, j) => { b.onclick = () => {
       if (o[j] !== l) { b.disabled = true; b.classList.add('fuera'); sfx('casi'); if (!isMuted()) decir([[oyeTexto(o[j].en), 'en-GB']]); return; } // oye lo que ha elegido y prueba otra

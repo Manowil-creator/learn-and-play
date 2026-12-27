@@ -98,9 +98,9 @@ function reserva(partes) {
 export const hayVoz = () => typeof window !== 'undefined' && ('speechSynthesis' in window || 'AudioContext' in window || 'webkitAudioContext' in window);
 // ---- Decir ----
 let turno = 0, sonando = [], acaba = null;
-const sesion = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch {} }; // en iPhone, que se oiga aunque esté en silencio
+export const sesion = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch {} }; // en iPhone, que se oiga aunque esté en silencio
 export function calla() {
-  turno++; sonando.forEach(s => { s.onended = null; try { s.stop(); } catch {} }); sonando = [];
+  turno++; sonando.forEach(s => { s.onended = null; try { s.stop(); } catch {} }); if (sonando.length) sesion('auto'); sonando = []; // si se queda en «solo oír», el iPhone no deja usar el micrófono
   if (conSintesis()) try { speechSynthesis.cancel(); } catch {}
   if (acaba) { acaba(); acaba = null; }
 }

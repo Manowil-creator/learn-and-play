@@ -1,5 +1,6 @@
 // Taller «Escribir y hablar» (Lengua e Inglés). Voluntario: da estrellas y cuenta como día de práctica, pero no hace falta para subir de nivel ni para el plan.
 // Lo que se escribe se queda en el dispositivo. El micrófono solo aparece si un adulto lo ha activado en Familia, y nunca es obligatorio.
+import { modoMicro, escucha, graba, suena, paraMicro } from './microfono.js';
 import { load, save, localDay, marcarDia, anota } from './progress.js';
 import { TALLER } from './temario/taller.js';
 import { icon } from './art.js';
@@ -112,18 +113,19 @@ export function tallerGame(el, back, materia, curso) {
   }
 
   function habla(t) {
-    const lee = t.tipo === 'lee', SR = window.SpeechRecognition || window.webkitSpeechRecognition, micro = lee && localStorage.getItem('lp-micro') === '1' && !!SR, modelo = lee ? t.frase : t.modelo;
+    const lee = t.tipo === 'lee', modo = lee ? modoMicro() : '', micro = !!modo, modelo = lee ? t.frase : t.modelo;
     marco(`<h3${en}>${t.titulo}</h3>${lee ? `<p>Léelo en voz alta, despacio y claro.</p><p class="lee"${en}>${esc(t.frase)}</p>` : `<p>Cuéntalo en voz alta. Si hay alguien contigo, mejor.</p><ol class="puntos">${t.puntos.map(x => `<li>${esc(x)}.</li>`).join('')}</ol><details><summary>Ver un ejemplo</summary><p${en}>${esc(modelo)}</p></details>`}
       <div class="row"><button id="tl-oye">${icon('speaker')} Escuchar${lee ? '' : ' el ejemplo'}</button>${micro ? `<button id="tl-mic">${icon('microphone')} Probar con el micrófono</button>` : ''}<button id="tl-ok">${icon('check')} Ya lo he dicho</button></div><div id="tl-fb" class="fb" role="status" aria-live="polite"></div>`, menu);
     const $ = s => el.querySelector(s), fb = $('#tl-fb');
     $('#tl-oye').onclick = () => speak(modelo, idioma);
-    if (micro) $('#tl-mic').onclick = () => {
-      const r = new SR(); r.lang = idioma; r.maxAlternatives = 3;
-      const di = h => { if (fb.isConnected) { fb.className = 'fb pista'; fb.innerHTML = h; } };
-      r.onstart = () => di('Te escucho…');
-      r.onresult = e => { const mejor = Math.max(...[...e.results[0]].map(a => parecido(t.frase, a.transcript))); di(mejor >= .7 ? '<b>¡Se ha entendido muy bien!</b>' : 'He entendido una parte. Prueba más despacio o toca «Ya lo he dicho».'); };
-      r.onerror = () => di('Ahora no he podido oírte. No pasa nada: toca «Ya lo he dicho».');
-      try { r.start(); } catch { di('Ahora no he podido oírte. No pasa nada: toca «Ya lo he dicho».'); }
+    // En inglés se entiende lo que dice; en español se graba para que se oiga
+    let ocupado = false;
+    if (micro) $('#tl-mic').onclick = async () => {
+      if (ocupado) return paraMicro(); ocupado = true; const di = h => { if (fb.isConnected) { fb.className = 'fb pista'; fb.innerHTML = h; } }; di('Un momento…');
+      try {
+        if (modo === 'reconoce' && idioma === 'en-GB') { const { l } = await escucha(di, () => fb.isConnected); di(!l.length ? 'No te he oído. Acércate un poco y prueba otra vez.' : parecido(t.frase, l[0]) >= .7 ? '<b>¡Se ha entendido muy bien!</b>' : 'He entendido una parte. Prueba más despacio o toca «Ya lo he dicho».'); }
+        else { const a = await graba(() => di('Grabando… Lee la frase. Toca otra vez el micrófono al acabar.'), () => fb.isConnected); if (!a) di('No te he oído. Acércate un poco y prueba otra vez.'); else { di('<b>Grabado.</b> Escúchate: ¿se entiende bien? <button id="tl-mia" class="ghost">Oírme</button>'); const b = $('#tl-mia'); if (b) b.onclick = () => suena(a); } }
+      } catch { di('Ahora no he podido oírte. No pasa nada: toca «Ya lo he dicho».'); } finally { ocupado = false; }
     };
     $('#tl-ok').onclick = () => { $('#tl-ok').remove(); fb.className = 'fb good'; fb.innerHTML = `<b>¡Bien hecho!</b> Hablar en voz alta también se practica.${hecho(t)}`; alMenu(); fb.scrollIntoView({ block: 'nearest' }); };
   }

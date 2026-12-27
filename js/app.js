@@ -31,7 +31,7 @@ import * as nube from './nube.js';
 import { cuentaHtml, cuentaActiva } from './cuenta.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.32.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.33.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 import { robotGame } from './robot-juego.js';
@@ -40,7 +40,7 @@ import { enigmasGame } from './enigmas-juego.js';
 import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 
-const APP_VERSION = '4.32.0';
+const APP_VERSION = '4.33.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -166,7 +166,7 @@ function familiaHtml({ p, yo, nombre, jugadores }) {
       ${pruebaFamiliaHtml(p, nombre, curso)}
       ${cuentaHtml(cuentaAbierta)}
       <details ${ajustesAbiertos ? 'open' : ''}><summary>${icon('muscle')} Ajustes</summary><fieldset class="voz-n"><legend>${icon('speaker')} Cuánto lee la app en voz alta</legend>${NIVELES_VOZ.map(([n, t], i) => `<button data-voz="${i}" aria-pressed="${nivelVoz() === i}"><b>${n}</b><small>${t}</small></button>`).join('')}</fieldset><div class="row"><button id="toggle-text" aria-pressed="${ajuste('texto')}">Texto grande: ${ajuste('texto') ? 'sí' : 'no'}</button><button id="toggle-motion" aria-pressed="${ajuste('quieto')}">Menos movimiento: ${ajuste('quieto') ? 'sí' : 'no'}</button><button id="toggle-mic" aria-pressed="${localStorage.getItem('lp-micro') === '1'}">${icon('microphone')} Micrófono: ${localStorage.getItem('lp-micro') === '1' ? 'sí' : 'no'}</button>${localStorage.getItem('lp-micro') === '1' ? `<button id="probar-mic">${icon('headphone')} Probar el micrófono</button>` : ''}</div>
-      <p class="nota">En 1.º y 2.º viene puesto «Lo justo». Se cambia para cada jugador. Las voces son grabaciones hechas por ordenador y van dentro de la app: no se envía nada.</p><p class="nota">El micrófono comprueba lo que dice en voz alta en inglés y, en el taller, también en español. Al usarlo, algunos navegadores envían la voz a un servicio externo para reconocerla. Si el navegador no sabe reconocerla, el niño se graba y se oye: esa grabación no se guarda ni se envía. Con «Probar el micrófono» se ve si este móvil le entiende bien. Activarlo vuelve a pedir el código de adultos.</p></details>
+      <p class="nota">En 1.º y 2.º viene puesto «Lo justo». Se cambia para cada jugador. Las voces son grabaciones hechas por ordenador y van dentro de la app: no se envía nada.</p><p class="nota">El micrófono entiende lo que dice en inglés y le marca qué palabra repetir; en español, se graba y se oye. Todo pasa dentro del móvil: la voz no se guarda ni se envía. La primera vez se descargan unos 40 MB. Con «Probar el micrófono» se ve si le entiende bien. Activarlo vuelve a pedir el código de adultos.</p></details>
       <details><summary>${icon('lock')} Datos y copia de seguridad</summary><p>Sin cuenta de familia, el progreso vive solo en este navegador. También puedes guardar una copia y abrirla en otro móvil.</p><div class="row"><button id="export-progress">${icon('export')} Guardar copia de ${nombre}</button><label class="import-label">${icon('import')} Abrir una copia<input id="import-progress" type="file" accept="application/json" hidden></label><button id="delete-progress">${icon('trash')} Borrar datos de ${nombre}</button></div><p class="nota">Abrir una copia y borrar vuelven a pedir el código de adultos. </p></details>
       <p class="row"><button id="share-app">${icon('share')} Compartir con otra familia</button></p><p><a href="privacidad.html">Privacidad y seguridad para familias</a> · <a href="terminos.html">Condiciones de uso</a></p></section>
     <footer><p>Sin publicidad. La cuenta es opcional: sin ella, el progreso se guarda solo en este navegador.</p><p class="version">Learn and Play v${APP_VERSION}</p><p>Arte: Fluent Emoji de Microsoft (MIT), sprites de Kenney (CC0) y dibujos propios · <a href="creditos.html">Créditos y licencias</a></p></footer>`;
@@ -282,7 +282,7 @@ function familiaActiva({ themes, jugadores, yo, nombre, cambia, repinta }) {
   app.querySelectorAll('[data-voz]').forEach(b => { b.onclick = () => { ponNivelVoz(b.dataset.voz); repintaCon(`[data-voz="${b.dataset.voz}"]`); decir([`${NIVELES_VOZ[b.dataset.voz][0]}.`, NIVELES_VOZ[b.dataset.voz][1]]); }; });
   $('#toggle-mic').onclick = async () => {
     if (localStorage.getItem('lp-micro') === '1') localStorage.removeItem('lp-micro');
-    else if (await adulto('Vas a activar el micrófono para practicar la pronunciación. Algunos navegadores envían la voz a un servicio externo para reconocerla.')) localStorage.setItem('lp-micro', '1');
+    else if (await adulto('Vas a activar el micrófono para practicar la pronunciación. La voz se entiende dentro del móvil: no se guarda ni se envía. La primera vez se descargan unos 40 MB, mejor con wifi.')) localStorage.setItem('lp-micro', '1');
     else return;
     repintaCon('#toggle-mic');
   };

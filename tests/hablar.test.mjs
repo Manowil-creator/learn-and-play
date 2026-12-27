@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const mem = new Map();
 globalThis.localStorage = { getItem: k => mem.has(k) ? mem.get(k) : null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) };
 const S = await import('../js/subjects.js'), { deOido, conEscucha } = await import('../js/temario/escucha.js'), { compara, modoMicro, PRUEBAS, BIEN, VALE } = await import('../js/pronuncia.js');
+const { voz, limpiaAudio, a16k } = await import('../js/microfono.js');
 const { charlaDe, capitulo } = await import('../js/viaje.js'), { CAPITULOS } = await import('../js/temario/viajes.js'), { formaSola } = await import('../js/formas.js');
 const mal = (f, l) => compara(f, l).palabras.filter(x => !x.ok).map(x => x.t);
 
@@ -61,9 +62,20 @@ test('conversación de la misión: solo de cuentos ya oídos, y siempre le toca 
   for (let k = 0; k < 200; k++) { const [id, i] = charlaDe(p, 3); assert.ok(c.some(x => x.id === id)); const d = capitulo(id).dialogo; assert.notEqual(d[i].quien, 'S'); assert.equal(d[i + 1].quien, 'S'); }
 });
 
-test('el micrófono está apagado mientras no lo active un adulto, y la grabación no sale del móvil', () => {
+test('el micrófono está apagado mientras no lo active un adulto, y la voz no sale del móvil', () => {
   assert.equal(modoMicro(), '');
-  const js = readFileSync(new URL('../js/pronuncia.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(js, /fetch\(|XMLHttp|sendBeacon|setItem|indexedDB|\bsave\(/);
-  assert.match(readFileSync(new URL('../privacidad.html', import.meta.url), 'utf8'), /no se guarda ni se envía/);
+  for (const f of ['js/pronuncia.js', 'js/microfono.js', 'js/taller.js', 'js/viaje-juego.js']) assert.doesNotMatch(readFileSync(new URL('../' + f, import.meta.url), 'utf8'), /SpeechRecognition|XMLHttp|sendBeacon|MediaRecorder|\bfetch\(/, f);
+  const w = readFileSync(new URL('../oido/trabajador.js', import.meta.url), 'utf8'); assert.equal(w.match(/fetch\(/g).length, 1); assert.match(w, /await fetch\(nombre\)/); assert.doesNotMatch(w, /https?:/);
+  assert.match(readFileSync(new URL('../privacidad.html', import.meta.url), 'utf8'), /la voz no se guarda ni se envía/);
+});
+
+test('micrófono: encuentra la voz entre el ruido, quita los silencios y pasa a 16.000 Hz', () => {
+  const hz = 48000, x = Float32Array.from({ length: hz * 4 }, (_, i) => (Math.sin(i * 12.9898) * 43758.5453 % 1) * .002 + (i > hz * 1.5 && i < hz * 2.5 ? Math.sin(i / hz * 2 * Math.PI * 300) * .1 : 0)), v = voz(x, hz);
+  assert.ok(Math.abs(v.desde - 1.5) < .11 && Math.abs(v.hasta - 2.5) < .11, JSON.stringify(v));
+  const y = limpiaAudio(x, hz); assert.ok(Math.abs(y.length / 16000 - 1.55) < .15); assert.ok(Math.abs(Math.max(...y) - .6) < .05);
+  assert.equal(voz(new Float32Array(hz * 2), hz), null); assert.equal(limpiaAudio(x.slice(0, hz), hz), null); assert.equal(a16k(new Float32Array(44100), 44100).length, 16000);
+});
+
+test('al callar la voz, el iPhone vuelve a dejar usar el micrófono', () => {
+  const s = readFileSync(new URL('../js/speech.js', import.meta.url), 'utf8'), c = s.slice(s.indexOf('export function calla()'), s.indexOf('const espera')); assert.match(c, /sesion\('auto'\)/);
 });
