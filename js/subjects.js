@@ -11,11 +11,13 @@ import { figura, figuraOk } from './temario/figuras.js';
 import { TEMARIO } from './temario/index.js';
 import { dominioOk, dominioInicial, temasDeNivel, estadoTema, aprendido, avanceTema, anotaRespuesta, nivelHecho, pendientes, repasoDeHoy, REPETIR } from './dominio.js';
 import { separaMedio, TEM } from './migra.js';
+import { anotaDiplomas } from './destrezas.js';
 import { botonPausa, pantallaPausa, guardaPausa, pausa, quitaPausa, idPausa } from './pausa.js';
 import { reloj, esperado, letrasDe, proporcion, anotaRitmo, PRISA } from './ritmo.js';
 import { ordenOk, palabrasDeFrase } from './temario/ordenar.js';
 import { guia, idGuia, guiasDeNivel, nombreGuia, pistaDe, conMarca, sobra, facilDe, retoDe, medioDe, pasosHtml, ejemploHtml, ejemploVoz } from './guias/index.js';
 import { cuento, cuentoVisto } from './cuentos/index.js';
+import { cuentaDe, VECES, estadoNuevo, tecladoHtml, columnaActiva, columnaHtml, diagnostico, corrige, acertada, resuelta, elige } from './columna.js';
 import { explica, abreExplica } from './explica.js';
 
 // El contenido vive en js/temario/ y cómo se enseña cada tema, en js/guias/
@@ -282,19 +284,20 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
   }
   const nota = q => { const t = q.reto ? ['trophy', '¡Reto! Es más difícil. Si no sale, no pasa nada.'] : q.refuerzo ? ['seedling', 'Vamos con una más fácil de lo mismo.'] : q.guiada ? ['pencil', 'Esta está a medias. Acábala tú.'] : q.otra ? ['repeat', 'Otra parecida. ¡Ahora sí!'] : q.retry ? ['repeat', 'Vamos a repetir esta, ¡tú puedes!'] : q.otroDia ? ['repeat', q.n ? 'Esta ya te salió otro día. ¿Te acuerdas?' : 'Esta te costó otro día. ¡Seguro que ahora sale!'] : q.sabido ? ['brain', 'Esto ya lo aprendiste. ¿Te acuerdas?'] : null; return t ? `<p class="hint">${artIcon(t[0])} ${t[1]}</p>` : ''; };
   function pregunta(q, id, como = {}) {
-    const m = matDe(q), g = guia(m, id), opts = shuffle(q.options), aMano = !q.retry && !q.extra && (como.modo ?? Math.random() < .4), teclado = q.escribir && n >= 3 && aMano; // a veces se escribe el resultado: así no vale acertar por descarte
+    const m = matDe(q), g = guia(m, id), opts = shuffle(q.options), cuenta = m === 'maths' && (como.col ?? Math.random() < VECES) ? cuentaDe(q) : null, aMano = !cuenta && !q.retry && !q.extra && (como.modo ?? Math.random() < .4), teclado = !cuenta && q.escribir && n >= 3 && aMano; // a veces se escribe el resultado: así no vale acertar por descarte
     // Escribir la palabra: con las letras a la vista en 1.º y 2.º y con el teclado desde 3.º. Construir la frase: tocando sus palabras
-    const mat = materialDe(m, q, id), dib = Object.fromEntries((mat.opciones || []).map((s, i) => [q.options[i], s]));
+    const mat = cuenta ? { html: '' } : materialDe(m, q, id), dib = Object.fromEntries((mat.opciones || []).map((s, i) => [q.options[i], s]));
     const letras = q.teclea && aMano && n <= 2, palabra = q.teclea && aMano && n >= 3, piezas = q.ordena ? palabrasDeFrase(q.correct) : letras ? [...String(q.correct)] : null
     const oir = q.decir && !q.guiada ? !q.alFinal : conVoz();
     let ayuda = false, r = como.modo === undefined ? undefined : null; // ayuda: ya ha fallado una vez y ha visto la pista; r: su ritmo en el primer intento (null: no se mide)
-    guarda(q, { ...como, modo: aMano });
-    el.innerHTML = `<section class="game-screen lesson${big ? ' big' : ''}">${hud()}${nota(q)}<div class="cuerpo"><div class="enun">${q.lee ? `<p class="lee">${q.lee}</p>` : ''}${pide(`<h2>${q.ordena ? `${/^¿Cómo se dice/.test(q.prompt) ? `${q.prompt} ` : ''}Ordena las palabras.` : enunciado(q)}</h2>${oir ? `<button id="say" class="say" aria-label="Escuchar">${artIcon('speaker')} <span>Escuchar</span></button>` : ''}`)}${figura(q.fig)}${mat.html}${q.pasos ? pasosHtml(q.pasos) : ''}</div><div class="resp">${teclado ? `<div class="teclado"><input id="num" inputmode="none" autocomplete="off" aria-label="Escribe el resultado" placeholder="Escribe el resultado"><div>${[...'1234567890,'].map(t => `<button data-t="${t}">${t}</button>`).join('')}<button data-t="x" aria-label="Borrar">⌫</button></div><button id="ok">Comprobar</button></div>` : palabra ? `<form class="escribe-r"><input id="txt" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="40" ${q.idioma ? 'lang="en"' : ''} aria-label="Escribe la respuesta" placeholder="Escribe la respuesta"><button id="ok">Comprobar</button></form>` : piezas ? piezasHtml(piezas, letras) : `<div class="answers${largas(opts)}${mat.opciones ? ' con-dib' : ''}">${opts.map((o, k) => `<button class="answer" data-i="${k}">${conDibujo(dib[o], o)}</button>`).join('')}</div>`}<div id="feedback" class="fb" role="status" aria-live="polite"></div>${q.reto ? '<button id="saltar" class="ver-ejemplo">Hoy no</button>' : g && !q.guiada ? `<button id="ver" class="ver-ejemplo" aria-expanded="false">${artIcon('bulb')} Ver un ejemplo</button>${cuento(m, id) ? `<button id="cuento" class="ver-ejemplo">${artIcon('book')} Ver el cuento</button>` : ''}<div id="ejemplo" hidden></div>` : ''}</div></div></section>`;
+    const fijo = { modo: aMano, col: !!cuenta }; // cómo se pregunta: igual si se vuelve a ella
+    guarda(q, { ...como, ...fijo });
+    el.innerHTML = `<section class="game-screen lesson${big ? ' big' : ''}">${hud()}${nota(q)}<div class="cuerpo"><div class="enun">${q.lee ? `<p class="lee">${q.lee}</p>` : ''}${pide(`<h2>${q.ordena ? `${/^¿Cómo se dice/.test(q.prompt) ? `${q.prompt} ` : ''}Ordena las palabras.` : enunciado(q)}</h2>${oir ? `<button id="say" class="say" aria-label="Escuchar">${artIcon('speaker')} <span>Escuchar</span></button>` : ''}`)}${cuenta ? '<div id="cuenta"></div>' : ''}${figura(q.fig)}${mat.html}${q.pasos ? pasosHtml(q.pasos) : ''}</div><div class="resp">${cuenta ? tecladoHtml(cuenta) : teclado ? `<div class="teclado"><input id="num" inputmode="none" autocomplete="off" aria-label="Escribe el resultado" placeholder="Escribe el resultado"><div>${[...'1234567890,'].map(t => `<button data-t="${t}">${t}</button>`).join('')}<button data-t="x" aria-label="Borrar">⌫</button></div><button id="ok">Comprobar</button></div>` : palabra ? `<form class="escribe-r"><input id="txt" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="40" ${q.idioma ? 'lang="en"' : ''} aria-label="Escribe la respuesta" placeholder="Escribe la respuesta"><button id="ok">Comprobar</button></form>` : piezas ? piezasHtml(piezas, letras) : `<div class="answers${largas(opts)}${mat.opciones ? ' con-dib' : ''}">${opts.map((o, k) => `<button class="answer" data-i="${k}">${conDibujo(dib[o], o)}</button>`).join('')}</div>`}<div id="feedback" class="fb" role="status" aria-live="polite"></div>${q.reto ? '<button id="saltar" class="ver-ejemplo">Hoy no</button>' : g && !q.guiada ? `<button id="ver" class="ver-ejemplo" aria-expanded="false">${artIcon('bulb')} Ver un ejemplo</button>${cuento(m, id) ? `<button id="cuento" class="ver-ejemplo">${artIcon('book')} Ver el cuento</button>` : ''}<div id="ejemplo" hidden></div>` : ''}</div></div></section>`;
     activaPausa();
-    const modo = teclado ? 'numero' : palabra ? 'escribir' : piezas ? 'piezas' : 'elegir', van = reloj(); let oye = q.oir ? letrasDe(q.decir) : 0;
+    const modo = cuenta ? 'columna' : teclado ? 'numero' : palabra ? 'escribir' : piezas ? 'piezas' : 'elegir', van = reloj(); let oye = q.oir ? letrasDe(q.decir) : 0;
     // Primer intento: a qué ritmo ha respondido. Dice si ha fallado sin tiempo de leer, dos veces seguidas
     const midete = ok => {
-      if (r === undefined) r = proporcion(van(), esperado({ materia: m, letras: letrasDe(q.lee, q.oir ? '' : q.prompt, piezas ? '' : modo === 'elegir' ? q.options : ''), figura: !!(q.fig || mat.html), modo, n: piezas ? piezas.length : String(q.correct).length, oye }, n));
+      if (r === undefined) r = proporcion(van(), esperado({ materia: m, letras: letrasDe(q.lee, q.oir ? '' : q.prompt, piezas ? '' : modo === 'elegir' ? q.options : ''), figura: !!(q.fig || mat.html), modo, n: cuenta ? cuenta.celdas.length : piezas ? piezas.length : String(q.correct).length, oye }, n));
       prisas = !ok && r !== null && r < PRISA ? prisas + 1 : 0;
       return prisas >= 2;
     };
@@ -306,15 +309,15 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
     if ($('#cuento')) $('#cuento').onclick = () => { if (r === undefined) r = null; abreExplica(m, id, { soloCuento: true }); };
     const fb = $('#feedback'), ver = () => fb.scrollIntoView({ block: 'nearest' });
     // Primer fallo: una pista, y se puede volver a intentar. Con dos opciones no hay segundo intento: solo queda una
-    const daPista = (b, dado) => {
-      const corre = midete(false); ayuda = true; guarda(q, { modo: aMano, pista: true, dado });
-      const p = pistaDe(m, q), fuera = p.quita && !teclado && !palabra && !piezas ? sobra(q.options, q.correct, dado) : null;
+    const daPista = (b, dado, texto) => {
+      const corre = midete(false); ayuda = true; guarda(q, { ...fijo, pista: true, dado });
+      const p = texto ? { texto } : pistaDe(m, q), fuera = p.quita && !teclado && !palabra && !piezas ? sobra(q.options, q.correct, dado) : null;
       el.querySelectorAll('.answer').forEach(x => { if (x === b || String(opts[+x.dataset.i]) === String(dado) || (fuera !== null && String(opts[+x.dataset.i]) === String(fuera))) { x.disabled = true; x.classList.add('fuera'); } });
       if (p.marca) $('.lee').innerHTML = conMarca(q);
       fb.className = 'fb pista'; fb.innerHTML = `${artIcon('bulb')} <span><b>Casi.${corre ? ' Léela entera, sin prisa.' : ''} Una pista:</b> ${p.texto}</span>`; if (!como.pista) reacciona(el, 'casi'); ver();
       avisa(['Casi. Una pista.', nivelDe(q) <= 4 && paraVoz(p.texto)], JUSTO);
     };
-    const responde = (ok, b) => {
+    const responde = (ok, b, paso = '') => { // paso: en una cuenta en columna, dónde ha estado el fallo
       if (!ayuda) midete(ok);
       el.querySelectorAll('.answer').forEach(x => { x.disabled = true; if (String(opts[+x.dataset.i]) === String(q.correct)) x.classList.add('ok'); });
       const ala = ok && !ayuda, suya = !q.extra && !q.retry; // suya: una de las diez de la lección
@@ -339,7 +342,7 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
       if (q.alFinal && q.decir && !isMuted()) speak(q.decir, q.idioma || 'es-ES');
       else if (!q.idioma) { calla(); avisa(porque, TODO); }
       fb.className = 'fb ' + (ok ? 'good' : 'bad');
-      fb.innerHTML = `<b>${ok ? '¡Eso es!' : 'Casi.'}</b> ${ok ? '' : `La respuesta es <b>${sinPunto(q.correct)}</b>. `}${q.why || ''}${conVoz() && conPorque ? `<button id="porque" class="ghost" aria-label="Escuchar la explicación">${artIcon('speaker')}</button>` : ''}<button id="next">Continuar</button>`;
+      fb.innerHTML = `<b>${ok ? '¡Eso es!' : 'Casi.'}</b> ${ok ? '' : `La respuesta es <b>${sinPunto(q.correct)}</b>. `}${paso || q.why || ''}${conVoz() && conPorque ? `<button id="porque" class="ghost" aria-label="Escuchar la explicación">${artIcon('speaker')}</button>` : ''}<button id="next">Continuar</button>`;
       if ($('#porque')) $('#porque').onclick = () => decir(porque.slice(1));
       el.querySelectorAll('.ver-ejemplo,#ejemplo').forEach(x => x.remove());
       $('.lbar i').style.width = Math.round(solved / total * 100) + '%';
@@ -363,6 +366,18 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
       caja.classList.add(acierta ? 'ok' : 'bad'); responde(acierta, caja);
       return -1;
     });
+    if (cuenta) {
+      const caja = $('#cuenta'), S = Array.isArray(como.dado) && como.dado.length === cuenta.celdas.length ? { ...estadoNuevo(cuenta), v: como.dado } : estadoNuevo(cuenta);
+      const pista = S => { const d = diagnostico(cuenta, S); daPista(caja, [...S.v], d.t); corrige(cuenta, S, d.k); return d.k; };
+      const acaba = (S, ok, paso) => { responde(ok, caja, paso); caja.innerHTML = columnaHtml(cuenta, ok ? S : resuelta(cuenta), { cerrada: true, mira: ok ? -1 : diagnostico(cuenta, S).k }); return -1; };
+      const { mira } = columnaActiva(el, caja, cuenta, S, S => {
+        if (acertada(cuenta, S)) return acaba(S, true);
+        const d = diagnostico(cuenta, S);
+        if (d.falta) { fb.className = 'fb pista'; fb.innerHTML = `${artIcon('bulb')} <span>${d.t}</span>`; ver(); elige(cuenta, S, d.k); return d.k; } // se ha parado antes de acabar: no es un fallo
+        return ayuda ? acaba(S, false, d.t) : pista(S);
+      });
+      if (como.pista) { mira(pista(S)); r = null; } // se dejó con la pista puesta: sigue igual
+    }
     if (teclado) {
       const inp = $('#num'), ok = $('#ok');
       const comprueba = () => {
@@ -374,7 +389,7 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
       el.querySelectorAll('[data-t]').forEach(t => t.onclick = () => { inp.value = t.dataset.t === 'x' ? inp.value.slice(0, -1) : (inp.value + t.dataset.t).slice(0, 12); });
       ok.onclick = comprueba; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); comprueba(); } };
     }
-    if (como.pista) { r = null; daPista(null, como.dado); } // se dejó con la pista puesta: sigue igual
+    if (como.pista && !cuenta) { r = null; daPista(null, como.dado); } // se dejó con la pista puesta: sigue igual
   }
   function finish() {
     const gana = estrellas(), p = reward(gana, subject), S = learnState(p), hoy = localDay(), aprendidos = [], tocados = new Map(); let sube = false, baja = false;
@@ -393,6 +408,7 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
       S.hist[hoy] = (S.hist[hoy] || 0) + 1; Object.keys(S.hist).sort().slice(0, -14).forEach(k => delete S.hist[k]);
       if (!fixed && (S.lvl[subject] || startLevel(subject, curso)) === startLvl) ({ sube, baja } = cambiaNivel(S, subject, curso, startLvl, firstTry));
     }
+    const dip = [...new Set(respuestas.map(r => r.m))].flatMap(m => anotaDiplomas(p, S.dom, m));
     p.learn = S;
     const plan = cierraPlan(p); save(p);
     const ahoraLvl = S.lvl[subject] || startLvl;
@@ -402,9 +418,9 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
     const cuerpo = mixto ? resumenRepaso(total, firstTry) : resumen(total, firstTry), n = aprendidos.length, nuevo = n ? `${n > 1 ? '¡Temas aprendidos!' : '¡Tema aprendido!'} ${aprendidos.map(may).join(' · ')}` : '';
     const titulo = sube ? '¡Subes de nivel!' : n && !mixto ? LUGARES[subject].brilla : mixto ? '¡Repaso terminado!' : '¡Lección terminada!';
     const visto = !n && ensenados.length ? `<p>${artIcon('bulb')} Hoy has visto algo nuevo: ${[...new Set(ensenados.map(id => nombreGuia(subject, id)))].join(' · ')}</p>` : '';
-    pantallaFinal(el, { m: subject || 'repaso', curso, titulo, frase: nuevo || cuerpo, luces: n, estrellas: gana, minutos: Math.min(10, gana), plan, reto: !!retoBien, volver: 'Volver', back,
+    pantallaFinal(el, { m: subject || 'repaso', curso, titulo, frase: nuevo || cuerpo, luces: n, estrellas: gana, minutos: Math.min(10, gana), plan, reto: !!retoBien, diplomas: dip, volver: 'Volver', back,
       mas: `${nuevo ? `<p>${cuerpo}</p>` : ''}${visto}${lvlLine}${van.length ? `<div class="van"><p>Vas aprendiendo:</p>${van.map(x => temaHtml(x.t, x.e)).join('')}</div>` : ''}<p>${artIcon('target')} ${textoPlan(p)}${plan ? ` +${PREMIO_PLAN} ${artIcon('star')}` : ''}</p>${fixed ? '<p class="hint">Practicar un nivel que ya pasaste da menos estrellas que tu nivel de ahora.</p>' : ''}` });
-    avisa([titulo, n ? (n > 1 ? '¡Temas aprendidos!' : '¡Tema aprendido!') : cuerpo], JUSTO);
+    avisa([titulo, n ? (n > 1 ? '¡Temas aprendidos!' : '¡Tema aprendido!') : cuerpo, dip.length && '¡Has ganado un diploma!'].filter(Boolean), JUSTO);
   }
   render();
 }

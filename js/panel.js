@@ -1,6 +1,6 @@
 // La pestaña Yo por dentro (vitrina, lo que sabe, sus cosas y su héroe; el cuarto está en casa.js), elección de jugador y ficha con apodo y curso. Todo se queda en el dispositivo.
 import { load, save, perfiles, perfilActual, elegirPerfil, limpiaNombre, guardarCurso, cursoActual, sumarCreditos, limiteHeredado } from './progress.js';
-import { medallas, siguientes, recoger, RANGOS, MATERIAS } from './logros.js';
+import { medallas, siguientes, recoger, RANGOS } from './logros.js';
 import { trofeos, COPAS, avance } from './campeonatos.js';
 import { learnState, startLevel, superados, TEMARIO } from './subjects.js';
 import { sabidos } from './dominio.js';
@@ -11,6 +11,7 @@ import { sfx } from './audio.js';
 import { decir } from './speech.js';
 import { cuartoSVG, cosasDe, cosasNuevas, cosasVistas, cambiaCosa } from './casa.js';
 import { ponVoz } from './voz.js';
+import { mapaHtml, diplomasHtml, verDiploma } from './mapa.js';
 
 export const CURSOS = [['1', '6-7 años'], ['2', '7-8 años'], ['3', '8-9 años'], ['4', '9-10 años'], ['5', '10-11 años'], ['6', '11-12 años']];
 const SUBJ = { ingles: ['ingles', 'Inglés'], maths: ['mates', 'Mates'], lengua: ['lengua', 'Lengua'], natura: ['natura', 'Naturaleza'], sociales: ['sociales', 'Sociales'] };
@@ -46,12 +47,14 @@ export function panelHtml(p, nombre, pestana, palabras = []) {
   const cuerpo = {
     sabe: () => {
       const sabidas = palabrasSabidas(p, palabras);
-      return `<div class="materias">${MATERIAS.map(s => { const n = L.lvl[s] || startLevel(s, curso), [ic, t] = SUBJ[s], ya = sabidos(L.dom, s); return `<button data-materia="${s}">${icon(ic)}<span><b>${t}</b>${ya.length ? `<ul class="ya">${ya.slice(0, 4).map(x => `<li>${x.nombre[0].toUpperCase() + x.nombre.slice(1)}</li>`).join('')}</ul>${ya.length > 4 ? `<small>Y ${ya.length - 4} ${ya.length === 5 ? 'tema' : 'temas'} más</small>` : ''}` : ''}<small>${ya.length ? 'Ahora' : 'Estás aprendiendo'}: ${TEMARIO[s][n - 1].nombre}</small></span><em>▶</em></button>`; }).join('')}</div>
+      // De cada materia, sus destrezas; al final, los últimos temas aprendidos y el botón para seguir
+      return `<p class="hint">Tus destrezas de ${curso}.º. Sube cada barra aprendiendo sus temas.</p>${mapaHtml(p, { pie: s => { const n = L.lvl[s] || startLevel(s, curso), [ic, t] = SUBJ[s], ya = sabidos(L.dom, s); return `<div class="materias"><button data-materia="${s}">${icon(ic)}<span><b>Ir a ${t}</b>${ya.length ? `<ul class="ya">${ya.slice(0, 4).map(x => `<li>${x.nombre[0].toUpperCase() + x.nombre.slice(1)}</li>`).join('')}</ul>${ya.length > 4 ? `<small>Y ${ya.length - 4} ${ya.length === 5 ? 'tema' : 'temas'} más</small>` : ''}` : ''}<small>${ya.length ? 'Ahora' : 'Estás aprendiendo'}: ${TEMARIO[s][n - 1].nombre}</small></span><em>▶</em></button></div>`; } })}
       <h3>Palabras en inglés: ${dominadas}</h3>${sabidas.length ? `<ul class="sabidas">${sabidas.slice(0, 12).map(w => `<li>${wordArt(w)}<b lang="en">${w.en}</b><small>${w.es}</small></li>`).join('')}</ul>${sabidas.length > 12 ? `<p class="hint">Y ${sabidas.length - 12} más.</p>` : ''}` : '<p class="hint">Haz la misión de inglés y aquí saldrán tus palabras.</p>'}`;
     },
     medallas: () => {
       const ganadas = lista.filter(m => m.rango).sort((a, b) => b.rango - a.rango);
       return `${regalo}<div class="mueble"><div>${trofeos(p).map(x => `<span title="${x.n}">${trofeoSVG(x.id, 62, x.ganado > 0)}${x.ganado > 1 ? `<i>x${x.ganado}</i>` : ''}<span class="solo-lector">${x.n}: ${x.ganado ? 'ganado' : 'por ganar'}</span></span>`).join('')}</div><div>${ganadas.map(m => `<span title="${m.n}">${medallaSVG(m)}<span class="solo-lector">${m.n}: ${RANGOS[m.rango].n}</span></span>`).join('') || '<p>Aquí van tus medallas.</p>'}</div></div>
+      ${diplomasHtml(p)}
       <h3>Las más cercanas</h3><div class="proximas">${siguientes(p).map(m => `<button class="proxima" data-ir="${m.ir}">${medallaSVG(m, m.rango + 1)}<span><b>${m.n}</b><small>${m.texto}</small>${barra(m.pct, m.n)}<small>${miles(m.valor)} de ${miles(m.meta)}</small></span><em>▶</em></button>`).join('')}</div>
       <details class="mas-v"><summary>${icon('medal')} Todas las medallas</summary>${['Aprender', 'Jugar', 'Cada día'].map(g => `<h3>${g}</h3><ul class="medallero">${lista.filter(m => m.g === g).map(m => `<li class="${m.nueva ? 'nueva' : ''}">${m.nueva ? '<em>¡Nueva!</em>' : ''}${medallaSVG(m)}<b>${m.n}</b><small>${m.meta ? m.texto : '¡La tienes toda!'}</small>${m.meta ? barra(m.pct, m.n) + `<small>${miles(m.valor)} de ${miles(m.meta)}</small>` : ''}</li>`).join('')}</ul>`).join('')}
       ${insignias.length ? `<h3>También ganaste</h3><div class="badge-shelf">${insignias.map(([, ic, t]) => `<span>${icon(ic)} ${t}</span>`).join('')}</div>` : ''}</details>
@@ -77,6 +80,7 @@ export function panelActivo(app, acciones) {
   en('[data-materia]', b => acciones.materia(b.dataset.materia));
   en('[data-pestana]', b => acciones.pestana(b.dataset.pestana));
   if (caja.classList.contains('casa')) cosasVistas(load());
+  en('[data-diploma]', b => verDiploma(app, b.dataset.diploma, acciones.pinta));
   en('[data-cosa]', b => { const p = load(); cambiaCosa(p, b.dataset.cosa); save(p); acciones.pinta(); });
   en('[data-character]', b => { const p = load(); p.personaje = b.dataset.character; save(p); acciones.pinta(); });
   en('#editar', acciones.editar);

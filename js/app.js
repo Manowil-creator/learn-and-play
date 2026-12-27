@@ -5,6 +5,8 @@ import { PESTANAS, panelHtml, panelActivo, quienJuega, ficha, personajeDe, CURSO
 import { medallas, MATERIAS, lecciones } from './logros.js';
 import { decir, paraVoz } from './speech.js';
 import { nivelVoz, ponNivelVoz, NIVELES_VOZ, ponVoz, avisa, JUSTO } from './voz.js';
+import { mapaHtml } from './mapa.js';
+import { anotaDiplomas } from './destrezas.js';
 import { fichaImprimir } from './ficha-imprimir.js';
 import { storyGame, phonicsGame } from './stories.js';
 import { zonaHtml, pestanasIngles, ZONAS } from './zona-ingles.js';
@@ -25,7 +27,7 @@ import * as nube from './nube.js';
 import { cuentaHtml, cuentaActiva } from './cuenta.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.16.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.17.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 import { robotGame } from './robot-juego.js';
@@ -34,7 +36,7 @@ import { enigmasGame } from './enigmas-juego.js';
 import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 
-const APP_VERSION = '4.16.0';
+const APP_VERSION = '4.17.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -152,7 +154,7 @@ function familiaHtml({ p, yo, nombre, jugadores }) {
       ${limiteHtml(p, nombre, limiteAbierto)}
       ${enLineaHtml(p, nombre, lineaAbierta)}
       <details class="age-picker"><summary>${icon('school')} Curso de ${nombre}: <b>${curso}.º</b> <span>Cambiar</span></summary><div class="row">${CURSOS.map(([c, e]) => `<button class="age ${curso === c ? 'selected' : ''}" data-curso="${c}" aria-pressed="${curso === c}"><strong>${c}.º</strong><span>${e}</span></button>`).join('')}</div><p class="nota">Cada curso guarda su nivel: si vuelve a este, sigue donde estaba. Las estrellas y las medallas no cambian.</p></details>
-      <details><summary>${icon('target')} ${nombre}, materia a materia</summary>${familyReport(p)}
+      <details><summary>${icon('target')} ${nombre}, materia a materia</summary><p><b>Mapa de destrezas de ${curso}.º</b></p><p class="hint">Cada porcentaje son los temas del curso que ya ha demostrado saber, sin contar los extra. Toca una materia para ver sus destrezas y qué le falta. Al completar una gana un diploma, que está en su vitrina.</p>${mapaHtml(p, { familia: true })}${familyReport(p)}
       ${(() => { const m = masteryStats(), weak = Object.entries(p.mastery || {}).filter(([,m]) => m.level < 3).sort((a,b) => a[1].level - b[1].level).slice(0,6).map(([en]) => en); return `<p>Palabras de inglés: <strong>${m.mastered}</strong> ${m.mastered === 1 ? 'aprendida' : 'aprendidas'} de ${m.seen} vistas${m.porConfirmar ? ` · <strong>${m.porConfirmar}</strong> por confirmar` : ''} · <strong>${m.due}</strong> para repasar hoy</p>${weak.length ? `<p>Palabras a reforzar: <strong lang="en">${weak.join(', ')}</strong></p>` : ''}`; })()}
       <div class="row"><button id="print-sheet">${icon('printer')} Ficha para imprimir</button></div><p class="hint">Lleva lo que ${nombre} falló o le toca repasar, con soluciones.</p></details>
       <details ${p.sessions ? '' : 'open'}><summary>${icon('bulb')} Cómo funciona</summary><ol class="como"><li><b>Aprende.</b> El inglés es el área principal: el plan de cada día empieza por una misión de inglés y sigue con un repaso corto, si algo toca, y una lección de otra materia. Son unos 10 o 15 minutos y, al completarlo, gana 10 estrellas. Puede parar cuando quiera con el botón de pausa: su sitio queda guardado tres días.</li><li><b>Viaja en inglés.</b> Cada curso tiene un cuento de seis capítulos en el faro. En cada uno escucha un diálogo, aprende sus palabras y al final habla en la escena. Así gana un sello en su pasaporte por algo que ya sabe hacer en inglés.</li><li><b>Recuerda.</b> Un tema está aprendido cuando acierta a la primera las 5 primeras preguntas u 8 de 10. La app lo vuelve a preguntar a los 2 días y después cada vez más tarde. Sube de nivel al aprender todos sus temas. Una palabra de inglés está aprendida cuando la acierta varias veces y en días distintos.</li><li><b>Gana.</b> Las estrellas muestran lo que practica y abren personajes: 1 por acierto a la primera, 2 si es de repaso y menos si repite un nivel ya pasado. Las medallas y los trofeos celebran metas grandes. Los minutos se gastan en Friends Stars, y los demás juegos no los gastan. Si queréis, podéis poner un límite al día.</li><li><b>Juega.</b> Con el plan de hoy hecho no hay más preguntas en todo el día. Si falta, salen dos cada cinco partidas; en ajedrez y damas, ninguna. Los juegos van sin cuentas ni preguntas: solo las llevan en su nivel experto, que se abre tras muchas partidas muy buenas y se puede apagar.</li></ol><p><b>Lo que la app no puede saber:</b> si alguien le ha ayudado, si tarda porque piensa o porque se ha distraído, cómo pronuncia cuando no usa el micrófono y si escribe bien los textos del taller.</p><p>Con el plan de hoy es suficiente. Lo que falla vuelve a salir otro día. En Lengua e Inglés hay además un taller para escribir y hablar: es voluntario, y la app no corrige la ortografía, así que conviene que leáis juntos sus textos. En Programar guía a un robot con bloques y aprende a ordenar pasos, repetir, decidir y buscar errores. En Dinero lleva una tienda: compra, pone precios, da el cambio, ahorra y aprende a distinguir lo necesario del capricho y a reconocer engaños. Las dos son voluntarias y no cuentan para el plan de hoy. Dentro de Friends Stars encontrará también créditos por lo que ha aprendido.</p></details>
@@ -171,9 +173,13 @@ const VISTAS = {
 };
 let temas = null, encendido = ''; // lo que se acaba de encender en el valle, para decirlo
 
+// Los diplomas que se completan fuera de una lección (la misión de inglés, los ejercicios entre partidas) se apuntan al volver
+const diplomasNuevos = p => { const D = learnState(p).dom; return Object.keys(D).flatMap(m => anotaDiplomas(p, D, m)).length; };
+
 async function home() {
   const themes = temas = temas || await Promise.all(Object.keys(DIBUJO).map(loadTheme));
   const p = load(), jugadores = perfiles(), yo = jugadores.find(x => x.id === perfilActual()), nombre = yo.nombre, personaje = personajeDe(p);
+  if (diplomasNuevos(p)) save(p);
   const paso = siguientePaso(p), nuevas = medallas(p).filter(m => m.nueva).length + cosasNuevas(p).length, ganadas = medallas(p).reduce((s, m) => s + m.rango, 0);
   const luces = view === 'home' || (view === 'learn' && !materia) ? lucesNuevas(p) : {};
   encendido = fraseLuces(luces);

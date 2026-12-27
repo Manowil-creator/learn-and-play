@@ -6,7 +6,7 @@ import { cursoActual } from './progress.js';
 export const MEDIDAS = 40;             // por materia: las últimas
 const LETRAS = [0, 4, 6, 8, 9.5, 11, 12]; // letras que lee por segundo en cada curso (de unas 45 palabras por minuto en 1.º a unas 130 en 6.º)
 const PIENSA = { maths: 7 }, OTRAS = 4;   // segundos para pensar y tocar
-const MODO = { elegir: () => 0, numero: () => 3, escribir: n => 3 + n * .8, piezas: n => 2 + n * 1.2 }; // n: letras o fichas
+const MODO = { elegir: () => 0, numero: () => 3, escribir: n => 3 + n * .8, piezas: n => 2 + n * 1.2, columna: n => 4 + n * 4 }; // n: letras, fichas o cifras
 const HABLA = 13;                         // letras por segundo de la voz
 const MIN = .05, MAX = 8;                 // más allá no es un ritmo: tocó sin querer o dejó el móvil
 

@@ -37,6 +37,17 @@ for (const [mat, niveles] of Object.entries(TEMARIO)) niveles.forEach((n, i) => 
   for (let k = 0; k < MUESTRAS; k++) una(S.preguntaDeGuia(mat, i + 1, t[2], []));
   if (guia) for (let k = 0; k < 200; k++) { if (guia.facil) una({ ...guia.facil(), guia: t[2], tema: t[0] }); for (let j = 0; j < (mat === 'ingles' ? 5 : 1); j++) una(G.retoDe(mat, t[2], t[0])); }
 }));
+// Cuentas en columna: el porqué de cada fallo, que se lee como pista en 2.º (js/columna.js)
+const K = await m('columna.js');
+TEMARIO.maths.slice(0, 4).forEach((n, i) => n.temas.forEach(t => { for (let k = 0; k < MUESTRAS; k++) { const c = K.cuentaDe(S.preguntaDeGuia('maths', i + 1, t[2], [])); if (!c) continue; const e = K.estadoNuevo(c), al = Math.floor(Math.random() * c.celdas.length); c.celdas.forEach((x, j) => { e.v[j] = j === al ? [null, (x.x + 1) % 10, (x.x + 9) % 10, Math.floor(Math.random() * 10)][k % 4] : x.x; }); if (c.op === '−' && k % 3 === 0) c.celdas.forEach((x, j) => { const A = Math.floor(c.a / 10 ** j) % 10, B = Math.floor(c.b / 10 ** j) % 10; e.v[j] = Math.abs(A - B); }); const d = K.diagnostico(c, e); if (d && !d.falta) pon('maths-2', paraVoz(d.t)); } }));
+for (const c of ['decenas', 'centenas', 'millares']) pon('maths-2', `Te falta escribir la que te llevabas. Va delante, en ${c === 'millares' ? 'los' : 'las'} ${c}.`);
+// El mapa de destrezas y los diplomas
+for (const x of (await m('panel.js')).PESTANAS) pon('comun', `${x[2]}.`);
+const { DESTREZAS } = await m('destrezas.js');
+for (const l of Object.values(DESTREZAS)) for (const d of l) pon('comun', `${d.n}.`), pon('comun', d.n);
+for (const x of ['¡Has ganado un diploma!', 'Diploma', 'Mis diplomas']) pon('comun', x);
+for (const n of ['Inglés', 'Mates', 'Lengua', 'Naturaleza', 'Sociales']) { pon('comun', paraVoz(`Ir a ${n}`)); for (let c = 1; c <= 6; c++) { pon('comun', paraVoz(`${n} · ${c}.º`)); pon('comun', paraVoz(`Tus destrezas de ${c}.º. Sube cada barra aprendiendo sus temas.`)); } }
+
 // Los cuentos que explican cada tema (js/cuentos)
 const Q = await m('cuentos/index.js');
 for (const [mat, l] of Object.entries(Q.CUENTOS)) for (const c of l) partes('explica', Q.textosCuento(c), 'vera', { mezcla: mat === 'ingles' });
@@ -136,7 +147,7 @@ for (const t of ['¡Lección terminada!', '¡Repaso terminado!', '¡Misión term
 // El valle (js/valle.js): carteles, títulos y los faroles del sendero (los de Inglés llevan palabras inglesas)
 for (const x of ['Repaso', 'Inglés', 'Mates', 'Lengua', 'Naturaleza', 'Sociales', 'Jugar', '¿Adónde vamos hoy?', 'Toca un farol para ver cómo se hace.', 'Calle de los talleres', 'A medias', ...[1, 2, 3, 4, 5, 6].map(c => `${c}.º de primaria`)]) pon('comun', paraVoz(x));
 for (const [mat, niveles] of Object.entries(TEMARIO)) niveles.forEach(n => n.temas.forEach(t => pon('comun', paraVoz(t[0].replace(/\p{L}/u, l => l.toUpperCase())), 'vera', { mezcla: mat === 'ingles' })));
-literales(leer('js/voz.js')).concat(literales(leer('js/app.js')), literales(leer('js/logros.js')), literales(leer('js/panel.js')), literales(leer('js/valle.js')), literales(leer('js/entradas.js')), literales(leer('js/feria.js')), literales(leer('js/casa.js'))).filter(parece).forEach(x => pon('comun', paraVoz(x)));
+literales(leer('js/voz.js')).concat(literales(leer('js/mapa.js')), literales(leer('js/app.js')), literales(leer('js/logros.js')), literales(leer('js/panel.js')), literales(leer('js/valle.js')), literales(leer('js/entradas.js')), literales(leer('js/feria.js')), literales(leer('js/casa.js'))).filter(parece).forEach(x => pon('comun', paraVoz(x)));
 // Lo que solo se ve jugando
 try { for (const [voz, l] of Object.entries(JSON.parse(leer('tools/voces/extra.json')))) for (const x of l) pon({ hugo: 'juegos', emma: 'palabras' }[voz] || 'comun', x, voz, { trozos: /\d/.test(x), mezcla: voz === 'vera' }); } catch {}
 

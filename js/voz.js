@@ -17,7 +17,7 @@ export const conVoz = () => nivelVoz() > NADA;
 export const avisa = (partes, desde = TODO, voz) => { if (nivelVoz() >= desde && !isMuted()) decir(partes, voz); };
 
 // Lo que se puede escuchar en los menús. De cada uno se leen sus títulos y textos, en orden.
-const TARJETAS = '.lugar,.puesto,.a-calle,.parada,.paso-b,.tema,.juego,.fila-b,.nivel-ahora,.sabidas li,.copa-banner,.aviso-logros,.cm-path li:not(.cm-curso),.proxima,.recoger,.materias button,.medallero li,.camp,.quien-l button,.damas-modos button,.damas-rivales button,.aj-lecciones button,.rb-sigue,.rb-mundo>summary,.rb-mios button,.ti-difs button';
+const TARJETAS = '.mapa-d summary,.diplomas button,.lugar,.puesto,.a-calle,.parada,.paso-b,.tema,.juego,.fila-b,.nivel-ahora,.sabidas li,.copa-banner,.aviso-logros,.cm-path li:not(.cm-curso),.proxima,.recoger,.materias button,.medallero li,.camp,.quien-l button,.damas-modos button,.damas-rivales button,.aj-lecciones button,.rb-sigue,.rb-mundo>summary,.rb-mios button,.ti-difs button';
 const TEXTOS = 'h1,h2,h3,p,b,strong,small,.ya li';
 const trozo = x => [paraVoz(x.textContent.replace(/v\d+\.\d+\.\d+/, '')), x.lang === 'en' ? 'en-GB' : 'es-ES'];
 export function partesDe(el) {
