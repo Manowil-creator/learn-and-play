@@ -45,6 +45,6 @@ test('en todos los temas, cada forma tiene una sola solución y nada vacío', ()
 
 test('elegir entre opciones es como mucho la mitad en cada materia', () => {
   const n = {}, e = {};
-  cada((m, curso, tema, g) => { const otras = Array.from({ length: 20 }, g); for (let k = 0; k < 6; k++) { n[m] = (n[m] || 0) + 1; e[m] = (e[m] || 0) + (F.formaDe(g(), curso, () => otras).tipo === 'elegir' ? 1 : F.RESUELVE < 1 ? 1 - F.RESUELVE : 0); } });
+  cada((m, curso, tema, g) => { const otras = Array.from({ length: F.HERMANAS }, g); for (let k = 0; k < 6; k++) { n[m] = (n[m] || 0) + 1; e[m] = (e[m] || 0) + (F.formaDe(g(), curso, () => otras).tipo === 'elegir' ? 1 : F.RESUELVE < 1 ? 1 - F.RESUELVE : 0); } });
   for (const m in n) assert.ok(e[m] / n[m] <= .5, `${m}: ${Math.round(e[m] / n[m] * 100)} %`);
 });

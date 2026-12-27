@@ -19,7 +19,7 @@ import { guia, idGuia, guiasDeNivel, nombreGuia, pistaDe, conMarca, sobra, facil
 import { cuento, cuentoVisto } from './cuentos/index.js';
 import { cuentaDe, VECES, estadoNuevo, tecladoHtml, columnaActiva, columnaHtml, diagnostico, corrige, acertada, resuelta, elige } from './columna.js';
 import { explica, abreExplica } from './explica.js';
-import { RESUELVE, formaDe, huecos, partes, piezasDe, construida } from './formas.js';
+import { HERMANAS, RESUELVE, formaDe, huecos, partes, piezasDe, construida } from './formas.js';
 import { TITULO, grupoHtml, grupoActivo } from './formas-juego.js';
 
 // El contenido vive en js/temario/ y cómo se enseña cada tema, en js/guias/
@@ -288,7 +288,7 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
   function pregunta(q, id, como = {}) {
     const m = matDe(q), g = guia(m, id), opts = shuffle(q.options), cuenta = m === 'maths' && (como.col ?? Math.random() < VECES) ? cuentaDe(q) : null, aMano = !cuenta && !q.retry && !q.extra && (como.modo ?? Math.random() < RESUELVE);
     // Casi siempre se resuelve sin opciones a la vista (js/formas.js): así no vale acertar por descarte
-    const { tipo, grupo } = aMano && !q.guiada && !q.reto ? formaDe(q, n, () => Array.from({ length: 30 }, () => preguntaDeGuia(m, nivelDe(q), id))) : { tipo: 'elegir' }, teclado = tipo === 'numero';
+    const { tipo, grupo } = aMano && !q.guiada && !q.reto ? formaDe(q, n, () => Array.from({ length: HERMANAS }, () => preguntaDeGuia(m, nivelDe(q), id))) : { tipo: 'elegir' }, teclado = tipo === 'numero';
     // Escribir la palabra: con las letras a la vista en 1.º y 2.º y con el teclado desde 3.º. Construir la frase: tocando sus palabras
     const mat = cuenta || grupo ? { html: '' } : materialDe(m, q, id), dib = Object.fromEntries((mat.opciones || []).map((s, i) => [q.options[i], s]));
     const sola = tipo === 'palabra' ? q.teclea ? { fija: '', palabra: String(q.correct) } : partes(q.correct) : null, letras = !!sola && n <= 2, palabra = !!sola && n >= 3, deFrase = tipo === 'frase' && !q.ordena ? piezasDe(q, n) : null;

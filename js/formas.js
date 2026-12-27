@@ -3,6 +3,7 @@
 import { shuffle } from './temario/util.js';
 const sinHtml = s => String(s).replace(/<[^>]*>/g, '').trim();
 
+export const HERMANAS = 60; // preguntas del mismo tema que se miran para formar un grupo de unir o clasificar
 export const RESUELVE = .7; // de cada diez preguntas que se pueden resolver sin opciones, siete van así
 const UNA = /^\p{L}{2,12}$/u, CIFRAS = /^\d[\d\s\u00a0]*(,\d+)?$/;
 const CORTAS = /^(sí|no|yes|verdadero|falso|true|false|ninguno|ninguna|todos|todas|nada|a|b|c|d)$/i;

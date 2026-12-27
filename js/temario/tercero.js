@@ -10,7 +10,7 @@ const euros = c => `${Math.floor(c / 100)},${String(c % 100).padStart(2, '0')} �
 export const enLetra4 = n => n < 1000 ? enLetra(n) : (n < 2000 ? 'mil' : `${enLetra(Math.floor(n / 1000))} mil`) + (n % 1000 ? ` ${enLetra(n % 1000)}` : '');
 const leer9999 = () => {
   const m = rnd(1, 9), c = pick([0, 0, ...Array(6).fill(0).map(() => rnd(1, 9))]), d = rnd(0, 9), u = rnd(1, 9), n = m * 1000 + c * 100 + d * 10 + u;
-  const otros = [m * 1000 + d * 100 + c * 10 + u, m * 1000 + c * 100 + u * 10 + d, n + 100, n + 1000, n + 10].filter(x => x !== n && x < 10000);
+  const otros = [m * 1000 + d * 100 + c * 10 + u, m * 1000 + c * 100 + u * 10 + d, n + 100, n + 1000, n + 10, n - 10, n - 100, n - 1000].filter(x => x !== n && x > 999 && x < 10000);
   return pick([() => num(`¿Qué número es «${enLetra4(n)}»?`, n, otros, `${may(enLetra4(n))} se escribe ${n}.`), () => mc(`¿Cómo se lee ${n}?`, may(enLetra4(n)), [...new Set(otros)].slice(0, 3).map(x => may(enLetra4(x))), `${n} se lee «${enLetra4(n)}».`),
     () => num(`¿Qué número es? ${m} ${m === 1 ? 'millar' : 'millares'}, ${c} centenas, ${d} decenas y ${u} ${u === 1 ? 'unidad' : 'unidades'}`, n, otros, `${m * 1000} + ${c * 100} + ${d * 10} + ${u} = ${n}.`)])();
 };
