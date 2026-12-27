@@ -4,6 +4,8 @@ import { rnd, pick, shuffle, pares, may, mc, banco } from './util.js';
 import { LECTURAS } from './lecturas.js';
 import { ORDENAR } from './ordenar.js';
 import { conMas } from './lengua-mas.js';
+import { GJ_MAS, BV_MAS, H_MAS, TONICA_MAS, TIEMPOS_MAS, FAM_MAS, TILDE_MAS } from './lengua-mas2.js';
+import { LLY_MAS } from './lengua-mas3.js';
 import { LENGUA1, LENGUA2 } from './primero.js';
 import { LENGUA5, LENGUA6 } from './tercero.js';
 import { LENGUA7, LENGUA7B, LENGUA8, LENGUA8B } from './cuarto.js';
@@ -26,9 +28,9 @@ const dos = (tab, f) => () => { const [a, b] = pick(tab), s = Math.random() < .5
 const antonimo = s => dos(pares(s), (a, b, all) => mc(`¿Qué palabra es lo contrario de «${a}»?`, b, all, `«${may(a)}» y «${b}» son contrarios (antónimos).`));
 const sinonimo = s => dos(pares(s), (a, b, all) => mc(`¿Qué palabra significa casi lo mismo que «${a}»?`, b, all, `«${may(a)}» y «${b}» son sinónimos.`));
 const ANT1 = 'grande,pequeño;día,noche;caliente,frío;rápido,lento;feliz,triste;abrir,cerrar;subir,bajar;lleno,vacío;limpio,sucio;duro,blando;nuevo,viejo;dentro,fuera;fuerte,débil;empezar,terminar;ganar,perder;cerca,lejos;blanco,negro;dormir,despertar;mojado,seco;delante,detrás;arriba,abajo;mucho,poco';
-const ANT4 = 'generoso,egoísta;valiente,cobarde;antiguo,moderno;permitir,prohibir;construir,destruir;amigo,enemigo;aparecer,desaparecer;verdad,mentira;victoria,derrota;ancho,estrecho;claro,oscuro;áspero,suave;aumentar,disminuir;salvaje,doméstico;profundo,superficial;escaso,abundante;recordar,olvidar;húmedo,seco';
+const ANT4 = 'generoso,egoísta;valiente,cobarde;antiguo,moderno;permitir,prohibir;construir,destruir;amigo,enemigo;aparecer,desaparecer;verdad,mentira;victoria,derrota;ancho,estrecho;claro,oscuro;áspero,suave;aumentar,disminuir;salvaje,doméstico;profundo,superficial;escaso,abundante;recordar,olvidar;húmedo,seco;interior,exterior;culpable,inocente;presente,ausente;sincero,falso;ascender,descender;máximo,mínimo';
 const SIN2 = 'contento,feliz;mirar,observar;rápido,veloz;bonito,hermoso;hablar,conversar;enorme,gigante;casa,hogar;cansado,agotado;listo,inteligente;caminar,andar;tranquilo,sereno;valiente,audaz;romper,quebrar;regalo,obsequio;miedo,temor;barco,navío;delgado,flaco;coche,automóvil;cama,lecho;colegio,escuela;lanzar,tirar';
-const SIN4 = 'antiguo,viejo;alumno,estudiante;médico,doctor;elegir,escoger;ocultar,esconder;auxilio,socorro;extraño,raro;sencillo,fácil;pelea,riña;obtener,conseguir;reparar,arreglar;suceder,ocurrir;finalizar,acabar;enfadado,furioso;rostro,cara;relato,cuento';
+const SIN4 = 'antiguo,viejo;alumno,estudiante;médico,doctor;elegir,escoger;ocultar,esconder;auxilio,socorro;extraño,raro;sencillo,fácil;pelea,riña;obtener,conseguir;reparar,arreglar;suceder,ocurrir;finalizar,acabar;enfadado,furioso;rostro,cara;relato,cuento;error,equivocación;idioma,lengua;hallar,encontrar;regresar,volver;aroma,olor;calmar,tranquilizar';
 // Ortografía: se completa la palabra, sin enseñar nunca la forma mal escrita. Una por línea: palabra | letra | por qué. Solo dos opciones: las que un niño confunde.
 const letras = (ops, texto) => { const t = texto.trim().split('\n').map(x => x.split('|').map(y => y.trim())); return () => { const [w, c, r] = pick(t), sin = c.startsWith('sin'); return mc(`¿Qué falta en «${w}»?`, c, ops, `Se escribe «${w.replace('__', sin ? '' : c)}»: ${r}.`); }; };
 const HUECOS = (s, ops, regla = '') => { const l = pares(s); return () => { const [w, c, r = regla] = pick(l); return mc(`¿Qué falta en «${w}»?`, c, ops, `Se escribe «${w.replace('__', c)}»${r ? ': ' + r : ''}.`); }; };
@@ -56,7 +58,7 @@ tar__eta | j | es de la familia de «tarjetero»
 cole__io | g | las palabras en -gio van con g
 pá__ina | g | es de la familia de «paginar»
 e__ercicio | j | las palabras que empiezan por eje- van con j
-ca__ero | j | viene de «caja»`);
+ca__ero | j | viene de «caja»${GJ_MAS}`);
 const BIR = 'los verbos en -bir van con b (menos hervir, servir y vivir)', ABA = 'el pasado en -aba va con b';
 const BV = letras(['b', 'v'], `
 __icicleta | b | bi- quiere decir «dos», y tiene dos ruedas
@@ -76,7 +78,7 @@ salta__an | b | ${ABA}
 octa__a | v | los adjetivos en -avo y -ava van con v
 __erano | v | es de la familia de «veraniego»
 ha__itación | b | es de la familia de «habitar»
-nie__e | v | es de la familia de «nevar»`);
+nie__e | v | es de la familia de «nevar»${BV_MAS}`);
 const HUE = 'las palabras que empiezan por hue- llevan h', HIE = 'las palabras que empiezan por hie- llevan h';
 const H = letras(['h', 'sin h'], `
 __acer | h | es de la familia de «hacemos»
@@ -97,7 +99,7 @@ __abuela | sin h | es de la familia de «abuelo», sin h
 __invierno | sin h | es de la familia de «invernal», sin h
 __elefante | sin h | empieza directamente por e
 __abrir | sin h | es de la familia de «abierto», sin h
-te__atro | sin h | se separa te-a-tro, sin h`);
+te__atro | sin h | se separa te-a-tro, sin h${H_MAS}`);
 const ILLO = 'las palabras en -illo y -illa van con ll';
 const LLY = letras(['ll', 'y'], `
 __uvia | ll | es de la familia de «llover»
@@ -115,18 +117,18 @@ pla__a | y | es de la familia de «playero»
 pa__aso | y | es de la familia de «payasada»
 bote__a | ll | es de la familia de «botellín»
 pro__ecto | y | es de la familia de «proyector»
-a__udar | y | es de la familia de «ayudante»`);
+a__udar | y | es de la familia de «ayudante»${LLY_MAS}`);
 
 // Siempre dentro de una frase: «azul» o «juego» solos pueden ser varias clases de palabra
 const CLASES = 'El perro pequeño ladra;La niña alegre canta;El coche rojo frena;Mi abuela simpática cocina;Un pájaro azul vuela;La maestra nueva explica;El río ancho crece;Mi hermano mayor corre;La sopa caliente humea;El caballo veloz salta;La luna redonda brilla;El gato gris duerme;Un niño amable saluda;La puerta vieja chirría;Tu prima pequeña ríe;El viento frío sopla'.split(';').map(f => [f, f.split(' ')]);
 const PQ = { Sustantivo: 'nombra personas, animales, cosas o sentimientos', Adjetivo: 'dice cómo es', Verbo: 'dice qué hace o qué pasa' };
 const clase = () => { const [f, w] = pick(CLASES), i = rnd(1, 3), c = ['', 'Sustantivo', 'Adjetivo', 'Verbo'][i], why = `«${may(w[i])}» es un ${c.toLowerCase()}: ${PQ[c]}.`; return Math.random() < .5 ? mc(`¿Qué clase de palabra es «${w[i]}» en «${f}»?`, c, ['Sustantivo', 'Adjetivo', 'Verbo', 'Artículo'], why) : mc(`En «${f}», ¿cuál es el ${c.toLowerCase()}?`, w[i], w, why); };
-const TONICA = 'ra-TÓN;ME-sa;ca-MIÓN;pe-LO-ta;MÚ-si-ca;ÁR-bol;pa-PEL;ven-TA-na;PÁ-ja-ro;re-LOJ;za-PA-to;LÁ-piz;ji-RA-fa;te-LÉ-fo-no;co-ra-ZÓN;ma-ri-PO-sa;MÁ-qui-na;co-LOR;BRÚ-ju-la;a-ZÚ-car;a-mis-TAD'.split(';');
+const TONICA = 'ra-TÓN;ME-sa;ca-MIÓN;pe-LO-ta;MÚ-si-ca;ÁR-bol;pa-PEL;ven-TA-na;PÁ-ja-ro;re-LOJ;za-PA-to;LÁ-piz;ji-RA-fa;te-LÉ-fo-no;co-ra-ZÓN;ma-ri-PO-sa;MÁ-qui-na;co-LOR;BRÚ-ju-la;a-ZÚ-car;a-mis-TAD'.split(';').concat(TONICA_MAS.split(';'));
 const junta = t => t.replace(/-/g, '').toLowerCase();
 const tonica = () => { const t = pick(TONICA), s = t.split('-'), c = s.find(x => x === x.toUpperCase()).toLowerCase(); const otras = ['ma', 'lo', 'ti', 'ra', 'pe'].filter(x => !s.map(y => y.toLowerCase()).includes(x)); return mc(`¿Cuál es la sílaba que suena más fuerte en «${junta(t)}»?`, c, [], `Se dice ${t}: la sílaba tónica es «${c}».`, { options: [c, ...[...s.map(x => x.toLowerCase()).filter(x => x !== c), ...shuffle(otras)].slice(0, 3)] }); };
 const acento = () => { const t = pick(TONICA), s = t.split('-'), i = s.length - 1 - s.findIndex(x => x === x.toUpperCase()), c = ['Aguda', 'Llana', 'Esdrújula'][i]; return mc(`¿Qué tipo de palabra es «${junta(t)}» por su acento?`, c, ['Aguda', 'Llana', 'Esdrújula', 'Sin sílaba tónica'], `Suena fuerte la ${['última', 'penúltima', 'antepenúltima'][i]} sílaba (${t}): es ${c.toLowerCase()}.`); };
 // Palabra con un hueco en una vocal | letra | tipo. Entran también palabras sin tilde, para que haya que pensarlo
-const TILDE = 'cami__n,ó,a;rat__n,ó,a;sof__,á,a;comp__s,á,a;franc__s,é,a;jard__n,í,a;__rbol,á,l;l__piz,á,l;az__car,ú,l;f__cil,á,l;d__bil,é,l;c__mic,ó,l;m__sica,ú,e;p__jaro,á,e;tel__fono,é,e;mi__rcoles,é,e;pl__tano,á,e;m__dico,é,e;pap__l,e,a;rel__j,o,a;col__r,o,a;fel__z,i,a;par__d,e,a;verd__d,a,a;am__r,o,a;c__sa,a,l;j__ven,o,l;m__sa,e,l;l__nes,u,l;z__pato,a,x;p__lota,e,x;c__mino,a,x'.split(';').map(x => x.split(','));
+const TILDE = 'cami__n,ó,a;rat__n,ó,a;sof__,á,a;comp__s,á,a;franc__s,é,a;jard__n,í,a;__rbol,á,l;l__piz,á,l;az__car,ú,l;f__cil,á,l;d__bil,é,l;c__mic,ó,l;m__sica,ú,e;p__jaro,á,e;tel__fono,é,e;mi__rcoles,é,e;pl__tano,á,e;m__dico,é,e;pap__l,e,a;rel__j,o,a;col__r,o,a;fel__z,i,a;par__d,e,a;verd__d,a,a;am__r,o,a;c__sa,a,l;j__ven,o,l;m__sa,e,l;l__nes,u,l;z__pato,a,x;p__lota,e,x;c__mino,a,x'.split(';').concat(TILDE_MAS.split(';')).map(x => x.split(','));
 const VOCAL = { a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú' }, PORQUE = { a: ['es aguda y acaba en vocal, n o s: lleva tilde', 'es aguda y no acaba en vocal, n ni s: sin tilde'], l: ['es llana y no acaba en vocal, n ni s: lleva tilde', 'es llana y acaba en vocal, n o s: sin tilde'], e: ['es esdrújula: siempre lleva tilde'], x: ['', 'es llana y acaba en vocal, y la fuerza no cae en esa sílaba: sin tilde'] };
 const tilde = () => { const [w, c, t] = pick(TILDE), lleva = !VOCAL[c], sin = lleva ? Object.keys(VOCAL).find(k => VOCAL[k] === c) : c; return mc(`¿Qué falta en «${w}»?`, c, [sin, VOCAL[sin]], `Se escribe «${w.replace('__', c)}»: ${PORQUE[t][lleva ? 0 : 1]}.`); };
 
@@ -135,6 +137,7 @@ const PERS = [['Yo', 0], ['Tú', 1], ['Mi hermano', 2], ['Ella', 2], ['Marta y y
 const RESTO = { cantar: ['Ahora', 'una canción'], comer: ['Todos los días', 'fruta'], vivir: ['Ahora', 'en una casa nueva'], jugar: ['Todos los días', 'al fútbol'], ir: ['Cada tarde', 'al parque'], tener: ['Ahora', 'un perro'], hacer: ['Ahora', 'un dibujo'], ser: ['Ahora', 'de este equipo'], leer: ['Cada noche', 'un cuento'], escribir: ['Ahora', 'una carta'], dormir: ['Cada noche', 'nueve horas'], querer: ['Ahora', 'un vaso de agua'] };
 const persona = () => { const v = pick(Object.keys(VERBOS)), [s, i] = pick(PERS); return mc(`${RESTO[v][0]} ${s === 'Marta y yo' ? s : s[0].toLowerCase() + s.slice(1)} ______ ${RESTO[v][1]}. (${v})`, VERBOS[v][i], VERBOS[v], `${['Yo', 'Tú', 'Vosotros'].includes(s) ? 'Con «' + s.toLowerCase() + '» se dice' : s + ' = ' + ['yo', 'tú', 'él o ella', 'nosotros', 'vosotros', 'ellos'][i] + ', así que se dice'} «${VERBOS[v][i]}».`, { teclea: true }); };
 const TPO = { Pasado: 'comí,saltamos ayer,viajaron,dormiste,jugaba,escribió,compraron,leímos ayer', Presente: 'como ahora,salto,viajan,duermes,juega,escribe,compran,leen', Futuro: 'comeré,saltaremos,viajarán,dormirás,jugará,escribirá,comprarán,leeréis' };
+for (const t in TPO) TPO[t] += ',' + TIEMPOS_MAS[t];
 const tiempo = () => { const t = pick(Object.keys(TPO)), w = pick(TPO[t].split(',')); return mc(`¿En qué tiempo está «${w}»?`, t, ['Pasado', 'Presente', 'Futuro', 'Infinitivo'], `«${may(w)}» habla de algo que ${{ Pasado: 'ya pasó', Presente: 'pasa ahora', Futuro: 'pasará después' }[t]}.`); };
 // El tiempo verbal en uso: qué pasó antes, durante o después, sin pedir el nombre del tiempo
 const TIEMPOS = banco(`
@@ -159,7 +162,7 @@ const modo = () => { const [f, v, m] = pick(MODO); return mc(`En «${f}», ¿en 
 const COL = pares('ovejas,rebaño;peces,banco;abejas,enjambre;lobos,manada;músicos,orquesta;árboles,bosque;soldados,ejército;barcos,flota;estrellas,constelación;pájaros,bandada;libros,biblioteca;jugadores,equipo;islas,archipiélago;alumnos,alumnado');
 const ANIM = ['ovejas', 'peces', 'abejas', 'lobos', 'pájaros']; // «manada» o «bandada» valen para varios: no se mezclan entre sí
 const colectivo = () => { const [a, b] = pick(COL); return mc(`¿Cómo se llama un conjunto de ${a}?`, may(b), COL.filter(x => x[0] === a || !(ANIM.includes(a) && ANIM.includes(x[0]))).map(x => may(x[1])), `Un conjunto de ${a} es ${/(orquesta|flota|constelación|bandada|biblioteca|manada)$/.test(b) ? 'una' : 'un'} ${b}: es un nombre colectivo.`); };
-const FAM = pares('pan,panadero,panera,panel;flor,florero,florista,flotar;mar,marinero,marea,martes;zapato,zapatero,zapatilla,zapear;libro,librería,librero,librar;sol,soleado,solar,solo;casa,casero,caseta,casi;fruta,frutero,frutería,frustrar;leche,lechero,lechería,lecho');
+const FAM = pares('pan,panadero,panera,panel;flor,florero,florista,flotar;mar,marinero,marea,martes;zapato,zapatero,zapatilla,zapear;libro,librería,librero,librar;sol,soleado,solar,solo;casa,casero,caseta,casi;fruta,frutero,frutería,frustrar;leche,lechero,lechería,lecho;' + FAM_MAS);
 const familia = () => { const [a, b, c, no] = pick(FAM), f = Math.random() < .5; const mas = shuffle(FAM.filter(x => x[0] !== a)); return f ? mc(`¿Cuál es de la familia de «${a}»?`, pick([b, c]), [no, mas[0][1], mas[1][2]], `«${may(b)}» y «${c}» vienen de «${a}». «${may(no)}» se parece, pero significa otra cosa.`) : mc(`¿Cuál NO es de la familia de «${a}»?`, no, [a, b, c], `«${may(no)}» se escribe parecido, pero no tiene que ver con «${a}».`); };
 const ORDEN = 'abeja,barco,casa,dedo,elefante,foca,gato,hoja,isla,jarra,lobo,mesa,nube,oso,pera,queso,rana,sapo,tomate,uva,vaca,zorro'.split(',');
 const abecedario = () => { const l = shuffle(ORDEN).slice(0, 4), s = [...l].sort((a, b) => a < b ? -1 : 1), p = Math.random() < .5; return mc(`En orden alfabético, ¿cuál va ${p ? 'primero' : 'la última'}?`.replace('va primero', 'va la primera'), p ? s[0] : s[3], l, `El orden es: ${s.join(', ')}.`); };

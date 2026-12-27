@@ -1209,7 +1209,7 @@ hombretón | Es grande
 «El viento hinchó la vela del barco.» ¿Qué es aquí «vela»? | Una tela | Algo que da luz | Una tarta | Una cuerda | En el barco es la tela que empuja el viento.`,
 };
 // Escuchar y entender: texto | pregunta | correcta | falsas (se dice, no se lee)
-const oye = s => s.trim().split('\n').map(x => x.split('|').map(y => y.trim()));
+export const oye = s => s.trim().split('\n').map(x => x.split('|').map(y => y.trim()));
 export const OYE1 = oye(`
 Eva tiene un gato y un pez. | ¿Qué animales tiene Eva? | Un gato y un pez | Un perro y un pez | Un loro | Dos gatos
 La pelota roja está en el tejado. | ¿Dónde está la pelota? | En el tejado | En el jardín | En la cama | En el río

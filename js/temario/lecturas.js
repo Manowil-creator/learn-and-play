@@ -2,6 +2,7 @@
 // «# texto» y debajo sus preguntas. Si la respuesta está escrita, la explicación cita la frase entre «» y la pista la marca en el texto.
 import { lecturas } from './util.js';
 import { LEE_1, LEE_2 } from './lengua-mas1.js';
+import { LEE_5, LEE_6, LEE_7, LEE_8 } from './lengua-mas3.js';
 
 export const LECTURAS = [
   // Nivel 1 (1.º)
@@ -125,7 +126,7 @@ Es martes y son las 10 de la mañana. ¿Está abierta? | No, abre por la tarde |
 # El viento es un niño / que corre y que canta, / que tira sombreros / y nunca se cansa. / De noche se duerme / debajo de un puente, / y sueña que el río / le peina la frente.
 ¿Con quién se compara el viento? | Con un niño | Con un sombrero | Con un puente | Con un pez | «El viento es un niño».
 ¿Qué quiere decir que «se duerme»? | Que deja de soplar | Que hace mucho ruido | Que se rompe | Que llueve | Por la noche hay calma.
-¿Qué palabra rima con «puente»? | frente | río | noche | canta | Puente y frente acaban en -ente.`),
+¿Qué palabra rima con «puente»? | frente | río | noche | canta | Puente y frente acaban en -ente.` + LEE_5),
   // Nivel 6 (3.º)
   lecturas(`
 # Los murciélagos son mamíferos que vuelan. Salen de noche a cazar insectos y se orientan con el sonido: gritan y escuchan el eco. De día duermen boca abajo en cuevas.
@@ -143,7 +144,7 @@ Es martes y son las 10 de la mañana. ¿Está abierta? | No, abre por la tarde |
 # Un cuervo con sed encontró una jarra con poca agua. Su pico no llegaba. Entonces echó piedras dentro, una a una, hasta que el agua subió y pudo beber.
 ¿Qué problema tenía el cuervo? | No llegaba al agua | No sabía volar | La jarra estaba vacía | Tenía hambre | «Su pico no llegaba».
 ¿Para qué echó piedras? | Para que subiera el agua | Para romper la jarra | Para jugar | Para esconderla | Las piedras ocupan sitio y el agua sube.
-¿Qué nos enseña la historia? | Pensando se resuelven problemas | Hay que beber deprisa | Las piedras son bonitas | Los cuervos son malos | El cuervo usó su ingenio.`),
+¿Qué nos enseña la historia? | Pensando se resuelven problemas | Hay que beber deprisa | Las piedras son bonitas | Los cuervos son malos | El cuervo usó su ingenio.` + LEE_6),
   // Nivel 7 (4.º)
   lecturas(`
 # En el siglo XIX, a Sierra Espuña casi no le quedaban árboles. Cuando llovía fuerte, el agua bajaba sin freno y causaba riadas. Desde 1889, el ingeniero Ricardo Codorníu y sus compañeros plantaron miles de árboles. Las raíces sujetaron la tierra. Hoy es uno de los bosques más visitados de la Región de Murcia.
@@ -161,7 +162,7 @@ Vas a Alicante. ¿A qué vía vas? | A la 1 | A la 2 | A la 4 | A la 3 | «Tren 
 # Los camaleones no cambian de color solo para esconderse. Lo hacen, sobre todo, para mostrar cómo están: un macho enfadado se pone muy vivo, y uno que se rinde, oscuro. También pueden oscurecerse cuando tienen frío, porque los colores oscuros guardan mejor el calor.
 ¿Qué creencia corrige el texto? | Que solo cambian de color para esconderse | Que los camaleones existen | Que hace calor por la mañana | Que son lentos | «No cambian de color solo para esconderse».
 ¿Por qué se oscurecen cuando tienen frío? | Para calentarse | Para dormir | Para asustar | Para comer | «Los colores oscuros guardan mejor el calor».
-¿Qué quiere decir aquí «muy vivo»? | De colores fuertes | Que respira | Que es listo | Que es joven | Habla del color, no de la vida.`),
+¿Qué quiere decir aquí «muy vivo»? | De colores fuertes | Que respira | Que es listo | Que es joven | Habla del color, no de la vida.` + LEE_7),
   // Nivel 8 (4.º)
   lecturas(`
 # La Tamarilla, una burra vieja, llevaba cada día cántaros de agua. Uno tenía una grieta y perdía la mitad. «No sirvo», se quejaba el cántaro. El aguador le dijo: «Mira tu lado del camino». Estaba lleno de flores: las había regado él, gota a gota, sin saberlo.
@@ -179,7 +180,7 @@ Vas a Alicante. ¿A qué vía vas? | A la 1 | A la 2 | A la 4 | A la 3 | «Tren 
 # DIARIO DE UNA GOTA. Lunes: estoy en el mar y el sol me calienta. Martes: ¡floto! Ahora soy vapor. Miércoles: hace frío aquí arriba y me junto con otras. Jueves: pesamos demasiado y caemos sobre una montaña. Viernes: bajo por un río. ¿Adivinas adónde voy?
 ¿Quién cuenta la historia? | Una gota de agua | El sol | Un río | Una montaña | El título lo dice: «DIARIO DE UNA GOTA».
 ¿Qué es «pesamos demasiado y caemos»? | La lluvia | El viento | La niebla | El río | Las gotas caen de la nube.
-¿Adónde va la gota? | Al mar, otra vez | A la Luna | A una botella | Al desierto | Los ríos acaban en el mar, donde empezó.`),
+¿Adónde va la gota? | Al mar, otra vez | A la Luna | A una botella | Al desierto | Los ríos acaban en el mar, donde empezó.` + LEE_8),
   // Nivel 9 (5.º)
   lecturas(`
 # El plástico puede tardar cientos de años en deshacerse. Cuando llega al mar se rompe en trozos diminutos que los peces confunden con comida. Por eso, reducir los envases de usar y tirar es más eficaz que limpiar las playas después.

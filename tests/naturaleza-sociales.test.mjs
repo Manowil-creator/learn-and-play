@@ -53,10 +53,10 @@ test('al separar: datos raros de una copia no rompen', () => {
   }
 });
 
-test('lecturas: 76 en Lengua, cuatro por nivel, ocho en los de 2.º y catorce en los de 1.º, y 48 en inglés; caben al guardarlas y la frase citada está en el texto', () => {
+test('lecturas: 88 en Lengua, cuatro por nivel, siete en los de 3.º y 4.º, ocho en los de 2.º y catorce en los de 1.º, y 48 en inglés; caben al guardarlas y la frase citada está en el texto', () => {
   let total = 0;
-  for (const n of S.TEMARIO.lengua) { const t = n.temas.filter(x => x[2] === 'lectura'); assert.equal(t.length, 1, n.nombre); const textos = new Set(t[0][1].fichas.map(x => x.at(-1))); assert.equal(textos.size, [14, 14, 8, 8][S.TEMARIO.lengua.indexOf(n)] || 4, n.nombre); total += textos.size; assert.ok([...textos].every(x => x.length <= 500)); }
-  assert.equal(total, 76);
+  for (const n of S.TEMARIO.lengua) { const t = n.temas.filter(x => x[2] === 'lectura'); assert.equal(t.length, 1, n.nombre); const textos = new Set(t[0][1].fichas.map(x => x.at(-1))); assert.equal(textos.size, [14, 14, 8, 8, 7, 7, 7, 7][S.TEMARIO.lengua.indexOf(n)] || 4, n.nombre); total += textos.size; assert.ok([...textos].every(x => x.length <= 500)); }
+  assert.equal(total, 88);
   const en = new Set(); for (const n of S.TEMARIO.ingles) for (const t of n.temas.filter(x => /^lectura/.test(x[2]))) for (let i = 0; i < 300; i++) { const q = t[1](); assert.ok(S.paraRepasar(q), q.prompt); en.add(q.lee); }
   assert.equal(en.size, 48);
 });

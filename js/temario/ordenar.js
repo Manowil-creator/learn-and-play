@@ -2,6 +2,7 @@
 // Las barras separan partes que en español pueden ir en otro orden («La niña salta» o «Salta la niña»): todos valen. Con = delante solo vale ese orden.
 import { pick } from './util.js';
 import { FRASES1, FRASES2 } from './lengua-mas1.js';
+import { FRASES3, FRASES4 } from './lengua-mas3.js';
 
 const DET = /^(el|la|los|las|un|una|mi|mis|tu|su|sus|este|esta|cada)$/i, NOMBRES = /^(I|I'm|I'll|I've|Ana|Leo|Sara|Nico|Marta|Murcia|Cartagena|Tom|Peter|Spain|London|May|Saturday|Sunday|English)$/;
 const sin = s => s.replace(/[¿?¡!.,;:«»"]/g, '').replace(/\s+/g, ' ').trim();
@@ -56,7 +57,7 @@ la bici de Marta/está/en el garaje | «De Marta» dice de quién es la bici.
 nosotros/no hemos visto/el mapa | «No» va delante de todo el verbo.
 en el bosque/vivía/un oso viejo | «Vivía» cuenta algo del pasado.
 =¿Por qué llora el bebé? | «Por qué», separado y con tilde, empieza la pregunta.
-el panadero/abre/la tienda/muy temprano | «Muy temprano» dice cuándo.`),
+el panadero/abre/la tienda/muy temprano | «Muy temprano» dice cuándo.` + FRASES3),
   ordenar(`
 =No salimos porque llovía mucho en la sierra | «Porque» une lo que pasó con su causa.
 =Quería un helado, pero la tienda estaba cerrada | «Pero» une dos ideas que chocan. Delante lleva coma.
@@ -67,7 +68,7 @@ el río Segura/pasa/por la ciudad de Murcia | «Por la ciudad de Murcia» dice p
 =El libro que me prestaste es muy divertido | «Que me prestaste» dice de qué libro hablas.
 la gata negra/tuvo/cinco gatitos | «Negra» acompaña a «gata».
 =Primero pela la fruta y luego córtala | «Primero» y «luego» ordenan los pasos.
-=Le regalé a mi abuela una planta | «Le» y «a mi abuela» hablan de la misma persona.`),
+=Le regalé a mi abuela una planta | «Le» y «a mi abuela» hablan de la misma persona.` + FRASES4),
   ordenar(`
 =Aunque estaba cansada, terminó la carrera | «Aunque» dice que eso no lo impidió.
 =Como no había luz, encendimos una vela | «Como» al principio da la causa.

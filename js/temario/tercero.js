@@ -1,5 +1,6 @@
 // 3.º de primaria: temas añadidos en la v3.38 al comparar el temario con el currículo del segundo ciclo (Decreto 209/2022 de la Región de Murcia, anexo III).
 // Llevan su objetivo (MIN, DES, EXT) como los de 1.º y 2.º. Lo que el decreto pide para el ciclo y encaja mejor en 4.º (decimales, ángulos, historia, tildes) se queda allí.
+import { GUE_MAS, FINDZ_MAS, CORTE_MAS } from './lengua-mas2.js';
 import { rnd, pick, shuffle, may, mc, num, banco, lecturas } from './util.js';
 import { MIN, DES, EXT, enLetra, MAYOR, MENOR } from './segundo.js';
 const uno = (...f) => () => pick(f)(), NOM = ['Ana', 'Leo', 'Sara', 'Omar', 'Nora', 'Hugo', 'Eva', 'Iker'];
@@ -200,9 +201,9 @@ man__era | para regar | gu
 bilin__e | que habla dos lenguas | gü
 á__ila | ave grande | gu
 para__ero | donde se dejan los paraguas mojados | gü
-se__ir | no parar | gu`.trim().split('\n').map(x => x.split('|').map(y => y.trim())); return () => { const [w, p, c] = pick(l); return mc(`¿Qué falta en «${w}»? (${p})`, c, ['gu', 'gü'], `«${may(w.replace('__', c))}»: ${c === 'gü' ? 'la u suena, por eso lleva dos puntitos' : /__[ei]/.test(w) ? 'la u no suena' : 'delante de a, la u suena sin puntitos'}.`); }; })();
-const FINDZ = (() => { const l = 'pare_ d paredes;pe_ z peces;ciuda_ d ciudades;lápi_ z lápices;verda_ d verdades;lu_ z luces;re_ d redes;feli_ z felices;amista_ d amistades;vo_ z voces;narí_ z narices;céspe_ d céspedes;arro_ z arroces;cru_ z cruces;uste_ d ustedes'.split(';').map(x => x.split(' ')); return () => { const [w, c, p] = pick(l); return mc(`¿Cómo acaba «${w}»?`, c, ['d', 'z'], `Piensa en el plural: ${p}. Por eso se escribe «${w.replace('_', c)}».`); }; })();
-const CORTE = [['ca', 'mi', 'no'], ['pe', 'rro'], ['car', 'ta'], ['ca', 'lle'], ['ár', 'bol'], ['li', 'bro'], ['mon', 'ta', 'ña'], ['le', 'che'], ['plan', 'ta'], ['es', 'cue', 'la'], ['tra', 'ba', 'jo'], ['ven', 'ta', 'na'], ['pa', 'dre'], ['ma', 'ri', 'po', 'sa'], ['ciu', 'dad']];
+se__ir | no parar | gu${GUE_MAS}`.trim().split('\n').map(x => x.split('|').map(y => y.trim())); return () => { const [w, p, c] = pick(l); return mc(`¿Qué falta en «${w}»? (${p})`, c, ['gu', 'gü'], `«${may(w.replace('__', c))}»: ${c === 'gü' ? 'la u suena, por eso lleva dos puntitos' : /__[ei]/.test(w) ? 'la u no suena' : 'delante de a, la u suena sin puntitos'}.`); }; })();
+const FINDZ = (() => { const l = ('pare_ d paredes;pe_ z peces;ciuda_ d ciudades;lápi_ z lápices;verda_ d verdades;lu_ z luces;re_ d redes;feli_ z felices;amista_ d amistades;vo_ z voces;nari_ z narices;céspe_ d céspedes;arro_ z arroces;cru_ z cruces;uste_ d ustedes;' + FINDZ_MAS).split(';').map(x => x.split(' ')); return () => { const [w, c, p] = pick(l); return mc(`¿Cómo acaba «${w}»?`, c, ['d', 'z'], `Piensa en el plural: ${p}. Por eso se escribe «${w.replace('_', c)}».`); }; })();
+const CORTE = [['ca', 'mi', 'no'], ['pe', 'rro'], ['car', 'ta'], ['ca', 'lle'], ['ár', 'bol'], ['li', 'bro'], ['mon', 'ta', 'ña'], ['le', 'che'], ['plan', 'ta'], ['es', 'cue', 'la'], ['tra', 'ba', 'jo'], ['ven', 'ta', 'na'], ['pa', 'dre'], ['ma', 'ri', 'po', 'sa'], ['ciu', 'dad'], ...CORTE_MAS.split(';').map(x => x.split('-'))];
 const partir = uno(() => { const s = pick(CORTE); return num(`¿Cuántas sílabas tiene «${s.join('')}»?`, s.length, [s.length + 1, s.length - 1, s.join('').length], `${may(s.join(' - '))}: ${s.length}.`, { escribir: false }); }, banco(`
 Tienes que partir «perro» al final de la línea. ¿Cómo? | pe-rro | per-ro | p-erro | perr-o | La rr nunca se separa.
 Tienes que partir «calle» al final de la línea. ¿Cómo? | ca-lle | cal-le | c-alle | call-e | La ll nunca se separa.
