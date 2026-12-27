@@ -1,4 +1,4 @@
-import { load, save, cursoActual, guardarCurso, masteryStats, parseProgress, localDay, semana, perfiles, perfilActual, elegirPerfil, planHoy, PREMIO_PLAN, tiempoFs } from './progress.js';
+import { load, save, cursoActual, guardarCurso, masteryStats, parseProgress, localDay, semana, perfiles, perfilActual, elegirPerfil, planHoy, parteHoy, PREMIO_PLAN, tiempoFs } from './progress.js';
 import { sessionGame } from './session.js';
 import { characterArt } from './characters.js';
 import { PESTANAS, panelHtml, panelActivo, quienJuega, ficha, personajeDe, CURSOS } from './panel.js';
@@ -15,6 +15,7 @@ import { zonaHtml, pestanasIngles, ZONAS } from './zona-ingles.js';
 import { capituloActual, capitulo, marcha } from './viaje.js';
 import { viajeHtml, capituloGame, cuentoGame, inglesFamiliaHtml } from './viaje-juego.js';
 import { temaGame } from './games/mezcla.js';
+import { lecturaGame } from './lectura-juego.js';
 import { inglesGame, mathsGame, lenguaGame, naturaGame, socialesGame, repasoGame, sesionGame, learnState, startLevel, TEMARIO } from './subjects.js';
 import { tallerGame } from './taller.js';
 import { copaScreen } from './copa.js';
@@ -31,7 +32,7 @@ import * as nube from './nube.js';
 import { cuentaHtml, cuentaActiva } from './cuenta.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.33.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.34.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 import { robotGame } from './robot-juego.js';
@@ -40,7 +41,7 @@ import { enigmasGame } from './enigmas-juego.js';
 import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 
-const APP_VERSION = '4.33.0';
+const APP_VERSION = '4.34.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -104,18 +105,18 @@ const LAUNCH = { fruit: fruitSlice, bubbles, memory: emojiMemory, simon, rope: c
 const minutos = p => Math.ceil(tiempoFs(p).hoy), guardados = p => Math.ceil(tiempoFs(p).guardados), min = n => `${n} ${n === 1 ? 'minuto' : 'minutos'}`;
 
 // Una lección a medias, por su nombre: 'mision', 'sesion', 'repaso', 'maths' o 'maths:3'
-const nombrePausa = id => id === 'mision' ? 'la misión de inglés' : id === 'sesion' ? 'la sesión de hoy' : id === 'repaso' ? 'el repaso' : `la lección de ${JUEGAS[id.split(':')[0]][0]}`;
+const nombrePausa = id => id === 'mision' ? 'la misión de inglés' : id === 'sesion' ? 'la sesión de hoy' : id === 'lectura' ? 'la lectura de hoy' : id === 'repaso' ? 'el repaso' : `la lección de ${JUEGAS[id.split(':')[0]][0]}`;
 // La materia de la parada de lección: la que ha hecho hoy o, si no, la que menos ha tocado
 const lugarDeHoy = p => materiaDeHoy(p) || [...MATERIAS.slice(1), MATERIAS[0]].sort((a, b) => lecciones(p, a) - lecciones(p, b))[0];
 // Lo que queda de la sesión de hoy, en minutos, de cinco en cinco
 const quedan = () => Math.max(5, Math.round((MINUTOS - segundosHoy() / 60) / 5) * 5);
-// Un solo botón grande en Hoy con lo que toca ahora: lo que dejó a medias, la sesión (misión de inglés y, después, Mates con el repaso) y, al acabarla, jugar
+// Un solo botón grande en Hoy con lo que toca ahora: lo que dejó a medias, la sesión (misión de inglés y, después, Mates o Lectura con el repaso) y, al acabarla, jugar
 function siguientePaso(p) {
-  const plan = planHoy(p), m = minutos(p), media = !plan.hecho && pausas()[0];
+  const plan = planHoy(p), m = minutos(p), media = !plan.hecho && pausas()[0], lee = parteHoy(p) === 'lectura';
   if (media) return { t: `Dejaste a medias ${nombrePausa(media.id)}. ¿Seguimos?`, b: '▶ Seguir', ir: 'sigue:' + media.id };
   // El inglés es el área principal: va siempre lo primero
-  if (!plan.mision && !plan.hecho) { const c = capituloActual(p, curso); return { t: plan.sesion ? '¡Mates, hechas! Ahora, al faro. ¡Misión de inglés!' : 'Primero, al faro. ¡Misión de inglés!', cap: c, dura: true, b: plan.sesion ? '▶ Seguir la sesión' : '▶ Empezar la sesión', ir: 'mision' }; }
-  if (!plan.sesion && !plan.hecho) return { t: '¡Inglés, hecho! Ahora, a la torre. ¡Vamos con Mates!', dura: true, b: '▶ Seguir la sesión', ir: 'sesion' };
+  if (!plan.mision && !plan.hecho) { const c = capituloActual(p, curso); return { t: plan.sesion ? lee ? '¡Lectura, hecha! Ahora, al faro. ¡Misión de inglés!' : '¡Mates, hechas! Ahora, al faro. ¡Misión de inglés!' : 'Primero, al faro. ¡Misión de inglés!', cap: c, dura: true, b: plan.sesion ? '▶ Seguir la sesión' : '▶ Empezar la sesión', ir: 'mision' }; }
+  if (!plan.sesion && !plan.hecho) return { t: lee ? '¡Inglés, hecho! Ahora, a la biblioteca. ¡Hoy toca Lectura!' : '¡Inglés, hecho! Ahora, a la torre. ¡Vamos con Mates!', dura: true, b: '▶ Seguir la sesión', ir: 'sesion' };
   if (m > 0 && p.lastFsDay !== localDay()) return { t: `¡Sesión de hoy hecha! Tienes ${min(m)} de Friends Stars.`, b: '▶ Ver mi premio', ir: 'reward' };
   return { t: '¡Sesión de hoy hecha! Ahora, a la feria.', b: '▶ Jugar', ir: 'games' };
 }
@@ -125,7 +126,7 @@ const NAV = [['home', 'hoy', 'Hoy'], ['learn', 'aprender', 'Aprender'], ['games'
 
 function hoyHtml({ p, yo, nombre, personaje, paso, nuevas, luces }) {
   const plan = planHoy(p);
-  const paradas = [{ hecho: plan.mision, ir: 'mision', n: 'Inglés', ic: 'ingles', m: 'ingles', grande: true }, { hecho: plan.sesion, ir: plan.sesion ? 'camino:maths' : 'sesion', n: 'Mates', ic: 'mates', m: 'maths' }, { hecho: false, ir: 'games', n: 'Jugar', ic: 'jugar' }];
+  const paradas = [{ hecho: plan.mision, ir: 'mision', n: 'Inglés', ic: 'ingles', m: 'ingles', grande: true }, { hecho: plan.sesion, ...(parteHoy(p) === 'lectura' ? { ir: plan.sesion ? 'camino:lengua' : 'sesion', n: 'Lectura', ic: 'lengua', m: 'lengua' } : { ir: plan.sesion ? 'camino:maths' : 'sesion', n: 'Mates', ic: 'mates', m: 'maths' }) }, { hecho: false, ir: 'games', n: 'Jugar', ic: 'jugar' }];
   const media = plan.hecho && pausas()[0]; // con el plan hecho no manda, pero se puede seguir
   const dias = semana(p), hechos = dias.filter(d => d[1]).length;
   return `<div class="hoy-p">${valleHoy({ p, curso, paradas, titulo: yo.conNombre ? `¡Hola, ${nombre}!` : '¡Hola!', heroe: characterArt(personaje, 'hero-art'), nuevas: luces })}
@@ -140,7 +141,7 @@ function materiaHtml({ p, themes, personaje }) {
   if (materia === CALLE) return calleHtml(TALLERES);
   const [, , ic, t] = JUEGAS[materia], ingles = materia === 'ingles', enCamino = !ingles || zona === 'camino', enViaje = ingles && zona === 'viaje';
   return `<section class="camino"><div class="mat-cab"><button data-ir="learn" class="ghost">◀ Mapa</button><h2>${icon(ic)} ${t}</h2></div>${ingles ? pestanasIngles(zona) : ''}
-    <div ${ingles ? 'role="tabpanel"' : ''}>${enViaje ? viajeHtml(p, curso, abiertos, pausas().some(x => x.id === 'mision')) : enCamino ? caminoHtml(p, curso, materia, filaPrueba(p, materia, curso) + (materia === 'lengua' || ingles ? `<button class="fila-b" data-ir="taller:${materia}">${icon('pencil')}<span><b>Escribir y hablar</b><small>Dictados, textos y hablar en voz alta. Si te apetece</small></span><em>▶</em></button>` : ''), characterArt(personaje, 'mini')) : zonaHtml(zona, themes, curso, id => DIBUJO[id], abiertos)}</div></section>`;
+    <div ${ingles ? 'role="tabpanel"' : ''}>${enViaje ? viajeHtml(p, curso, abiertos, pausas().some(x => x.id === 'mision')) : enCamino ? caminoHtml(p, curso, materia, filaPrueba(p, materia, curso) + (materia === 'lengua' ? `<button class="fila-b" data-ir="lectura">${icon('book')}<span><b>Lectura</b><small>Leer de un vistazo, un texto y ortografía</small></span><em>▶</em></button>` : '') + (materia === 'lengua' || ingles ? `<button class="fila-b" data-ir="taller:${materia}">${icon('pencil')}<span><b>Escribir y hablar</b><small>Dictados, textos y hablar en voz alta. Si te apetece</small></span><em>▶</em></button>` : ''), characterArt(personaje, 'mini')) : zonaHtml(zona, themes, curso, id => DIBUJO[id], abiertos)}</div></section>`;
 }
 
 // Lo que puede jugar hoy a Friends Stars
@@ -214,14 +215,15 @@ async function home() {
     const c = capituloActual(load(), curso), practica = () => { sessionGame(app, themes, vuelve, curso, volver, () => mision(volver)); window.scrollTo({ top: 0 }); };
     c && !marcha(load(), c).cuento && !pausas().some(x => x.id === 'mision') ? cuentoGame(app, c, { fin: practica, salir: vuelve }) : practica();
   };
-  // La segunda parte de la sesión: Mates. La primera vez se propone la prueba de nivel, igual que en una lección
+  // La segunda parte de la sesión, el día de Mates. La primera vez se propone la prueba de nivel, igual que en una lección
   const sesion = () => { const va = () => { sesionGame(app, vuelve, curso); window.scrollTo({ top: 0 }); }; return !pausas().some(x => x.id === 'sesion') && seOfrece(load(), 'maths', curso) ? pruebaGame(app, 'maths', { back: vuelve, leccion: va }) : va(); };
   // Destinos de los botones «ir a…»
   const ir = d => {
     const [a, b, c] = d.split(':');
-    if (a === 'sigue') return ['mision', 'sesion', 'repaso'].includes(b) ? ir(b) : leccion(b, c ? +c : undefined);
+    if (a === 'sigue') return ['mision', 'sesion', 'repaso', 'lectura'].includes(b) ? ir(b) : leccion(b, c ? +c : undefined);
     if (a === 'mision') return mision(b ? 'Volver a Inglés' : 'Volver a Hoy');
-    if (a === 'sesion') return sesion();
+    if (a === 'lectura') { lecturaGame(app, vuelve, curso); return window.scrollTo({ top: 0 }); }
+    if (a === 'sesion') return parteHoy(load()) === 'lectura' && !pausas().some(x => x.id === 'sesion') ? ir('lectura') : sesion();
     if (a === 'capitulo') return capituloGame(app, capitulo(b), todas(), vuelve);
     if (a === 'repaso') { repasoGame(app, vuelve, curso); return window.scrollTo({ top: 0 }); }
     if (a === 'materia') return leccion(b);

@@ -150,11 +150,13 @@ export function sumarCreditos(n) {
     return n;
   } catch { return 0; }
 }
-// Plan de hoy, la única meta diaria: la sesión, que es la misión de inglés y después la parte de Mates, con lo que toque repasar (js/sesion.js).
-// Una lección suelta de cualquier materia, con el repaso al día, vale igual que la parte de Mates.
+// Plan de hoy, la única meta diaria: la sesión, que es la misión de inglés y después la parte de Mates o la de Lectura, un día cada una, con lo que toque repasar (js/sesion.js y js/lectura.js).
+// Una lección suelta de cualquier materia, con el repaso al día, vale igual que esa segunda parte.
 // Lo que toca repasar lo sabe subjects.js, que lo deja dicho aquí al cargarse
 let repasoDe = () => ({ toca: false, hecho: false });
 export const usaRepaso = f => { repasoDe = f; };
+// Qué toca (o qué se ha hecho) hoy: lo contrario de la última vez, y la primera, Mates
+export function parteHoy(p) { const L = p.learn || {}, fue = L.sque === 'lectura' ? 'lectura' : 'mates'; return !L.sdia || L.sdia === localDay() ? fue : fue === 'mates' ? 'lectura' : 'mates'; }
 export function planHoy(p) {
   const hoy = localDay(), mision = p.lastSessionDay === hoy, leccion = (p.learn && p.learn.hist && p.learn.hist[hoy]) > 0, r = repasoDe(p);
   const repaso = r.hecho || !r.toca, sesion = !!(p.learn && p.learn.sdia === hoy) || (leccion && repaso);
@@ -167,7 +169,7 @@ export function cierraPlan(p) {
   p.comboDays = (p.comboDays || 0) + 1; p.lastComboDay = localDay(); p.stars += PREMIO_PLAN;
   return true;
 }
-export const textoPlan = p => { const { mision, sesion, hecho } = planHoy(p); return hecho ? '¡Sesión de hoy hecha!' : `Para acabar la sesión de hoy, haz ${[!mision && 'la misión de inglés', !sesion && 'la parte de Mates'].filter(Boolean).join(' y ')}.`; };
+export const textoPlan = p => { const { mision, sesion, hecho } = planHoy(p); return hecho ? '¡Sesión de hoy hecha!' : `Para acabar la sesión de hoy, haz ${[!mision && 'la misión de inglés', !sesion && `la parte de ${parteHoy(p) === 'lectura' ? 'Lectura' : 'Mates'}`].filter(Boolean).join(' y ')}.`; };
 // Final de una misión o lección: primero lo aprendido, sin nota
 export const resumen = (hechas, bien) => bien >= hechas ? `Hoy has practicado ${hechas} y te han salido todas.` : bien ? `Hoy has practicado ${hechas}. Ya ${bien === 1 ? 'te sale 1' : `te salen ${bien}`} y otro día repasamos ${hechas - bien === 1 ? 'la otra' : 'las otras'}.` : `Hoy has practicado ${hechas}. Otro día las repasamos.`;
 export function completeSession(score, total) {

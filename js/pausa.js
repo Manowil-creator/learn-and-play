@@ -10,11 +10,11 @@ const clave = () => { const p = localStorage.getItem('learn-and-play-profile'); 
 const lee = () => { try { const o = JSON.parse(localStorage.getItem(clave())); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } };
 const escribe = o => { try { Object.keys(o).length ? localStorage.setItem(clave(), JSON.stringify(o)) : localStorage.removeItem(clave()); } catch {} }; // sin sitio: la lección sigue, solo que no se guarda
 // El repaso de ayer no vale hoy: hoy puede tocar otra cosa
-const vale = (id, x, ahora) => x && typeof x === 'object' && x.e && x.curso === cursoActual() && ahora - x.t < DURA && x.t <= ahora + 60000 && (!['repaso', 'sesion'].includes(id) || x.dia === localDay());
+const vale = (id, x, ahora) => x && typeof x === 'object' && x.e && x.curso === cursoActual() && ahora - x.t < DURA && x.t <= ahora + 60000 && (!['repaso', 'sesion', 'lectura'].includes(id) || x.dia === localDay());
 
-// id: 'mision', 'sesion' (la parte de Mates de la sesión de hoy), 'repaso', una materia ('maths') o una materia con su nivel de práctica ('maths:3')
+// id: 'mision', 'sesion' (la parte de Mates de la sesión de hoy), 'lectura' (la del día de Lectura), 'repaso', una materia ('maths') o una materia con su nivel de práctica ('maths:3')
 export const idPausa = (materia, nivel) => (materia || 'repaso') + (nivel ? ':' + nivel : '');
-export function guardaPausa(id, hechas, total, e) { if (id === 'mision' || id === 'sesion') late(); const o = lee(); o[id] = { curso: cursoActual(), dia: localDay(), t: Date.now(), hechas, total, e }; escribe(o); }
+export function guardaPausa(id, hechas, total, e) { if (['mision', 'sesion', 'lectura'].includes(id)) late(); const o = lee(); o[id] = { curso: cursoActual(), dia: localDay(), t: Date.now(), hechas, total, e }; escribe(o); }
 export const pausa = id => { const x = lee()[id]; return vale(id, x, Date.now()) ? x : null; };
 export function quitaPausa(id) { const o = lee(); delete o[id]; escribe(o); }
 export const borraPausas = () => localStorage.removeItem(clave());

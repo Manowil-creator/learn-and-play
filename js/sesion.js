@@ -8,6 +8,7 @@ import { medidas } from './ritmo.js';
 export const OBJETIVO = .8;                                        // ni muy fácil ni para desanimarse: que acierte ocho de cada diez
 export const MINUTOS = 15;
 export const MIN = 8, maximo = curso => curso <= 2 ? 14 : 20;      // ejercicios de la segunda parte
+export const MIN_LENGUA = 7;                                       // el día de Lectura, tras los vistazos y el texto
 const REPASOS = 5, REPETIDO = 6, INGLES = .25;                     // como mucho: repasos, veces que sale un tema e Inglés en esta parte
 const POR_PREGUNTA = [0, 50, 45, 40, 40, 40, 40];                  // segundos por ejercicio, con su explicación, hasta que se sepan los suyos
 
@@ -34,10 +35,11 @@ export function sesiones(p) {
 export function anotaSesion(p, x) { const S = sesiones(p); S[localDay()] = x; p.sesiones = S; p.sesiones = sesiones(p); }
 
 // Cuántos ejercicios caben en lo que queda de los 15 minutos, según lo que ha tardado las últimas veces
-export function cuantos(p, curso, usados = segundosHoy()) {
+export function cuantos(p, curso, usados = segundosHoy(), mat = 'maths') {
   const l = Object.values(sesiones(p)).filter(x => x.s && x.n >= MIN).slice(-3), n = l.reduce((s, x) => s + x.n, 0);
   const cada = n ? Math.max(12, Math.min(110, l.reduce((s, x) => s + x.s, 0) / n)) : POR_PREGUNTA[curso];
-  return Math.max(MIN, Math.min(maximo(curso), Math.round((MINUTOS * 60 - usados) / cada)));
+  const cabe = Math.round((MINUTOS * 60 - usados) / cada);
+  return mat === 'maths' ? Math.max(MIN, Math.min(maximo(curso), cabe)) : Math.max(MIN_LENGUA, Math.min(MIN + 2, cabe));
 }
 
 // ---- La probabilidad de acertar a la primera ----
@@ -54,7 +56,8 @@ const FALLADA = q => -.6 + .5 * (q.n || 0); // lo que falló otro día cuesta m�
 
 // ---- El guion ----
 // Lo que cambia durante la sesión: m y t, lo que se corrige en cada materia y tema según responde hoy; usados: veces que ha salido cada tema; racha: aciertos o fallos seguidos
-export const guionNuevo = (L, nuevas) => ({ m: {}, t: {}, usados: {}, racha: 0, repasos: repasoDeHoy(L, REPASOS), nuevas: [...nuevas], cola: [], ingles: 0, ultimo: '' });
+// mat: la materia de esta parte, Mates o Lengua (el día de Lectura, que es más corta y lleva menos repasos)
+export const guionNuevo = (L, nuevas, mat = 'maths') => ({ mat, m: {}, t: {}, usados: {}, racha: 0, repasos: repasoDeHoy(L, mat === 'maths' ? REPASOS : 2), nuevas: [...nuevas], cola: [], ingles: 0, ultimo: '' });
 const deTema = (m, id) => m + ':' + id;
 export const probabilidad = (G, z, m, id) => prob(z + (G.m[m] || 0) + (G.t[deTema(m, id)] || 0));
 
@@ -68,15 +71,15 @@ export function aprendeDe(G, m, id, p, ok) {
 export const meta = (G, i, total) => i === 0 || i >= total - 1 || G.racha <= -2 ? .92 : G.racha >= 4 ? .68 : OBJETIVO;
 
 // El ejercicio siguiente: { tipo, mat, id, nivel, p } o, si es algo que falló, { tipo: 'repaso', mat, q, p }. p: la probabilidad de que lo acierte
-// temas: [{ mat, x, clase }], con clase 'marcha' (se están aprendiendo) o 'sabido' (para mantenerlos). faciles: los del nivel anterior, por si hoy no le sale nada
+// temas: [{ mat, x, clase }], con clase 'marcha' (se están aprendiendo), 'orto' (lo mismo, de ortografía: sale más) o 'sabido' (para mantenerlos). faciles: los del nivel anterior, por si hoy no le sale nada
 export function siguiente(G, { L, base, temas, faciles = [], i, total, azar = Math.random }) {
   const hecho = c => { if (c.mat === 'ingles' && c.tipo === 'tema') G.ingles++; const k = deTema(c.mat, c.id || (c.q && c.q.guia) || ''); G.usados[k] = (G.usados[k] || 0) + 1; G.ultimo = k; return c; };
   if (G.cola.length) return hecho(G.cola.shift());
-  const queda = total - i, busca = meta(G, i, total);
+  const mat = G.mat || 'maths', queda = total - i, busca = meta(G, i, total);
   // Un tema nuevo: su ejemplo, uno a medio hacer y dos preguntas. El primero, tras calentar; el segundo, más adelante y solo si no se le está dando mal
-  if (G.nuevas.length && queda >= 4 + G.repasos.length && G.racha > -2 && (G.ensenada === undefined ? i >= 1 || !(temas.some(t => t.mat === 'maths') || G.repasos.length) : i >= G.ensenada + 6)) {
-    const { id, nivel, medio } = G.nuevas.shift(), x = { tipo: 'tema', mat: 'maths', id, nivel, p: .7 }; G.ensenada = i;
-    G.cola = [...(medio ? [{ tipo: 'medio', mat: 'maths', id }] : [{ ...x }]), { ...x }, { ...x }]; G.vistas = [...(G.vistas || []), id];
+  if (G.nuevas.length && queda >= 4 + G.repasos.length && G.racha > -2 && (G.ensenada === undefined ? i >= 1 || !(temas.some(t => t.mat === mat) || G.repasos.length) : i >= G.ensenada + 6)) {
+    const { id, nivel, medio } = G.nuevas.shift(), x = { tipo: 'tema', mat, id, nivel, p: .7 }; G.ensenada = i;
+    G.cola = [...(medio ? [{ tipo: 'medio', mat, id }] : [{ ...x }]), { ...x }, { ...x }]; G.vistas = [...(G.vistas || []), id];
     return hecho(G.cola.shift());
   }
   const lista = G.repasos.map(r => { const id = r.id || r.q.guia || '', z = r.tipo === 'repaso' ? base[r.mat] + FALLADA(r.q) : facilidad(L.dom[r.mat][`${r.nivel}:${r.id}`] || { n: 1, dia: '', r: [] }, base[r.mat]); return { ...r, r, id, p: probabilidad(G, z, r.mat, id), repasa: true }; });
@@ -85,7 +88,7 @@ export function siguiente(G, { L, base, temas, faciles = [], i, total, azar = Ma
   if (G.racha <= -2 && !lista.some(c => !c.repasa && c.p >= .55)) for (const { mat, x } of faciles) lista.push({ tipo: 'tema', mat, id: x.id, nivel: x.nivel, p: probabilidad(G, facilidad(estadoTema(L.dom, mat, x), base[mat]) + .8, mat, x.id) });
   // Los repasos se reparten por la sesión, pero no se queda ninguno fuera
   const tocaRepaso = G.repasos.length && (queda <= G.repasos.length || i % 3 === 0), suyos = lista.filter(c => !!c.repasa === !!tocaRepaso && (c.repasa || c.mat !== 'ingles' || (i > 0 && G.ingles < Math.floor(total * INGLES)))), l = suyos.length ? suyos : lista;
-  const nota = c => { const k = deTema(c.mat, c.id), n = G.usados[k] || 0; return Math.abs(c.p - busca) + (c.repasa ? 0 : .07 * n + (n >= REPETIDO ? 1 : 0) + (c.clase === 'sabido' ? .12 : 0)) + (k === G.ultimo ? .25 : 0) + azar() * .04; };
+  const nota = c => { const k = deTema(c.mat, c.id), n = G.usados[k] || 0; return Math.abs(c.p - busca) + (c.repasa ? 0 : .07 * n + (n >= REPETIDO ? 1 : 0) + (c.clase === 'sabido' ? .12 : c.clase === 'orto' ? -.12 : 0)) + (k === G.ultimo ? .25 : 0) + azar() * .04; };
   const c = l.map(c => [nota(c), c]).sort((a, b) => a[0] - b[0])[0]; if (!c) return null;
   const { r, repasa, clase, ...paso } = c[1];
   if (repasa) { G.repasos.splice(G.repasos.indexOf(r), 1); if (paso.tipo === 'repaso') delete paso.id; }
