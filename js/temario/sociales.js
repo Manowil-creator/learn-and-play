@@ -5,6 +5,7 @@ import { SOCIALES5, SOCIALES6 } from './tercero.js';
 import { SOCIALES7, SOCIALES7B, SOCIALES8, SOCIALES8B } from './cuarto.js';
 import { SOCIALES9, SOCIALES9B, SOCIALES10, SOCIALES10B } from './quinto.js';
 import { SOCIALES11, SOCIALES11B, SOCIALES12, SOCIALES12B } from './sexto.js';
+import { conMas } from './sociales-mas.js';
 import { MIN, SOCIALES3, SOCIALES4, SOCIALES4B } from './segundo.js';
 
 // Se pregunta por la sede del gobierno, que es lo que dice la ley en todas: Castilla y León no tiene capital oficial
@@ -351,7 +352,7 @@ Un día de enero hace mucho frío. ¿Significa que no hay cambio climático? | N
 ¿Qué es el desarrollo sostenible? | Vivir bien sin gastar lo que necesitarán otros después | Construir sin parar | No usar nada | Volver a las cuevas | Piensa también en quienes vendrán.`);
 
 // Cada tema: [nombre, preguntas, su guía en js/guias/]
-export const SOCIALES = [
+const SOCIALES_BASE = [
   { nombre: 'Mi familia, el cole, el cielo y la calle', temas: [['la familia y la clase', FAMILIA, 'familia', MIN], ['las estaciones y el calendario', TIEMPO1, 'estaciones', MIN], ['seguros por la calle', VIAL, 'vial', MIN], ...SOCIALES1] },
   { nombre: 'Mi barrio, oficios, transportes y paisajes', temas: [['el barrio', BARRIO, 'barrio', MIN], ['seguros por la calle', VIAL, 'vial', MIN], ['las estaciones y el calendario', TIEMPO1, 'estaciones', MIN], ...SOCIALES2] },
   { nombre: 'Convivir, el cielo, oficios y antes y ahora', temas: [['oficios y transportes', OFICIOS, 'oficios', MIN], ['antes y ahora', ANTES, 'antes', MIN], ...SOCIALES3, ['el barrio', BARRIO, 'barrio', MIN]] },
@@ -365,3 +366,4 @@ export const SOCIALES = [
   { nombre: 'De la Edad Moderna a la democracia', temas: [['historia moderna', HIST6, 'moderna', MIN], ['la economía de la Región', ECONOMIA, 'economia', MIN], ['las edades de la historia', edad(), 'edades', MIN], ...SOCIALES11, ...SOCIALES11B] },
   { nombre: 'Europa, el planeta, la economía y convivir', temas: [['la Unión Europea', EUROPA, 'europa', MIN], ['el cambio climático', CAMBIO, 'cambio', MIN], ['historia moderna', HIST6, 'moderna', MIN], ['orientarse en el mapa', MAPA, 'mapa', MIN], ...SOCIALES12, ...SOCIALES12B] },
 ];
+export const SOCIALES = SOCIALES_BASE.map(n => ({ ...n, temas: n.temas.map(([t, f, id, ...x]) => [t, conMas(f, id), id, ...x]) }));
