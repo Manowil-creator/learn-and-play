@@ -380,7 +380,7 @@ Te sientes mejor al segundo día de antibiótico. ¿Qué haces? | Lo termino com
 ¿Vive un virus por su cuenta? | No, necesita entrar en una célula | Sí, come hierba | Sí, como una planta
 Encuentras moho en una rebanada. ¿Te comes el resto? | No, puede haber moho que no se ve | Sí, está bueno | Sí, si quito lo verde`,
   fuerzas: `
-> Transparente; Translúcido; Opaco | Transparente: se ve a través. Translúcido: pasa algo de luz. Opaco: no pasa. | Para la luz, ¿cómo es %1?
+> Transparente; Translúcido; Opaco | Transparente: se ve a través. Translúcido: pasa algo de luz. Opaco: no pasa. | Para la luz, ¿qué clase de objeto es %1?
 una puerta de madera | Opaco
 la ventanilla de un coche | Transparente
 una cortina de baño blanca y fina | Translúcido
@@ -739,12 +739,12 @@ una luciérnaga | Fuente natural
 un semáforo | Fuente artificial
 un espejo | No es una fuente de luz
 un relámpago | Fuente natural
-> Transparente; Translúcido; Opaco | Fíjate en cuánta luz deja pasar. | Para la luz, ¿cómo es %1?
+> Transparente; Translúcido; Opaco | Fíjate en cuánta luz deja pasar. | Para la luz, ¿qué clase de objeto es %1?
 el cartón | Opaco
 el cristal de unas gafas de ver | Transparente
 el papel de seda | Translúcido
 una pared de ladrillo | Opaco
-el aire limpio | Transparente
+el cristal de una ventana limpia | Transparente
 > Intensidad; Tono; Timbre | Intensidad: fuerte o flojo. Tono: agudo o grave. Timbre: quién suena. | ¿Qué cambia en el sonido si %1?
 subes el volumen de la radio | Intensidad
 tocas una nota más aguda | Tono
