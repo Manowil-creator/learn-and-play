@@ -8,6 +8,7 @@ import { icon, artPath } from './art.js';
 import { decir, speak } from './speech.js';
 import { avisa, JUSTO } from './voz.js';
 import { isMuted, sfx } from './audio.js';
+import { pronuncia, escucha, compara, modoMicro, VALE } from './pronuncia.js';
 
 const dib = (slug, cls = 'art-icon') => `<img class="${cls}" src="${artPath(slug)}" alt="" draggable="false">`;
 const mezcla = a => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
@@ -97,7 +98,7 @@ export function cuentoGame(el, cap, { fin, salir, sigue = 'Ahora, sus palabras' 
 // ---------- 3. Ahora hablas tú: el mismo diálogo, con las frases del niño por decir ----------
 // conSello: al terminar se gana el sello (si no, es práctica)
 export function hablaGame(el, cap, { fin, salir, conSello = true }) {
-  const curso = cursoActual(), es = lectura(curso), mias = cap.dialogo.filter(l => l.quien === 'S'), SR = localStorage.getItem('lp-micro') === '1' && (window.SpeechRecognition || window.webkitSpeechRecognition);
+  const curso = cursoActual(), es = lectura(curso), mias = cap.dialogo.filter(l => l.quien === 'S');
   let i = 0;
   marco(el, cap, `<h2>Ahora hablas tú</h2><p class="hint">Elige lo que dirías y dilo en voz alta.</p><ol class="globos"></ol><div class="vj-turno" role="group" aria-label="Tu turno"></div>`, salir, `<span>${nombreCap(cap)}</span>`);
   window.scrollTo({ top: 0 });
@@ -115,25 +116,30 @@ export function hablaGame(el, cap, { fin, salir, conSello = true }) {
   }
   function elige() {
     const l = cap.dialogo[i], o = mezcla([l, ...mezcla(mias.filter(x => x !== l)).slice(0, es ? 1 : 2)]);
-    turno.innerHTML = `<p class="vj-di">Tú dices: <b>${l.es}</b></p><div class="answers largas">${o.map(x => `<button class="answer" lang="en">${x.en}</button>`).join('')}</div>`;
+    turno.innerHTML = `<p class="vj-di">Tú dices: <b>${l.es}</b></p><div class="answers largas">${o.map(x => `<button class="answer" lang="en">${x.en}</button>`).join('')}</div>${modoMicro() === 'reconoce' ? `<div class="row"><button class="vj-voz">${icon('microphone')} Contestar hablando</button></div><p class="pr-msg" role="status" aria-live="polite"></p>` : ''}`;
+    // Con el micrófono puede contestar sin tocar: vale si se le entiende su frase
+    const v = turno.querySelector('.vj-voz'), msg = turno.querySelector('.pr-msg');
+    if (v) v.onclick = async () => {
+      v.disabled = true; msg.textContent = 'Te escucho…';
+      try {
+        const oido = await escucha(); if (!msg.isConnected) return;
+        const r = compara(l.en, oido); v.disabled = false;
+        if (r.parte >= VALE) { sfx('good'); pon(l); return dilo(l, r); }
+        msg.textContent = oido.length ? 'No te he entendido bien. Prueba otra vez o elige una.' : 'No te he oído. Acércate un poco y prueba otra vez.';
+      } catch { if (msg.isConnected) { v.remove(); msg.textContent = 'Ahora no puedo escucharte. Elige una respuesta.'; } }
+    };
     turno.querySelectorAll('.answer').forEach((b, j) => { b.onclick = () => {
       if (o[j] !== l) { b.disabled = true; b.classList.add('fuera'); sfx('casi'); if (!isMuted()) decir([[oyeTexto(o[j].en), 'en-GB']]); return; } // oye lo que ha elegido y prueba otra
       sfx('good'); pon(l); dilo(l);
     }; });
     baja();
   }
-  function dilo(l) {
-    const pasa = () => { i++; sigue(); };
-    turno.innerHTML = `<p class="vj-di"><b>¡Eso es!</b> Ahora dilo en voz alta.</p><div class="row"><button id="vj-oye">${icon('speaker')} Escuchar</button>${SR ? `<button id="vj-mic">${icon('microphone')} Hablar</button>` : ''}<button id="vj-ya" class="seguir">Lo he dicho ${icon('check')}</button></div><p id="vj-msg" role="status" aria-live="polite"></p>`;
-    turno.querySelector('#vj-oye').onclick = () => speak(oyeTexto(l.en), 'en-GB'); turno.querySelector('#vj-ya').onclick = pasa;
-    if (SR) turno.querySelector('#vj-mic').onclick = () => {
-      const r = new SR(), msg = turno.querySelector('#vj-msg'), vale = () => el.contains(msg); r.lang = 'en-GB'; r.interimResults = false; msg.textContent = 'Te escucho…';
-      const pal = s => s.toLowerCase().match(/[a-z']+/g) || [];
-      r.onresult = e => { if (!vale()) return; const oido = new Set(pal(e.results[0][0].transcript)), w = pal(l.en), n = w.filter(x => oido.has(x)).length / w.length; msg.textContent = n >= .6 ? '¡Se te entiende muy bien!' : 'Casi. Escúchalo y prueba otra vez, o sigue.'; if (n >= .6) sfx('good'); };
-      r.onerror = () => { if (vale()) msg.textContent = 'No te he oído bien. Prueba otra vez o toca «Lo he dicho».'; };
-      r.start();
-    };
-    if (!isMuted()) decir([[oyeTexto(l.en), 'en-GB']]);
+  // r: lo que ya ha dicho, si ha contestado hablando
+  function dilo(l, r = null) {
+    turno.innerHTML = `<p class="vj-di"><b>¡Eso es!</b>${r ? '' : ' Ahora dilo en voz alta.'}</p><div class="vj-pr"></div><div class="row"><button id="vj-ya" class="seguir">${r ? 'Seguir' : `Lo he dicho ${icon('check')}`}</button></div>`;
+    turno.querySelector('#vj-ya').onclick = () => { i++; sigue(); };
+    pronuncia(turno.querySelector('.vj-pr'), l.en, { inicial: r, al: () => { turno.querySelector('#vj-ya').textContent = 'Seguir'; } });
+    if (!r && !isMuted()) decir([[oyeTexto(l.en), 'en-GB']]);
     baja();
   }
   function final() {

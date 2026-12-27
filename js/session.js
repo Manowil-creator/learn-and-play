@@ -13,7 +13,9 @@ import { isMuted } from './audio.js';
 import { pide, reacciona, pantallaFinal } from './final.js';
 import { materialDe, conDibujo } from './material.js';
 import { botonPausa, pantallaPausa, guardaPausa, pausa, quitaPausa } from './pausa.js';
-import { capituloActual, palabrasDelViaje, marcha } from './viaje.js';
+import { capituloActual, palabrasDelViaje, marcha, charlaDe, capitulo } from './viaje.js';
+import { GENTE } from './temario/viajes.js';
+import { pronuncia, compara, modoMicro, VALE } from './pronuncia.js';
 import { hablaGame } from './viaje-juego.js';
 import { tiposDePalabras, ajustaTipo, late } from './sesion.js';
 import { reloj, esperado, letrasDe, proporcion, anotaRitmo, PRISA } from './ritmo.js';
@@ -27,7 +29,7 @@ const FRASES = [0, 2, 2, 3, 3, 4, 5]; // frases, diálogos y gramática por misi
 function preparaMision(all, n, curso, total) {
   const L = learnState(load()), nivel = L.lvl.ingles || startLevel('ingles', curso), tipos = TYPES[Math.min(3, n)];
   // Las palabras nuevas son las del capítulo de ahora, en el orden del viaje
-  const p = load(), cap = capituloActual(p, curso), elegidas = elegirPalabras(all, p.mastery || {}, n, total - FRASES[n], Date.now(), palabrasDelViaje(p, curso));
+  const p = load(), cap = capituloActual(p, curso), charla = charlaDe(p, curso), elegidas = elegirPalabras(all, p.mastery || {}, n, total - FRASES[n] - (charla ? 1 : 0), Date.now(), palabrasDelViaje(p, curso));
   // El tipo de ejercicio va con lo que sabe de cada palabra: las nuevas, con dibujos; las que domina, a escribirlas o en una frase
   const deCada = tiposDePalabras(elegidas.map(w => (p.mastery || {})[w.en]?.level), tipos), palabras = elegidas.map((word, i) => ({ word, type: deCada[i] }));
   // Las frases son de lo que ya se ha explicado y, si queda algo nuevo en su nivel, un tema: antes se enseña su ejemplo
@@ -37,6 +39,7 @@ function preparaMision(all, n, curso, total) {
   const exercises = [], cada = Math.ceil(palabras.length / frases.length);
   palabras.forEach((x, i) => { exercises.push(x); if (i % cada === cada - 1 && frases.length) exercises.push(frases.shift()); });
   exercises.push(...frases);
+  if (charla) exercises.splice(Math.ceil(exercises.length * .6), 0, { type: 'charla', charla }); // una pregunta de un cuento que ya ha oído, para contestarla
   return exercises;
 }
 
@@ -51,7 +54,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
   // Palabras que nunca ha visto: se presentan de tres en tres, justo antes de preguntarlas
   const nuevas = e ? e.nuevas : exercises.filter(x => x.word && !(load().mastery || {})[x.word.en]).map(x => x.word.en), presentadas = new Set(e ? e.presentadas : []); // en inglés; los temas de frases, con § delante
   const objective = `${{ '7-8': 6, '9-10': 8, '11-12': 10 }[age]} aciertos`;
-  const micro = localStorage.getItem('lp-micro') === '1' && !!(window.SpeechRecognition || window.webkitSpeechRecognition); // solo si un adulto lo activa en Familia
+  const dialogo = ([id, i]) => { const cap = capitulo(id), l = cap.dialogo; return { cap, el: l[i], yo: l[i + 1], otras: l.filter(x => x.quien === 'S' && x.en !== l[i + 1].en) }; }, sinComillas = s => s.replace(/"/g, '');
   const voz = conVoz(), todo = nivelVoz() >= TODO, presentados = new Set(); // con voz, la primera vez que sale cada tipo de ejercicio se dice qué hay que hacer
   let index = e ? e.index : 0, score = e ? e.score : 0, answered = false, ayuda = false;
   let mide = null, prisas = 0, racha = e ? e.racha || 0 : 0, conPista = !!(e && e.pista), retomada = !!e; // mide: da el ritmo del primer intento; conPista y retomada: la pregunta que se dejó a medias
@@ -82,15 +85,17 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     presentados.add(type);
   }
   // Qué se dice al responder. Al fallar: qué era y qué significa, sin prisa y con la correcta marcada en pantalla
-  function mensaje(ok, { word, type, q }) {
+  function mensaje(ok, { word, type, q, charla }) {
+    if (charla) { const { el: l, yo } = dialogo(charla); return `<b>${ok ? '¡Eso es!' : 'Casi.'}</b> ${GENTE[l.quien][0]}: ${en(l.en)} Tú: ${en(yo.en)}<div class="charla-di"></div>`; }
     if (q) return ok ? `<b>¡Eso es!</b> ${q.why}` : `<b>Casi.</b> La respuesta es <b>${String(q.correct).replace(/\.$/, '')}</b>. ${q.why}`;
     if (ok) return `<b>¡Eso es!</b> ${en(word.example)}`;
     if (type === 'spelling') return `<b>Casi.</b> Se escribe ${en(word.en)}.`;
     if (type === 'sentence') return `<b>Casi.</b> La frase es: ${en(word.example)}`;
     return `<b>Casi.</b> ${en(may(word.en))} es ${word.es}.`;
   }
-  function leeMensaje(ok, { word, type, q }) {
+  function leeMensaje(ok, { word, type, q, charla }) {
     const ingles = s => [s, 'en-GB'];
+    if (charla) return isMuted() ? undefined : decir([todo && (ok ? '¡Eso es!' : 'Casi.'), ingles(sinComillas(dialogo(charla).yo.en))]);
     if (q) { if (q.alFinal && q.decir && !isMuted()) decir([todo && (ok ? '¡Eso es!' : 'Casi.'), ingles(q.decir)]); else avisa([ok ? '¡Eso es!' : 'Casi.']); }
     else if (isMuted()) return;
     else if (ok) decir([todo && '¡Eso es!', ingles(word.example)]);
@@ -99,9 +104,10 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
   }
   // Primer fallo: una pista y otro intento. Devuelve falso si no hay pista que dar (dos opciones, decir en voz alta)
   function daPista(boton) {
-    const { word, type, q } = exercises[index], botones = [...el.querySelectorAll('.answer[data-ok]')];
+    const { word, type, q, charla } = exercises[index], botones = [...el.querySelectorAll('.answer[data-ok]')];
     let texto, quita = false, marca = false;
-    if (q) { if (q.options.length < 3) return false; ({ texto, quita, marca } = pistaDe('ingles', q)); }
+    if (charla) { if (botones.length < 3) return false; texto = `Te ha dicho: ${en(dialogo(charla).el.en)}`; }
+    else if (q) { if (q.options.length < 3) return false; ({ texto, quita, marca } = pistaDe('ingles', q)); }
     else if (type === 'spelling') texto = `Lleva estas letras: ${[...word.en.toLowerCase().replace(/ /g, '')].sort().join(', ')}.`;
     else if (type === 'sentence') texto = `Empieza por ${en(word.example.split(' ')[0])}.`;
     else if (botones.length < 3) return false;
@@ -135,7 +141,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     racha = ala ? Math.max(1, racha + 1) : Math.min(-1, racha - 1);
     if (ala) { if (!repite) score++; }
     else if (!ok) {
-      if (exercises.length < total + 4) exercises.push(q ? { type: 'frase', q, repite: true } : { word, type: 'translate', repite: true });
+      if (exercises.length < total + 4) exercises.push(ej.charla ? { type: 'charla', charla: ej.charla, repite: true } : q ? { type: 'frase', q, repite: true } : { word, type: 'translate', repite: true });
       if (boton) boton.classList.add('bad');
     }
     el.querySelectorAll('.answer').forEach(b => { b.disabled = true; if (b.dataset.ok === 'true') b.classList.add('ok'); });
@@ -143,6 +149,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     const msg = el.querySelector('#feedback');
     msg.className = 'fb ' + (ok ? 'good' : 'bad');
     msg.innerHTML = `${mensaje(ok, ej)}<button class="seguir">Continuar</button>`;
+    if (ej.charla && modoMicro()) pronuncia(msg.querySelector('.charla-di'), dialogo(ej.charla).yo.en, { escuchar: false });
     reacciona(el, ok ? 'bien' : 'casi'); leeMensaje(ok, ej); guarda();
     const b = msg.querySelector('.seguir'); b.onclick = () => { index++; if (index >= exercises.length) return finish(); const s = exercises[index]; if (s.word && !s.repite) s.type = ajustaTipo(s.type, racha, TYPES[Math.min(3, n)]); render(); };
     b.focus({ preventScroll: true }); msg.scrollIntoView({ block: 'nearest' }); // cada niño lee a su ritmo
@@ -175,12 +182,18 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     pinta(exercises[index]);
     // El ritmo no se mide si ya había visto la pregunta antes de la pausa
     const van = reloj(), letras = letrasDe([...el.querySelectorAll('h2,.lee,.truth-card,.answer')].map(x => x.textContent)), modo = type === 'spelling' ? 'escribir' : type === 'sentence' ? 'piezas' : 'elegir';
-    const largo = type === 'spelling' ? word.en.length : type === 'sentence' ? word.example.split(' ').length : 0, oye = q ? (q.oir ? letrasDe(q.decir) : 0) : type === 'listen' ? word.en.length : 0;
+    const largo = type === 'spelling' ? word.en.length : type === 'sentence' ? word.example.split(' ').length : 0, oye = q ? (q.oir ? letrasDe(q.decir) : 0) : type === 'listen' ? word.en.length : type === 'charla' ? 30 : 0;
     mide = retomada || type === 'speaking' ? null : () => proporcion(van(), esperado({ materia: 'ingles', letras, figura: !!(q && q.fig), modo, n: largo, oye }, n));
     retomada = false;
     if (conPista) { conPista = false; daPista(null); }
   }
-  function pinta({ word, type, q }) {
+  function pinta({ word, type, q, charla }) {
+    if (type === 'charla') { // se oye lo que le dicen, sin verlo escrito, y elige qué contestar
+      const { cap, el: l, yo, otras } = dialogo(charla), opts = shuffle([yo, ...shuffle(otras).slice(0, n <= 2 ? 1 : 2)]), oye = () => decir([[sinComillas(l.en), 'en-GB']]);
+      shell(`<p class="exercise-kind">Conversación: <span lang="en">${cap.en}</span></p><h2>${icon('headphone')} Escucha a ${GENTE[l.quien][0]} y contesta.</h2><button class="hear">${icon('speaker')} Escuchar</button><p class="vj-di">Tú quieres decir: <b>${yo.es}</b></p><div class="answers largas">${opts.map(o => `<button class="answer" lang="en" data-ok="${o === yo}">${o.en}</button>`).join('')}</div>${FB}`);
+      el.querySelector('.hear').onclick = oye; if (!isMuted()) oye();
+      activa(); return;
+    }
     if (type === 'frase') {
       const opts = shuffle(q.options), mat = materialDe('ingles', q), dib = Object.fromEntries((mat.opciones || []).map((s, i) => [q.options[i], s]));
       shell(`<p class="exercise-kind">${q.tema}</p>${q.lee ? `<p class="lee">${q.lee}</p>` : ''}<h2>${enunciado(q)}</h2>${figura(q.fig)}${mat.html}${q.pasos ? pasosHtml(q.pasos) : ''}${q.decir && !q.alFinal ? `<button class="hear">${icon('speaker')} Escuchar</button>` : ''}<div class="answers${largas(opts)}${mat.opciones ? ' con-dib' : ''}">${opts.map(o => `<button class="answer" data-ok="${o === q.correct}">${conDibujo(dib[o], o)}</button>`).join('')}</div>${FB}`);
@@ -214,19 +227,11 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
       el.querySelector('#spell').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); check(); } };
       el.querySelector('#spell').focus();
     } else if (type === 'speaking') {
-      shell(`<p class="exercise-kind">${word.themeTitle}</p><h2>${icon('microphone')} Di en voz alta: ${wordArt(word)} ${word.en}</h2><p class="hint">${word.example}</p><div class="row"><button id="hear-say">${icon('speaker')} Escuchar</button>${micro ? `<button id="mic">${icon('microphone')} Hablar</button>` : ''}<button id="said">Lo he dicho ${icon('check')}</button></div><div id="feedback" role="status" aria-live="polite">${micro ? 'Escucha, repite y toca «Hablar».' : 'Escucha, repite en voz alta y toca «Lo he dicho».'}</div>`);
-      el.querySelector('#hear-say').onclick = () => speak(word.example);
-      el.querySelector('#said').onclick = () => answer(true, null, false);
-      if (micro) el.querySelector('#mic').onclick = () => {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) { el.querySelector('#feedback').textContent = 'Este navegador no escucha la voz: repite en voz alta y toca «Lo he dicho».'; return; }
-        const rec = new SR(); rec.lang = 'en-GB'; rec.interimResults = false;
-        el.querySelector('#feedback').textContent = 'Te escucho… di la palabra.';
-        const caja = el.querySelector('#feedback'), pasada = () => answered || !el.contains(caja); // la voz puede llegar tarde, con otra pregunta en pantalla
-        rec.onresult = e => { if (pasada()) return; const said = e.results[0][0].transcript.toLowerCase(); answer(said.includes(word.en.toLowerCase())); };
-        rec.onerror = () => { if (!pasada()) el.querySelector('#feedback').textContent = 'No te he oído bien: repite en voz alta y toca «Lo he dicho».'; };
-        rec.start();
-      };
+      const micro = modoMicro(); let dicha = false; // dicha: el micrófono ha entendido la palabra
+      shell(`<p class="exercise-kind">${word.themeTitle}</p><h2>${icon('microphone')} Di en voz alta: ${wordArt(word)} ${word.en}</h2>${micro ? '<div class="di-frase"></div>' : `<p class="hint">${word.example}</p>`}<div class="row">${micro ? '' : `<button id="hear-say">${icon('speaker')} Escuchar</button>`}<button id="said">Lo he dicho ${icon('check')}</button></div><div id="feedback" role="status" aria-live="polite">${micro ? '' : 'Escucha, repite en voz alta y toca «Lo he dicho».'}</div>`);
+      el.querySelector('#said').onclick = () => answer(true, null, dicha);
+      if (micro) pronuncia(el.querySelector('.di-frase'), word.example, { al: r => { if (r.parte >= VALE && compara(word.en, [r.oido]).parte === 1) dicha = true; const b = el.querySelector('#said'); if (b) b.textContent = 'Seguir'; } });
+      else el.querySelector('#hear-say').onclick = () => speak(word.example);
       enunciar(type, 'Escucha y repite en voz alta.', [[word.example, 'en-GB']]);
     } else {
       const target = word.example.replace('.', '').split(' ');

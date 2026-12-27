@@ -76,7 +76,7 @@ export function paraRepasar(q) {
   if (!q || typeof q !== 'object' || !Array.isArray(q.options)) return null;
   const r = { prompt: sinHtml(q.prompt), correct: q.correct, options: q.options, why: q.why || '' };
   if (q.fig !== undefined) { if (!figuraOk(q.fig)) return null; r.fig = q.fig; }
-  for (const [k, max] of [['lee', 500], ['decir', 500], ['tema', 40], ['pista', 200]]) if (q[k]) { if (typeof q[k] !== 'string' || !texto(q[k], max)) return null; r[k] = q[k]; }
+  for (const [k, max] of [['lee', 500], ['decir', 500], ['leido', 500], ['tema', 40], ['pista', 200]]) if (q[k]) { if (typeof q[k] !== 'string' || !texto(q[k], max)) return null; r[k] = q[k]; }
   if (typeof q.dibujo === 'string' && /^[a-z0-9:,? -]{0,60}$/.test(q.dibujo)) r.dibujo = q.dibujo;
   if (typeof q.guia === 'string' && ID_GUIA.test(q.guia)) r.guia = q.guia;
   if (Number.isInteger(q.nivel) && q.nivel >= 1 && q.nivel <= NIVELES) r.nivel = q.nivel;
@@ -157,11 +157,13 @@ export const sinPunto = s => String(s).replace(/\.$/, '');
 export const largas = opts => opts.some(o => String(o).length > 14) ? ' largas' : '';
 // Sin voz en el navegador, las preguntas de escuchar enseñan el texto
 export { hayVoz };
-export const enunciado = q => q.oir && !hayVoz() ? q.prompt.replace('Escucha.', `«${q.decir}».`) : q.prompt;
+export const enunciado = q => q.oir && !hayVoz() ? q.leido || q.prompt.replace('Escucha.', `«${q.decir}».`) : q.prompt;
 // Con un hueco dentro de una palabra («m_sa») se dice la palabra entera: el niño oye el sonido que tiene que buscar
 const sinHueco = q => /^\p{L}{1,3}$/u.test(q.correct) ? q.prompt.replace(/(?<=\p{L})_+|_+(?=\p{L})/gu, String(q.correct).toLowerCase()) : q.prompt;
 // El enunciado de una pregunta con la voz que le toca: Emma si está en inglés y Vera si está en español
-export const enunciadoVoz = q => q.idioma && /[a-z]/i.test(q.prompt) && !/[áéíóúñ¿¡]|(?<!\p{L})(el|la|los|las|de|del|que|un|una|en|con|es|se|por|para|y)(?!\p{L})/iu.test(q.prompt.replace(/\([^()]*\)\s*$/, '')) ? [paraVoz(sinHueco(q)), 'en-GB'] : [paraVoz(sinHueco(q)), 'es-ES'];
+// Lo que se escucha ya lo dice Emma: en voz alta solo va lo que hay que hacer
+const ORDEN_OIDO = q => /[¿]/.test(q.prompt) ? paraVoz(q.prompt) : q.prompt.startsWith('Escucha y completa') ? 'Escucha y completa.' : 'Escucha.';
+export const enunciadoVoz = q => q.leido ? [ORDEN_OIDO(q), 'es-ES'] : q.idioma && /[a-z]/i.test(q.prompt) && !/[áéíóúñ¿¡]|(?<!\p{L})(el|la|los|las|de|del|que|un|una|en|con|es|se|por|para|y)(?!\p{L})/iu.test(q.prompt.replace(/\([^()]*\)\s*$/, '')) ? [paraVoz(sinHueco(q)), 'en-GB'] : [paraVoz(sinHueco(q)), 'es-ES'];
 export const paraDecir = q => q.decir || paraVoz([q.lee, sinHueco(q)].filter(Boolean).join(' '));
 
 // Niveles que ha pasado en la app: los que hay entre el primero de cada curso y el que tiene ahora

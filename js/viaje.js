@@ -28,6 +28,12 @@ export const sellos = (p, curso) => { const e = estadoViaje(p); return CAPITULOS
 // Las palabras nuevas de la misión: primero las del capítulo de ahora y después las de los siguientes
 export function palabrasDelViaje(p, curso) { const l = ruta(curso), i = l.indexOf(capituloActual(p, curso)); return i < 0 ? [] : l.slice(i).flatMap(c => c.palabras); }
 
+// Una pregunta de un cuento que ya ha oído y que le toca contestar a él: [capítulo, línea]. Salen más las de los últimos capítulos y las que son una pregunta
+export function charlaDe(p, curso, azar = Math.random) {
+  const e = estadoViaje(p), oidos = CAPITULOS.filter(c => (e[c.id] || {}).c && c.curso <= +curso + 1).slice(-6), l = oidos.flatMap((c, k) => c.dialogo.flatMap((x, i) => x.quien !== 'S' && c.dialogo[i + 1] && c.dialogo[i + 1].quien === 'S' ? Array((k + 1) * (x.en.endsWith('?') ? 4 : 1)).fill([c.id, i]) : []));
+  return l.length ? l[Math.floor(azar() * l.length)] : null;
+}
+
 // Apuntan el cuento escuchado y el sello. Cambian p (quien llama lo guarda) y dicen las estrellas que dan: solo la primera vez
 function apunta(p, id, k, premio) {
   const e = estadoViaje(p), nuevo = !(e[id] || {})[k];

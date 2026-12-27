@@ -3,6 +3,7 @@
 import { rnd, pick, shuffle, pares, may, mc, banco, lecturas } from './util.js';
 import { MIN, DES, EXT } from './segundo.js';
 import { conMas } from './ingles-mas.js';
+import { conEscucha } from './escucha.js';
 
 // Curso en el que se presenta cada palabra (lo que no está en la lista es de 4.º)
 const CURSO_PALABRAS = {
@@ -1445,4 +1446,4 @@ const INGLES_BASE = [
 ];
 // Las preguntas de más (v4.19). Con dos temas de frases («How do you…?» y su traducción) cada una vale por tres
 const YA = { permiso1: 33, clase2: 39, rutina2: 33, irregulares: 24 };
-export const INGLES = INGLES_BASE.map(n => ({ ...n, temas: n.temas.map(([t, f, id, ...x]) => [t, conMas(f, id, { fichasDe: conVozIngles, leeDe: lee, cuantas: YA[id] || 12 }), id, ...x]) }));
+export const INGLES = INGLES_BASE.map(n => ({ ...n, temas: n.temas.map(([t, f, id, ...x]) => [t, conEscucha(conMas(f, id, { fichasDe: conVozIngles, leeDe: lee, cuantas: YA[id] || 12 }), id), id, ...x]) }));

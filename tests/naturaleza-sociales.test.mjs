@@ -57,7 +57,7 @@ test('lecturas: 100 en Lengua, siete por nivel de 3.º a 6.º, ocho en los de 2.
   let total = 0;
   for (const n of S.TEMARIO.lengua) { const t = n.temas.filter(x => x[2] === 'lectura'); assert.equal(t.length, 1, n.nombre); const textos = new Set(t[0][1].fichas.map(x => x.at(-1))); assert.equal(textos.size, [14, 14, 8, 8][S.TEMARIO.lengua.indexOf(n)] || 7, n.nombre); total += textos.size; assert.ok([...textos].every(x => x.length <= 500)); }
   assert.equal(total, 100);
-  const en = new Set(); for (const n of S.TEMARIO.ingles) for (const t of n.temas.filter(x => /^lectura/.test(x[2]))) for (let i = 0; i < 300; i++) { const q = t[1](); assert.ok(S.paraRepasar(q), q.prompt); en.add(q.lee); }
+  const en = new Set(); for (const n of S.TEMARIO.ingles) for (const t of n.temas.filter(x => /^lectura/.test(x[2]))) for (let i = 0; i < 300; i++) { const q = t[1](); assert.ok(S.paraRepasar(q), q.prompt); en.add(q.lee || q.decir); }
   assert.equal(en.size, 48);
 });
 

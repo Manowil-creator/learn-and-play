@@ -72,6 +72,12 @@ for (const a of readdirSync(new URL('data/', raiz))) {
   }
 }
 for (const j of [['Escucha', 'Escucha y elige la palabra.'], ['Memoria', 'Une cada dibujo con su palabra.'], ['Globos', 'Explota el globo correcto.'], ['Frases', 'Pon las palabras en orden.'], ['Atrapa', 'Toca solo la palabra correcta.']]) pon('palabras', `${j[0]}. ${j[1]}`);
+// Lo que el niño dice en voz alta: cada palabra suelta, para repetir la que no se ha entendido (js/pronuncia.js)
+const suelta = t => t.replace(/["“”]/g, '').split(/\s+/).map(w => w.replace(/^[^a-z0-9]+|[^a-z0-9']+$/gi, '')).filter(Boolean).forEach(w => pon('palabras', w, 'emma'));
+for (const a of readdirSync(new URL('data/', raiz))) JSON.parse(leer('data/' + a)).words.forEach(w => suelta(w.example));
+(await m('temario/viajes.js')).CAPITULOS.forEach(c => c.dialogo.filter(l => l.quien === 'S').forEach(l => suelta(l.en)));
+for (const x of (await m('pronuncia.js')).PRUEBAS) { pon('palabras', x, 'emma'); suelta(x); }
+for (const { 0: q } of Object.entries((await m('temario/viajes.js')).GENTE).map(([k, v]) => [v[0], k])) pon('comun', `Escucha a ${q} y contesta.`);
 for (const x of 'red blue green yellow animals food clothes colours'.split(' ')) pon('palabras', x, 'emma');
 for (let k = 0; k < 300; k++) for (const c of [1, 2, 3, 4, 5, 6]) { const r = R.reglaPalabras(c); if (r.materia === 'ingles') { pon('palabras', r.si(), 'emma'); pon('palabras', r.no(), 'emma'); } }
 // Cuentos, sonidos y taller
