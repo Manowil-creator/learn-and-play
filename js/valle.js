@@ -2,7 +2,7 @@
 // Solo pinta: los toques los lleva app.js con data-ir. Las posiciones van en tantos por ciento, así que el mapa se adapta a cualquier pantalla.
 import { diario, localDay, perfilActual } from './progress.js';
 import { learnState, startLevel, superados } from './subjects.js';
-import { temasDeNivel, estadoTema, avanceTema, cuantosSabe } from './dominio.js';
+import { temasDeNivel, estadoTema, avanceTema, cuantosGanados } from './dominio.js';
 import { MATERIAS } from './logros.js';
 import { icon } from './art.js';
 
@@ -24,7 +24,7 @@ export function lucesDe(p, m, curso) {
 }
 // Temas aprendidos desde la última vez que se vio el mapa: { materia: cuántos }. Se apunta en este dispositivo; no forma parte del progreso
 export function lucesNuevas(p) {
-  const L = learnState(p), k = 'lp-luces-' + perfilActual(), ahora = Object.fromEntries(MATERIAS.map(m => [m, cuantosSabe(L.dom, m)]));
+  const L = learnState(p), k = 'lp-luces-' + perfilActual(), ahora = Object.fromEntries(MATERIAS.map(m => [m, cuantosGanados(L.dom, m)]));
   let antes = null; try { antes = JSON.parse(localStorage.getItem(k)); } catch {}
   localStorage.setItem(k, JSON.stringify(ahora));
   return antes ? Object.fromEntries(MATERIAS.map(m => [m, ahora[m] - antes[m]]).filter(([, n]) => n > 0)) : {};

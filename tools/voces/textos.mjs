@@ -41,6 +41,8 @@ for (const [mat, niveles] of Object.entries(TEMARIO)) niveles.forEach((n, i) => 
 const K = await m('columna.js');
 TEMARIO.maths.slice(0, 4).forEach((n, i) => n.temas.forEach(t => { for (let k = 0; k < MUESTRAS; k++) { const c = K.cuentaDe(S.preguntaDeGuia('maths', i + 1, t[2], [])); if (!c) continue; const e = K.estadoNuevo(c), al = Math.floor(Math.random() * c.celdas.length); c.celdas.forEach((x, j) => { e.v[j] = j === al ? [null, (x.x + 1) % 10, (x.x + 9) % 10, Math.floor(Math.random() * 10)][k % 4] : x.x; }); if (c.op === '−' && k % 3 === 0) c.celdas.forEach((x, j) => { const A = Math.floor(c.a / 10 ** j) % 10, B = Math.floor(c.b / 10 ** j) % 10; e.v[j] = Math.abs(A - B); }); const d = K.diagnostico(c, e); if (d && !d.falta) pon('maths-2', paraVoz(d.t)); } }));
 for (const c of ['decenas', 'centenas', 'millares']) pon('maths-2', `Te falta escribir la que te llevabas. Va delante, en ${c === 'millares' ? 'los' : 'las'} ${c}.`);
+// La prueba de nivel
+for (const x of ['Prueba de nivel', 'Unas diez preguntas para buscar tu sitio', '¿Buscamos tu sitio?', 'Son unas diez preguntas.', 'Si no sabes una, toca «Aún no lo sé».', 'Ya sabes mucho. Te salto lo que ya dominas.', 'Empezamos por lo de antes, paso a paso.', 'Estás justo donde toca.', '¡Ya tengo tu sitio!']) pon('comun', paraVoz(x));
 // El mapa de destrezas y los diplomas
 for (const x of (await m('panel.js')).PESTANAS) pon('comun', `${x[2]}.`);
 const { DESTREZAS } = await m('destrezas.js');

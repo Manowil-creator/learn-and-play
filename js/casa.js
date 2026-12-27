@@ -6,7 +6,7 @@ import { trofeoSVG } from './rivales.js';
 import { trofeos } from './campeonatos.js';
 import { medallas } from './logros.js';
 import { learnState } from './subjects.js';
-import { cuantosSabe } from './dominio.js';
+import { cuantosGanados } from './dominio.js';
 import { cursoActual, perfilActual } from './progress.js';
 
 const T = 'stroke="var(--tinta)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
@@ -30,7 +30,7 @@ export const COSAS = [
 ];
 export const cosasDe = p => {
   const D = learnState(p).dom, M = Object.fromEntries(medallas(p).map(m => [m.id, m.rango])), fuera = new Set(Array.isArray(p.casa) ? p.casa : []);
-  return COSAS.map(c => { const tiene = c.m ? cuantosSabe(D, c.m) : 0; return { ...c, faltan: c.m ? Math.max(0, c.luces - tiene) : 0, ganada: c.m ? tiene >= c.luces : M[c.medalla] > 0, puesta: !fuera.has(c.id) }; });
+  return COSAS.map(c => { const tiene = c.m ? cuantosGanados(D, c.m) : 0; return { ...c, faltan: c.m ? Math.max(0, c.luces - tiene) : 0, ganada: c.m ? tiene >= c.luces : M[c.medalla] > 0, puesta: !fuera.has(c.id) }; });
 };
 // Pone o guarda un objeto. Cambia p (quien llama lo guarda)
 export function cambiaCosa(p, id) {
@@ -56,7 +56,7 @@ function vitrina(p) {
     <path d="M318 224L340 94" stroke="var(--blanco)" stroke-width="6" opacity=".55"/></g>`;
 }
 export function cuartoSVG(p, personaje) {
-  const noche = +cursoActual() >= 5, D = learnState(p).dom, temas = ['ingles', 'maths', 'lengua', 'natura', 'sociales'].reduce((s, m) => s + cuantosSabe(D, m), 0), nuevas = new Set(cosasNuevas(p).map(c => c.id));
+  const noche = +cursoActual() >= 5, D = learnState(p).dom, temas = ['ingles', 'maths', 'lengua', 'natura', 'sociales'].reduce((s, m) => s + cuantosGanados(D, m), 0), nuevas = new Set(cosasNuevas(p).map(c => c.id));
   const cielo = noche ? `<rect x="164" y="24" width="86" height="82" fill="var(--tinta2)" ${T}/><path d="M218 38a14 14 0 1 0 14 20a12 12 0 0 1-14-20" fill="var(--amar)" ${T}/><g fill="var(--blanco)"><circle cx="180" cy="42" r="2.5"/><circle cx="196" cy="60" r="2"/><circle cx="182" cy="76" r="2"/></g>`
     : `<rect x="164" y="24" width="86" height="82" fill="var(--cielo)" ${T}/><circle cx="230" cy="44" r="10" fill="var(--amar)" ${T}/>`;
   return `<svg class="cuarto" viewBox="0 0 400 320" aria-hidden="true"><rect x="-600" y="-400" width="1600" height="640" fill="var(--${noche ? 'moradoc' : 'amarc'})"/>${Array.from({ length: 40 }, (_, i) => `<path d="M${-590 + i * 40} -400V236" stroke="var(--blanco)" stroke-width="10" opacity=".6"/>`).join('')}

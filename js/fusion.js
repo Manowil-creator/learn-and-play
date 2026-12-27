@@ -21,7 +21,8 @@ const nid = x => obj(x) ? `${x.prompt}|${x.correct}` : typeof x + x;
 const mayor = (...f) => (a, b) => { for (const g of f) { const x = g(a), y = g(b); if (x !== y) return x > y ? a : b; } return a; };
 const ENTERO = [
   [/^p\.mastery\.[^.]+$/, mayor(x => num(x.ok) + num(x.ko), x => num(x.due))],
-  [/^p\.learn\.dom\.[^.]+\.[^.]+$/, mayor(x => num(x.n), x => x.n ? x.dia || '' : '', x => num(x.v))],
+  [/^p\.learn\.dom\.[^.]+\.[^.]+$/, mayor(x => num(x.n), x => x.p ? 0 : 1, x => x.n ? x.dia || '' : '', x => num(x.v))],
+  [/^p\.prueba\.[^.]+$/, mayor(x => x.dia || '')],
   [/^p\.pistas$/, mayor(x => x.dia || '', x => num(x.g))],
   [/^p\.tienda$/, mayor(x => num(x.est), x => num(x.e && x.e.dia))],
   [/^p\.liga$/, mayor(x => (x.oros || []).reduce?.((s, n) => s + num(n), 0) || 0, x => num(x.div), x => num(x.j))],

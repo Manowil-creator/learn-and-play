@@ -196,6 +196,10 @@ button.cc.aqui{border:3px solid var(--azul);background:var(--azulc)}button.cc.mi
 @media(orientation:landscape) and (max-height:480px){.columna{--cc:31px;margin:.3rem auto;padding:.2rem .6rem .3rem}.columna .cc{font-size:var(--t3)}}
 #cuenta.bad .columna{border-color:var(--rojo)}
 
+/* Prueba de nivel (4.18) */
+.prueba .hud{align-items:center}.game-screen.prueba .hud .ghost{width:auto;min-height:48px;padding:.3rem 1rem;border-radius:var(--r2)}.pr-reglas{list-style:none;max-width:520px;margin:1rem auto;padding:0;display:grid;gap:.6rem;text-align:left;font-weight:700;font-size:var(--t2)}.pr-reglas li{display:flex;align-items:center;gap:.7rem}.pr-reglas .art-icon{flex:none;width:2.2rem;height:2.2rem}
+.prueba #pr-ns{display:block;margin:.8rem auto}.prueba .elegida{background:var(--azulc);opacity:1}.fam-temas li:has([data-prueba]){border-radius:var(--r2)}.fam-temas [data-prueba]{min-height:44px;padding:.3rem .9rem;margin-left:.4rem}
+
 /* Mapa de destrezas y diplomas (4.17) */
 .mapa-d{display:grid;gap:.6rem;margin:.6rem 0}.mapa-d details{background:var(--blanco);border:var(--borde);border-radius:var(--r2);padding:0 .8rem;text-align:left}
 .mapa-d summary{display:flex;align-items:center;gap:.7rem;min-height:64px;padding:.3rem 0;cursor:pointer;color:var(--tinta);list-style:none}.mapa-d summary::-webkit-details-marker{display:none}.mapa-d summary .art-icon{flex:none;width:2.6rem;height:2.6rem}.mapa-d summary>span{flex:1;min-width:0}.mapa-d summary b{font:400 var(--t3) var(--titulo)}.mapa-d summary em{flex:none;font:400 var(--t3) var(--titulo)}

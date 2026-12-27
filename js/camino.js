@@ -47,7 +47,7 @@ export function familyReport(p) {
   return `<div class="fam-bars" role="img" aria-label="Lecciones de los últimos 7 días: ${vals.join(', ')}">${vals.map((v, i) => `<i title="${days[i]}: ${v}" style="height:${8 + v / max * 42}px"></i>`).join('')}</div><p class="hint">Lecciones de los últimos 7 días</p>
   <ul class="fam-materias">${SUBJ.map(fila).join('')}</ul>
   ${(o => o ? `<p><b>Temas de ${cursoActual()}.º que ya sabe:</b></p><ul class="fam-temas">${[['min', 'Mínimos', 'lo básico del curso'], ['des', 'Deseables', 'lo que le conviene saber'], ['ext', 'Extra', 'para quien quiere más']].map(([k, n, q]) => `<li><b>${n}</b> (${q}): ${o[k][0]} de ${o[k][1]}</li>`).join('')}</ul>` : '')(objetivos(L.dom, +cursoActual()))}
-  ${hayAntes ? '<p class="hint">«Por confirmar» son temas de niveles que pasó antes de que la app comprobara cada tema. Se los irá preguntando en los repasos.</p>' : ''}
+  ${hayAntes ? '<p class="hint">«Por confirmar» son temas que se saltó en la prueba de nivel, o de niveles que pasó antes de que la app comprobara cada tema. Se los irá preguntando en los repasos.</p>' : ''}
   ${(j => { const l = [...SUBJ, ['medio', 'globe', 'Naturaleza y Sociales, cuando iban juntas']].filter(([id]) => j[id]); return l.length ? `<p><b>Retos dentro de los juegos:</b></p><ul class="fam-temas">${l.map(([id, ic, n]) => `<li>${icon(ic)} ${n}: <b>${j[id].ok}</b> aciertos de ${j[id].n}</li>`).join('')}</ul>` : ''; })(juegos(p))}
   ${weak.length ? `<p><b>Ha fallado hace poco en:</b></p><ul class="fam-temas">${weak.join('')}</ul><p class="hint">Lo que falla vuelve a salir al día siguiente, y otra vez a los 4 y a los 10 días.</p>` : ''}`;
 }

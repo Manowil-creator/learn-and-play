@@ -30,6 +30,7 @@ function formasDe(x) {
 }
 
 // ---- Lo guardado: { materia: { 'nivel:tema': { n, dia, v, r } } } ----
+// p: se lo saltó en la prueba de nivel (v4.18) y aún no lo ha demostrado
 // n: 0 en marcha, 1 aprendido, 2-4 recordado otros días; dia: cuándo toca recordarlo; a: día en que se aprendió (desde la v3.26); v: respuestas dadas; r: las últimas, [bien, pregunta, forma]
 const DIA = /^\d{4}-\d{2}-\d{2}$/, obj = x => x && typeof x === 'object' && !Array.isArray(x), nat = (x, max) => Number.isInteger(x) && x > 0 ? Math.min(x, max) : 0;
 export function dominioOk(o) {
@@ -39,7 +40,7 @@ export function dominioOk(o) {
     if (obj(o) && obj(o[m])) for (const x of TEMAS[m]) {
       const e = Object.hasOwn(o[m], x.clave) ? o[m][x.clave] : null; if (!obj(e)) continue;
       const n = nat(e.n, RECUERDO.length);
-      D[m][x.clave] = { n, dia: n && DIA.test(e.dia) ? e.dia : '', v: nat(e.v, 9999), r: Array.isArray(e.r) && !n ? e.r.filter(y => Array.isArray(y) && y.length === 3 && y.every(Number.isInteger)).slice(-VENTANA) : [], ...(n && DIA.test(e.a) ? { a: e.a } : {}) };
+      D[m][x.clave] = { n, dia: n && DIA.test(e.dia) ? e.dia : '', v: nat(e.v, 9999), r: Array.isArray(e.r) && !n ? e.r.filter(y => Array.isArray(y) && y.length === 3 && y.every(Number.isInteger)).slice(-VENTANA) : [], ...(n && DIA.test(e.a) ? { a: e.a } : {}), ...(n === 1 && e.p ? { p: 1 } : {}) };
     }
   }
   return D;
@@ -59,7 +60,7 @@ export function anotaRespuesta(D, m, q, bien, huella) {
   const x = temaDeQ(m, q); if (!x) return '';
   const e = D[m][x.clave] = estadoTema(D, m, x), hoy = localDay(), manana = localDay(1);
   if (e.n) {
-    if (bien && e.dia <= hoy) { e.n = Math.min(RECUERDO.length, e.n + 1); e.dia = localDay(RECUERDO[e.n - 1]); }
+    if (bien && e.dia <= hoy) { e.n = Math.min(RECUERDO.length, e.n + 1); delete e.p; e.dia = localDay(RECUERDO[e.n - 1]); }
     else if (!bien) { if (e.dia <= hoy) e.n = 1; e.dia = manana; } // no se pierde lo aprendido: se pregunta otra vez mañana
     return '';
   }
@@ -71,11 +72,18 @@ export function anotaRespuesta(D, m, q, bien, huella) {
   Object.assign(e, { n: 1, dia: localDay(RECUERDO[0]), a: hoy, r: [] });
   return 'aprendido';
 }
+// Los niveles que se salta en la prueba de nivel: sus temas pasan por sabidos para no volver a enseñarlos, y los repasos se los van preguntando durante tres semanas.
+// Lo que ya tenía empezado o aprendido se queda como estaba
+export function daPorSabidos(D, m, niveles) {
+  let i = 0;
+  for (const n of niveles) for (const x of temasDeNivel(m, n)) if (!D[m][x.clave]) D[m][x.clave] = { n: 1, dia: localDay(1 + i++ % 21), v: 0, r: [], p: 1 };
+}
+const ganado = e => e.n > 0 && !e.p;
 // Lo extra (de 1.º a 6.º) no frena: basta con haberlo empezado. Un nivel está hecho con todos los demás temas aprendidos. Si solo queda uno y ya se ha intentado mucho, se sigue adelante y ese tema continúa saliendo
 // Objetivos del curso (1.º a 6.º): cuántos temas distintos hay de cada clase y cuántos sabe ya. null si el curso no los tiene
 export function objetivos(D, curso) {
   const n = { min: [0, 0], des: [0, 0], ext: [0, 0] };
-  for (const m of Object.keys(TEMARIO)) for (const x of new Map([curso * 2 - 1, curso * 2].flatMap(k => temasDeNivel(m, k)).map(x => [x.clave, x])).values()) if (x.t[3]) { n[x.t[3]][1]++; if (aprendido(D, m, x)) n[x.t[3]][0]++; }
+  for (const m of Object.keys(TEMARIO)) for (const x of new Map([curso * 2 - 1, curso * 2].flatMap(k => temasDeNivel(m, k)).map(x => [x.clave, x])).values()) if (x.t[3]) { n[x.t[3]][1]++; if (ganado(estadoTema(D, m, x))) n[x.t[3]][0]++; }
   return n.min[1] ? n : null;
 }
 export function nivelHecho(D, m, nivel) {
@@ -84,10 +92,12 @@ export function nivelHecho(D, m, nivel) {
 }
 // Temas ya aprendidos, del último que se empezó al primero, sin repetir nombre
 export function sabidos(D, m) {
-  const l = Object.keys(D[m]).filter(k => D[m][k].n).reverse().map(k => ({ nombre: temaPorClave(m, k).nombre, seguro: D[m][k].n >= SEGURO }));
+  const l = Object.keys(D[m]).filter(k => ganado(D[m][k])).reverse().map(k => ({ nombre: temaPorClave(m, k).nombre, seguro: D[m][k].n >= SEGURO }));
   return l.filter((x, i) => l.findIndex(y => y.nombre === x.nombre) === i);
 }
 export const cuantosSabe = (D, m) => Object.values(D[m]).filter(e => e.n).length;
+// Los que dan luces y cosas para el cuarto: todos menos los que se saltó en la prueba de nivel
+export const cuantosGanados = (D, m) => Object.values(D[m]).filter(ganado).length;
 export const cuantosComprobados = (D, m) => Object.values(D[m]).filter(comprobado).length;
 // Temas aprendidos desde un día, con su guía
 export const aprendidosDesde = (D, m, dia) => Object.entries(D[m]).filter(([, e]) => e.n && e.a >= dia).sort((a, b) => a[1].a < b[1].a ? 1 : -1).map(([k]) => temaPorClave(m, k));
