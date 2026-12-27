@@ -131,12 +131,21 @@ export const dibujoTema = (m, id) => (DE_TEMA[m] || {})[id] || [];
 // Donde la palabra engaña o es justo lo que se pregunta, solo sale el dibujo del tema
 const SIN_COSAS = new Set(['dosSentidos', 'adivinanzas', 'signos1', 'textos1', 'alfabeto', 'escuchar', 'escuchar1', 'campos', 'comoEs', 'sinonimos', 'diminutivos', 'compuestas', 'accion1', 'nombres']);
 
+// Preguntas que dicen su dibujo (js/temario/mates-ayudas.js): «grupos 3 2», «pencil,door» o nada
+const CON_NUMEROS = { grupos, reparto, falta, casillas: (...l) => casillas(l), cantidades: (...l) => cantidades(l) };
+function dibujoPropio(d) {
+  const [k, ...l] = d.split(' ');
+  if (Object.hasOwn(CON_NUMEROS, k)) return CON_NUMEROS[k](...l.map(x => /^\d+$/.test(x) ? +x : x));
+  return d ? tira(d.split(',')) : '';
+}
+
 // Lo que se ve en una pregunta: { html, opciones }. opciones: el dibujo de cada respuesta, o nada si alguna no lo tiene
 export function materialDe(m, q, id = q.guia) {
   const ops = (q.options || []).map(dibujoOpcion), todas = ops.length > 1 && ops.every(Boolean) && new Set(ops).size === ops.length;
   const pide = m !== 'ingles' || /significa|^Escucha/.test(q.prompt); // con «¿Cómo se dice perro?», los dibujos dirían la respuesta
   const opciones = todas && pide && !SIN_COSAS.has(id) ? ops : null, vetados = new Set([...ops, ...dibujosDe(q.correct)]);
   if (q.fig) return { html: '', opciones: null };
+  if (typeof q.dibujo === 'string') return { html: dibujoPropio(q.dibujo), opciones: null };
   if (m === 'maths') { const h = dibujoMates(q); if (h) return { html: h, opciones: null }; }
   const texto = m === 'ingles' ? (String(q.prompt).match(/^¿Cómo se dice «([^»]+)»/) || [])[1] || '' : q.oir ? '' : `${conHueco(q)} ${q.lee || ''}`;
   const cosas = SIN_COSAS.has(id) ? [] : dibujosDe(texto).filter(x => !vetados.has(x)).slice(0, 3);

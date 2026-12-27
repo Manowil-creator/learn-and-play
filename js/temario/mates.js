@@ -1,6 +1,7 @@
 // Matemáticas de 1.º a 6.º: 12 niveles, dos por curso. Casi todo se genera con números al azar.
 import { rnd, pick, shuffle, es, mc, num, banco, may } from './util.js';
 import { NOMBRES_FORMA } from './figuras.js';
+import { conMas } from './mates-mas.js';
 import { MATES1, MATES2 } from './primero.js';
 import { MATES5, MATES6 } from './tercero.js';
 import { MATES7, MATES7B, MATES8, MATES8B } from './cuarto.js';
@@ -144,7 +145,7 @@ const planas = ['círculo', 'cuadrado', 'rectángulo', 'triángulo'], planas2 = 
 const uno = (...f) => () => pick(f)(); // un solo tema con varios tipos de pregunta
 
 // Cada tema: [nombre, preguntas, su guía en js/guias/]. Los de 2.º llevan además su objetivo (js/temario/segundo.js) y van primero los mínimos
-export const MATES = [
+const MATES_BASE = [
   { nombre: 'Contar, sumar y restar hasta 10', temas: [['contar', contar, 'contar', MIN], ['sumas', suma(1, 9, 10), 'sumar10', MIN], ['restas', resta(3, 10), 'restar10', MIN], ['orden de los números', vecino(20), 'vecino', MIN], ['figuras', forma(planas), 'formas', MIN], ...MATES1] },
   { nombre: 'Hasta 99, relojes, monedas y medir', temas: [['sumas', suma(2, 18, 20), 'sumar20', MIN], ['restas', resta(8, 20), 'restar20', MIN], ['orden de los números', mayor(1, 40), 'mayor', MIN], ['problemas', probSR(2, 10), 'problemas1', MIN], ['series', serie([1, 2], 24), 'serie', MIN], ['el reloj', reloj([0]), 'reloj1', MIN], ['el dinero', dinero([1, 2, 5], 3), 'dinero1', MIN], ...MATES2] },
   { nombre: 'Hasta 100, medir y el calendario', temas: [['decenas y unidades', deci, 'decenas', MIN], ['sumas', suma(11, 88, 100), 'sumar100', MIN], ['restas', resta(21, 99), 'restar100', MIN], ['problemas', probSR(8, 50), 'problemas1', MIN], ['series', serie([2, 3, 5, 10], 100), 'serie', MIN], ['dobles y mitades', doble, 'dobles', MIN], ['el reloj', reloj([0, 30]), 'reloj2', MIN], ['figuras', lados, 'lados', MIN], ...MATES3] },
@@ -158,5 +159,6 @@ export const MATES = [
   { nombre: 'Potencias, negativos, fracciones y porcentajes', temas: [['porcentajes', porc([5, 15, 30, 40, 60, 75, 80]), 'porcentajes', MIN], ['descuentos', rebaja, 'rebajas', MIN], ['decimales', decMul, 'decMultiplicar', MIN], ['números negativos', negativos, 'negativos', MIN], ['orden de las operaciones', jerarq, 'orden', MIN], ['fracciones', fracDist, 'fracDistinta', MIN], ['divisiones', divLarga(11, 60, 11, 29), 'dividir3', MIN], ...MATES11, ['potencias', raiz, 'raices', DES], ...MATES11B] },
   { nombre: 'Figuras, volumen, escalas, datos y azar', temas: [['círculo', circulo, 'circulo', MIN], ['volumen', prisma, 'volumen', MIN], ['proporcionalidad', propor, 'proporcion', MIN], ['escalas', escala, 'escalas', MIN], ['probabilidad', proba, 'probabilidad', MIN], ['estadística', uno(media, moda, rango), 'datos', MIN], ['triángulos y ángulos', tercerAng, 'angulosTri', MIN], ['múltiplos y divisores', mcmMcd, 'mcmMcd', MIN], ...MATES12, ...MATES12B] },
 ];
+export const MATES = MATES_BASE.map(n => ({ ...n, temas: n.temas.map(([t, f, id, ...x]) => [t, conMas(f, id), id, ...x]) }));
 // Generadores que usan las guías (js/guias/mates.js) para el refuerzo y el reto
 export const G = { suma, resta, srFacil, tabla, divi, serie, reloj, dinero, probSR, mult1, divLarga, cuadros, fracVer, porc, barras, decSR, area };

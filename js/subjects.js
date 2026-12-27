@@ -75,7 +75,8 @@ export function paraRepasar(q) {
   if (!q || typeof q !== 'object' || !Array.isArray(q.options)) return null;
   const r = { prompt: sinHtml(q.prompt), correct: q.correct, options: q.options, why: q.why || '' };
   if (q.fig !== undefined) { if (!figuraOk(q.fig)) return null; r.fig = q.fig; }
-  for (const [k, max] of [['lee', 500], ['decir', 500], ['tema', 40]]) if (q[k]) { if (typeof q[k] !== 'string' || !texto(q[k], max)) return null; r[k] = q[k]; }
+  for (const [k, max] of [['lee', 500], ['decir', 500], ['tema', 40], ['pista', 200]]) if (q[k]) { if (typeof q[k] !== 'string' || !texto(q[k], max)) return null; r[k] = q[k]; }
+  if (typeof q.dibujo === 'string' && /^[a-z0-9:,? -]{0,60}$/.test(q.dibujo)) r.dibujo = q.dibujo;
   if (typeof q.guia === 'string' && ID_GUIA.test(q.guia)) r.guia = q.guia;
   if (Number.isInteger(q.nivel) && q.nivel >= 1 && q.nivel <= NIVELES) r.nivel = q.nivel;
   if (Number.isInteger(q.n) && q.n > 0) r.n = Math.min(q.n, REPETIR.length - 1); // veces que ya se ha recordado
