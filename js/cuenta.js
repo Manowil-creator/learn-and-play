@@ -58,10 +58,29 @@ export function cuentaActiva(app, { cambia, adulto, recien = false }) {
     }
     const { ultima, error } = N.info();
     pon(`<p>Cuenta: <b>${esc(s.correo)}</b></p><p>Guardado: ${hace(ultima)}.</p>${error ? `<p class="hint">${errorTexto(error)}</p>` : ''}<p class="nota">Se guarda solo al terminar cada lección, si hay internet. En otro dispositivo, entra aquí con la misma cuenta.</p>
-      <div class="row"><button id="cta-s">Guardar ahora</button><button id="cta-x" class="ghost">Cerrar sesión</button><button id="cta-b" class="ghost">Borrar la cuenta</button></div>`);
+      <div class="row"><button id="cta-s">Guardar ahora</button><button id="cta-x" class="ghost">Cerrar sesión</button><button id="cta-b" class="ghost">Borrar la cuenta</button></div><section id="correo-f" aria-labelledby="correo-t"></section>`);
+    correos(s.correo);
     acc('#cta-s', () => sube());
     acc('#cta-x', async () => { await N.cierra(); fin('Sesión cerrada. El progreso sigue en este dispositivo.'); });
     acc('#cta-b', async () => { msg(''); if (!await adulto('Vas a borrar la cuenta y todo lo guardado en internet, también la partida de Friends Stars. Lo de este dispositivo se queda. No se puede deshacer.')) return; await N.borraCuenta(); fin('Cuenta borrada. El progreso sigue en este dispositivo.'); });
+  }
+  // Informe por correo: qué quiere recibir. Todo apagado de serie
+  const CORREOS = [['semanal', 'Resumen de la semana', 'Los domingos por la tarde: qué ha practicado, qué ha aprendido y qué le cuesta.'], ['sesion', 'Al acabar la sesión', 'Cada día que termine su sesión, cómo le ha ido.'], ['falta', 'Si pasan tres días sin practicar', 'Un aviso amable, uno solo por parón.']];
+  async function correos(correo) {
+    const f = $('#correo-f'), aviso = t => { const m = f.querySelector('#correo-m'); if (m) m.textContent = t; }; let v;
+    f.innerHTML = '<h3 id="correo-t">Informe por correo</h3><p>Un momento…</p>';
+    try { v = await N.correos(); } catch (e) { if (f.isConnected) f.lastChild.textContent = /PGRST20|42883/.test(e && e.code || '') ? 'Todavía no está disponible.' : errorTexto(e); return; }
+    if (!f.isConnected) return; if (!v.listo) { f.lastChild.textContent = 'Todavía no está disponible.'; return; }
+    f.innerHTML = `<h3 id="correo-t">Informe por correo</h3><p>Llega a <b>${esc(correo)}</b>. Elige cuándo:</p>${CORREOS.map(([k, t, d]) => `<label class="correo-o"><input type="checkbox" data-correo="${k}" ${v[k] ? 'checked' : ''}><span><b>${t}</b><small>${d}</small></span></label>`).join('')}
+      <div class="row"><button id="correo-p" class="ghost">Enviarme uno de prueba</button></div><p id="correo-m" role="status" aria-live="polite"></p>
+      <p class="nota">En el correo cada niño sale con su alias, o con su personaje si no tiene. Se envía con Brevo, un servicio europeo. Cada correo lleva un enlace para dejar de recibirlo.</p>`;
+    const cajas = [...f.querySelectorAll('[data-correo]')], prueba = f.querySelector('#correo-p'), mira = () => { prueba.hidden = !cajas.some(x => x.checked); }; mira();
+    cajas.forEach(x => { x.onchange = async () => {
+      cajas.forEach(y => { y.disabled = true; }); aviso('Guardando…');
+      try { await N.ponCorreos(Object.fromEntries(cajas.map(y => [y.dataset.correo, y.checked]))); aviso(cajas.some(y => y.checked) ? 'Guardado.' : 'Guardado. No recibirás ningún correo.'); } catch (e) { x.checked = !x.checked; aviso(errorTexto(e)); }
+      cajas.forEach(y => { y.disabled = false; }); mira(); x.focus();
+    }; });
+    prueba.onclick = async () => { prueba.disabled = true; aviso('Enviando…'); try { const r = await N.correoPrueba(); aviso({ bien: 'Enviado. Llega en unos minutos; si no lo ves, mira en el correo no deseado.', tope: 'Ya has pedido tres hoy. Mañana puedes pedir otro.' }[r] || 'No se ha podido enviar. Vuelve a probar en un rato.'); } catch (e) { aviso(errorTexto(e)); } prueba.disabled = false; };
   }
   const fin = t => { const x = app.querySelector('.cta-est'); if (x) x.textContent = N.activada() ? 'Activada' : 'Sin activar'; pinta(); msg(t, true); };
   async function sube(nuevo) {

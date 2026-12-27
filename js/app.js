@@ -31,7 +31,7 @@ import * as nube from './nube.js';
 import { cuentaHtml, cuentaActiva } from './cuenta.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.31.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.32.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 import { robotGame } from './robot-juego.js';
@@ -40,7 +40,7 @@ import { enigmasGame } from './enigmas-juego.js';
 import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 
-const APP_VERSION = '4.31.0';
+const APP_VERSION = '4.32.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',

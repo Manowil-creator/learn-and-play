@@ -1,10 +1,12 @@
 // La cuenta de familia (v4.0): guarda el progreso de los jugadores en el mismo Supabase que Friends Stars y con la misma sesión.
 // No se carga ni se conecta nada hasta que un adulto entra desde Familia. Cada jugador es una fila de lp_jugadores (supabase/cuenta-familia.sql).
 // No suben los nombres ni los textos del taller: se quedan en cada dispositivo. El alias para jugar en línea, que pone un adulto, sí.
-import { perfiles, sanitize, limpiaNombre } from './progress.js';
+import { perfiles, sanitize, limpiaNombre, localDay } from './progress.js';
 import { fusion, igual } from './fusion.js';
+import { informeDe } from './informe.js';
 
-export const SUPA = { url: 'https://ilzyfcnqlfgqkhywfegb.supabase.co', key: 'sb_publishable_-CQtaua95oKYqeAKiPcVHA_r3gMGb1a' }; // la clave pública, la misma que en friends-stars/index.html
+import { SUPA } from './nube-datos.js';
+export { SUPA };
 const TABLA = 'lp_jugadores', CLAVE = 'lp-nube', SESION = 'fs_auth', IDA = 'lp-nube-ida', MAX = 450000, CADA = 180000;
 const suf = id => id ? '-' + id : '', lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : null;
 // { si: activada, u: usuario, j: { perfil: { uid, v, ep } }, borrar: [uid], ultima }. ep: sube al cambiar el progreso por una copia, y entonces no se une: manda el mayor
@@ -77,7 +79,21 @@ export async function vuelta() {
   history.replaceState(null, '', location.pathname);
   return { error, mia };
 }
-export async function cierra() { try { await (await cliente()).auth.signOut({ scope: 'local' }); } catch {} localStorage.removeItem(SESION); localStorage.removeItem(CLAVE); quitaBases(); }
+export async function cierra() { try { await (await cliente()).auth.signOut({ scope: 'local' }); } catch {} localStorage.removeItem(SESION); localStorage.removeItem(CLAVE); localStorage.removeItem(CORREO); quitaBases(); }
+// ---- Informe por correo (supabase/correo-familia.sql) ----
+const CORREO = 'lp-nube-correo', pide = async (f, x) => { const c = await cliente(), { data, error } = await c.rpc(f, x); if (error) throw error; return data; };
+// { listo: si el servidor puede enviar correos, semanal, sesion, falta }
+export const correos = () => pide('lp_avisos_lee');
+export async function ponCorreos({ semanal, sesion, falta }) { await pide('lp_avisos_pon', { semanal: !!semanal, sesion: !!sesion, falta: !!falta }); localStorage.removeItem(CORREO); await mandaInforme(); }
+export async function correoPrueba() { localStorage.removeItem(CORREO); await mandaInforme(); return pide('lp_correo_prueba'); }
+// El resumen de cada jugador, si ha cambiado. Si la cuenta no quiere correos el servidor dice que no, y no se vuelve a preguntar hasta otro día
+async function mandaInforme() {
+  const e = estado(), l = Object.entries(e.j).filter(([, j]) => j.v).map(([id, j]) => ({ uid: j.uid, ...informeDe(sanitize(lee(K.p + suf(id))), localStorage.getItem(K.curso + suf(id)) || '') })).slice(0, CABEN);
+  const hoy = localDay(), ya = lee(CORREO), t = JSON.stringify(l); if (!l.length || (ya && (ya.t === t || (ya.no && ya.dia === hoy)))) return;
+  let si = false; try { si = await pide('lp_informe', { jugadores: l }); } catch (x) { if (!/PGRST20|42883/.test(x && x.code || '')) throw x; } // sin instalar en el servidor: como si no quisiera
+  localStorage.setItem(CORREO, JSON.stringify(si ? { t } : { no: 1, dia: hoy }));
+}
+
 // Borra la cuenta y todo lo guardado en la nube. Lo de este dispositivo se queda
 export async function borraCuenta() { const c = await cliente(), { error } = await c.rpc('lp_borrar_cuenta'); if (error) throw error; await cierra(); }
 
@@ -154,6 +170,7 @@ async function hazlo(puede) {
       break;
     }
     e = estado(); e.ultima = Date.now(); delete e.error; guarda(e);
+    await mandaInforme().catch(() => {}); // el correo es un extra: si falla, el progreso ya está guardado
     return { cambia, sobran };
   } catch (x) {
     if (x === LUEGO) return { cambia: false, sobran: 0 };
