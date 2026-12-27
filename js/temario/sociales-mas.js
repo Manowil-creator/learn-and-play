@@ -3,6 +3,8 @@ import { juntaMas } from './natura-mas.js';
 import { MAS1 } from './sociales-mas1.js';
 import { MAS2 } from './sociales-mas2.js';
 import { MAS3 } from './sociales-mas3.js';
+import { MAS4 } from './sociales-mas4.js';
+import { MAS5 } from './sociales-mas5.js';
 
-export const MAS = { ...MAS1, ...MAS2, ...MAS3 };
+export const MAS = { ...MAS1, ...MAS2, ...MAS3, ...MAS4, ...MAS5 };
 export const conMas = juntaMas(MAS);
