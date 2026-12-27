@@ -37,6 +37,13 @@ for (const [mat, niveles] of Object.entries(TEMARIO)) niveles.forEach((n, i) => 
   for (let k = 0; k < MUESTRAS; k++) una(S.preguntaDeGuia(mat, i + 1, t[2], []));
   if (guia) for (let k = 0; k < 200; k++) { if (guia.facil) una({ ...guia.facil(), guia: t[2], tema: t[0] }); for (let j = 0; j < (mat === 'ingles' ? 5 : 1); j++) una(G.retoDe(mat, t[2], t[0])); }
 }));
+// Clasificar y unir (js/formas-juego.js): lo que se pide y el enunciado que comparten las del grupo, que en inglés no se lee
+const { formaDe } = await m('formas.js');
+for (const x of Object.values((await m('formas-juego.js')).TITULO)) pon('comun', x);
+for (const [mat, niveles] of Object.entries(TEMARIO)) if (mat !== 'ingles') niveles.forEach((n, i) => n.temas.forEach(t => {
+  const curso = Math.ceil((i + 1) / 2), una = () => S.preguntaDeGuia(mat, i + 1, t[2], []), otras = Array.from({ length: 60 }, una);
+  for (let k = 0; k < 60; k++) { const { grupo } = formaDe(una(), curso, () => otras.slice().sort(() => Math.random() - .5).slice(0, 30)); if (grupo?.titulo) pon(`${mat}-${curso}`, paraVoz(grupo.titulo)); }
+}));
 // Cuentas en columna: el porqué de cada fallo, que se lee como pista en 2.º (js/columna.js)
 const K = await m('columna.js');
 TEMARIO.maths.slice(0, 4).forEach((n, i) => n.temas.forEach(t => { for (let k = 0; k < MUESTRAS; k++) { const c = K.cuentaDe(S.preguntaDeGuia('maths', i + 1, t[2], [])); if (!c) continue; const e = K.estadoNuevo(c), al = Math.floor(Math.random() * c.celdas.length); c.celdas.forEach((x, j) => { e.v[j] = j === al ? [null, (x.x + 1) % 10, (x.x + 9) % 10, Math.floor(Math.random() * 10)][k % 4] : x.x; }); if (c.op === '−' && k % 3 === 0) c.celdas.forEach((x, j) => { const A = Math.floor(c.a / 10 ** j) % 10, B = Math.floor(c.b / 10 ** j) % 10; e.v[j] = Math.abs(A - B); }); const d = K.diagnostico(c, e); if (d && !d.falta) pon('maths-2', paraVoz(d.t)); } }));

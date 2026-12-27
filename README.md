@@ -10,7 +10,7 @@ Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años
 - Primero se enseña y luego se pregunta (`js/guias/`): cada tema tiene su idea, un ejemplo resuelto y una pista para el primer fallo; en Mates e Inglés, también un ejemplo a medias y un reto. Una lección explica uno o dos temas nuevos. Para añadir un tema al temario hay que escribir su guía (`tests/guias.test.mjs` lo comprueba)
 - Avance por dominio (`js/dominio.js`): un tema se aprende con las 5 primeras a la primera u 8 de 10, y vuelve a preguntarse a los 2, 7, 14 y 30 días. Lo fallado vuelve a los 1, 4 y 10 días. El nivel sube al aprender sus temas. Se guarda en `learn.dom` con la clave `nivel:guía`: si un tema cambia de nivel, de guía o de materia hay que pasar su clave
 - Naturaleza y Sociales eran una sola materia («medio») hasta la v3.24. `js/migra.js` reparte una vez el progreso guardado entre las dos y deja la marca `learn.tem`. `played.medio` y `juegos.medio` se conservan y siguen contando para las medallas
-- 56 lecturas en Lengua (`js/temario/lecturas.js`), cuatro por nivel y ocho en los dos de 2.º, y 20 en inglés
+- 56 lecturas en Lengua (`js/temario/lecturas.js`), cuatro por nivel y ocho en los dos de 2.º, y 48 en inglés
 - 3.º completo (`js/temario/tercero.js`, `js/guias/tercero.js`), con el mismo reparto en mínimos, deseables y extra que 1.º y 2.º
 - 4.º completo (`js/temario/cuarto.js`, `js/guias/cuarto.js`), con el mismo reparto en mínimos, deseables y extra
 - 5.º completo (`js/temario/quinto.js`, `js/guias/quinto.js`), con el mismo reparto en mínimos, deseables y extra
@@ -18,6 +18,8 @@ Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años
 - 1.º completo (`js/temario/primero.js`, `js/guias/primero.js`), con el mismo reparto en mínimos, deseables y extra que 2.º
 - 2.º completo (`js/temario/segundo.js`, `js/guias/segundo.js`): cada tema de 2.º lleva su objetivo (mínimo, deseable o extra) y se enseñan en ese orden. Los extra se presentan, pero no frenan el paso de nivel. Quien ya iba por delante recibe los temas nuevos uno a uno
 - Formas de responder: elegir, escribir un número, escribir una palabra (`teclea`) y construir una frase con fichas (`ordena`, en `js/temario/ordenar.js`). Todas llevan también opciones, para la ficha y los juegos
+- De elegir a responder (`js/formas.js`, `js/formas-juego.js`): cualquier pregunta con opciones puede salir para escribir la cifra o la palabra, construir la respuesta con piezas, clasificar o unir. Se decide sola según la pregunta; las que no se entienden sin ver las opciones se siguen eligiendo
+- Inglés, al menos 40 preguntas por tema (`js/temario/ingles-mas.js` y `ingles-mas1.js` a `ingles-mas4.js`, 2.900 nuevas): cada línea `>` da las opciones y la explicación de las que van debajo. `tests/ingles-mas.test.mjs` comprueba que no falte ni se repita nada
 - Taller «Escribir y hablar» de Lengua e Inglés (`js/taller.js`, tareas en `js/temario/taller.js`): dictados, textos y hablar en voz alta. Es voluntario, no corrige la ortografía y el micrófono solo aparece si un adulto lo activa
 - Tres premios: estrellas (abren personajes), medallas y trofeos, y minutos de Friends Stars. Sin corazones ni rachas que se rompan
 - 12 historias cortas con lectura palabra a palabra y pregunta de comprensión
