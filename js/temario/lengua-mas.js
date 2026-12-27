@@ -3,6 +3,8 @@ import { pick, may, mc } from './util.js';
 import { MAS1, OYE1, OYE2 } from './lengua-mas1.js';
 import { MAS2, OYE3 } from './lengua-mas2.js';
 import { MAS3, OYE4 } from './lengua-mas3.js';
+import { MAS4, OYE5 } from './lengua-mas4.js';
+import { MAS5, OYE6 } from './lengua-mas5.js';
 
 const partes = s => s.split('|').map(x => x.trim());
 // Si la respuesta está escrita en el texto, se manda a buscarla; si hay que deducirla, vale la explicación del grupo
@@ -29,7 +31,7 @@ export function fichas(texto) {
   }
   return l;
 }
-export const MAS = { ...MAS1, ...MAS2, ...MAS3 }, OYE = { escuchar1: OYE1, escuchar: OYE2, escuchar3: OYE3, escuchar4: OYE4 };
+export const MAS = { ...MAS1, ...MAS2, ...MAS3, ...MAS4, ...MAS5 }, OYE = { escuchar1: OYE1, escuchar: OYE2, escuchar3: OYE3, escuchar4: OYE4, escuchar5: OYE5, escuchar6: OYE6 };
 
 // cuantas: las que ya tenía el tema, para que todas salgan lo mismo
 export function conMas(f, id, cuantas = 10) {

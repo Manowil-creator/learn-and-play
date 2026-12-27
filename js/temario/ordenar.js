@@ -3,6 +3,8 @@
 import { pick } from './util.js';
 import { FRASES1, FRASES2 } from './lengua-mas1.js';
 import { FRASES3, FRASES4 } from './lengua-mas3.js';
+import { FRASES5 } from './lengua-mas4.js';
+import { FRASES6 } from './lengua-mas5.js';
 
 const DET = /^(el|la|los|las|un|una|mi|mis|tu|su|sus|este|esta|cada)$/i, NOMBRES = /^(I|I'm|I'll|I've|Ana|Leo|Sara|Nico|Marta|Murcia|Cartagena|Tom|Peter|Spain|London|May|Saturday|Sunday|English)$/;
 const sin = s => s.replace(/[¿?¡!.,;:«»"]/g, '').replace(/\s+/g, ' ').trim();
@@ -79,7 +81,7 @@ la gata negra/tuvo/cinco gatitos | «Negra» acompaña a «gata».
 =Me pidió que cerrara la ventana | «Que» introduce lo que me pidió.
 =No sé si vendrá el sábado | «Si» introduce una duda.
 =Cada vez que llueve, sale un caracol | «Cada vez que» quiere decir siempre que pasa.
-=Le dije a la profesora que no lo entendía | «Que» introduce lo que dije.`),
+=Le dije a la profesora que no lo entendía | «Que» introduce lo que dije.` + FRASES5),
   ordenar(`
 =Me gusta la playa; sin embargo, prefiero la montaña | «Sin embargo» une ideas contrarias. Va detrás de punto y coma y con coma.
 =En primer lugar, hay que escuchar la pregunta | «En primer lugar» ordena un texto que da razones.
@@ -90,5 +92,5 @@ la gata negra/tuvo/cinco gatitos | «Negra» acompaña a «gata».
 =Tanto el teatro como la música cuentan historias | «Tanto… como» une dos cosas del mismo valor.
 =En conclusión, un gesto pequeño también ayuda | «En conclusión» cierra el texto.
 =No solo canta, sino que también toca la guitarra | «No solo… sino que también» añade algo más.
-=Gracias a la vacuna, desapareció la viruela | «Gracias a» presenta una causa buena.`),
+=Gracias a la vacuna, desapareció la viruela | «Gracias a» presenta una causa buena.` + FRASES6),
 ];

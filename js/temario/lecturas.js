@@ -2,6 +2,8 @@
 // «# texto» y debajo sus preguntas. Si la respuesta está escrita, la explicación cita la frase entre «» y la pista la marca en el texto.
 import { lecturas } from './util.js';
 import { LEE_1, LEE_2 } from './lengua-mas1.js';
+import { LEE_9, LEE_10 } from './lengua-mas4.js';
+import { LEE_11, LEE_12 } from './lengua-mas5.js';
 import { LEE_5, LEE_6, LEE_7, LEE_8 } from './lengua-mas3.js';
 
 export const LECTURAS = [
@@ -201,7 +203,7 @@ Vas a Alicante. ¿A qué vía vas? | A la 1 | A la 2 | A la 4 | A la 3 | «Tren 
 # La ropa barata tiene un precio que no sale en la etiqueta. Para hacer una sola camiseta de algodón se gastan unos 2700 litros de agua. Muchas prendas se usan pocas veces y acaban en la basura. Arreglarlas, heredarlas o intercambiarlas alarga su vida y ahorra agua.
 ¿Qué quiere decir «un precio que no sale en la etiqueta»? | Que daña el medio ambiente | Que está rebajada | Que la tienda se equivoca | Que no se sabe cuánto cuesta | El texto habla del agua que se gasta y de la basura.
 ¿Qué propone el texto? | Usar la ropa más tiempo | Comprar más camisetas | No llevar algodón nunca | Lavar menos | «Arreglarlas, heredarlas o intercambiarlas alarga su vida».
-¿Para qué da el dato de los litros? | Para que veamos cuánta agua se gasta | Para contar una anécdota | Para vender agua | Para asustar a los niños | Un dato apoya la idea que se defiende.`),
+¿Para qué da el dato de los litros? | Para que veamos cuánta agua se gasta | Para contar una anécdota | Para vender agua | Para asustar a los niños | Un dato apoya la idea que se defiende.` + LEE_9),
   // Nivel 10 (5.º)
   lecturas(`
 # Cada jueves, siete personas se sentaban a hablar de agua. No hacían falta largos papeles: escuchaban a los regantes y decidían pronto, ese día o en la reunión siguiente. Así trabaja desde hace siglos el Consejo de Hombres Buenos de la Huerta de Murcia. En 2009, la UNESCO lo nombró Patrimonio Cultural de la Humanidad, junto al Tribunal de las Aguas de Valencia.
@@ -219,7 +221,7 @@ Vas a Alicante. ¿A qué vía vas? | A la 1 | A la 2 | A la 4 | A la 3 | «Tren 
 # Me llamo eco y no tengo boca, / contesto siempre y no sé pensar. / Vivo en la cueva, vivo en la roca, / y si te callas, me echo a callar. / No soy tu amigo ni tu enemigo: / soy lo que dices, y va contigo.
 ¿Quién habla en el poema? | El eco | Una cueva | Un amigo | Un loro | «Me llamo eco».
 ¿Por qué dice «si te callas, me echo a callar»? | Porque el eco solo repite | Porque está enfadado | Porque tiene sueño | Porque es tímido | Sin voz no hay nada que repetir.
-¿Qué recurso se usa al hacer hablar al eco? | Una personificación | Una comparación | Una definición | Una enumeración | Se trata a una cosa como si fuera una persona.`),
+¿Qué recurso se usa al hacer hablar al eco? | Una personificación | Una comparación | Una definición | Una enumeración | Se trata a una cosa como si fuera una persona.` + LEE_10),
   // Nivel 11 (6.º)
   lecturas(`
 # Dormimos cada vez menos. A los 11 años se recomiendan entre 9 y 12 horas, pero muchos chicos se acuestan tarde por las pantallas. Dormir poco no solo da sueño: cuesta más recordar lo estudiado y estamos de peor humor. Una medida sencilla es dejar el móvil fuera del dormitorio. No cuesta dinero y se nota en pocos días.
@@ -237,7 +239,7 @@ Vas a Alicante. ¿A qué vía vas? | A la 1 | A la 2 | A la 4 | A la 3 | «Tren 
 # ¿Zoo sí o zoo no? A FAVOR: algunos zoos crían especies en peligro y las devuelven a la naturaleza; además, investigan y enseñan. EN CONTRA: los animales viven en espacios pequeños y algunos repiten gestos por aburrimiento. Quizá la pregunta no sea si debe haber zoos, sino cuáles cuidan de verdad a sus animales.
 ¿Cuál es un argumento a favor? | Crían especies en peligro | Son divertidos | Hay helados | Los animales se aburren | «Algunos zoos crían especies en peligro».
 ¿Qué postura tiene quien escribe? | Que depende de cómo sea cada zoo | Que hay que cerrarlos todos | Que todos son buenos | No le interesan los animales | Lo dice en la última frase.
-¿Para qué usa la palabra «quizá»? | Para proponer algo sin darlo por seguro | Para dar una orden | Para contar un hecho | Para despedirse | «Quizá» expresa posibilidad.`),
+¿Para qué usa la palabra «quizá»? | Para proponer algo sin darlo por seguro | Para dar una orden | Para contar un hecho | Para despedirse | «Quizá» expresa posibilidad.` + LEE_11),
   // Nivel 12 (6.º)
   lecturas(`
 # Un estudio dice que los niños que desayunan sacan mejores notas. ¿Entonces desayunar te hace aprobar? No tan deprisa. Puede que quienes desayunan también duerman más, o tengan más ayuda en casa. Que dos cosas vayan juntas no prueba que una cause la otra. Aun así, desayunar sienta bien: solo que ese dato, por sí solo, no lo demuestra todo.
@@ -255,5 +257,5 @@ Pon en orden lo que pasó. | Abonos, algas, peces muertos, ley | Ley, algas, abo
 # A LA ATENCIÓN DEL AYUNTAMIENTO. Somos la clase de 6.º A. En la calle del colegio no hay paso de peatones y cada mañana cruzan unos 200 alumnos. Pedimos que se pinte uno y se ponga una señal. Hemos contado los coches durante una semana y adjuntamos los datos. Quedamos a la espera de su respuesta. Un saludo.
 ¿Qué pide la carta? | Un paso de peatones y una señal | Un colegio nuevo | Más coches | Un semáforo para bicis | «Pedimos que se pinte uno y se ponga una señal».
 ¿Por qué adjuntan datos? | Para demostrar que hace falta | Para hacer deberes | Para que sea más larga | Porque se aburrían | Los datos dan fuerza a lo que piden.
-¿Cómo es el tono? | Formal y respetuoso | Enfadado | De broma | Misterioso | Usa fórmulas como «Quedamos a la espera de su respuesta».`),
+¿Cómo es el tono? | Formal y respetuoso | Enfadado | De broma | Misterioso | Usa fórmulas como «Quedamos a la espera de su respuesta».` + LEE_12),
 ];
