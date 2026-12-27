@@ -317,9 +317,9 @@ Completa: «Dos ______» (sol) | soles | sol | sols
 ¿Qué hace papá? «Papá cocina arroz.» | Cocina | Papá | Arroz
 ¿Qué hace el pájaro? «El pájaro canta en el árbol.» | Canta | El pájaro | El árbol
 ¿Qué hace Hugo? «Hugo lava los platos.» | Lava | Hugo | Los platos
-¿Cuál es el nombre de una cosa? | Mesa | Correr | Azul | Comer | Una mesa es una cosa. Correr y comer son acciones.
-¿Cuál es el nombre de un animal? | Oso | Saltar | Verde | Leer | El oso es un animal.
-¿Cuál es el nombre de una persona? | Marta | Mesa | Vaca | Cantar | Marta es el nombre de una niña.
+¿Cuál de estas palabras nombra una cosa? | Mesa | Correr | Azul | Comer | Una mesa es una cosa. Correr y comer son acciones.
+¿Cuál de estas palabras nombra un animal? | Oso | Saltar | Verde | Leer | El oso es un animal.
+¿Cuál de estas palabras nombra a una persona? | Marta | Mesa | Vaca | Cantar | Marta es el nombre de una niña.
 ¿Cuál es algo que se hace? | Leer | Libro | Azul | Niña | Leer es una acción: algo que se hace.
 ¿Cuál es algo que se hace? | Comer | Plato | Pan | Grande | Comer es una acción.
 ¿Cuál es algo que se hace? | Dormir | Cama | Noche | Blanda | Dormir es una acción.
@@ -377,13 +377,13 @@ Primero hago un dibujo. Después… | lo pinto de colores | saco una hoja en bla
 Primero abro el libro. Después… | leo | busco el libro | compro el libro
 Primero sale el sol. Al final del día… | se hace de noche | es por la mañana | desayuno
 > x | Lo primero es lo que pasa antes que lo demás.
-¿Qué pasa primero? | Pongo agua en el vaso | Bebo el agua | Lavo el vaso
-¿Qué pasa primero? | Me pongo el casco | Monto en bici | Guardo la bici
-¿Qué pasa primero? | Me siento a la mesa | Como la sopa | Recojo el plato
-¿Qué pasa primero? | Compro el helado | Me como el helado | Me limpio la boca
-¿Qué pasa al final? | Apago las velas y como tarta | Hago la tarta | Pongo las velas
-¿Qué pasa al final? | Me duermo | Me pongo el pijama | Me meto en la cama
-¿Qué pasa al final? | El pájaro vuela | La pájara pone un huevo | El pájaro sale del huevo
+De estas cosas, ¿cuál pasa primero? | Pongo agua en el vaso | Bebo el agua | Lavo el vaso
+De estas cosas, ¿cuál pasa primero? | Me pongo el casco | Monto en bici | Guardo la bici
+De estas cosas, ¿cuál pasa primero? | Me siento a la mesa | Como la sopa | Recojo el plato
+De estas cosas, ¿cuál pasa primero? | Compro el helado | Me como el helado | Me limpio la boca
+De estas cosas, ¿cuál pasa la última? | Apago las velas y como tarta | Hago la tarta | Pongo las velas
+De estas cosas, ¿cuál pasa la última? | Me duermo | Me pongo el pijama | Me meto en la cama
+De estas cosas, ¿cuál pasa la última? | El pájaro vuela | La pájara pone un huevo | El pájaro sale del huevo
 > Primero; Después; Al final | Primero, lo que empieza; después, lo que sigue; al final, lo último.
 ¿Qué palabra dice que algo empieza? | Primero
 ¿Qué palabra dice que algo es lo último? | Al final
@@ -657,10 +657,10 @@ Mi abuela me cuenta un cuento | 6
 ¿Dónde falta un punto? «El bebé duerme No hagas ruido» | Detrás de «duerme» | Detrás de «bebé» | Detrás de «no» | Detrás de «hagas»
 ¿Dónde falta un punto? «Tengo un gato Es negro» | Detrás de «gato» | Detrás de «tengo» | Detrás de «un» | Detrás de «es»
 > x | Entre palabra y palabra va un espacio, y ninguna se parte por la mitad.
-¿Qué parte está bien separada? | la niña salta | laniña salta | la ni ña salta | lani ña salta
-¿Qué parte está bien separada? | me gusta leer | megusta leer | me gus ta leer | me gustaleer
-¿Qué parte está bien separada? | un libro azul | unlibro azul | un li bro azul | un libroazul
-¿Qué parte está bien separada? | a la playa | ala playa | a laplaya | alaplaya`,
+¿Cuál está bien separada? | la niña salta | laniña salta | la ni ña salta | lani ña salta
+¿Cuál está bien separada? | me gusta leer | megusta leer | me gus ta leer | me gustaleer
+¿Cuál está bien separada? | un libro azul | unlibro azul | un li bro azul | un libroazul
+¿Cuál está bien separada? | a la playa | ala playa | a laplaya | alaplaya`,
   nombres: `
 > una persona; un animal; una cosa; un lugar | Los nombres sirven para llamar a personas, animales, cosas y lugares. | ¿Qué nombra la palabra «%1»?
 maestra | una persona
@@ -838,9 +838,9 @@ Nunca como cebolla. | Negación
 ¿Qué frase está bien escrita? | ¡Vamos a la playa! | Vamos a la playa! | ¡Vamos a la playa | Vamos ¡a la playa
 ¿Qué frase está bien escrita? | ¿Quién ha llamado? | Quién ha llamado? | ¿Quién ha llamado | ¡Quién ha llamado?
 > x | En una lista se pone coma entre las cosas, y «y» antes de la última.
-¿Dónde va la coma? | Tengo perro, gato y pez. | Tengo, perro gato y pez. | Tengo perro gato, y pez. | Tengo perro gato y, pez.
-¿Dónde va la coma? | Vienen Ana, Leo y Eva. | Vienen, Ana Leo y Eva. | Vienen Ana Leo, y Eva. | Vienen Ana Leo y, Eva.
-¿Dónde va la coma? | Es rojo, verde y azul. | Es, rojo verde y azul. | Es rojo verde, y azul. | Es rojo verde y, azul.
+¿Qué frase lleva bien la coma? | Tengo perro, gato y pez. | Tengo, perro gato y pez. | Tengo perro gato, y pez. | Tengo perro gato y, pez.
+¿Qué frase lleva bien la coma? | Vienen Ana, Leo y Eva. | Vienen, Ana Leo y Eva. | Vienen Ana Leo, y Eva. | Vienen Ana Leo y, Eva.
+¿Qué frase lleva bien la coma? | Es rojo, verde y azul. | Es, rojo verde y azul. | Es rojo verde, y azul. | Es rojo verde y, azul.
 > ,; y; . | Coma entre las cosas de la lista, «y» antes de la última y punto al final.
 Completa la lista: «Compro pan___ leche y huevos.» | ,
 Completa la lista: «Me gustan el rojo, el azul ___ el verde.» | y | . | ¿
@@ -1023,10 +1023,10 @@ En «Hugo lee en la cama», ¿qué palabra dice qué hace? | lee | Hugo | cama |
 «Se puso el casco y montó en la bici.» ¿Qué pasó primero? | Se puso el casco | Montó en la bici | Se bajó
 «Cuando acabó la película, aplaudimos.» ¿Qué pasó primero? | Acabó la película | Aplaudimos | Nos fuimos a casa
 «Me dormí después de apagar la luz.» ¿Qué pasó primero? | Apagué la luz | Me dormí | Pasó todo a la vez
-Para hacer un bocadillo, ¿qué va primero? | Abrir el pan | Poner el queso | Cerrar el pan | Comerlo
-Para plantar una semilla, ¿qué va primero? | Hacer un agujero | Meter la semilla | Taparla | Regarla
-Para mandar una carta, ¿qué va primero? | Escribirla | Meterla en el sobre | Echarla al buzón | Pegar el sello
-Para mandar una carta, ¿qué va lo último? | Echarla al buzón | Escribirla | Meterla en el sobre | Pegar el sello
+Para hacer un bocadillo, ¿cuál de estas cosas va primero? | Abrir el pan | Poner el queso | Cerrar el pan | Comerlo
+Para plantar una semilla, ¿cuál de estas cosas va primero? | Hacer un agujero | Meter la semilla | Taparla | Regarla
+Para mandar una carta, ¿cuál de estas cosas va primero? | Escribirla | Meterla en el sobre | Echarla al buzón | Pegar el sello
+Para mandar una carta, ¿cuál de estas cosas va la última? | Echarla al buzón | Escribirla | Meterla en el sobre | Pegar el sello
 > x | Di los números en el orden en que pasan las cosas.
 Ordena: 1) me visto, 2) me despierto, 3) salgo de casa. | 2, 1, 3 | 1, 2, 3 | 3, 2, 1 | 1, 3, 2
 Ordena: 1) pago, 2) entro en la tienda, 3) elijo el pan. | 2, 3, 1 | 1, 2, 3 | 3, 1, 2 | 2, 1, 3
