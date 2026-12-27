@@ -1,6 +1,7 @@
-// Lecturas de Lengua: cuatro textos por nivel y ocho en los dos de 2.º (dos niveles por curso, 56 en total), cada uno con preguntas de encontrar, de entender y de pensar.
+// Lecturas de Lengua: cuatro textos por nivel, ocho en los dos de 2.º y catorce en los dos de 1.º, con los de lengua-mas1.js (dos niveles por curso, 76 en total), cada uno con preguntas de encontrar, de entender y de pensar.
 // «# texto» y debajo sus preguntas. Si la respuesta está escrita, la explicación cita la frase entre «» y la pista la marca en el texto.
 import { lecturas } from './util.js';
+import { LEE_1, LEE_2 } from './lengua-mas1.js';
 
 export const LECTURAS = [
   // Nivel 1 (1.º)
@@ -20,7 +21,7 @@ export const LECTURAS = [
 # Luna, luna, luna llena, / ilumina la verbena. / Luna, luna, luna nueva, / te has metido en una cueva.
 ¿De qué habla el poema? | De la luna | Del sol | De un gato | De una flor | Lo repite muchas veces: luna.
 ¿Qué palabra rima con «nueva»? | cueva | luna | llena | verbena | Nueva y cueva acaban en -ueva.
-¿Se ve la luna nueva? | No, está escondida | Sí, enorme | Sí, y es verde | Solo de día | Dice que «te has metido en una cueva»: no se ve.`),
+¿Se ve la luna nueva? | No, está escondida | Sí, enorme | Sí, y es verde | Solo de día | Dice que «te has metido en una cueva»: no se ve.` + LEE_1),
   // Nivel 2 (1.º)
   lecturas(`
 # Ana tiene un gato negro. Se llama Tino. A Tino le gusta dormir en la cama de Ana.
@@ -38,7 +39,7 @@ export const LECTURAS = [
 # En la granja hay una vaca y tres gallinas. Por la mañana, Iker recoge los huevos.
 ¿Cuántas gallinas hay? | Tres | Una | Dos | Cuatro | «Tres gallinas».
 ¿Cuándo recoge los huevos Iker? | Por la mañana | Por la noche | Por la tarde | El domingo | Lo dice la segunda frase.
-¿Qué recoge Iker? | Los huevos | La leche | Las flores | Las manzanas | «Iker recoge los huevos».`),
+¿Qué recoge Iker? | Los huevos | La leche | Las flores | Las manzanas | «Iker recoge los huevos».` + LEE_2),
   // Nivel 3 (2.º)
   lecturas(`
 # Berta plantó una semilla en un vaso de yogur. Cada día la regaba un poco. El lunes no salió nada. El jueves tampoco. El domingo vio una punta verde y gritó tan fuerte que despertó a toda la casa.

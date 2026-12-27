@@ -1,6 +1,7 @@
 // Construir frases: se tocan las palabras hasta formar la frase. Una por línea: frase | por qué.
 // Las barras separan partes que en español pueden ir en otro orden («La niña salta» o «Salta la niña»): todos valen. Con = delante solo vale ese orden.
 import { pick } from './util.js';
+import { FRASES1, FRASES2 } from './lengua-mas1.js';
 
 const DET = /^(el|la|los|las|un|una|mi|mis|tu|su|sus|este|esta|cada)$/i, NOMBRES = /^(I|I'm|I'll|I've|Ana|Leo|Sara|Nico|Marta|Murcia|Cartagena|Tom|Peter|Spain|London|May|Saturday|Sunday|English)$/;
 const sin = s => s.replace(/[¿?¡!.,;:«»"]/g, '').replace(/\s+/g, ' ').trim();
@@ -33,7 +34,7 @@ un pez/nada/en el agua | «En el agua» dice dónde.
 Leo/tiene/una pelota | Leo es un nombre: siempre con mayúscula.
 el tren/es/rojo | «Rojo» dice cómo es el tren.
 mis amigos/juegan | Son varios: juegan.
-la vaca/da/leche | Se dice quién y qué da.`),
+la vaca/da/leche | Se dice quién y qué da.` + FRASES1),
   ordenar(`
 el coche azul/corre/mucho | «Azul» va pegado a «coche».
 =¿Dónde está mi mochila? | En la pregunta, «dónde» va al principio.
@@ -44,7 +45,7 @@ en el parque/hay/un lago | «En el parque» dice dónde.
 Ana/no come/la sopa | «No» va justo delante del verbo.
 por la tarde/jugamos/en la calle | Una parte dice cuándo y otra dónde.
 =¿Cuántos años tiene tu hermana? | «Cuántos» va delante de «años».
-los pájaros/cantan/en el árbol | Son varios: cantan.`),
+los pájaros/cantan/en el árbol | Son varios: cantan.` + FRASES2),
   ordenar(`
 ayer/fuimos/a la playa | «Ayer» dice cuándo.
 mi hermana pequeña/dibuja/un caballo | «Pequeña» acompaña a «hermana».
