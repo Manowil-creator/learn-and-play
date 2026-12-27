@@ -1,9 +1,11 @@
-// Junta las preguntas de más de Naturaleza (v4.23) con las de siempre. El formato de los textos está explicado en lengua-mas1.js
+// Junta las preguntas de más de Naturaleza (v4.23 y v4.24) con las de siempre. El formato de los textos está explicado en lengua-mas1.js
 import { pick, mc, conservaTema } from './util.js';
 import { fichas } from './lengua-mas.js';
 import { MAS1 } from './natura-mas1.js';
+import { MAS2 } from './natura-mas2.js';
+import { MAS3 } from './natura-mas3.js';
 
-export const MAS = { ...MAS1 };
+export const MAS = { ...MAS1, ...MAS2, ...MAS3 };
 
 // cuantas: las que ya tenía el tema, para que todas salgan lo mismo
 export const conMas = conservaTema((f, id, cuantas = 10) => {

@@ -1,11 +1,11 @@
-// Las preguntas de más de Naturaleza (v4.23): 1.º y 2.º, al menos 40 por tema, bien escritas y sin repetir
+// Las preguntas de más de Naturaleza (v4.23 y v4.24): 1.º a 4.º, al menos 40 por tema, bien escritas y sin repetir
 import test from 'node:test';
 import assert from 'node:assert/strict';
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 const { NATURA } = await import('../js/temario/natura.js');
 const { MAS } = await import('../js/temario/natura-mas.js');
 const { fichas } = await import('../js/temario/lengua-mas.js');
-const cursos = [0, 2].map(i => NATURA.slice(i, i + 2)).map(l => { const m = new Map(); for (const n of l) for (const [, f, id] of n.temas) m.set(id, f); return m; });
+const cursos = [0, 2, 4, 6].map(i => NATURA.slice(i, i + 2)).map(l => { const m = new Map(); for (const n of l) for (const [, f, id] of n.temas) m.set(id, f); return m; });
 const temas = new Set(NATURA.flatMap(n => n.temas.map(t => t[2])));
 
 test('cada pregunta nueva tiene respuesta, explicación y falsas que no la repiten', () => {
@@ -26,7 +26,7 @@ test('la respuesta de cada grupo está entre sus opciones', () => {
   for (const id in MAS) { let ops = []; for (const l of MAS[id].trim().split('\n')) { const p = l.replace(/^> /, '').split('|').map(x => x.trim()); if (l[0] === '>') ops = p[0] === 'x' ? [] : p[0].split(';').map(x => x.trim()); else if (p.length === 2) assert.ok(ops.includes(p[1]), `${id}: ${l}`); } }
 });
 
-test('cada tema de Naturaleza de 1.º y 2.º da al menos 40 preguntas distintas', () => {
+test('cada tema de Naturaleza de 1.º a 4.º da al menos 40 preguntas distintas', () => {
   for (const m of cursos) for (const [id, f] of m) {
     const s = new Set(); for (let i = 0; i < 8000 && s.size < 40; i++) { const q = f(); s.add(q.prompt + q.correct); }
     assert.ok(s.size >= 40, `${id}: ${s.size}`);
