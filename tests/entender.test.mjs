@@ -12,7 +12,7 @@ test('plan de hoy: misión y lección, en cualquier orden, y su premio solo una 
   const hoy = P.localDay(), p = P.sanitize({ learn: { hist: { [hoy]: 1 } } });
   assert.equal(P.cierraPlan(p), false); assert.match(P.textoPlan(p), /haz la misión/);
   p.lastSessionDay = hoy;
-  assert.equal(P.cierraPlan(p), true); assert.equal(p.stars, P.PREMIO_PLAN); assert.equal(p.comboDays, 1); assert.equal(P.textoPlan(p), '¡Plan de hoy hecho!');
+  assert.equal(P.cierraPlan(p), true); assert.equal(p.stars, P.PREMIO_PLAN); assert.equal(p.comboDays, 1); assert.equal(P.textoPlan(p), '¡Sesión de hoy hecha!');
   assert.equal(P.cierraPlan(p), false); assert.equal(p.stars, P.PREMIO_PLAN);
   mem.clear(); P.save(P.sanitize({ learn: { hist: { [hoy]: 2 } } }));
   const r = P.completeSession(3, 8); assert.equal(r.plan, true); assert.equal(P.load().stars, 3 + P.PREMIO_PLAN);

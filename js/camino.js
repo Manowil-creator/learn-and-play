@@ -56,7 +56,7 @@ export function familyReport(p) {
 export function consejo(p, nombre) {
   const L = learnState(p), S = semanaDe(p), dias = S.dias;
   const flojos = SUBJ.map(([id, , n]) => { const c = {}; for (const x of L.miss[id] || []) { const t = temaDe(id, x); c[t] = (c[t] || 0) + 1; } const m = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return m && { n, t: m[0], k: m[1] }; }).filter(Boolean).sort((a, b) => b.k - a.k), sin = SUBJ.find(([id]) => !hechas(p, id));
-  const t = !S.lecciones && !S.misiones ? `Esta semana ${nombre} aún no ha hecho lecciones. Empezad juntos el plan de hoy: son unos 10 minutos.`
+  const t = !S.lecciones && !S.misiones ? `Esta semana ${nombre} aún no ha hecho lecciones. Empezad juntos la sesión de hoy: son unos 15 minutos.`
     : flojos[0] && flojos[0].k > 1 ? `Lo que más le cuesta ahora es ${esc(flojos[0].t.toLowerCase())} (${flojos[0].n}). Volverá a salir en su próximo repaso: podéis hacerlo juntos.`
     : sin ? `Aún no ha probado ${sin[2]}. Proponle una lección corta.`
     : dias < 3 ? `Ha practicado ${dias} ${dias === 1 ? 'día' : 'días'} esta semana. Un poco cada día funciona mejor que mucho de golpe.`

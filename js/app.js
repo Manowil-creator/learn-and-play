@@ -15,7 +15,7 @@ import { zonaHtml, pestanasIngles, ZONAS } from './zona-ingles.js';
 import { capituloActual, capitulo, marcha } from './viaje.js';
 import { viajeHtml, capituloGame, cuentoGame, inglesFamiliaHtml } from './viaje-juego.js';
 import { temaGame } from './games/mezcla.js';
-import { inglesGame, mathsGame, lenguaGame, naturaGame, socialesGame, repasoGame, learnState, startLevel, TEMARIO } from './subjects.js';
+import { inglesGame, mathsGame, lenguaGame, naturaGame, socialesGame, repasoGame, sesionGame, learnState, startLevel, TEMARIO } from './subjects.js';
 import { tallerGame } from './taller.js';
 import { copaScreen } from './copa.js';
 import { LUGARES, valleHoy, valleMapa, calleHtml, lucesNuevas, fraseLuces, materiaDeHoy } from './valle.js';
@@ -25,11 +25,12 @@ import { ponSiguiente } from './final.js';
 import { caminoHtml, caminoActivo, familyReport, consejo } from './camino.js';
 import { semanaHtml, limiteHtml, ponLimite, enLineaHtml, ponEnLinea } from './familia.js';
 import { pausas, borraPausas } from './pausa.js';
+import { MINUTOS, segundosHoy } from './sesion.js';
 import * as nube from './nube.js';
 import { cuentaHtml, cuentaActiva } from './cuenta.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.29.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.30.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 import { robotGame } from './robot-juego.js';
@@ -38,7 +39,7 @@ import { enigmasGame } from './enigmas-juego.js';
 import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 
-const APP_VERSION = '4.29.0';
+const APP_VERSION = '4.30.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -101,20 +102,21 @@ const LAUNCH = { fruit: fruitSlice, bubbles, memory: emojiMemory, simon, rope: c
 // Minutos de Friends Stars que puede gastar hoy (con el límite de la familia, si lo hay) y los que tiene en total
 const minutos = p => Math.ceil(tiempoFs(p).hoy), guardados = p => Math.ceil(tiempoFs(p).guardados), min = n => `${n} ${n === 1 ? 'minuto' : 'minutos'}`;
 
-// Una lección a medias, por su nombre: 'mision', 'repaso', 'maths' o 'maths:3'
-const nombrePausa = id => id === 'mision' ? 'la misión de inglés' : id === 'repaso' ? 'el repaso' : `la lección de ${JUEGAS[id.split(':')[0]][0]}`;
+// Una lección a medias, por su nombre: 'mision', 'sesion', 'repaso', 'maths' o 'maths:3'
+const nombrePausa = id => id === 'mision' ? 'la misión de inglés' : id === 'sesion' ? 'la sesión de hoy' : id === 'repaso' ? 'el repaso' : `la lección de ${JUEGAS[id.split(':')[0]][0]}`;
 // La materia de la parada de lección: la que ha hecho hoy o, si no, la que menos ha tocado
 const lugarDeHoy = p => materiaDeHoy(p) || [...MATERIAS.slice(1), MATERIAS[0]].sort((a, b) => lecciones(p, a) - lecciones(p, b))[0];
-// Un solo botón grande en Hoy con lo que toca ahora: lo que dejó a medias, los pasos del plan (misión de inglés, repaso si toca y lección) y, después, jugar
+// Lo que queda de la sesión de hoy, en minutos, de cinco en cinco
+const quedan = () => Math.max(5, Math.round((MINUTOS - segundosHoy() / 60) / 5) * 5);
+// Un solo botón grande en Hoy con lo que toca ahora: lo que dejó a medias, la sesión (misión de inglés y, después, Mates con el repaso) y, al acabarla, jugar
 function siguientePaso(p) {
   const plan = planHoy(p), m = minutos(p), media = !plan.hecho && pausas()[0];
   if (media) return { t: `Dejaste a medias ${nombrePausa(media.id)}. ¿Seguimos?`, b: '▶ Seguir', ir: 'sigue:' + media.id };
   // El inglés es el área principal: va siempre lo primero
-  if (!plan.mision && !plan.hecho) { const c = capituloActual(p, curso); return { t: plan.leccion ? '¡Lección hecha! Ahora, al faro. ¡Misión de inglés!' : 'Primero, al faro. ¡Misión de inglés!', cap: c, b: '▶ Empezar misión', ir: 'mision' }; }
-  if (!plan.repaso && !plan.hecho) return { t: 'Ahora, a la fuente. ¡Un repaso corto!', b: '▶ Empezar repaso', ir: 'repaso' };
-  if (!plan.leccion) { const s = lugarDeHoy(p); return { t: LUGARES[s].va, b: '▶ Empezar lección', ir: 'materia:' + s }; }
-  if (m > 0 && p.lastFsDay !== localDay()) return { t: `¡Plan de hoy hecho! Tienes ${min(m)} de Friends Stars.`, b: '▶ Ver mi premio', ir: 'reward' };
-  return { t: '¡Plan de hoy hecho! Ahora, a la feria.', b: '▶ Jugar', ir: 'games' };
+  if (!plan.mision && !plan.hecho) { const c = capituloActual(p, curso); return { t: plan.sesion ? '¡Mates, hechas! Ahora, al faro. ¡Misión de inglés!' : 'Primero, al faro. ¡Misión de inglés!', cap: c, dura: true, b: plan.sesion ? '▶ Seguir la sesión' : '▶ Empezar la sesión', ir: 'mision' }; }
+  if (!plan.sesion && !plan.hecho) return { t: '¡Inglés, hecho! Ahora, a la torre. ¡Vamos con Mates!', dura: true, b: '▶ Seguir la sesión', ir: 'sesion' };
+  if (m > 0 && p.lastFsDay !== localDay()) return { t: `¡Sesión de hoy hecha! Tienes ${min(m)} de Friends Stars.`, b: '▶ Ver mi premio', ir: 'reward' };
+  return { t: '¡Sesión de hoy hecha! Ahora, a la feria.', b: '▶ Jugar', ir: 'games' };
 }
 
 // ---------- Las cuatro pestañas ----------
@@ -122,12 +124,12 @@ const NAV = [['home', 'hoy', 'Hoy'], ['learn', 'aprender', 'Aprender'], ['games'
 
 function hoyHtml({ p, yo, nombre, personaje, paso, nuevas, luces }) {
   const plan = planHoy(p);
-  const s = lugarDeHoy(p), paradas = [{ hecho: plan.mision, ir: 'mision', n: 'Inglés', ic: 'ingles', m: 'ingles', grande: true }, plan.conRepaso && { hecho: plan.repaso, ir: 'repaso', n: 'Repaso', ic: 'fuente' }, { hecho: plan.leccion, ir: plan.leccion ? 'camino:' + s : 'materia:' + s, n: JUEGAS[s][0], ic: JUEGAS[s][2], m: s }, { hecho: false, ir: 'games', n: 'Jugar', ic: 'jugar' }].filter(Boolean);
+  const paradas = [{ hecho: plan.mision, ir: 'mision', n: 'Inglés', ic: 'ingles', m: 'ingles', grande: true }, { hecho: plan.sesion, ir: plan.sesion ? 'camino:maths' : 'sesion', n: 'Mates', ic: 'mates', m: 'maths' }, { hecho: false, ir: 'games', n: 'Jugar', ic: 'jugar' }];
   const media = plan.hecho && pausas()[0]; // con el plan hecho no manda, pero se puede seguir
   const dias = semana(p), hechos = dias.filter(d => d[1]).length;
   return `<div class="hoy-p">${valleHoy({ p, curso, paradas, titulo: yo.conNombre ? `¡Hola, ${nombre}!` : '¡Hola!', heroe: characterArt(personaje, 'hero-art'), nuevas: luces })}
-    <div class="hoy-lado"><section class="paso-ahora"><p class="paso">${paso.t} <button id="oir-paso" aria-label="Escuchar">${icon('speaker')}</button></p>${paso.cap ? `<p class="paso-cap">Capítulo ${paso.cap.n}: <b lang="en">${paso.cap.en}</b></p>` : ''}<button class="play-big" data-ir="${paso.ir}">${paso.b}</button></section>
-    <section class="semana"><b>${plan.hecho ? '¡Plan de hoy hecho!' : `Plan de hoy: +${PREMIO_PLAN} ${icon('star', 'art-icon', 'estrellas')}`}</b><ol role="img" aria-label="Esta semana: ${hechos} ${hechos === 1 ? 'día' : 'días'}">${dias.map(([l, si, hoy]) => `<li class="${si ? 'si' : ''}${hoy ? ' hoy' : ''}">${si ? icon('check') : ''}<small>${l}</small></li>`).join('')}</ol></section>
+    <div class="hoy-lado"><section class="paso-ahora"><p class="paso">${paso.t} <button id="oir-paso" aria-label="Escuchar">${icon('speaker')}</button></p>${paso.cap ? `<p class="paso-cap">Capítulo ${paso.cap.n}: <b lang="en">${paso.cap.en}</b></p>` : ''}<button class="play-big" data-ir="${paso.ir}">${paso.b}</button>${paso.dura ? `<p class="paso-cap">${icon('stopwatch')} Unos ${quedan()} minutos</p>` : ''}</section>
+    <section class="semana"><b>${plan.hecho ? '¡Sesión de hoy hecha!' : `Sesión de hoy: +${PREMIO_PLAN} ${icon('star', 'art-icon', 'estrellas')}`}</b><ol role="img" aria-label="Esta semana: ${hechos} ${hechos === 1 ? 'día' : 'días'}">${dias.map(([l, si, hoy]) => `<li class="${si ? 'si' : ''}${hoy ? ' hoy' : ''}">${si ? icon('check') : ''}<small>${l}</small></li>`).join('')}</ol></section>
     ${media ? `<button data-ir="sigue:${media.id}" class="aviso-logros">${icon('book')}<span><b>Dejaste a medias ${nombrePausa(media.id)}</b><small>Toca para seguir</small></span><em>▶</em></button>` : ''}
     ${nuevas ? `<button data-ir="logros" class="aviso-logros hay">${icon('gift')}<span><b>${nuevas === 1 ? '¡Tienes una medalla nueva!' : `¡Tienes ${nuevas} medallas nuevas!`}</b><small>Toca para recoger tu premio</small></span><em>▶</em></button>` : ''}</div></div>`;
 }
@@ -159,7 +161,7 @@ function familiaHtml({ p, yo, nombre, jugadores }) {
       <details><summary>${icon('target')} ${nombre}, materia a materia</summary><p><b>Mapa de destrezas de ${curso}.º</b></p><p class="hint">Cada porcentaje son los temas del curso que ya ha demostrado saber, sin contar los extra. Toca una materia para ver sus destrezas y qué le falta. Al completar una gana un diploma, que está en su vitrina.</p>${mapaHtml(p, { familia: true })}${familyReport(p)}
       ${(() => { const m = masteryStats(), weak = Object.entries(p.mastery || {}).filter(([,m]) => m.level < 3).sort((a,b) => a[1].level - b[1].level).slice(0,6).map(([en]) => en); return `<p>Palabras de inglés: <strong>${m.mastered}</strong> ${m.mastered === 1 ? 'aprendida' : 'aprendidas'} de ${m.seen} vistas${m.porConfirmar ? ` · <strong>${m.porConfirmar}</strong> por confirmar` : ''} · <strong>${m.due}</strong> para repasar hoy</p>${weak.length ? `<p>Palabras a reforzar: <strong lang="en">${weak.join(', ')}</strong></p>` : ''}`; })()}
       <div class="row"><button id="print-sheet">${icon('printer')} Ficha para imprimir</button></div><p class="hint">Lleva lo que ${nombre} falló o le toca repasar, con soluciones.</p></details>
-      <details ${p.sessions ? '' : 'open'}><summary>${icon('bulb')} Cómo funciona</summary><ol class="como"><li><b>Aprende.</b> El inglés es el área principal: el plan de cada día empieza por una misión de inglés y sigue con un repaso corto, si algo toca, y una lección de otra materia. Son unos 10 o 15 minutos y, al completarlo, gana 10 estrellas. Puede parar cuando quiera con el botón de pausa: su sitio queda guardado tres días.</li><li><b>Viaja en inglés.</b> Cada curso tiene un cuento de seis capítulos en el faro. En cada uno escucha un diálogo, aprende sus palabras y al final habla en la escena. Así gana un sello en su pasaporte por algo que ya sabe hacer en inglés.</li><li><b>Recuerda.</b> Un tema está aprendido cuando acierta a la primera las 5 primeras preguntas u 8 de 10. La app lo vuelve a preguntar a los 2 días y después cada vez más tarde. Sube de nivel al aprender todos sus temas. Una palabra de inglés está aprendida cuando la acierta varias veces y en días distintos.</li><li><b>Gana.</b> Las estrellas muestran lo que practica y abren personajes: 1 por acierto a la primera, 2 si es de repaso y menos si repite un nivel ya pasado. Las medallas y los trofeos celebran metas grandes. Los minutos se gastan en Friends Stars, y los demás juegos no los gastan. Si queréis, podéis poner un límite al día.</li><li><b>Juega.</b> Con el plan de hoy hecho no hay más preguntas en todo el día. Si falta, salen dos cada cinco partidas; en ajedrez y damas, ninguna. Los juegos van sin cuentas ni preguntas: solo las llevan en su nivel experto, que se abre tras muchas partidas muy buenas y se puede apagar.</li></ol><p><b>Lo que la app no puede saber:</b> si alguien le ha ayudado, si tarda porque piensa o porque se ha distraído, cómo pronuncia cuando no usa el micrófono y si escribe bien los textos del taller.</p><p>Con el plan de hoy es suficiente. Lo que falla vuelve a salir otro día. En Lengua e Inglés hay además un taller para escribir y hablar: es voluntario, y la app no corrige la ortografía, así que conviene que leáis juntos sus textos. En Programar guía a un robot con bloques y aprende a ordenar pasos, repetir, decidir y buscar errores. En Dinero lleva una tienda: compra, pone precios, da el cambio, ahorra y aprende a distinguir lo necesario del capricho y a reconocer engaños. Las dos son voluntarias y no cuentan para el plan de hoy. Dentro de Friends Stars encontrará también créditos por lo que ha aprendido.</p></details>
+      <details ${p.sessions ? '' : 'open'}><summary>${icon('bulb')} Cómo funciona</summary><ol class="como"><li><b>Aprende.</b> El inglés es el área principal: cada día hay una sesión de unos 15 minutos con un solo botón. Empieza por una misión de inglés y sigue con Mates, con lo que toque repasar de cualquier materia. La app calcula qué ejercicios le van a costar un poco sin desanimarle: si falla dos seguidos, baja; si acierta varios, sube. Al completarla gana 10 estrellas. Lengua, Naturaleza y Sociales están en Aprender, para cuando quiera. Puede parar cuando quiera con el botón de pausa: su sitio queda guardado tres días.</li><li><b>Viaja en inglés.</b> Cada curso tiene un cuento de seis capítulos en el faro. En cada uno escucha un diálogo, aprende sus palabras y al final habla en la escena. Así gana un sello en su pasaporte por algo que ya sabe hacer en inglés.</li><li><b>Recuerda.</b> Un tema está aprendido cuando acierta a la primera las 5 primeras preguntas u 8 de 10. La app lo vuelve a preguntar a los 2 días y después cada vez más tarde. Sube de nivel al aprender todos sus temas. Una palabra de inglés está aprendida cuando la acierta varias veces y en días distintos.</li><li><b>Gana.</b> Las estrellas muestran lo que practica y abren personajes: 1 por acierto a la primera, 2 si es de repaso y menos si repite un nivel ya pasado. Las medallas y los trofeos celebran metas grandes. Los minutos se gastan en Friends Stars, y los demás juegos no los gastan. Si queréis, podéis poner un límite al día.</li><li><b>Juega.</b> Con la sesión de hoy hecha no hay más preguntas en todo el día. Si falta, salen dos cada cinco partidas; en ajedrez y damas, ninguna. Los juegos van sin cuentas ni preguntas: solo las llevan en su nivel experto, que se abre tras muchas partidas muy buenas y se puede apagar.</li></ol><p><b>Lo que la app no puede saber:</b> si alguien le ha ayudado, si tarda porque piensa o porque se ha distraído, cómo pronuncia cuando no usa el micrófono y si escribe bien los textos del taller.</p><p>Con el plan de hoy es suficiente. Lo que falla vuelve a salir otro día. En Lengua e Inglés hay además un taller para escribir y hablar: es voluntario, y la app no corrige la ortografía, así que conviene que leáis juntos sus textos. En Programar guía a un robot con bloques y aprende a ordenar pasos, repetir, decidir y buscar errores. En Dinero lleva una tienda: compra, pone precios, da el cambio, ahorra y aprende a distinguir lo necesario del capricho y a reconocer engaños. Las dos son voluntarias y no cuentan para el plan de hoy. Dentro de Friends Stars encontrará también créditos por lo que ha aprendido.</p></details>
       ${pruebaFamiliaHtml(p, nombre, curso)}
       ${cuentaHtml(cuentaAbierta)}
       <details ${ajustesAbiertos ? 'open' : ''}><summary>${icon('muscle')} Ajustes</summary><fieldset class="voz-n"><legend>${icon('speaker')} Cuánto lee la app en voz alta</legend>${NIVELES_VOZ.map(([n, t], i) => `<button data-voz="${i}" aria-pressed="${nivelVoz() === i}"><b>${n}</b><small>${t}</small></button>`).join('')}</fieldset><div class="row"><button id="toggle-text" aria-pressed="${ajuste('texto')}">Texto grande: ${ajuste('texto') ? 'sí' : 'no'}</button><button id="toggle-motion" aria-pressed="${ajuste('quieto')}">Menos movimiento: ${ajuste('quieto') ? 'sí' : 'no'}</button><button id="toggle-mic" aria-pressed="${localStorage.getItem('lp-micro') === '1'}">${icon('microphone')} Micrófono: ${localStorage.getItem('lp-micro') === '1' ? 'sí' : 'no'}</button></div>
@@ -211,11 +213,14 @@ async function home() {
     const c = capituloActual(load(), curso), practica = () => { sessionGame(app, themes, vuelve, curso, volver, () => mision(volver)); window.scrollTo({ top: 0 }); };
     c && !marcha(load(), c).cuento && !pausas().some(x => x.id === 'mision') ? cuentoGame(app, c, { fin: practica, salir: vuelve }) : practica();
   };
+  // La segunda parte de la sesión: Mates. La primera vez se propone la prueba de nivel, igual que en una lección
+  const sesion = () => { const va = () => { sesionGame(app, vuelve, curso); window.scrollTo({ top: 0 }); }; return !pausas().some(x => x.id === 'sesion') && seOfrece(load(), 'maths', curso) ? pruebaGame(app, 'maths', { back: vuelve, leccion: va }) : va(); };
   // Destinos de los botones «ir a…»
   const ir = d => {
     const [a, b, c] = d.split(':');
-    if (a === 'sigue') return b === 'mision' || b === 'repaso' ? ir(b) : leccion(b, c ? +c : undefined);
+    if (a === 'sigue') return ['mision', 'sesion', 'repaso'].includes(b) ? ir(b) : leccion(b, c ? +c : undefined);
     if (a === 'mision') return mision(b ? 'Volver a Inglés' : 'Volver a Hoy');
+    if (a === 'sesion') return sesion();
     if (a === 'capitulo') return capituloGame(app, capitulo(b), todas(), vuelve);
     if (a === 'repaso') { repasoGame(app, vuelve, curso); return window.scrollTo({ top: 0 }); }
     if (a === 'materia') return leccion(b);

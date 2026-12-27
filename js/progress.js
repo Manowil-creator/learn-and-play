@@ -150,13 +150,15 @@ export function sumarCreditos(n) {
     return n;
   } catch { return 0; }
 }
-// Plan de hoy, la única meta diaria: la misión de inglés, lo primero; repasar si algo toca, y una lección de cualquier materia.
+// Plan de hoy, la única meta diaria: la sesión, que es la misión de inglés y después la parte de Mates, con lo que toque repasar (js/sesion.js).
+// Una lección suelta de cualquier materia, con el repaso al día, vale igual que la parte de Mates.
 // Lo que toca repasar lo sabe subjects.js, que lo deja dicho aquí al cargarse
 let repasoDe = () => ({ toca: false, hecho: false });
 export const usaRepaso = f => { repasoDe = f; };
 export function planHoy(p) {
   const hoy = localDay(), mision = p.lastSessionDay === hoy, leccion = (p.learn && p.learn.hist && p.learn.hist[hoy]) > 0, r = repasoDe(p);
-  return { conRepaso: r.toca, repaso: r.hecho || !r.toca, mision, leccion, hecho: p.lastComboDay === hoy || (mision && leccion && (r.hecho || !r.toca)) };
+  const repaso = r.hecho || !r.toca, sesion = !!(p.learn && p.learn.sdia === hoy) || (leccion && repaso);
+  return { conRepaso: r.toca, repaso, mision, leccion, sesion, hecho: p.lastComboDay === hoy || (mision && sesion) };
 }
 export const PREMIO_PLAN = 10;
 // Da el premio del plan una vez al día. Cambia p; quien llama lo guarda. Dice si se acaba de completar.
@@ -165,7 +167,7 @@ export function cierraPlan(p) {
   p.comboDays = (p.comboDays || 0) + 1; p.lastComboDay = localDay(); p.stars += PREMIO_PLAN;
   return true;
 }
-export const textoPlan = p => { const { repaso, mision, leccion, hecho } = planHoy(p), falta = [!mision && 'la misión de inglés', !repaso && 'el repaso', !leccion && 'una lección'].filter(Boolean); return hecho ? '¡Plan de hoy hecho!' : `Para acabar el plan de hoy, haz ${falta.join(', ').replace(/, ([^,]*)$/, ' y $1')}.`; };
+export const textoPlan = p => { const { mision, sesion, hecho } = planHoy(p); return hecho ? '¡Sesión de hoy hecha!' : `Para acabar la sesión de hoy, haz ${[!mision && 'la misión de inglés', !sesion && 'la parte de Mates'].filter(Boolean).join(' y ')}.`; };
 // Final de una misión o lección: primero lo aprendido, sin nota
 export const resumen = (hechas, bien) => bien >= hechas ? `Hoy has practicado ${hechas} y te han salido todas.` : bien ? `Hoy has practicado ${hechas}. Ya ${bien === 1 ? 'te sale 1' : `te salen ${bien}`} y otro día repasamos ${hechas - bien === 1 ? 'la otra' : 'las otras'}.` : `Hoy has practicado ${hechas}. Otro día las repasamos.`;
 export function completeSession(score, total) {

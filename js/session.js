@@ -15,6 +15,7 @@ import { materialDe, conDibujo } from './material.js';
 import { botonPausa, pantallaPausa, guardaPausa, pausa, quitaPausa } from './pausa.js';
 import { capituloActual, palabrasDelViaje, marcha } from './viaje.js';
 import { hablaGame } from './viaje-juego.js';
+import { tiposDePalabras, ajustaTipo, late } from './sesion.js';
 import { reloj, esperado, letrasDe, proporcion, anotaRitmo, PRISA } from './ritmo.js';
 
 const shuffle = a => [...a].sort(() => Math.random() - 0.5);
@@ -26,7 +27,9 @@ const FRASES = [0, 2, 2, 3, 3, 4, 5]; // frases, diálogos y gramática por misi
 function preparaMision(all, n, curso, total) {
   const L = learnState(load()), nivel = L.lvl.ingles || startLevel('ingles', curso), tipos = TYPES[Math.min(3, n)];
   // Las palabras nuevas son las del capítulo de ahora, en el orden del viaje
-  const p = load(), cap = capituloActual(p, curso), palabras = elegirPalabras(all, p.mastery || {}, n, total - FRASES[n], Date.now(), palabrasDelViaje(p, curso)).map((word, i) => ({ word, type: tipos[i % tipos.length] }));
+  const p = load(), cap = capituloActual(p, curso), elegidas = elegirPalabras(all, p.mastery || {}, n, total - FRASES[n], Date.now(), palabrasDelViaje(p, curso));
+  // El tipo de ejercicio va con lo que sabe de cada palabra: las nuevas, con dibujos; las que domina, a escribirlas o en una frase
+  const deCada = tiposDePalabras(elegidas.map(w => (p.mastery || {})[w.en]?.level), tipos), palabras = elegidas.map((word, i) => ({ word, type: deCada[i] }));
   // Las frases son de lo que ya se ha explicado y, si queda algo nuevo en su nivel, un tema: antes se enseña su ejemplo
   const frases = [], sabe = L.guias.ingles || [], porVer = porEnsenar(L, 'ingles', nivel), nueva = cap && porVer.includes(cap.guia) ? cap.guia : porVer[0], conNueva = nueva ? [...sabe, nueva] : sabe;
   for (let i = 0; i < FRASES[n]; i++) { const medio = !i && nueva && medioDe('ingles', nueva, nombreGuia('ingles', nueva)); if (medio) { frases.push({ type: 'frase', q: medio, ensena: nueva }); continue; } const vistas = [...(L.vis.ingles || []), ...frases.map(x => huella(x.q))]; frases.push({ type: 'frase', q: preguntaVista('ingles', nivel, conNueva, vistas, frases.length ? frases[i - 1].q.tema : '') }); }
@@ -51,8 +54,8 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
   const micro = localStorage.getItem('lp-micro') === '1' && !!(window.SpeechRecognition || window.webkitSpeechRecognition); // solo si un adulto lo activa en Familia
   const voz = conVoz(), todo = nivelVoz() >= TODO, presentados = new Set(); // con voz, la primera vez que sale cada tipo de ejercicio se dice qué hay que hacer
   let index = e ? e.index : 0, score = e ? e.score : 0, answered = false, ayuda = false;
-  let mide = null, prisas = 0, conPista = !!(e && e.pista), retomada = !!e; // mide: da el ritmo del primer intento; conPista y retomada: la pregunta que se dejó a medias
-  const guarda = () => guardaPausa('mision', Math.min(index + (answered ? 1 : 0), total), total, { exercises, index: index + (answered ? 1 : 0), score, nuevas, presentadas: [...presentadas], pista: ayuda && !answered });
+  let mide = null, prisas = 0, racha = e ? e.racha || 0 : 0, conPista = !!(e && e.pista), retomada = !!e; // mide: da el ritmo del primer intento; conPista y retomada: la pregunta que se dejó a medias
+  const guarda = () => guardaPausa('mision', Math.min(index + (answered ? 1 : 0), total), total, { exercises, index: index + (answered ? 1 : 0), score, nuevas, presentadas: [...presentadas], racha, pista: ayuda && !answered });
   const may = s => s[0].toUpperCase() + s.slice(1), en = s => `<em lang="en">${s}</em>`;
 
   function shell(content) {
@@ -129,6 +132,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     if (word && !comprobado) recordPractice(word.en);
     else if (word && (ala || !ok)) recordAnswer(word.en, ok); // con pista, ni sube ni baja: volverá a salir
     if (q && !q.guiada && !repite) { const p = load(), S = learnState(p); anotaRespuesta(S.dom, 'ingles', q, ala, huella(q)); if (ala) { S.miss.ingles = (S.miss.ingles || []).filter(x => x !== entrada(q)); anotaRepaso(S, 'ingles', [], new Set([clave(q)])); } else { S.miss.ingles = [...new Set([...(S.miss.ingles || []), entrada(q)])].slice(-20); anotaRepaso(S, 'ingles', [q]); } p.learn = S; save(p); }
+    racha = ala ? Math.max(1, racha + 1) : Math.min(-1, racha - 1);
     if (ala) { if (!repite) score++; }
     else if (!ok) {
       if (exercises.length < total + 4) exercises.push(q ? { type: 'frase', q, repite: true } : { word, type: 'translate', repite: true });
@@ -140,7 +144,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     msg.className = 'fb ' + (ok ? 'good' : 'bad');
     msg.innerHTML = `${mensaje(ok, ej)}<button class="seguir">Continuar</button>`;
     reacciona(el, ok ? 'bien' : 'casi'); leeMensaje(ok, ej); guarda();
-    const b = msg.querySelector('.seguir'); b.onclick = () => { index++; index >= exercises.length ? finish() : render(); };
+    const b = msg.querySelector('.seguir'); b.onclick = () => { index++; if (index >= exercises.length) return finish(); const s = exercises[index]; if (s.word && !s.repite) s.type = ajustaTipo(s.type, racha, TYPES[Math.min(3, n)]); render(); };
     b.focus({ preventScroll: true }); msg.scrollIntoView({ block: 'nearest' }); // cada niño lee a su ritmo
   }
   const FB = '<div id="feedback" class="fb" role="status" aria-live="polite"></div>';
@@ -237,7 +241,7 @@ export function sessionGame(el, themes, back, curso = '4', volver = 'Volver a Ho
     }
   }
   function finish() {
-    quitaPausa('mision');
+    late(); quitaPausa('mision');
     const p = load(), S = learnState(p); anotaVistas(S, 'ingles', deFrases); const sube = subeNivel(S, 'ingles', curso); p.learn = S; save(p);
     const { progress, minutes, plan } = completeSession(score, total), cap = capituloActual(load(), curso), m = cap && marcha(load(), cap);
     // Con todas las palabras del capítulo acertadas, le toca hablar y ganar el sello. Lo de la misión ya está guardado

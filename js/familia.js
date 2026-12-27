@@ -1,6 +1,7 @@
 // Zona de familias (v3.26): la semana de cada niño en un vistazo y el límite diario de Friends Stars. Todo local: no sale nada del dispositivo.
 import { localDay, diario, diasDe, tiempoFs, limiteFs, LIMITES, EN_LINEA, enLinea, limpiaNombre } from './progress.js';
 import { learnState, temaDe } from './subjects.js';
+import { sesiones } from './sesion.js';
 import { aprendidosDesde, enMarcha } from './dominio.js';
 import { idGuia } from './guias/index.js';
 import { casaDe } from './guias/casa.js';
@@ -51,6 +52,13 @@ export function ritmoHtml(p) {
   const difieren = [rap.length && `más rápido en ${y(rap)}`, len.length && `más despacio en ${y(len)}`].filter(Boolean);
   return `<p><b>${{ rapido: 'Rápido', normal: 'A buen ritmo', lento: 'Con calma' }[r.ritmo]}.</b> ${FRASES[r.ritmo][r.acierto]}</p>${difieren.length ? `<p>Comparado con su propio ritmo, va ${y(difieren)}.</p>` : ''}${temas.length ? `<p>Acierta, pero aún despacio: ${temas.join('; ')}. Con un poco más de práctica le saldrá solo.</p>` : ''}<p class="hint">Es orientativo. No cambia sus estrellas ni su nivel, y no ve ningún reloj.</p>`;
 }
+// La sesión diaria: cuántas, cuánto duran y si los ejercicios le van a su medida (se busca que acierte a la primera 8 de cada 10)
+export function sesionHtml(p, desde) {
+  const l = Object.entries(sesiones(p)).filter(([d]) => d >= desde).map(x => x[1]), n = suma(l, x => x.n); if (!l.length) return '';
+  const pct = Math.round(100 * suma(l, x => x.b) / n), min = Math.max(1, Math.round(suma(l, x => x.t) / l.length / 60));
+  const como = n < 10 ? 'Con unos días más se verá si van a su medida.' : pct < 65 ? 'Le están costando: la app le pondrá otros más fáciles.' : pct > 92 ? 'Le resultan fáciles: la app irá subiendo.' : 'Van a su medida: cuestan un poco, pero salen.';
+  return `<p>${l.length === 1 ? 'Ha acabado una' : `Ha acabado ${l.length}`}, de ${min === 1 ? 'un minuto' : `unos ${min} minutos`}. En los ejercicios de Mates y de repaso acierta a la primera el <b>${pct} %</b>. ${como}</p>`;
+}
 // consejo: lo que se dice en «En casa» si no hay un tema concreto con el que ayudar
 export function semanaHtml(p, nombre, consejo) {
   const s = semanaDe(p), n = s.lecciones + s.misiones, ayuda = s.dias ? s.cuesta[0] || s.casi || s.aprendidos[0] : null;
@@ -61,6 +69,7 @@ export function semanaHtml(p, nombre, consejo) {
     ${s.parcial ? `<p class="hint">Los minutos y las misiones se cuentan desde el ${fecha(s.parcial)}.</p>` : ''}
     ${s.dias || s.aprendidos.length ? fila('check', 'Ha aprendido', s.aprendidos.length ? lista(s.aprendidos.slice(0, VISTOS)) + (s.aprendidos.length > VISTOS ? `<p class="hint">Y ${s.aprendidos.length - VISTOS} más.</p>` : '') : nada) : ''}
     ${s.cuesta.length ? fila('target', 'Le cuesta', lista(s.cuesta.slice(0, VISTOS))) : s.dias ? fila('target', 'Le cuesta', '<p>Por ahora, nada en especial.</p>') : ''}
+    ${(x => x ? fila('hoy', 'Su sesión diaria', x) : '')(sesionHtml(p, s.desde))}
     ${s.dias ? fila('stopwatch', 'A qué ritmo responde', ritmoHtml(p)) : ''}
     ${s.robot ? fila('robot', 'Programando', `<p>Ha superado ${s.robot} ${s.robot === 1 ? 'nivel' : 'niveles'} del robot Tuerca. En casa, haced de robot por turnos: uno da las órdenes («dos pasos, gira a la derecha») y el otro las cumple al pie de la letra.</p>`) : ''}
     ${s.tienda ? fila('tienda', 'Con el dinero', `<p>Ha llevado su tienda ${s.tienda} ${s.tienda === 1 ? 'día' : 'días'} de juego. En casa, dejad que pague algo pequeño y cuente el cambio, o que compare dos precios en el supermercado.</p>`) : ''}

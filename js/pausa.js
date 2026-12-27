@@ -3,17 +3,18 @@
 import { cursoActual, localDay } from './progress.js';
 import { decir } from './speech.js';
 import { avisa } from './voz.js';
+import { late, paraReloj } from './sesion.js';
 
 const DURA = 3 * 86400000; // pasados tres días ya no se recuerda por dónde iba: se empieza otra
 const clave = () => { const p = localStorage.getItem('learn-and-play-profile'); return 'lp-pausa' + (p ? '-' + p : ''); };
 const lee = () => { try { const o = JSON.parse(localStorage.getItem(clave())); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } };
 const escribe = o => { try { Object.keys(o).length ? localStorage.setItem(clave(), JSON.stringify(o)) : localStorage.removeItem(clave()); } catch {} }; // sin sitio: la lección sigue, solo que no se guarda
 // El repaso de ayer no vale hoy: hoy puede tocar otra cosa
-const vale = (id, x, ahora) => x && typeof x === 'object' && x.e && x.curso === cursoActual() && ahora - x.t < DURA && x.t <= ahora + 60000 && (id !== 'repaso' || x.dia === localDay());
+const vale = (id, x, ahora) => x && typeof x === 'object' && x.e && x.curso === cursoActual() && ahora - x.t < DURA && x.t <= ahora + 60000 && (!['repaso', 'sesion'].includes(id) || x.dia === localDay());
 
-// id: 'mision', 'repaso', una materia ('maths') o una materia con su nivel de práctica ('maths:3')
+// id: 'mision', 'sesion' (la parte de Mates de la sesión de hoy), 'repaso', una materia ('maths') o una materia con su nivel de práctica ('maths:3')
 export const idPausa = (materia, nivel) => (materia || 'repaso') + (nivel ? ':' + nivel : '');
-export function guardaPausa(id, hechas, total, e) { const o = lee(); o[id] = { curso: cursoActual(), dia: localDay(), t: Date.now(), hechas, total, e }; escribe(o); }
+export function guardaPausa(id, hechas, total, e) { if (id === 'mision' || id === 'sesion') late(); const o = lee(); o[id] = { curso: cursoActual(), dia: localDay(), t: Date.now(), hechas, total, e }; escribe(o); }
 export const pausa = id => { const x = lee()[id]; return vale(id, x, Date.now()) ? x : null; };
 export function quitaPausa(id) { const o = lee(); delete o[id]; escribe(o); }
 export const borraPausas = () => localStorage.removeItem(clave());
@@ -23,7 +24,7 @@ export const pausas = () => Object.entries(lee()).filter(([id, x]) => vale(id, x
 export const botonPausa = '<button id="pausa" class="ghost b-pausa" aria-label="Pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>';
 // Pantalla de descanso. seguir: vuelve a la misma pregunta; salir: a otra cosa, con la lección guardada
 export function pantallaPausa(el, { icono, hechas, total, seguir, salir }) {
-  decir([]);
+  decir([]); paraReloj();
   el.innerHTML = `<section class="game-screen celebration en-pausa"><div class="burst">${icono}</div><h2>En pausa</h2><p class="resumen">Descansa lo que quieras. Tu sitio está guardado.</p><p>Llevas ${hechas} de ${total}.</p><div class="lbar"><i style="width:${Math.round(hechas / total * 100)}%"></i></div><div class="row"><button id="seguir" class="play-big">▶ Seguir</button><button id="salir" class="ghost">Hacer otra cosa</button></div></section>`;
   el.querySelector('#seguir').onclick = seguir; el.querySelector('#salir').onclick = salir;
   window.scrollTo({ top: 0 });

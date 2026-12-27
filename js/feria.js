@@ -19,5 +19,5 @@ export function feriaHtml({ p, tiempo, accion, pensar, hecho }) {
     <button data-ir="copa" class="copa-banner f-estadio">${estadioSVG(false)}<b>El estadio</b><em>${icon('trophy', 'art-icon', 'Trofeos')} ${t.filter(x => x.ganado).length}/${t.length}</em></button></div>
     ${toldo('rapido', 'Juegos de acción', accion)}${toldo('calma', 'Juegos de pensar', pensar)}
     <button class="fila-b" data-ir="calle">${icon('robot')}<span><b>Calle de los talleres</b></span><em>▶</em></button>
-    <p class="hint">${hecho ? 'Plan de hoy hecho: hoy juegas sin preguntas.' : 'Acaba el plan de hoy y juega sin preguntas.'}</p></div>`;
+    <p class="hint">${hecho ? 'Sesión de hoy hecha: hoy juegas sin preguntas.' : 'Acaba la sesión de hoy y juega sin preguntas.'}</p></div>`;
 }

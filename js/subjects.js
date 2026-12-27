@@ -1,4 +1,4 @@
-import { load, save, localDay, marcarDia, anota, sumarCreditos, cursoActual, cierraPlan, textoPlan, resumen, usaRepaso, PREMIO_PLAN, sumaAciertos } from './progress.js';
+import { load, save, localDay, marcarDia, anota, sumarCreditos, cursoActual, cierraPlan, planHoy, textoPlan, resumen, usaRepaso, PREMIO_PLAN, sumaAciertos } from './progress.js';
 import { icon as artIcon } from './art.js';
 import { speak, decir, calla, hayVoz, paraVoz } from './speech.js';
 import { conVoz, avisa, nivelVoz, JUSTO, TODO } from './voz.js';
@@ -20,6 +20,7 @@ import { cuento, cuentoVisto } from './cuentos/index.js';
 import { cuentaDe, VECES, estadoNuevo, tecladoHtml, columnaActiva, columnaHtml, diagnostico, corrige, acertada, resuelta, elige } from './columna.js';
 import { explica, abreExplica } from './explica.js';
 import { HERMANAS, RESUELVE, formaDe, huecos, partes, piezasDe, construida } from './formas.js';
+import { guionNuevo, siguiente, aprendeDe, bases, cuantos, aMano as probMano, anotaSesion, segundosHoy, late, MINUTOS, MIN } from './sesion.js';
 import { TITULO, grupoHtml, grupoActivo } from './formas-juego.js';
 
 // El contenido vive en js/temario/ y cómo se enseña cada tema, en js/guias/
@@ -33,10 +34,10 @@ export const cursoDeNivel = n => Math.ceil(n / 2);
 // Quien va sobrado puede llegar hasta el final del curso siguiente; más arriba, se cambia el curso
 export const topeNivel = c => Math.min(NIVELES, cursoN(c) * 2 + 2);
 
-function reward(score, subject) {
+function reward(score, subject, tope = 10) {
   const p = load();
   p.stars += score;
-  p.playMinutes = (p.playMinutes || 0) + Math.min(10, score);
+  p.playMinutes = (p.playMinutes || 0) + Math.min(tope, score);
   if (subject) p.played[subject] = (p.played[subject] || 0) + 1;
   marcarDia(p); anota(p, subject || 'repaso');
   save(p);
@@ -48,7 +49,7 @@ function reward(score, subject) {
 // 1) hasta dos cosas que toca repasar; 2) uno o dos temas nuevos: ejemplo resuelto, ejemplo a medio hacer y dos preguntas; 3) los temas que aún no se saben, por turnos.
 // Al fallar: pista y otro intento. Si vuelve a fallar: solución, una más fácil del mismo tema (refuerzo) y, después, otra parecida.
 // Quien lleva bien un tema en la lección recibe al final su reto, que se puede saltar y no cuenta como fallo.
-// Se sube de nivel cuando se han aprendido sus temas (js/dominio.js). El plan de hoy: repasar si algo toca, la misión de inglés y una lección.
+// Se sube de nivel cuando se han aprendido sus temas (js/dominio.js). La sesión de hoy (js/sesion.js) usa este mismo motor y elige cada pregunta según va respondiendo.
 const TOTAL = 10, REFUERZOS = 3, FLOJA = 3, BUENA = 7; // floja: con 3 o menos a la primera se baja un nivel; buena: con 7 se vuelve al que tenía
 const REPASO_PAGA = 2, FACIL_PAGA = 1 / 3; // estrellas por acierto: recordar vale el doble; practicar un nivel ya pasado, un tercio
 
@@ -200,18 +201,24 @@ export function learnState(p) {
   if (o.miss && typeof o.miss === 'object') for (const k of Object.keys(o.miss)) if (/^[a-z]{3,12}$/.test(k) && Array.isArray(o.miss[k])) miss[k] = o.miss[k].filter(x => typeof x === 'string').map(sinHtml).filter(x => x && x.length <= 160 && !retirada(x)).slice(-20);
   if (o.rep && typeof o.rep === 'object') for (const k of Object.keys(TEMAS)) if (Array.isArray(o.rep[k])) rep[k] = o.rep[k].slice(-MAX_REP).map(paraRepasar).filter(q => q && !retirada(q.prompt));
   const dom = obj(o.dom) ? dominioOk(o.dom) : dominioInicial(Object.fromEntries(materias.map(k => [k, superados({ niv }, k)])));
-  return { tem: TEM, lvl, niv, alto, dom, rdia: typeof o.rdia === 'string' ? o.rdia : '', miss, rep, vis, guias, cuentos, hist, day: typeof o.day === 'string' ? o.day : '', n: Number.isFinite(o.n) ? Math.max(0, o.n) : 0 };
+  return { tem: TEM, lvl, niv, alto, dom, rdia: typeof o.rdia === 'string' ? o.rdia : '', sdia: typeof o.sdia === 'string' ? o.sdia : '', miss, rep, vis, guias, cuentos, hist, day: typeof o.day === 'string' ? o.day : '', n: Number.isFinite(o.n) ? Math.max(0, o.n) : 0 };
 }
 
 const igual = (a, b) => String(a).replace(/[\s\u00a0]/g, '').replace('.', ',') === String(b).replace(/[\s\u00a0]/g, '');
-// Orden de una lección: { tipo: 'repaso', q }, { tipo: 'sabido', id, nivel }, { tipo: 'medio' | 'tema', id } o { tipo: 'mezcla' }. nuevas: los temas que se explican hoy
-export function planLeccion(L, subject, lvl, curso, fixed = false) {
-  const pasos = fixed ? [] : pendientes(L, subject).slice(0, 2), guias = L.guias[subject] || [], temas = temasDeNivel(subject, lvl), estado = x => estadoTema(L.dom, subject, x);
+// Temas de una materia que está aprendiendo (enMarcha) y los de su curso que se añadieron después y aún no se le han explicado (atras)
+function deCamino(L, subject, lvl, curso, fixed = false) {
+  const guias = L.guias[subject] || [], temas = temasDeNivel(subject, lvl), estado = x => estadoTema(L.dom, subject, x);
   // En marcha: explicados y aún sin aprender, también si quedó alguno del nivel anterior. Primero los más avanzados
   // Los temas de su curso que se añadieron cuando ya había pasado su nivel (los de 2.º en la v3.35, los de 1.º en la v3.36, los de 3.º en la v3.38, los de 4.º en la v3.40, los de 5.º en la v3.41 y los de 6.º en la v3.42) también se explican, antes que los del nivel
   const primero = startLevel(subject, String(curso)), anteriores = fixed ? [] : [...Array(Math.max(0, lvl - primero))].flatMap((_, i) => temasDeNivel(subject, primero + i));
   const atras = anteriores.some(x => estado(x).n) ? anteriores.filter(x => x.t[3] && !estado(x).n && !guias.includes(x.id)) : [];
   const enMarcha = [...temas, ...(fixed || lvl < 2 ? [] : [...new Set([...temasDeNivel(subject, lvl - 1), ...anteriores.filter(x => x.t[3])])].filter(x => estado(x).v && x.t[3] !== 'ext'))].filter(x => guias.includes(x.id) && !aprendido(L.dom, subject, x)).sort((a, b) => avanceTema(estado(b)) - avanceTema(estado(a)));
+  return { enMarcha, atras };
+}
+// Orden de una lección: { tipo: 'repaso', q }, { tipo: 'sabido', id, nivel }, { tipo: 'medio' | 'tema', id } o { tipo: 'mezcla' }. nuevas: los temas que se explican hoy
+export function planLeccion(L, subject, lvl, curso, fixed = false) {
+  const pasos = fixed ? [] : pendientes(L, subject).slice(0, 2), guias = L.guias[subject] || [];
+  const { enMarcha, atras } = deCamino(L, subject, lvl, curso, fixed);
   // Nada nuevo mientras haya varios temas a medias: dos en 1.º y 2.º, cuatro en los demás
   const [max, cupo] = curso <= 2 ? [1, 2] : [2, 4], nuevas = [...new Set([...atras.map(x => x.id), ...porEnsenar(L, subject, lvl)])].slice(0, Math.max(0, Math.min(max, cupo - enMarcha.length)));
   const deNueva = id => { const x = atras.find(y => y.id === id); return { tipo: 'tema', id, ...(x ? { nivel: x.nivel } : {}) }; };
@@ -228,33 +235,55 @@ export function planLeccion(L, subject, lvl, curso, fixed = false) {
   return { pasos: pasos.slice(0, TOTAL), nuevas };
 }
 
-// Una lección de una materia o, sin materia, el repaso de hoy, que mezcla todas
-function quiz(el, back, title, iconKey, subject, curso, level) {
+// De qué puede salir la parte de Mates de la sesión: los temas que está aprendiendo, los ya sabidos de su nivel y del anterior y, si caben, uno o dos nuevos
+export function temasSesion(L, curso) {
+  const de = m => { const lvl = L.lvl[m] || startLevel(m, String(curso)); return { lvl, ...deCamino(L, m, lvl, curso) }; }, M = de('maths'), I = de('ingles');
+  const cabe = Math.max(0, Math.min(2, (curso <= 2 ? 2 : 4) - M.enMarcha.length)), marcha = [...M.enMarcha.map(x => ({ mat: 'maths', x, clase: 'marcha' })), ...I.enMarcha.map(x => ({ mat: 'ingles', x, clase: 'marcha' }))];
+  const nuevas = [...M.atras.map(x => ({ id: x.id, nivel: x.nivel })), ...porEnsenar(L, 'maths', M.lvl).filter(id => !M.atras.some(x => x.id === id)).map(id => ({ id, nivel: M.lvl }))].slice(0, cabe).map(x => ({ ...x, medio: !!guia('maths', x.id).medio }));
+  const sabidos = [M.lvl, M.lvl - 1].filter(n => n > 0).flatMap(n => temasDeNivel('maths', n)).filter((x, i, l) => aprendido(L.dom, 'maths', x) && (L.guias.maths || []).includes(x.id) && l.findIndex(y => y.clave === x.clave) === i).map(x => ({ mat: 'maths', x, clase: 'sabido' }));
+  const temas = [...marcha, ...sabidos];
+  const hay = new Set([...temas.map(t => t.x.id), ...nuevas.map(x => x.id)]), faciles = M.lvl > 1 ? temasDeNivel('maths', M.lvl - 1).filter(x => x.t[3] !== 'ext' && !hay.has(x.id)).slice(0, 4).map(x => ({ mat: 'maths', x })) : [];
+  return { nuevas, faciles, temas: temas.length ? temas : temasDeNivel('maths', M.lvl).filter(x => !nuevas.length || (L.guias.maths || []).includes(x.id)).map(x => ({ mat: 'maths', x, clase: 'sabido' })) };
+}
+
+// Una lección de una materia o, sin materia, el repaso de hoy, que mezcla todas. diaria: la parte de Mates de la sesión de hoy (js/sesion.js)
+function quiz(el, back, title, iconKey, subject, curso, level, diaria = false) {
   const L = learnState(load()), n = cursoN(curso), big = n <= 2, mixto = !subject, matDe = q => q.mat || subject;
   // Si se dejó a medias, sigue por donde iba (salvo que una versión nueva haya quitado alguno de sus temas)
-  const idP = idPausa(subject, level), guardada = pausa(idP), e = guardada && guardada.e.pasos.every(x => !x.id || guia(x.mat || subject, x.id)) ? guardada.e : null;
+  const idP = diaria ? 'sesion' : idPausa(subject, level), guardada = pausa(idP), e = guardada && guardada.e.pasos.every(x => !x.id || guia(x.mat || subject, x.id)) ? guardada.e : null;
   const startLvl = e ? e.startLvl : mixto ? 0 : level || L.lvl[subject] || startLevel(subject, curso);
   const fixed = !!level; // practicar un nivel concreto: sin adaptación y sin cambiar el nivel guardado
   let lvl = startLvl, asked = 0, solved = 0, firstTry = 0, puntos = 0, badRow = 0, refuerzos = 0, retoVisto = false, retoBien = 0, tema = '';
   const luego = [], ahora = []; // luego: las parecidas a las falladas, con su turno; ahora: el refuerzo, que va justo después
   const respuestas = [], salidas = [], ensenados = [], bien = {}, mal = new Set(); // respuestas: { m, q, ala } de las preguntas de la lección, sin las de ayuda
-  const { pasos } = e ? e : mixto ? { pasos: repasoDeHoy(L) } : planLeccion(L, subject, startLvl, n, fixed), total = pasos.length;
+  const { pasos } = e ? e : diaria ? { pasos: [] } : mixto ? { pasos: repasoDeHoy(L) } : planLeccion(L, subject, startLvl, n, fixed);
+  // La sesión no lleva los pasos hechos: G es su guion, que se corrige con cada respuesta. Lo que se puede preguntar no cambia mientras dura
+  const P0 = diaria && load(), S0 = diaria && temasSesion(L, n), base = diaria && bases(P0), G = e ? e.G : diaria && guionNuevo(L, S0.nuevas), empezo = e ? e.empezo : segundosHoy();
+  let total = e ? e.total || pasos.length : diaria ? cuantos(P0, n) : pasos.length;
   const sabe = () => [...(L.guias[subject] || []), ...ensenados], vistas = (m = subject) => [...(L.vis[m] || []), ...salidas.filter(q => matDe(q) === m).map(huella)];
+  const minutosTope = diaria ? 15 : 10;
   let contado = false; // el cuento de un tema que ya conocía de antes de haber cuentos: uno por lección
   let prisas = 0, sigue = null; // prisas: fallos seguidos sin tiempo de haber leído; sigue: la pregunta que se dejó a medias
   if (e) { ({ lvl, asked, solved, firstTry, puntos, badRow, refuerzos, retoVisto, retoBien, tema, sigue } = e); luego.push(...e.luego); ahora.push(...e.ahora); respuestas.push(...e.respuestas); salidas.push(...e.salidas); ensenados.push(...e.ensenados); Object.assign(bien, e.bien); e.mal.forEach(k => mal.add(k)); }
   // q: la pregunta en pantalla, o nada si ya está respondida; como: { modo, pista, dado } para volver a verla igual
-  const guarda = (q = null, como = {}) => guardaPausa(idP, solved, total, { startLvl, pasos, lvl, asked, solved, firstTry, puntos, badRow, refuerzos, retoVisto, retoBien, tema, luego, ahora, respuestas, salidas, ensenados, bien, mal: [...mal], sigue: q && { q, ...como } });
-  const activaPausa = () => { el.querySelector('#pausa').onclick = () => pantallaPausa(el, { icono: artIcon(iconKey), hechas: solved, total, seguir: () => quiz(el, back, title, iconKey, subject, curso, level), salir: back }); };
+  const guarda = (q = null, como = {}) => guardaPausa(idP, solved, total, { startLvl, pasos, G, empezo, total, lvl, asked, solved, firstTry, puntos, badRow, refuerzos, retoVisto, retoBien, tema, luego, ahora, respuestas, salidas, ensenados, bien, mal: [...mal], sigue: q && { q, ...como } });
+  const activaPausa = () => { el.querySelector('#pausa').onclick = () => pantallaPausa(el, { icono: artIcon(iconKey), hechas: solved, total, seguir: () => quiz(el, back, title, iconKey, subject, curso, level, diaria), salir: back }); };
   const nivelDe = q => q.nivel || startLvl || L.lvl[matDe(q)] || startLevel(matDe(q), curso);
   const estrellas = () => (fixed ? Math.ceil(firstTry * FACIL_PAGA) : puntos) + retoBien;
+  // Los temas explicados hoy entran en el sorteo en cuanto acaban sus primeras preguntas
+  const temasDeHoy = () => S0.nuevas.filter(x => (G.vistas || []).includes(x.id)).map(({ id, nivel }) => ({ mat: subject, clase: 'marcha', x: temasDeNivel(subject, nivel).find(t => t.id === id) }));
   function nextQ() {
     if (ahora.length) return ahora.shift();
     if (luego.length && (luego[0].at <= asked || asked >= total)) return luego.shift().q;
     if (asked >= total) return mixto ? null : reto();
-    const x = pasos[asked++];
-    let q = x.tipo === 'repaso' ? { ...x.q, otroDia: true, mat: x.mat } : x.tipo === 'sabido' ? { ...preguntaDeGuia(x.mat, x.nivel, x.id, vistas(x.mat)), sabido: true, mat: x.mat } : x.tipo === 'medio' ? medioDe(subject, x.id, nombreGuia(subject, x.id)) : x.tipo === 'tema' ? preguntaDeGuia(subject, x.nivel || startLvl, x.id, vistas())
+    // Pasados los 15 minutos no se empieza ninguna más
+    if (diaria && asked >= MIN && !G.cola.length && segundosHoy() >= MINUTOS * 60) { total = asked; return nextQ(); }
+    const x = diaria ? siguiente(G, { L, base, temas: [...S0.temas, ...temasDeHoy()], faciles: S0.faciles, i: asked, total }) : pasos[asked];
+    if (!x) { total = asked; return nextQ(); }
+    asked++;
+    let q = x.tipo === 'repaso' ? { ...x.q, otroDia: true, mat: x.mat } : x.tipo === 'sabido' ? { ...preguntaDeGuia(x.mat, x.nivel, x.id, vistas(x.mat)), sabido: true, mat: x.mat } : x.tipo === 'medio' ? medioDe(subject, x.id, nombreGuia(subject, x.id)) : x.tipo === 'tema' ? preguntaDeGuia(x.mat || subject, x.nivel || startLvl, x.id, vistas(x.mat))
       : preguntaVista(subject, Math.min(lvl, startLvl), sabe(), vistas(), tema, fixed);
+    if (diaria) { q.mat = x.mat; if (x.p) { q.p = x.p; q.mano = probMano(x.p); } }
     if (!q.guiada) salidas.push(q);
     tema = q.tema || '';
     return q;
@@ -265,14 +294,14 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
     const id = shuffle(Object.keys(bien)).filter(k => bien[k] >= (L.dom[subject][`${startLvl}:${k}`]?.n ? 1 : 3) && !mal.has(k) && guia(subject, k).reto)[0];
     return id ? retoDe(subject, id, nombreGuia(subject, id)) : null;
   }
-  const hud = () => `<div class="hud">${botonPausa}<span>${artIcon(iconKey)} ${title}${mixto ? '' : ` · ${cursoDeNivel(startLvl)}.º`}</span><span>${artIcon('star')} ${estrellas()}</span></div><div class="lbar"><i style="width:${Math.round(solved / total * 100)}%"></i></div>`;
+  const hud = () => `<div class="hud">${botonPausa}<span>${artIcon(iconKey)} ${title}${mixto || diaria ? '' : ` · ${cursoDeNivel(startLvl)}.º`}</span><span>${artIcon('star')} ${estrellas()}</span></div><div class="lbar"><i style="width:${Math.round(solved / total * 100)}%"></i></div>`;
   function render() {
     const como = sigue || {}, q = como.q || nextQ(); sigue = null;
     if (!q) return finish();
     const id = idGuia(matDe(q), q);
     guarda(q, como);
     // Un tema que nunca se ha explicado: primero se enseña. Lo que toca repasar ya se conoce, y tiene los botones para volver a verlo
-    if (id && !mixto && !q.otroDia && !q.sabido) {
+    if (id && matDe(q) === subject && !q.otroDia && !q.sabido) {
       if (!sabe().includes(id)) return ensena(id, q, como.ex);
       if (!fixed && !contado && como.modo === undefined && !q.extra && !q.guiada && !q.retry && (como.ex || cuento(subject, id) && !cuentoVisto(learnState(load()), subject, id)) && !yaSabe(q, id)) { contado = true; return ensena(id, q, como.ex); }
     }
@@ -287,7 +316,7 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
   }
   const nota = q => { const t = q.reto ? ['trophy', '¡Reto! Es más difícil. Si no sale, no pasa nada.'] : q.refuerzo ? ['seedling', 'Vamos con una más fácil de lo mismo.'] : q.guiada ? ['pencil', 'Esta está a medias. Acábala tú.'] : q.otra ? ['repeat', 'Otra parecida. ¡Ahora sí!'] : q.retry ? ['repeat', 'Vamos a repetir esta, ¡tú puedes!'] : q.otroDia ? ['repeat', q.n ? 'Esta ya te salió otro día. ¿Te acuerdas?' : 'Esta te costó otro día. ¡Seguro que ahora sale!'] : q.sabido ? ['brain', 'Esto ya lo aprendiste. ¿Te acuerdas?'] : null; return t ? `<p class="hint">${artIcon(t[0])} ${t[1]}</p>` : ''; };
   function pregunta(q, id, como = {}) {
-    const m = matDe(q), g = guia(m, id), opts = shuffle(q.options), cuenta = m === 'maths' && (como.col ?? Math.random() < VECES) ? cuentaDe(q) : null, aMano = !cuenta && !q.retry && !q.extra && (como.modo ?? Math.random() < RESUELVE);
+    const m = matDe(q), g = guia(m, id), opts = shuffle(q.options), cuenta = m === 'maths' && (como.col ?? Math.random() < (q.mano ? q.mano * VECES / RESUELVE : VECES)) ? cuentaDe(q) : null, aMano = !cuenta && !q.retry && !q.extra && (como.modo ?? Math.random() < (q.mano ?? RESUELVE));
     // Casi siempre se resuelve sin opciones a la vista (js/formas.js): así no vale acertar por descarte
     const { tipo, grupo } = aMano && !q.guiada && !q.reto ? formaDe(q, n, () => Array.from({ length: HERMANAS }, () => preguntaDeGuia(m, nivelDe(q), id))) : { tipo: 'elegir' }, teclado = tipo === 'numero';
     // Escribir la palabra: con las letras a la vista en 1.º y 2.º y con el teclado desde 3.º. Construir la frase: tocando sus palabras
@@ -334,7 +363,8 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
       else if (suya) {
         if (!q.guiada) respuestas.push({ m, q, ala, r });
         if (ok) { solved++; badRow = 0; }
-        if (ala) { firstTry++; puntos += q.otroDia || q.sabido ? REPASO_PAGA : 1; if (id) bien[id] = (bien[id] || 0) + 1; }
+        if (ala) { firstTry++; puntos += q.otroDia || q.sabido ? REPASO_PAGA : 1; if (id && m === subject) bien[id] = (bien[id] || 0) + 1; }
+        if (diaria && q.p) aprendeDe(G, m, q.guia || id || '', q.p, ala);
         if (!ok) {
           if (!fixed && !mixto && ++badRow >= 2 && lvl > 1 && lvl === startLvl) lvl--; // dos fallos seguidos: lo que quede de mezcla, del nivel anterior
           const vis = [...vistas(m), huella(q)], cerca = () => ({ ...preguntaDeGuia(m, nivelDe(q), id, vis), mat: m });
@@ -399,8 +429,8 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
     if (como.pista && !cuenta) { r = null; daPista(null, como.dado); } // se dejó con la pista puesta: sigue igual
   }
   function finish() {
-    const gana = estrellas(), p = reward(gana, subject), S = learnState(p), hoy = localDay(), aprendidos = [], tocados = new Map(); let sube = false, baja = false;
-    quitaPausa(idP);
+    const gana = estrellas(), p = reward(gana, subject, minutosTope), S = learnState(p), hoy = localDay(), aprendidos = [], tocados = new Map(); let sube = false, baja = false;
+    if (diaria) late(); quitaPausa(idP);
     respuestas.forEach(({ m, q, ala, r }) => { anotaRitmo(p, m, r, ala, q.guia); if (anotaRespuesta(S.dom, m, q, ala, huella(q)) && !aprendidos.includes(q.tema)) aprendidos.push(q.tema); if (q.guia && q.nivel) tocados.set(m + q.nivel + q.guia, { m, q }); });
     for (const m of new Set(respuestas.map(r => r.m))) {
       const suyas = respuestas.filter(r => r.m === m), bienes = suyas.filter(r => r.ala).map(r => r.q), males = suyas.filter(r => !r.ala).map(r => r.q), okFirst = new Set(bienes.map(entrada));
@@ -409,11 +439,12 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
       anotaVistas(S, m, salidas.filter(q => matDe(q) === m));
     }
     sumaAciertos(p, firstTry);
-    if (mixto) S.rdia = hoy;
-    else {
+    if (mixto || diaria) S.rdia = hoy;
+    if (diaria) { S.sdia = hoy; if (respuestas.length) anotaSesion(p, { n: respuestas.length, b: respuestas.filter(r => r.ala).length, s: segundosHoy() - empezo, t: segundosHoy() }); subeNivel(S, 'ingles', curso); }
+    if (!mixto) {
       anotaGuias(S, subject, ensenados);
       S.hist[hoy] = (S.hist[hoy] || 0) + 1; Object.keys(S.hist).sort().slice(0, -14).forEach(k => delete S.hist[k]);
-      if (!fixed && (S.lvl[subject] || startLevel(subject, curso)) === startLvl) ({ sube, baja } = cambiaNivel(S, subject, curso, startLvl, firstTry));
+      if (!fixed && (S.lvl[subject] || startLevel(subject, curso)) === startLvl) ({ sube, baja } = cambiaNivel(S, subject, curso, startLvl, diaria ? deDiez(respuestas.filter(r => r.m === subject && !r.q.otroDia)) : firstTry));
     }
     const dip = [...new Set(respuestas.map(r => r.m))].flatMap(m => anotaDiplomas(p, S.dom, m));
     p.learn = S;
@@ -423,9 +454,9 @@ function quiz(el, back, title, iconKey, subject, curso, level) {
     // Cómo van los temas de hoy que aún no están aprendidos
     const van = mixto ? [] : [...tocados.values()].map(({ m, q }) => ({ t: q.tema, e: estadoTema(S.dom, m, temasDeNivel(m, q.nivel).find(x => x.id === q.guia)) })).filter(x => !x.e.n).slice(0, 4);
     const cuerpo = mixto ? resumenRepaso(total, firstTry) : resumen(total, firstTry), n = aprendidos.length, nuevo = n ? `${n > 1 ? '¡Temas aprendidos!' : '¡Tema aprendido!'} ${aprendidos.map(may).join(' · ')}` : '';
-    const titulo = sube ? '¡Subes de nivel!' : n && !mixto ? LUGARES[subject].brilla : mixto ? '¡Repaso terminado!' : '¡Lección terminada!';
+    const titulo = sube ? '¡Subes de nivel!' : planHoy(p).hecho && diaria ? '¡Sesión terminada!' : n && !mixto ? LUGARES[subject].brilla : mixto ? '¡Repaso terminado!' : '¡Lección terminada!';
     const visto = !n && ensenados.length ? `<p>${artIcon('bulb')} Hoy has visto algo nuevo: ${[...new Set(ensenados.map(id => nombreGuia(subject, id)))].join(' · ')}</p>` : '';
-    pantallaFinal(el, { m: subject || 'repaso', curso, titulo, frase: nuevo || cuerpo, luces: n, estrellas: gana, minutos: Math.min(10, gana), plan, reto: !!retoBien, diplomas: dip, volver: 'Volver', back,
+    pantallaFinal(el, { m: subject || 'repaso', curso, titulo, frase: nuevo || cuerpo, luces: n, estrellas: gana, minutos: Math.min(minutosTope, gana), plan, reto: !!retoBien, diplomas: dip, volver: 'Volver', back,
       mas: `${nuevo ? `<p>${cuerpo}</p>` : ''}${visto}${lvlLine}${van.length ? `<div class="van"><p>Vas aprendiendo:</p>${van.map(x => temaHtml(x.t, x.e)).join('')}</div>` : ''}<p>${artIcon('target')} ${textoPlan(p)}${plan ? ` +${PREMIO_PLAN} ${artIcon('star')}` : ''}</p>${fixed ? '<p class="hint">Practicar un nivel que ya pasaste da menos estrellas que tu nivel de ahora.</p>' : ''}` });
     avisa([titulo, n ? (n > 1 ? '¡Temas aprendidos!' : '¡Tema aprendido!') : cuerpo, dip.length && '¡Has ganado un diploma!'].filter(Boolean), JUSTO);
   }
@@ -454,6 +485,8 @@ function piezasActivas(el, l, comprueba, hacen = l.length) {
     fijas = r; puestas = banco.filter(b => +b.dataset.p < r); pinta();
   };
 }
+// En la sesión hay más o menos preguntas de Mates: se pasan a diez. Con pocas no se decide que ha ido mal
+const deDiez = l => l.length < 6 ? 5 : Math.round(10 * l.filter(r => r.ala).length / l.length);
 // Tras una lección de su nivel. Sube al aprender los temas; si fue muy floja, baja uno, y desde ahí vuelve con una buena
 export function cambiaNivel(S, subject, curso, nivel, primera) {
   const alto = S.alto[curso] = S.alto[curso] || {}, techo = alto[subject] || 0;
@@ -471,6 +504,8 @@ export const temaHtml = (nombre, e, visto = true) => { const pct = avanceTema(e)
 const resumenRepaso = (n, bien) => bien >= n ? `Te has acordado de todo: ${n} de ${n}.` : bien ? `Te has acordado de ${bien} de ${n}. ${n - bien === 1 ? 'La otra vuelve' : 'Las otras vuelven'} mañana.` : 'Hoy ha costado. Mañana lo repasamos otra vez.';
 
 export const repasoGame = (el, back, curso = '4') => quiz(el, back, 'Repaso', 'brain', '', curso);
+// La segunda parte de la sesión de hoy: Mates, con lo que toque repasar y algo de Inglés
+export const sesionGame = (el, back, curso = '4') => quiz(el, back, 'Sesión de hoy', 'mates', 'maths', curso, undefined, true);
 export const inglesGame = (el, back, curso = '4', level) => quiz(el, back, 'Inglés', 'ingles', 'ingles', curso, level);
 export const mathsGame = (el, back, curso = '4', level) => quiz(el, back, 'Matemáticas', 'mates', 'maths', curso, level);
 export const lenguaGame = (el, back, curso = '4', level) => quiz(el, back, 'Lengua castellana', 'lengua', 'lengua', curso, level);
