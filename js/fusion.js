@@ -52,6 +52,13 @@ function une(b0, a, b, r, gana, hay) { // hay: si hay base; un contador que no e
   if (DIA.test(a) && DIA.test(b)) return r === 'p.desde' ? (a < b ? a : b) : a > b ? a : b;
   return gana === 'b' ? b : a;
 }
+// El nombre (v4.39): vale el que se haya cambiado. Nunca se pierde por venir de un sitio que no lo tiene (antes no viajaba),
+// y el de verdad va por delante del alias, que es lo que se ponía a falta de nombre. Si no hay forma de saberlo, el de la cuenta
+export function nombreDe(base, a, b) {
+  if (!a.nombre || !b.nombre) return a.nombre || b.nombre;
+  if (base && base.nombre) return b.nombre === base.nombre ? a.nombre : b.nombre;
+  return b.nombre === (b.alias || a.alias) ? a.nombre : b.nombre;
+}
 export function fusion(base, a, b) {
   const A = a.p || {}, B = b.p || {}, B0 = base ? base.p || {} : null;
   // La primera vez, lo que no se puede juntar (personaje, curso) es lo del que más ha practicado. Después, lo de este dispositivo
@@ -65,5 +72,6 @@ export function fusion(base, a, b) {
   // Si se cambió el permiso de jugar en línea en los dos sitios, vale el más prudente
   if (A.online && B.online && A.online !== B.online && !(B0 && (A.online === B0.online || B.online === B0.online))) p.online = ['no', 'sala', 'todas'].find(x => x === A.online || x === B.online);
   if (A.limiteFs && B.limiteFs && !igual(A.limiteFs, B.limiteFs) && !(B0 && (igual(A.limiteFs, B0.limiteFs) || igual(B.limiteFs, B0.limiteFs)))) p.limiteFs = Math.min(A.limiteFs, B.limiteFs);
+  const n = nombreDe(B0, A, B); if (n && p.nombre !== n) return { ...o, p: { ...p, nombre: n } };
   return o;
 }

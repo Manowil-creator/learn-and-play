@@ -2,7 +2,7 @@
 -- Se puede ejecutar más de una vez. No toca la tabla de Friends Stars.
 create table if not exists public.lp_jugadores (
   user_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  uid        text not null check (uid ~ '^[a-z0-9]{12,40}$'),   -- un jugador, sin nombre
+  uid        text not null check (uid ~ '^[a-z0-9]{12,40}$'),   -- un jugador; es un código al azar
   v          integer not null default 1,                         -- sube en cada guardado: evita pisar el de otro dispositivo
   ep         integer not null default 0,
   borrado    boolean not null default false,

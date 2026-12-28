@@ -1,6 +1,6 @@
 // La cuenta de familia (v4.0): guarda el progreso de los jugadores en el mismo Supabase que Friends Stars y con la misma sesión.
 // No se carga ni se conecta nada hasta que un adulto entra desde Familia. Cada jugador es una fila de lp_jugadores (supabase/cuenta-familia.sql).
-// No suben los nombres ni los textos del taller: se quedan en cada dispositivo. El alias para jugar en línea, que pone un adulto, sí.
+// Suben el nombre de cada jugador, para reconocerlo en todos los dispositivos (v4.39), y su alias. No suben los textos del taller.
 import { PERFILES, perfiles, sanitize, limpiaNombre, localDay } from './progress.js';
 import { fusion, igual } from './fusion.js';
 import { informeDe } from './informe.js';
@@ -20,16 +20,16 @@ const nuevoUid = () => [...crypto.getRandomValues(new Uint8Array(12))].map(x => 
 const K = { p: 'learn-and-play-progress', curso: 'learn-and-play-curso', voz: 'lp-voz', fs: 'fs_save', pend: 'fs_pendiente', moto: 'learn-and-play-moto' };
 export function foto(id) {
   const s = suf(id), t = k => localStorage.getItem(K[k] + s), o = {}, p = sanitize(lee(K.p + s));
-  delete p.nombre; if (obj(p.taller)) { p.taller = { ...p.taller }; delete p.taller.textos; }
+  if (limpiaNombre(p.nombre)) p.nombre = limpiaNombre(p.nombre); else delete p.nombre; if (obj(p.taller)) { p.taller = { ...p.taller }; delete p.taller.textos; }
   o.p = p; if (t('curso')) o.curso = t('curso'); if (t('voz')) o.voz = t('voz'); if (+t('pend') > 0) o.pend = +t('pend');
   const fs = obj(lee(K.fs + s)); if (fs) { delete fs.name; delete fs.timeOff; o.fs = fs; }
   const m = obj(lee(K.moto + s)); if (m) o.moto = m;
   return JSON.parse(JSON.stringify(o));
 }
-// Escribe lo unido y conserva lo que no viaja: el apodo, los textos y el nombre y el reloj de Friends Stars
+// Escribe lo unido y conserva lo que no viaja: los textos y el nombre y el reloj de Friends Stars
 export function pon(id, o) {
   const s = suf(id), antes = obj(lee(K.p + s)) || {}, p = sanitize(o.p);
-  if (antes.nombre) p.nombre = antes.nombre; else if (p.alias) p.nombre = p.alias; else delete p.nombre; // en un dispositivo nuevo se le reconoce por su alias
+  p.nombre = limpiaNombre(p.nombre) || antes.nombre || p.alias; if (!p.nombre) delete p.nombre; // si la cuenta aún no tiene el nombre, se le reconoce por su alias
   if (obj(antes.taller) && antes.taller.textos) p.taller = { ...(obj(p.taller) || {}), textos: antes.taller.textos };
   p.listo = true;
   localStorage.setItem(K.p + s, JSON.stringify(p));
@@ -105,7 +105,7 @@ async function filas(campos) { const c = await cliente(), { data, error } = awai
 // Lo que hay a cada lado antes de juntarlos por primera vez en este dispositivo
 export async function porJuntar() {
   const l = await filas('uid,v,ep,borrado,datos');
-  return { nube: l.filter(x => !x.borrado && x.datos).map(x => ({ uid: x.uid, curso: x.datos.curso || '', stars: x.datos.p && x.datos.p.stars || 0, personaje: x.datos.p && x.datos.p.personaje || 'captain', alias: limpiaNombre(x.datos.p && x.datos.p.alias) })), aqui: usados() };
+  return { nube: l.filter(x => !x.borrado && x.datos).map(x => ({ uid: x.uid, curso: x.datos.curso || '', stars: x.datos.p && x.datos.p.stars || 0, personaje: x.datos.p && x.datos.p.personaje || 'captain', alias: limpiaNombre(x.datos.p && x.datos.p.alias), nombre: limpiaNombre(x.datos.p && x.datos.p.nombre) })), aqui: usados() };
 }
 // Antes de la 4.0, Friends Stars guardaba en la nube la partida del primer jugador (tabla saves). La primera vez que se usa la cuenta se recupera, si va más adelantada
 export async function traeFs() {

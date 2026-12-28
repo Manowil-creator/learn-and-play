@@ -68,11 +68,11 @@ async function listos() { // Ana y Leo en el móvil; la tableta entra después
 
 test('cuenta: en otro dispositivo aparece cada jugador en su sitio, aunque el orden sea distinto', async () => {
   const r = await listos(); assert.equal(r.cambia, true); assert.equal(r.error, undefined);
-  const ana = de('tableta', ''), leo = de('tableta', 'perfil-2'); assert.equal(ana.stars, 90); assert.equal(ana.nombre, 'Anita'); assert.equal(leo.stars, 40); assert.equal(P.cursoActual(), '3'); assert.equal(filas.length, 2);
+  const ana = de('tableta', ''), leo = de('tableta', 'perfil-2'); assert.equal(ana.stars, 90); assert.equal(ana.nombre, 'Ana'); assert.equal(leo.nombre, 'Leo'); assert.equal(leo.stars, 40); assert.equal(P.cursoActual(), '3'); assert.equal(filas.length, 2);
   assert.equal((await N.sincroniza()).cambia, false); const v = filas.map(x => x.v); await N.sincroniza(); assert.deepEqual(filas.map(x => x.v), v); // sin cambios no se escribe
 });
-test('cuenta: no salen ni los nombres ni los textos', async () => {
-  await listos(); const t = JSON.stringify(filas); for (const x of ['Leo', 'Ana', 'Anita', 'Vivo en mi casa']) assert.ok(!t.includes(x), x);
+test('cuenta: los textos del taller no salen del dispositivo', async () => {
+  await listos(); const t = JSON.stringify(filas); assert.ok(!t.includes('Vivo en mi casa'));
   assert.equal(de('movil', 'perfil-2').taller.textos.t1, 'Vivo en mi casa'); assert.ok(de('tableta', '').taller.hechos.t1);
 });
 test('cuenta: los dos practican sin conexión y no se pierde nada, tampoco si guardan a la vez', async () => {
@@ -119,14 +119,29 @@ test('en línea: apagado de serie, y no se enciende sin alias', () => {
 test('en línea: si se cambió en los dos dispositivos, vale el permiso más prudente', () => {
   const x = online => ({ alias: 'Rayo', online }); assert.equal(une(x('sala'), x('no'), x('todas')).online, 'no'); assert.equal(une(x('no'), x('todas'), x('sala')).online, 'sala'); assert.equal(une(x('todas'), x('todas'), x('no')).online, 'no'); assert.equal(une(x('no'), x('todas'), x('no')).online, 'todas');
 });
-test('cuenta: el alias y el permiso viajan, el nombre no, y en un dispositivo nuevo se le reconoce por el alias', async () => {
-  await listos(); de('movil', ''); juega(p => F.ponEnLinea(p, 'Rayo', 'sala')); await N.sincroniza(); assert.ok(!JSON.stringify(filas).includes('Leo'));
+test('cuenta: el nombre, el alias y el permiso llegan a un dispositivo nuevo', async () => {
+  await listos(); de('movil', ''); juega(p => F.ponEnLinea(p, 'Rayo', 'sala')); await N.sincroniza();
   entra('nuevo'); const { nube, aqui } = await N.porJuntar(); assert.deepEqual(aqui, []); assert.ok(nube.some(x => x.alias === 'Rayo')); N.junta({}); await N.sincroniza();
-  const x = P.perfiles().find(q => q.p.alias === 'Rayo'); assert.equal(x.nombre, 'Rayo'); assert.equal(P.enLinea(x.p), 'sala'); assert.equal((await N.sincroniza()).cambia, false); assert.equal(de('movil', '').nombre, 'Leo');
+  const x = P.perfiles().find(q => q.p.alias === 'Rayo'); assert.equal(x.nombre, 'Leo'); assert.ok(P.perfiles().some(q => q.nombre === 'Ana')); assert.equal(P.enLinea(x.p), 'sala'); assert.equal((await N.sincroniza()).cambia, false); assert.equal(de('movil', '').nombre, 'Leo');
 });
 test('cuenta: recupera la partida que Friends Stars tenía en la nube solo si va más adelantada', async () => {
   for (const k of Object.keys(almacenes)) delete almacenes[k]; filas = []; entra('movil'); jugador('', 'Leo', 40);
   mem.set('fs_save', JSON.stringify({ trophies: 10, games: 2, chars: ['bolita'], name: 'Leo' })); partida = { trophies: 500, games: 30, chars: ['bolita'], name: 'Capitán Cohete' };
   assert.equal(await N.traeFs(), true); assert.equal(JSON.parse(mem.get('fs_save')).trophies, 500); assert.equal(await N.traeFs(), false);
   partida = { trophies: 1, games: 1, chars: ['bolita'] }; assert.equal(await N.traeFs(), false); assert.equal(JSON.parse(mem.get('fs_save')).trophies, 500); partida = null; assert.equal(await N.traeFs(), false);
+});
+// v4.39.0: los nombres también están en la cuenta
+const sinNombre = () => { for (const f of filas) delete f.datos.p.nombre; for (const m of Object.values(almacenes)) for (const k of m.keys()) if (k.startsWith('lp-nube-base-')) { const d = JSON.parse(m.get(k)); delete d.p.nombre; m.set(k, JSON.stringify(d)); } }; // como estaban antes de la 4.39
+test('nombres: los que ya estaban en la cuenta sin nombre lo recuperan al abrir la app donde sí lo tienen', async () => {
+  await listos(); entra('nuevo'); N.junta({}); await N.sincroniza(); sinNombre(); filas[0].datos.p.alias = 'Rayo'; filas[0].v++;
+  for (const id of ['', 'perfil-2']) { P.elegirPerfil(id); juega(x => { delete x.nombre; }); } await N.sincroniza(); assert.deepEqual(P.perfiles().slice(0, 2).map(x => x.nombre), ['Rayo', 'Jugador 2']);
+  dev('movil'); assert.ok(P.perfiles()[0].nombre === 'Leo'); assert.equal((await N.sincroniza()).error, undefined); assert.equal(P.perfiles()[0].nombre, 'Leo', 'el alias que puso el otro no lo cambia');
+  dev('nuevo'); assert.equal((await N.sincroniza()).cambia, true); assert.deepEqual(P.perfiles().slice(0, 2).map(x => x.nombre), ['Leo', 'Ana']);
+  const v = filas.map(x => x.v); for (const d of ['movil', 'nuevo', 'movil']) { dev(d); await N.sincroniza(); } assert.deepEqual(filas.map(x => x.v), v, 'no se lo van pasando sin fin');
+});
+test('nombres: cambiarlo en un dispositivo lo cambia en los demás, y una app sin actualizar no lo borra', async () => {
+  await listos(); de('movil', ''); juega(x => { x.nombre = 'Leonardo'; }); await N.sincroniza(); dev('tableta'); await N.sincroniza(); assert.equal(de('tableta', 'perfil-2').nombre, 'Leonardo');
+  const f = filas.find(x => x.datos.p.nombre === 'Leonardo'); delete f.datos.p.nombre; f.datos.p.stars += 3; f.v++; // lo que sube la 4.38
+  await N.sincroniza(); const x = de('tableta', 'perfil-2'); assert.equal(x.nombre, 'Leonardo'); assert.equal(x.stars, 43); assert.equal(f.datos.p.nombre, 'Leonardo');
+  assert.equal((await N.porJuntar()).nube.find(y => y.stars === 43).nombre, 'Leonardo');
 });

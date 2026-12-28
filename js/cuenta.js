@@ -20,7 +20,7 @@ export function errorTexto(e) {
   return 'No se ha podido. Vuelve a probar en un rato.';
 }
 const nombreP = id => (CHARACTERS.find(c => c.id === id) || CHARACTERS[0]).name;
-const describe = x => `${x.alias ? esc(x.alias) + ', ' : ''}${nombreP(x.personaje)}, ${x.curso ? x.curso + '.º, ' : ''}${x.stars} ${x.stars === 1 ? 'estrella' : 'estrellas'}`;
+const describe = x => `${x.nombre || x.alias ? esc(x.nombre || x.alias) + ', ' : ''}${nombreP(x.personaje)}, ${x.curso ? x.curso + '.º, ' : ''}${x.stars} ${x.stars === 1 ? 'estrella' : 'estrellas'}`;
 
 export const cuentaHtml = () => `<details id="cuenta"><summary>${icon('mobile')} Cuenta de familia <span class="cta-est">${N.activada() ? 'Activada' : 'Sin activar'}</span></summary><div id="cuenta-c"></div></details>`;
 // cambia(): se llama si ha llegado progreso de otro dispositivo; adulto(motivo): pide otra vez el código
@@ -37,7 +37,7 @@ export function cuentaActiva(app, { cambia, adulto, recien = false }) {
     }
     if (!s) {
       pon(`<p>Guarda el progreso en internet para usar la app en varios dispositivos y no perderlo si cambias de móvil. La cuenta es de la madre, el padre o quien cuide de los niños: ellos no se registran, y vale también para Friends Stars. Es opcional.</p>
-        <p class="nota">Se guardan tu correo y los datos de uso: curso, temas, estrellas, medallas, días de práctica y la partida de Friends Stars. El alias se guarda si se lo ponéis para jugar en línea. Los nombres y los textos que escriben se quedan en cada dispositivo. <a href="privacidad.html">Privacidad</a></p>
+        <p class="nota">Se guardan tu correo, el nombre o apodo de cada jugador, para reconocerlo en todos los dispositivos, y los datos de uso: curso, temas, estrellas, medallas, días de práctica y la partida de Friends Stars. El alias se guarda si se lo ponéis para jugar en línea. Los textos que escriben se quedan en cada dispositivo. <a href="privacidad.html">Privacidad</a></p>
         <div class="row"><button id="cta-g">Entrar con Google</button><button id="cta-c" class="ghost" aria-expanded="${correo}">Entrar con correo</button></div>
         ${correo ? `<form id="cta-f"><label for="cta-e">Correo de una persona adulta</label><input id="cta-e" class="spell-input" type="email" autocomplete="email" maxlength="120"><label for="cta-p">Contraseña</label><input id="cta-p" class="spell-input" type="password" autocomplete="current-password" maxlength="72"><div class="row"><button id="cta-in">Entrar</button><button id="cta-new" type="button">Crear cuenta</button><button id="cta-olv" type="button" class="ghost">He olvidado la contraseña</button></div></form>` : ''}`);
       acc('#cta-g', N.conGoogle);
@@ -57,7 +57,7 @@ export function cuentaActiva(app, { cambia, adulto, recien = false }) {
       return;
     }
     const { ultima, error } = N.info();
-    pon(`<p>Cuenta: <b>${esc(s.correo)}</b></p><p>Guardado: ${hace(ultima)}.</p>${error ? `<p class="hint">${errorTexto(error)}</p>` : ''}<p class="nota">Se guarda solo al terminar cada lección, si hay internet. En otro dispositivo, entra aquí con la misma cuenta.</p>
+    pon(`<p>Cuenta: <b>${esc(s.correo)}</b></p><p>Guardado: ${hace(ultima)}.</p>${error ? `<p class="hint">${errorTexto(error)}</p>` : ''}<p class="nota">Se guarda solo al terminar cada lección, si hay internet. En otro dispositivo, entra aquí con la misma cuenta.</p>${perfiles().some(x => x.usado && !x.conNombre) ? '<p class="hint">¿Algún jugador sale sin nombre? Abre la app, con internet, en el dispositivo donde sí lo tiene y después toca aquí «Guardar ahora». También puedes ponérselo en Jugadores.</p>' : ''}
       <div class="row"><button id="cta-s">Guardar ahora</button><button id="cta-x" class="ghost">Cerrar sesión</button><button id="cta-b" class="ghost">Borrar la cuenta</button></div><section id="correo-f" aria-labelledby="correo-t"></section>`);
     correos(s.correo);
     acc('#cta-s', () => sube());
@@ -89,12 +89,12 @@ export function cuentaActiva(app, { cambia, adulto, recien = false }) {
     const t = r.sobran ? `Guardado. En la cuenta hay ${r.sobran === 1 ? 'un jugador más que no cabe' : `${r.sobran} jugadores más que no caben`} en este dispositivo.` : nuevo ? 'Cuenta activada. El progreso ya está guardado.' : 'Guardado.';
     if (r.cambia) cambia(t); else fin(t);
   }
-  // La primera vez en este dispositivo: quién es quién. La app no puede saberlo, porque los nombres no están en la cuenta; si hay alias, lo propone
+  // La primera vez en este dispositivo: quién es quién. Lo propone la app por el nombre o el alias, pero lo decide el adulto
   async function quienes() {
     const { nube, aqui } = await N.porJuntar(), l = perfiles().filter(x => aqui.includes(x.id));
     if (!l.length && nube.length) { N.junta({}); return sube(true); } // un dispositivo sin jugadores: vienen todos los de la cuenta
     if (!nube.length) { await N.traeFs(); N.junta(Object.fromEntries(aqui.map(id => [id, '']))); return sube(true); }
-    const curso = id => localStorage.getItem('learn-and-play-curso' + (id && '-' + id)) || '', igual = x => { const m = nube.filter(y => y.alias && y.alias === (x.p.alias || x.nombre)); if (m.length === 1) return m[0].uid; const n = nube.filter(y => y.personaje === (x.p.personaje || 'captain') && y.curso === curso(x.id)); return n.length === 1 ? n[0].uid : null; };
+    const curso = id => localStorage.getItem('learn-and-play-curso' + (id && '-' + id)) || '', igual = x => { const t = nube.filter(y => y.nombre && y.nombre.toLowerCase() === x.nombre.toLowerCase()); if (t.length === 1) return t[0].uid; const m = nube.filter(y => y.alias && y.alias === (x.p.alias || x.nombre)); if (m.length === 1) return m[0].uid; const n = nube.filter(y => y.personaje === (x.p.personaje || 'captain') && y.curso === curso(x.id)); return n.length === 1 ? n[0].uid : null; };
     pon(`<h3>¿Quién es quién?</h3><p>En la cuenta ya hay ${nube.length === 1 ? 'un jugador' : `${nube.length} jugadores`}. Di si los de este dispositivo son los mismos: su progreso se junta y no se pierde nada.</p>
       ${l.map((x, i) => `<label for="cta-q${i}">${esc(x.nombre)} (${x.p.stars} ${x.p.stars === 1 ? 'estrella' : 'estrellas'})</label><select id="cta-q${i}" data-q="${x.id}"><option value="?">Elige…</option>${nube.map(y => `<option value="${esc(y.uid)}" ${igual(x) === y.uid ? 'selected' : ''}>Es ${describe(y)}</option>`).join('')}<option value="">Es otro jugador</option></select>`).join('')}
       <div class="row"><button id="cta-j">Juntar</button><button id="cta-no" class="ghost">Ahora no</button></div>`);
