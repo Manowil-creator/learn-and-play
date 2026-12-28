@@ -32,7 +32,7 @@ test('empezar de cero conserva lo que ha decidido la familia; quitar no deja nad
 test('las tres partes se pintan sin huecos, con uno y con seis jugadores', () => {
   mem.clear(); for (const n of [1, 6]) {
     P.PERFILES.slice(0, n).forEach((id, i) => { P.elegirPerfil(id); P.guardarCurso(String(i + 1)); P.save({ ...P.load(), listo: true, nombre: 'Niño ' + i, lastSessionDay: ayer }); }); P.elegirPerfil('');
-    const jugadores = P.perfiles(), yo = jugadores[0], c = { p: P.load(), yo, nombre: yo.nombre, jugadores, version: '1' };
+    const jugadores = P.perfiles(), yo = jugadores[0], c = { p: P.load(), yo, nombre: yo.nombre, jugadores, themes: [], version: '1' };
     F.alEntrar(); const h = F.familiaHtml(c); assert.equal(h.split('data-hijo=').length - 1, n); assert.ok(!/undefined|NaN|\[object/.test(h)); F.enCuenta(); assert.ok(!/undefined|NaN|\[object/.test(F.familiaHtml(c)));
   }
 });

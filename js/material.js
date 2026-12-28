@@ -48,7 +48,10 @@ function cantidades(l) {
 }
 const lado = (s, x) => `<rect x="${x}" y="16" width="112" height="40" rx="12" fill="${BLANCO}" ${st}/>${txt(x + 56, 43, s.replace(/_+/, '?'), 20)}<path d="M${x + 10} 62h92q-6 16-46 16t-46-16Z" fill="${AMAR}" ${st}/>`;
 const balanza = (a, b) => svg(280, 122, `<path d="M64 82H216M140 78V108" ${st}/><path d="M112 116q28-20 56 0Z" fill="${MORADO}" ${st}/>${lado(a, 8)}${lado(b, 160)}`, 'Balanza con los dos lados');
-const cdu = l => svg(178, 34 + l.length * 40, ['C', 'D', 'U'].map((c, i) => `<rect x="${8 + i * 54}" y="4" width="54" height="26" fill="${[MORADO, AZUL, AMAR][i]}" ${st}/>${txt(35 + i * 54, 24, c, 18)}`).join('') + l.map((n, f) => [...String(n).padStart(3, ' ')].map((c, i) => `<rect x="${8 + i * 54}" y="${30 + f * 40}" width="54" height="40" fill="${BLANCO}" ${st}/>${txt(35 + i * 54, 59 + f * 40, c, 26)}`).join('')).join(''), 'Tabla de centenas, decenas y unidades');
+const cdu = l => { // hasta cuatro cifras, con su columna de unidades de millar si hace falta
+  const c4 = l.some(n => n > 999), cols = c4 ? ['UM', 'C', 'D', 'U'] : ['C', 'D', 'U'], colores = c4 ? [VERDE, MORADO, AZUL, AMAR] : [MORADO, AZUL, AMAR], k = cols.length;
+  return svg(16 + k * 54, 34 + l.length * 40, cols.map((c, i) => `<rect x="${8 + i * 54}" y="4" width="54" height="26" fill="${colores[i]}" ${st}/>${txt(35 + i * 54, 24, c, 18)}`).join('') + l.map((n, f) => [...String(n).padStart(k, ' ')].map((c, i) => `<rect x="${8 + i * 54}" y="${30 + f * 40}" width="54" height="40" fill="${BLANCO}" ${st}/>${txt(35 + i * 54, 59 + f * 40, c, 26)}`).join('')).join(''), `Tabla de ${c4 ? 'unidades de millar, ' : ''}centenas, decenas y unidades`);
+};
 const COLOR = { roj: ROJO, azul: '#4361ee', verd: VERDE, amarill: AMAR, blanc: BLANCO, negr: TINTA, naranj: NAR };
 const bolsa = l => { const n = l.reduce((s, x) => s + x[0], 0); let i = 0; return svg(190, 132, `<path d="M52 20Q95 34 138 20L128 36Q178 62 172 104Q166 128 95 128Q24 128 18 104Q12 62 62 36Z" fill="${GRIS}" ${st}/>` + l.map(([k, c]) => veces(k, () => { const f = Math.floor(i / 6), x = 36 + i % 6 * 24, s = ficha(x, 114 - f * 24, COLOR[c], 9.5); i++; return s; })).join(''), `Bolsa con ${n} bolas de colores`); };
 const fila = l => { const w = 74; return svg(l.length * w + 40, 98, `<path d="M16 88V14l20 9-20 9" fill="${VERDE}" ${st}/>` + l.map((n, i) => `<g transform="translate(${36 + i * w} 0)"><path d="M12 72Q12 48 37 48T62 72Z" fill="${[AZUL, NAR, MORADO, AMAR, VERDE][i % 5]}" ${st}/><circle cx="37" cy="30" r="19" fill="#ffd9b8" ${st}/><path d="M30 29v3M44 29v3M31 38q6 5 12 0" fill="none" ${st}/>${txt(37, 92, n, 17)}</g>`).join(''), `Fila: ${l.join(', ')}`); };
@@ -67,7 +70,7 @@ export function dibujoMates(q) {
     if (m[1].length <= 9 && m[3].length <= 9) return balanza(m[1], m[3]);
   }
   if (m = p.match(/^(\d+) ([+−]) (\d+) = \?$/)) return sirve([+m[1]]) && +m[3] < 1000 ? operacion(+m[1], +m[3], m[2]) : '';
-  if (m = p.match(/^(\d+) × (\d+) = \?$/)) return +m[1] && +m[2] ? grupos(+m[1], +m[2]) : '';
+  if (m = p.match(/^(\d+) × (\d+) = \?$/)) return +m[1] && +m[1] <= 10 && +m[2] && +m[2] <= 10 ? grupos(+m[1], +m[2]) : ''; // con más, las fichas no se podrían contar
   if (/^\d+( \+ \d+){2,} = \?$/.test(p) && n.every(x => x <= 10)) return cantidades(n);
   if (m = p.match(/¿Qué multiplicación es (\d+)( \+ \d+)+/)) return grupos(n.length, n[0]);
   if (m = p.match(/justo (antes|después) del (\d+)/)) return casillas(m[1] === 'antes' ? ['?', +m[2], +m[2] + 1] : [+m[2] - 1, +m[2], '?']);
@@ -76,8 +79,8 @@ export function dibujoMates(q) {
   if ((m = p.match(/(?:¿Cómo se lee (\d+)\?|completas hay en (\d+))/))) return bloque(+(m[1] || m[2]));
   if ((m = p.match(/¿Cómo se lee (\d+)\.º/)) && +m[1] <= 20) return puesto(+m[1]);
   if (/¿Qué número es «/.test(p) && +q.correct < 1000) return bloque(+q.correct);
-  if (m = p.match(/En el número (\d{3})/)) return cdu([+m[1]]);
-  if (/más (pequeño|grande)|de menor a mayor|de mayor a menor/.test(p) && op.every(x => /^\d+$/.test(x))) { const l = op.map(Number); return l.every(x => x < 100) ? cantidades(l) : cdu(l); }
+  if (m = p.match(/En el número (\d{3,4})(?![\d\s]*\d)/)) return cdu([+m[1]]);
+  if (/más (pequeño|grande)|de menor a mayor|de mayor a menor/.test(p) && op.every(x => /^\d+$/.test(x))) { const l = op.map(Number); return l.every(x => x < 100) ? cantidades(l) : l.every(x => x < 10000) ? cdu(l) : ''; }
   if (/decena está más cerca/.test(p) && n[0] < 100) return recta10(n[0]);
   if (m = p.match(/bolsa hay (.+?)\. /)) { const l = [...m[1].matchAll(/(\d+)(?: bolas?)? (roj|azul|verd|amarill|blanc|negr|naranj)/g)].map(x => [+x[1], x[2]]); return l.length && l.reduce((s, x) => s + x[0], 0) <= 24 ? bolsa(l) : ''; }
   if (m = p.match(/En la fila van ([^.]+)\./)) return fila(m[1].split(/, | [ye] /));
