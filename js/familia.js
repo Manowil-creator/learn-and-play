@@ -3,6 +3,7 @@ import { localDay, diario, diasDe, tiempoFs, limiteFs, LIMITES, EN_LINEA, enLine
 import { learnState, temaDe } from './subjects.js';
 import { sesiones } from './sesion.js';
 import { resumenLectura } from './lectura.js';
+import { resumenMente } from './mente.js';
 import { aprendidosDesde, enMarcha } from './dominio.js';
 import { idGuia } from './guias/index.js';
 import { casaDe } from './guias/casa.js';
@@ -66,6 +67,12 @@ export function lecturaHtml(p, desde) {
   const pct = r.de ? Math.round(100 * r.bien / r.de) : 0, cambio = r.antes && Math.abs(r.ppm - r.antes) >= 5 ? ` Al principio eran ${r.antes}.` : '';
   return `<p>Ha leído ${r.textos === 1 ? 'un texto' : `${r.textos} textos`} y ha acertado a la primera el <b>${pct} %</b> de sus preguntas.${r.ppm ? ` En silencio lee unas <b>${r.ppm} palabras por minuto</b>.${cambio}` : ''}</p><p class="hint">${pct < 60 ? 'Aún le cuesta entender lo que lee. En casa, leed un rato por turnos y pedidle que os cuente qué ha pasado.' : 'Entender importa más que correr. En casa, dejad que elija qué leer.'}</p>`;
 }
+// Memoria visual y lógica
+export function menteHtml(p, desde) {
+  const r = resumenMente(p, desde); if (!r) return '';
+  const parte = (x, que) => x.n ? `${que}, <b>${x.bien} de ${x.n}</b>` : '', l = [parte(r.m, 'En memoria'), parte(r.l, 'en lógica')].filter(Boolean).join('; '), t = l[0].toUpperCase() + l.slice(1);
+  return `<p>${t} a la primera. Ahora practica recordando ${r.cosas} cosas a la vez.</p><p class="hint">La dificultad sube y baja sola. En casa, jugad a tapar cosas de la mesa y adivinar cuál falta.</p>`;
+}
 // consejo: lo que se dice en «En casa» si no hay un tema concreto con el que ayudar
 export function semanaHtml(p, nombre, consejo) {
   const s = semanaDe(p), n = s.lecciones + s.misiones, ayuda = s.dias ? s.cuesta[0] || s.casi || s.aprendidos[0] : null;
@@ -78,6 +85,7 @@ export function semanaHtml(p, nombre, consejo) {
     ${s.cuesta.length ? fila('target', 'Le cuesta', lista(s.cuesta.slice(0, VISTOS))) : s.dias ? fila('target', 'Le cuesta', '<p>Por ahora, nada en especial.</p>') : ''}
     ${(x => x ? fila('hoy', 'Su sesión diaria', x) : '')(sesionHtml(p, s.desde))}
     ${(x => x ? fila('book', 'Leyendo', x) : '')(lecturaHtml(p, s.desde))}
+    ${(x => x ? fila('brain', 'Memoria y lógica', x) : '')(menteHtml(p, s.desde))}
     ${s.dias ? fila('stopwatch', 'A qué ritmo responde', ritmoHtml(p)) : ''}
     ${s.robot ? fila('robot', 'Programando', `<p>Ha superado ${s.robot} ${s.robot === 1 ? 'nivel' : 'niveles'} del robot Tuerca. En casa, haced de robot por turnos: uno da las órdenes («dos pasos, gira a la derecha») y el otro las cumple al pie de la letra.</p>`) : ''}
     ${s.tienda ? fila('tienda', 'Con el dinero', `<p>Ha llevado su tienda ${s.tienda} ${s.tienda === 1 ? 'día' : 'días'} de juego. En casa, dejad que pague algo pequeño y cuente el cambio, o que compare dos precios en el supermercado.</p>`) : ''}

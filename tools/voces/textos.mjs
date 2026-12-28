@@ -23,6 +23,9 @@ for (const x of ['En pausa.', 'Descansa lo que quieras. Tu sitio está guardado.
 // La Lectura diaria: lo que hay que hacer y las preguntas. El texto no se graba: leerlo es el ejercicio
 for (const x of ['Lee la palabra. Se irá enseguida.', 'Lee la frase. Se irá enseguida.', 'Toca cuando quieras empezar.', 'Lee el texto con calma. Después te pregunto.', '¡Lectura, hecha! Ahora, al faro. ¡Misión de inglés!', '¡Inglés, hecho! Ahora, a la biblioteca. ¡Hoy toca Lectura!', 'Lectura', 'Leer de un vistazo, un texto y ortografía']) pon('comun', x);
 (await m('temario/lecturas-largas.js')).LARGAS.forEach((l, i) => l.forEach(t => t.preguntas.forEach(q => { pon(`lengua-${i + 1}`, paraVoz(q.prompt)); if (i < 2) pon(`lengua-${i + 1}`, paraVoz(G.pistaDe('lengua', { ...q, lee: t.parrafos.join(' '), guia: 'lectura' }).texto)); })));
+// Memoria y lógica: lo que hay que hacer, las pistas y todas las frases de quién hace más
+const MT = await m('mente.js'); for (const x of ['Mira dónde está cada cosa.', 'Mira bien estas cosas.', 'Mira qué casillas se encienden.', '¿Cuál falta?', 'Toca las que se han encendido.', ...MT.COSAS.map(c => MT.dondeEstaba(c.n))]) pon('comun', x);
+for (let n = 1; n <= 10; n++) for (let k = 0; k < 400; k++) for (const x of MT.logicas(n, 3)) for (const t of [...(x.frases || []), x.prompt, x.pista]) pon('comun', t);
 // Las lecciones, tema a tema
 for (const [mat, niveles] of Object.entries(TEMARIO)) niveles.forEach((n, i) => n.temas.forEach(t => {
   const curso = Math.ceil((i + 1) / 2), g = `${mat}-${curso}`, voz = 'vera', o = { mezcla: mat === 'ingles' }, guia = G.guia(mat, t[2]);

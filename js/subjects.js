@@ -259,7 +259,7 @@ export function temasSesion(L, curso, mat = 'maths') {
   return { nuevas, faciles, temas: temas.length ? temas : temasDeNivel('maths', M.lvl).filter(x => !nuevas.length || (L.guias.maths || []).includes(x.id)).map(x => ({ mat: 'maths', x, clase: 'sabido' })) };
 }
 
-// Una lección de una materia o, sin materia, el repaso de hoy, que mezcla todas. diaria: la segunda parte de la sesión de hoy (js/sesion.js), de Mates o, tras leer, de Lengua. previo: lo hecho antes, el día de Lectura
+// Una lección de una materia o, sin materia, el repaso de hoy, que mezcla todas. diaria: la segunda parte de la sesión de hoy (js/sesion.js), de Mates o, tras leer, de Lengua. previo: lo hecho antes, en memoria y lógica o en Lectura
 function quiz(el, back, title, iconKey, subject, curso, level, diaria = false, previo = null) {
   const L = learnState(load()), n = cursoN(curso), big = n <= 2, mixto = !subject, matDe = q => q.mat || subject;
   // Si se dejó a medias, sigue por donde iba (salvo que una versión nueva haya quitado alguno de sus temas)
@@ -469,7 +469,7 @@ function quiz(el, back, title, iconKey, subject, curso, level, diaria = false, p
     const cuerpo = mixto ? resumenRepaso(total, firstTry) : resumen(total, firstTry), n = aprendidos.length, nuevo = n ? `${n > 1 ? '¡Temas aprendidos!' : '¡Tema aprendido!'} ${aprendidos.map(may).join(' · ')}` : '';
     const titulo = sube ? '¡Subes de nivel!' : planHoy(p).hecho && diaria ? '¡Sesión terminada!' : n && !mixto ? LUGARES[subject].brilla : mixto ? '¡Repaso terminado!' : '¡Lección terminada!';
     const visto = !n && ensenados.length ? `<p>${artIcon('bulb')} Hoy has visto algo nuevo: ${[...new Set(ensenados.map(id => nombreGuia(subject, id)))].join(' · ')}</p>` : '';
-    const leido = previo ? `<p>${artIcon('book')} Has leído ${previo.titulo ? `«${previo.titulo}»` : 'un texto'}, de ${previo.palabras} palabras, y has acertado ${previo.bien} de sus ${previo.de} preguntas a la primera.</p>` : '';
+    const leido = !previo ? '' : previo.mente !== undefined ? `<p>${artIcon('brain')} De los ${previo.de} ejercicios de memoria y lógica, ${previo.mente === 1 ? 'te ha salido 1' : `te han salido ${previo.mente}`} a la primera.</p>` : `<p>${artIcon('book')} Has leído ${previo.titulo ? `«${previo.titulo}»` : 'un texto'}, de ${previo.palabras} palabras, y has acertado ${previo.bien} de sus ${previo.de} preguntas a la primera.</p>`;
     pantallaFinal(el, { m: subject || 'repaso', curso, titulo, frase: nuevo || cuerpo, luces: n, estrellas: gana, minutos: Math.min(minutosTope, gana), plan, reto: !!retoBien, diplomas: dip, volver: 'Volver', back,
       mas: `${leido}${nuevo ? `<p>${cuerpo}</p>` : ''}${visto}${lvlLine}${van.length ? `<div class="van"><p>Vas aprendiendo:</p>${van.map(x => temaHtml(x.t, x.e)).join('')}</div>` : ''}<p>${artIcon('target')} ${textoPlan(p)}${plan ? ` +${PREMIO_PLAN} ${artIcon('star')}` : ''}</p>${fixed ? '<p class="hint">Practicar un nivel que ya pasaste da menos estrellas que tu nivel de ahora.</p>' : ''}` });
     avisa([titulo, n ? (n > 1 ? '¡Temas aprendidos!' : '¡Tema aprendido!') : cuerpo, dip.length && '¡Has ganado un diploma!'].filter(Boolean), JUSTO);
@@ -519,7 +519,7 @@ const resumenRepaso = (n, bien) => bien >= n ? `Te has acordado de todo: ${n} de
 
 export const repasoGame = (el, back, curso = '4') => quiz(el, back, 'Repaso', 'brain', '', curso);
 // La segunda parte de la sesión de hoy: Mates, con lo que toque repasar y algo de Inglés
-export const sesionGame = (el, back, curso = '4') => quiz(el, back, 'Sesión de hoy', 'mates', 'maths', curso, undefined, true);
+export const sesionGame = (el, back, curso = '4', previo = null) => quiz(el, back, 'Sesión de hoy', 'mates', 'maths', curso, undefined, true, previo);
 // La tercera parte del día de Lectura (js/lectura-juego.js): Lengua, sobre todo ortografía
 export const lenguaDeHoy = (el, back, curso = '4', previo = null) => quiz(el, back, 'Lengua · 3 de 3', 'lengua', 'lengua', curso, undefined, true, previo);
 export const inglesGame = (el, back, curso = '4', level) => quiz(el, back, 'Inglés', 'ingles', 'ingles', curso, level);

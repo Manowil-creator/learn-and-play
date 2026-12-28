@@ -11,6 +11,8 @@ import { conMarca, pistaDe, sobra } from './guias/index.js';
 import { anotaRespuesta } from './dominio.js';
 import { learnState, anotaRepaso, anotaGuias, clave, huella, largas, sinPunto, lenguaDeHoy } from './subjects.js';
 import { shuffle } from './temario/util.js';
+import { mente, anotaMente } from './mente.js';
+import { ejercicio } from './mente-juego.js';
 import { vistazos, duracion, ajustaV, textoDeHoy, textoPorId, palabrasDe, ritmoLectura, lectura, anotaV, anotaTexto } from './lectura.js';
 
 const ID = 'lectura', PASOS = ['De un vistazo', 'Un texto', 'Lengua'];
@@ -20,7 +22,7 @@ export function lecturaGame(el, back, curso) {
   const c = +curso, big = c <= 2, g = pausa(ID);
   // La tercera parte la guarda el motor de lecciones, con sus pasos
   if (g && g.e.pasos) return lenguaDeHoy(el, back, curso);
-  const p0 = load(), e = g && Array.isArray(g.e.items) && textoPorId(g.e.texto) ? g.e : { items: vistazos(c), i: 0, v: lectura(p0, c).v, bien: 0, texto: textoDeHoy(p0, c).id, q: -1, ppm: 0, res: [] };
+  const p0 = load(), e = g && Array.isArray(g.e.items) && textoPorId(g.e.texto) ? g.e : { items: vistazos(c, mente(p0, c).m), i: 0, v: lectura(p0, c).v, bien: 0, texto: textoDeHoy(p0, c).id, q: -1, ppm: 0, res: [] };
   const T = textoPorId(e.texto), total = e.items.length + T.preguntas.length + 1, hechas = () => e.i + Math.max(0, e.q + 1), estrellas = () => Math.round(e.bien / 3) + e.res.filter(Boolean).length;
   let vivo = 0; // cambia al salir de una pantalla: lo que estuviera a punto de aparecer ya no aparece
   const guarda = () => guardaPausa(ID, hechas(), total, e);
@@ -33,6 +35,7 @@ export function lecturaGame(el, back, curso) {
   function vistazo() {
     const x = e.items[e.i], primera = !sabeQue[x.tipo]; sabeQue[x.tipo] = true;
     if (x.tipo === 'busca') return busca(x);
+    if (x.clase === 'm') { marco(0, '<div id="mt"></div>'); return ejercicio($('#mt'), x, bien => { const p = load(); anotaMente(p, c, 'm', bien); save(p); cuenta(bien); $('#next').onclick = sigue; }); }
     const que = x.tipo === 'frase' ? 'Lee la frase. Se irá enseguida.' : 'Lee la palabra. Se irá enseguida.';
     marco(0, `<p class="hint">${que}</p><div class="vistazo" id="vis"><button id="ya" class="play-big">¡Ya!</button></div><div id="tras"></div>`);
     if (primera) avisa([que, 'Toca cuando quieras empezar.'], JUSTO);
@@ -72,10 +75,13 @@ export function lecturaGame(el, back, curso) {
   }
   function hecho(alaPrimera, ok, mide = true) {
     if (mide) e.v = ajustaV(e.v, alaPrimera);
-    if (alaPrimera) e.bien++;
-    e.i++; if (e.i === e.items.length) { const p = load(); anotaV(p, c, e.v); save(p); }
-    guarda(); sfx(ok ? 'good' : 'casi'); $('.lbar i').style.width = `${Math.round(hechas() / total * 100)}%`;
+    cuenta(alaPrimera); sfx(ok ? 'good' : 'casi');
     pie(ok, ok ? '' : 'Mírala con calma.');
+  }
+  function cuenta(bien) {
+    if (bien) e.bien++;
+    e.i++; if (e.i === e.items.length) { const p = load(); anotaV(p, c, e.v); save(p); }
+    guarda(); $('.lbar i').style.width = `${Math.round(hechas() / total * 100)}%`;
   }
   function pie(ok, html) {
     const fb = $('#feedback'); fb.className = `fb ${ok ? 'good' : 'bad'}`; fb.innerHTML = `<span><b>${ok ? '¡Eso es!' : 'Casi.'}</b> ${html}</span><button id="next">Continuar</button>`;

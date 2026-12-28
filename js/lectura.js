@@ -2,6 +2,7 @@
 // Un día la segunda parte de la sesión es de Mates y otro de Lectura (parteHoy en js/progress.js): leer de un vistazo, un texto con preguntas y Lengua, sobre todo ortografía.
 import { localDay } from './progress.js';
 import { shuffle, pick } from './temario/util.js';
+import { memorias } from './mente.js';
 import { LARGAS } from './temario/lecturas-largas.js';
 import { LECTURAS } from './temario/lecturas.js';
 import { PALABRAS, FRASES } from './temario/velocidad.js';
@@ -14,11 +15,13 @@ const grupoDe = curso => curso <= 1 ? 0 : curso <= 3 ? 1 : 2;
 const EMPIEZA = [0, 4, 6, 9, 12, 14, 16], MIN_V = 2, MAX_V = 45;
 export const duracion = (v, texto) => Math.round(300 + 1000 * String(texto).length / v); // milisegundos en pantalla
 export const ajustaV = (v, bien) => Math.max(MIN_V, Math.min(MAX_V, v * (bien ? 1.08 : .85)));
-const TIPOS = ['palabra', 'palabra', 'busca', 'frase', 'palabra', 'busca', 'frase', 'palabra', 'busca', 'frase'];
+const TIPOS = ['palabra', 'palabra', 'busca', 'frase', 'memoria', 'palabra', 'busca', 'frase', 'palabra', 'memoria'];
+// nivel: el de memoria visual (js/mente.js), que pone dos de los diez, con clase 'm'
 // { tipo: 'palabra', muestra, options, correct } · { tipo: 'frase', muestra, prompt, options, correct } · { tipo: 'busca', correct, casillas }
-export function vistazos(curso) {
-  const g = grupoDe(curso), palabras = shuffle(PALABRAS[g]), fr = shuffle(FRASES[g]);
+export function vistazos(curso, nivel = curso) {
+  const g = grupoDe(curso), palabras = shuffle(PALABRAS[g]), fr = shuffle(FRASES[g]), mem = memorias(nivel, 2);
   return TIPOS.map(tipo => {
+    if (tipo === 'memoria') return mem.pop();
     if (tipo === 'frase') { const f = fr.pop(); return { tipo, muestra: f.frase, prompt: f.prompt, correct: f.correct, options: shuffle(f.options) }; }
     const l = palabras.pop(), correct = pick(l), otras = l.filter(x => x !== correct);
     if (tipo === 'palabra') return { tipo, muestra: correct, prompt: '¿Qué palabra era?', correct, options: shuffle(l) };

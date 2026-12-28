@@ -21,7 +21,7 @@ test('los textos largos: seis por curso, cada vez más largos y con preguntas bi
 });
 test('de un vistazo: grupos sin repetir, y diez ejercicios con su respuesta', () => {
   for (const g of PALABRAS) for (const l of g) assert.equal(new Set(l).size, 4, l.join(' ')); for (const g of FRASES) for (const f of g) assert.equal(new Set(f.options).size, 3, f.frase);
-  for (let c = 1; c <= 6; c++) for (let k = 0; k < 30; k++) { const l = R.vistazos(c); assert.equal(l.length, R.VISTAZOS); for (const x of l) if (x.tipo === 'busca') { assert.equal(x.casillas.length % 3, 0); assert.equal(x.casillas.filter(y => y === x.correct).length, c === 1 ? 3 : 4); } else { assert.ok(x.options.includes(x.correct)); if (x.tipo === 'palabra') assert.equal(x.muestra, x.correct); } }
+  for (let c = 1; c <= 6; c++) for (let k = 0; k < 30; k++) { const l = R.vistazos(c); assert.equal(l.length, R.VISTAZOS); assert.equal(l.filter(x => x.clase === 'm').length, 2); for (const x of l) if (x.clase === 'm') continue; else if (x.tipo === 'busca') { assert.equal(x.casillas.length % 3, 0); assert.equal(x.casillas.filter(y => y === x.correct).length, c === 1 ? 3 : 4); } else { assert.ok(x.options.includes(x.correct)); if (x.tipo === 'palabra') assert.equal(x.muestra, x.correct); } }
 });
 test('el tiempo en pantalla se ajusta: menos si acierta, más si falla, y nunca se dispara', () => {
   assert.ok(R.duracion(4, 'casa') > R.duracion(12, 'casa')); assert.ok(R.duracion(8, 'transporte') > R.duracion(8, 'sol'));

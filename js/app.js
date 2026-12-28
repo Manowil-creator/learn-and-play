@@ -16,7 +16,8 @@ import { capituloActual, capitulo, marcha } from './viaje.js';
 import { viajeHtml, capituloGame, cuentoGame, inglesFamiliaHtml } from './viaje-juego.js';
 import { temaGame } from './games/mezcla.js';
 import { lecturaGame } from './lectura-juego.js';
-import { inglesGame, mathsGame, lenguaGame, naturaGame, socialesGame, repasoGame, sesionGame, learnState, startLevel, TEMARIO } from './subjects.js';
+import { menteGame } from './mente-juego.js';
+import { inglesGame, mathsGame, lenguaGame, naturaGame, socialesGame, repasoGame, learnState, startLevel, TEMARIO } from './subjects.js';
 import { tallerGame } from './taller.js';
 import { copaScreen } from './copa.js';
 import { LUGARES, valleHoy, valleMapa, calleHtml, lucesNuevas, fraseLuces, materiaDeHoy } from './valle.js';
@@ -32,7 +33,7 @@ import * as nube from './nube.js';
 import { cuentaHtml, cuentaActiva } from './cuenta.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.34.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.35.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 import { robotGame } from './robot-juego.js';
@@ -41,7 +42,7 @@ import { enigmasGame } from './enigmas-juego.js';
 import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 
-const APP_VERSION = '4.34.0';
+const APP_VERSION = '4.35.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -215,8 +216,8 @@ async function home() {
     const c = capituloActual(load(), curso), practica = () => { sessionGame(app, themes, vuelve, curso, volver, () => mision(volver)); window.scrollTo({ top: 0 }); };
     c && !marcha(load(), c).cuento && !pausas().some(x => x.id === 'mision') ? cuentoGame(app, c, { fin: practica, salir: vuelve }) : practica();
   };
-  // La segunda parte de la sesión, el día de Mates. La primera vez se propone la prueba de nivel, igual que en una lección
-  const sesion = () => { const va = () => { sesionGame(app, vuelve, curso); window.scrollTo({ top: 0 }); }; return !pausas().some(x => x.id === 'sesion') && seOfrece(load(), 'maths', curso) ? pruebaGame(app, 'maths', { back: vuelve, leccion: va }) : va(); };
+  // La segunda parte de la sesión, el día de Mates, que abre con memoria y lógica. La primera vez se propone la prueba de nivel, igual que en una lección
+  const sesion = () => { const va = () => { menteGame(app, vuelve, curso); window.scrollTo({ top: 0 }); }; return !pausas().some(x => x.id === 'sesion') && seOfrece(load(), 'maths', curso) ? pruebaGame(app, 'maths', { back: vuelve, leccion: va }) : va(); };
   // Destinos de los botones «ir a…»
   const ir = d => {
     const [a, b, c] = d.split(':');
