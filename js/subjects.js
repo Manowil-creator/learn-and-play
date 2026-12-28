@@ -271,7 +271,7 @@ function quiz(el, back, title, iconKey, subject, curso, level, diaria = false, p
   const respuestas = [], salidas = [], ensenados = [], bien = {}, mal = new Set(); // respuestas: { m, q, ala } de las preguntas de la lección, sin las de ayuda
   const { pasos } = e ? e : diaria ? { pasos: [] } : mixto ? { pasos: repasoDeHoy(L) } : planLeccion(L, subject, startLvl, n, fixed);
   // La sesión no lleva los pasos hechos: G es su guion, que se corrige con cada respuesta. Lo que se puede preguntar no cambia mientras dura
-  const P0 = diaria && load(), S0 = diaria && temasSesion(L, n, subject), base = diaria && bases(P0), G = e ? e.G : diaria && guionNuevo(L, S0.nuevas, subject), empezo = e ? e.empezo : segundosHoy();
+  const P0 = diaria && load(), S0 = diaria && temasSesion(L, n, subject), base = diaria && bases(P0), G = e ? e.G : diaria && guionNuevo(L, S0.nuevas, subject), empezo = !e ? segundosHoy() : guardada.dia === localDay() ? e.empezo : segundosHoy() - Math.max(0, (guardada.s || 0) - e.empezo); // si sigue otro día, con lo que ya llevaba
   let total = e ? e.total || pasos.length : diaria ? cuantos(P0, n, segundosHoy(), subject) : pasos.length;
   const sabe = () => [...(L.guias[subject] || []), ...ensenados], vistas = (m = subject) => [...(L.vis[m] || []), ...salidas.filter(q => matDe(q) === m).map(huella)];
   const minutosTope = diaria ? 15 : 10;

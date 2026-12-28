@@ -56,15 +56,16 @@ export function parseProgress(text) {
 }
 
 // Curso (1-6) de cada perfil. Antes era uno para todos: los perfiles que aún no lo han elegido parten de ese.
-const cursoKey = () => 'learn-and-play-curso' + (localStorage.getItem('learn-and-play-profile') ? '-' + localStorage.getItem('learn-and-play-profile') : '');
-export function cursoActual() {
-  const c = localStorage.getItem(cursoKey()) || localStorage.getItem('learn-and-play-curso') || '';
+const cursoKey = (id = localStorage.getItem('learn-and-play-profile')) => 'learn-and-play-curso' + (id ? '-' + id : '');
+export const cursoActual = () => cursoDe();
+export function cursoDe(id) {
+  const c = localStorage.getItem(cursoKey(id)) || localStorage.getItem('learn-and-play-curso') || '';
   return /^[1-6]$/.test(c) ? c : ({ '7-8': '2', '9-10': '4', '11-12': '6' }[localStorage.getItem('learn-and-play-age')] || '4');
 }
 export const guardarCurso = c => localStorage.setItem(cursoKey(), c);
 
-// Los tres jugadores del dispositivo. El apodo y el personaje van dentro del progreso: se exportan y se borran con él.
-export const PERFILES = ['', 'perfil-2', 'perfil-3'];
+// Los jugadores del dispositivo, seis como mucho. El apodo y el personaje van dentro del progreso: se exportan y se borran con él.
+export const PERFILES = ['', 'perfil-2', 'perfil-3', 'perfil-4', 'perfil-5', 'perfil-6'];
 export const perfilActual = () => { const p = localStorage.getItem('learn-and-play-profile') || ''; return PERFILES.includes(p) ? p : ''; };
 export const elegirPerfil = id => localStorage.setItem('learn-and-play-profile', id);
 export const limpiaNombre = v => typeof v === 'string' ? v.replace(/[<>&"'`\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14) : '';
@@ -162,6 +163,8 @@ export function planHoy(p) {
   const repaso = r.hecho || !r.toca, sesion = !!(p.learn && p.learn.sdia === hoy) || (leccion && repaso);
   return { conRepaso: r.toca, repaso, mision, leccion, sesion, hecho: p.lastComboDay === hoy || (mision && sesion) };
 }
+// La última vez hizo la misión y le faltó la segunda parte: se sigue por ella, y la misión de hoy va después. Pasados tres días se empieza de nuevo
+export function faltoParte(p) { const d = p.lastSessionDay, L = p.learn || {}; return !!d && d < localDay() && d >= localDay(-3) && p.lastComboDay < d && !(day(L.sdia) >= d); }
 export const PREMIO_PLAN = 10;
 // Da el premio del plan una vez al día. Cambia p; quien llama lo guarda. Dice si se acaba de completar.
 export function cierraPlan(p) {

@@ -58,7 +58,7 @@ test('lo guardado se comprueba y la familia lo ve', () => {
 test('la sesión acaba el plan de hoy, y una lección suelta con el repaso al día también vale', () => {
   mem.clear(); const hoy = P.localDay(), con = learn => P.planHoy(P.sanitize({ lastSessionDay: hoy, learn }));
   assert.ok(con({ sdia: hoy }).hecho); assert.ok(con({ hist: { [hoy]: 1 } }).hecho); assert.ok(!con({ sdia: P.localDay(-1) }).hecho); assert.equal(S.learnState(P.sanitize({ learn: { sdia: hoy } })).sdia, hoy);
-  U.guardaPausa('sesion', 3, 12, { pasos: [] }); assert.ok(U.pausa('sesion')); const k = 'lp-pausa', o = JSON.parse(mem.get(k)); o.sesion.dia = P.localDay(-1); mem.set(k, JSON.stringify(o)); assert.equal(U.pausa('sesion'), null);
+  U.guardaPausa('sesion', 3, 12, { pasos: [] }); assert.ok(U.pausa('sesion')); const k = 'lp-pausa', o = JSON.parse(mem.get(k)); o.sesion.dia = P.localDay(-1); mem.set(k, JSON.stringify(o)); assert.ok(U.pausa('sesion'), 'al día siguiente sigue'); o.sesion.t -= 4 * 864e5; mem.set(k, JSON.stringify(o)); assert.equal(U.pausa('sesion'), null);
 });
 test('misión: las palabras nuevas salen con dibujos y las que domina, a escribir o en frases', () => {
   const T = ['listen', 'translate', 'picture', 'sentence', 'truefalse', 'spelling', 'speaking'], n = {}, s = {}, dificil = new Set(['spelling', 'sentence', 'translate']);

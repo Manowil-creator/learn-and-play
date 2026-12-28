@@ -38,9 +38,8 @@ test('lo que ya sé: solo cuenta los niveles pasados en la app, también los de 
 });
 
 test('el curso solo se cambia en Familia, y Familia pide el código', () => {
-  assert.equal(app.split('data-curso="').length, 2);
-  assert.ok(app.indexOf('data-curso="') > app.indexOf('function familiaHtml') && app.indexOf('data-curso="') < app.indexOf('const PARTES'));
-  assert.equal(app.split("ve('family')").length, 2); assert.match(app, /LPPadres\.pedir\([^)]*\)\) ve\('family'\)/);
+  assert.ok(!app.includes('data-curso="')); assert.equal(fs.readFileSync('js/familia-panel.js', 'utf8').split('<button class="age ${curso === c').length, 2);
+  assert.equal(app.split("ve('family')").length, 2); assert.match(app, /LPPadres\.pedir\([^)]*\)\) \{[^}]*ve\('family'\)/);
 });
 
 test('medallas: todos los botones «Ir» llevan a un sitio que existe', () => {

@@ -1,0 +1,138 @@
+// La zona de familias en pantalla (v4.36), en tres partes: el progreso de cada niño, los jugadores y los ajustes. Se entra con el código de adultos (js/app.js).
+import { load, save, cursoActual, cursoDe, guardarCurso, masteryStats, parseProgress, sanitize, localDay, diasDe, planHoy, perfiles, perfilActual, elegirPerfil, limpiaNombre, PERFILES } from './progress.js';
+import { characterArt } from './characters.js';
+import { ficha, personajeDe, CURSOS } from './panel.js';
+import { decir } from './speech.js';
+import { nivelVoz, ponNivelVoz, NIVELES_VOZ } from './voz.js';
+import { pruebaFamiliaHtml } from './prueba-juego.js';
+import { inglesFamiliaHtml } from './viaje-juego.js';
+import { mapaHtml } from './mapa.js';
+import { familyReport, consejo } from './camino.js';
+import { semanaHtml, limiteHtml, ponLimite, enLineaHtml, ponEnLinea } from './familia.js';
+import { pausas, borraPausas } from './pausa.js';
+import { probarMicro } from './pronuncia.js';
+import { fichaImprimir } from './ficha-imprimir.js';
+import * as nube from './nube.js';
+import { cuentaHtml, cuentaActiva } from './cuenta.js';
+import { icon } from './art.js';
+
+const PARTES = [['progreso', 'target', 'Progreso'], ['jugadores', 'family', 'Jugadores'], ['ajustes', 'muscle', 'Ajustes']];
+let parte = 'progreso', recien = false;
+const abiertos = new Set(); // los apartados que siguen abiertos al volver a pintar
+const cierra = () => abiertos.clear();
+export const alEntrar = () => { parte = 'progreso'; cierra(); };
+export const enCuenta = () => { parte = 'ajustes'; recien = true; abiertos.add('cuenta'); }; // al volver de Google o de un correo
+const ajuste = k => localStorage.getItem('lp-' + k) === '1', micro = () => localStorage.getItem('lp-micro') === '1';
+
+// ---- Mientras se mira a un niño, el jugador elegido es él. Al salir vuelve a jugar quien estaba ----
+const ANTES = 'lp-familia-antes';
+export const recuerdaJugador = () => { if (localStorage.getItem(ANTES) === null) localStorage.setItem(ANTES, perfilActual()); };
+export const olvidaJugador = () => localStorage.removeItem(ANTES);
+export function devuelveJugador() {
+  const id = localStorage.getItem(ANTES); if (id === null) return; olvidaJugador();
+  if (perfiles().some(x => x.id === id && x.usado)) elegirPerfil(id); // si lo han quitado, se queda el que hay
+}
+
+// ---- Cómo va hoy cada jugador, sin tener que elegirlo ----
+export function estadoHoy(x) {
+  const plan = planHoy(x.p), hoy = localDay(), dias = diasDe(x.p).filter(d => d >= localDay(-6)).length;
+  const media = plan.mision || plan.sesion || pausas(x.id).some(y => y.dia === hoy && ['mision', 'sesion', 'lectura'].includes(y.id));
+  return { que: plan.hecho ? 'hecha' : media ? 'medias' : 'no', texto: plan.hecho ? 'Sesión de hoy, hecha' : media ? 'Sesión de hoy, a medias' : 'Hoy aún no ha empezado', dias };
+}
+const hijosHtml = (jugadores, yo) => `<div class="hijos" role="group" aria-label="Elige un jugador">${jugadores.filter(x => x.usado || x.id === yo.id).map(x => { const e = estadoHoy(x); return `<button data-hijo="${x.id}" aria-pressed="${x.id === yo.id}">${characterArt(personajeDe(x.p, x.id ? 'captain' : undefined), 'mini')}<span><b>${x.nombre}</b><small>${cursoDe(x.id)}.º · ${e.dias} de 7 días</small><small class="hoy-${e.que}">${e.que === 'hecha' ? icon('check') + ' ' : ''}${e.texto}</small></span></button>`; }).join('')}</div>`;
+
+const CUERPO = {
+  progreso: ({ p, nombre, curso }) => {
+    const m = masteryStats(), flojas = Object.entries(p.mastery || {}).filter(([, m]) => m.level < 3).sort((a, b) => a[1].level - b[1].level).slice(0, 6).map(([en]) => en);
+    return `${inglesFamiliaHtml(p, nombre, curso)}
+      ${semanaHtml(p, nombre, consejo(p, nombre))}
+      <details data-d="materias"><summary>${icon('target')} ${nombre}, materia a materia</summary><p><b>Mapa de destrezas de ${curso}.º</b></p><p class="hint">Cada porcentaje son los temas del curso que ya ha demostrado saber, sin contar los extra. Toca una materia para ver sus destrezas y qué le falta. Al completar una gana un diploma, que está en su vitrina.</p>${mapaHtml(p, { familia: true })}${familyReport(p)}
+      <p>Palabras de inglés: <strong>${m.mastered}</strong> ${m.mastered === 1 ? 'aprendida' : 'aprendidas'} de ${m.seen} vistas${m.porConfirmar ? ` · <strong>${m.porConfirmar}</strong> por confirmar` : ''} · <strong>${m.due}</strong> para repasar hoy</p>${flojas.length ? `<p>Palabras a reforzar: <strong lang="en">${flojas.join(', ')}</strong></p>` : ''}</details>
+      ${pruebaFamiliaHtml(p, nombre, curso)}
+      <details data-d="ficha"><summary>${icon('printer')} Ficha para imprimir</summary><p>Lleva lo que ${nombre} falló o le toca repasar, con soluciones.</p><div class="row"><button id="print-sheet">${icon('printer')} Ver la ficha</button></div></details>`;
+  },
+  jugadores: ({ p, nombre, curso, jugadores, yo }) => {
+    const otros = jugadores.filter(x => x.usado && x.id !== yo.id).length, sitio = jugadores.some(x => !x.usado && x.id !== yo.id);
+    return `${sitio ? `<p class="row"><button id="hijo-otro">+ Añadir jugador</button></p>` : `<p class="nota">Caben ${PERFILES.length} jugadores en cada dispositivo. Para añadir otro, quita antes el que no uséis.</p>`}
+      <section class="fam-uno" aria-labelledby="uno-t"><h3 id="uno-t">Ajustes de ${nombre}</h3>
+      <label for="su-nombre">Nombre o apodo</label><div class="row alias-f"><input id="su-nombre" class="spell-input" maxlength="14" autocomplete="off" value="${limpiaNombre(p.nombre)}"><button id="nombre-ok" class="ghost">Guardar</button></div><p id="fam-msg" role="status" aria-live="polite"></p>
+      <details class="age-picker" data-d="curso"><summary>${icon('school')} Curso: <b>${curso}.º</b> <span>Cambiar</span></summary><div class="row">${CURSOS.map(([c, e]) => `<button class="age ${curso === c ? 'selected' : ''}" data-curso="${c}" aria-pressed="${curso === c}"><strong>${c}.º</strong><span>${e}</span></button>`).join('')}</div><p class="nota">Cada curso guarda su nivel: si vuelve a este, sigue donde estaba. Las estrellas y las medallas no cambian. Si tiene algo a medias, empezará de nuevo en el curso que elijas.</p></details>
+      ${limiteHtml(p, nombre, otros)}
+      ${enLineaHtml(p, nombre)}
+      <details class="age-picker" data-d="voz"><summary>${icon('speaker')} Lectura en voz alta: <b>${NIVELES_VOZ[nivelVoz()][0]}</b> <span>Cambiar</span></summary><fieldset class="voz-n"><legend>Cuánto le lee la app</legend>${NIVELES_VOZ.map(([n, t], i) => `<button data-voz="${i}" aria-pressed="${nivelVoz() === i}"><b>${n}</b><small>${t}</small></button>`).join('')}</fieldset><p class="nota">En 1.º y 2.º viene puesto «Lo justo». Las voces son grabaciones hechas por ordenador y van dentro de la app: no se envía nada.</p></details>
+      <details data-d="copia"><summary>${icon('lock')} Copia de seguridad</summary><p>Guarda en un archivo el progreso de ${nombre} y ábrelo en otro móvil. Con la cuenta de familia, en Ajustes, no hace falta.</p><div class="row"><button id="export-progress">${icon('export')} Guardar copia de ${nombre}</button><label class="import-label">${icon('import')} Abrir una copia<input id="import-progress" type="file" accept="application/json" hidden></label></div><p class="nota">La copia que abras cambia el progreso de ${nombre}, y te pediremos otra vez el código.</p></details>
+      <details data-d="quitar"><summary>${icon('trash')} Empezar de cero o quitar a ${nombre}</summary><p><b>Empezar de cero</b> borra lo que ha aprendido, sus estrellas, medallas y trofeos. Se quedan su nombre, su curso, sus límites y su partida de Friends Stars.</p><p><b>Quitar jugador</b> lo borra todo, también su partida de Friends Stars.</p><p class="nota">No se puede deshacer. Si dudas, guarda antes una copia. Las dos cosas vuelven a pedir el código.</p><div class="row"><button id="de-cero" class="ghost">Empezar de cero</button><button id="quitar" class="peligro">${icon('trash')} Quitar a ${nombre}</button></div></details></section>`;
+  },
+  ajustes: ({ version }) => `${cuentaHtml()}
+      <details data-d="aparato"><summary>${icon('mobile')} Este dispositivo</summary><p class="hint">Vale para todos los jugadores.</p><div class="row"><button id="toggle-text" aria-pressed="${ajuste('texto')}">Texto grande: ${ajuste('texto') ? 'sí' : 'no'}</button><button id="toggle-motion" aria-pressed="${ajuste('quieto')}">Menos movimiento: ${ajuste('quieto') ? 'sí' : 'no'}</button><button id="toggle-mic" aria-pressed="${micro()}">${icon('microphone')} Micrófono: ${micro() ? 'sí' : 'no'}</button>${micro() ? `<button id="probar-mic">${icon('headphone')} Probar el micrófono</button>` : ''}</div>
+      <p class="nota">El micrófono entiende lo que dice en inglés y le marca qué palabra repetir; en español, se graba y se oye. Todo pasa dentro del móvil: la voz no se guarda ni se envía. La primera vez se descargan unos 40 MB. Activarlo vuelve a pedir el código de adultos.</p></details>
+      <details data-d="codigo"><summary>${icon('lock')} Código de adultos</summary><p>Abre Familia y protege lo que decide un adulto: añadir y quitar jugadores, el curso, los límites y las partidas en línea.</p><div class="row"><button id="codigo">Cambiar el código</button></div><p id="codigo-msg" role="status" aria-live="polite"></p></details>
+      <details data-d="como"><summary>${icon('bulb')} Cómo funciona</summary><ol class="como"><li><b>Aprende.</b> El inglés es el área principal: cada día hay una sesión de unos 15 minutos con un solo botón. Empieza por una misión de inglés y sigue un día con Mates, que abre con memoria y lógica, y otro con Lectura, además de lo que toque repasar de cualquier materia. La app calcula qué ejercicios le van a costar un poco sin desanimarle: si falla dos seguidos, baja; si acierta varios, sube. Al completarla gana 10 estrellas. Lengua, Naturaleza y Sociales están en Aprender, para cuando quiera. Puede parar cuando quiera con el botón de pausa: si vuelve al día siguiente, sigue por donde iba. Su sitio queda guardado tres días.</li><li><b>Viaja en inglés.</b> Cada curso tiene un cuento de seis capítulos en el faro. En cada uno escucha un diálogo, aprende sus palabras y al final habla en la escena. Así gana un sello en su pasaporte por algo que ya sabe hacer en inglés.</li><li><b>Recuerda.</b> Un tema está aprendido cuando acierta a la primera las 5 primeras preguntas u 8 de 10. La app lo vuelve a preguntar a los 2 días y después cada vez más tarde. Sube de nivel al aprender todos sus temas. Una palabra de inglés está aprendida cuando la acierta varias veces y en días distintos.</li><li><b>Gana.</b> Las estrellas muestran lo que practica y abren personajes: 1 por acierto a la primera, 2 si es de repaso y menos si repite un nivel ya pasado. Las medallas y los trofeos celebran metas grandes. Los minutos se gastan en Friends Stars, y los demás juegos no los gastan. Si queréis, podéis poner un límite al día.</li><li><b>Juega.</b> Con la sesión de hoy hecha no hay más preguntas en todo el día. Si falta, salen dos cada cinco partidas; en ajedrez y damas, ninguna. Los juegos van sin cuentas ni preguntas: solo las llevan en su nivel experto, que se abre tras muchas partidas muy buenas y se puede apagar.</li></ol><p><b>Lo que la app no puede saber:</b> si alguien le ha ayudado, si tarda porque piensa o porque se ha distraído, cómo pronuncia cuando no usa el micrófono y si escribe bien los textos del taller.</p><p>Con la sesión de hoy es suficiente. Lo que falla vuelve a salir otro día. En Lengua e Inglés hay además un taller para escribir y hablar: es voluntario, y la app no corrige la ortografía, así que conviene que leáis juntos sus textos. En Programar guía a un robot con bloques y aprende a ordenar pasos, repetir, decidir y buscar errores. En Dinero lleva una tienda: compra, pone precios, da el cambio, ahorra y aprende a distinguir lo necesario del capricho y a reconocer engaños. Las dos son voluntarias y no cuentan para la sesión de hoy. Dentro de Friends Stars encontrará también créditos por lo que ha aprendido.</p></details>
+      <p class="row"><button id="share-app">${icon('share')} Compartir con otra familia</button></p><p><a href="privacidad.html">Privacidad y seguridad para familias</a> · <a href="terminos.html">Condiciones de uso</a></p>
+      <footer><p>Sin publicidad. La cuenta es opcional: sin ella, el progreso se guarda solo en este navegador.</p><p class="version">Learn and Play v${version}</p><p>Arte: Fluent Emoji de Microsoft (MIT), sprites de Kenney (CC0) y dibujos propios · <a href="creditos.html">Créditos y licencias</a></p></footer>`,
+};
+export function familiaHtml(c) {
+  return `<section class="parents"><div class="mat-cab"><button data-ir="home" class="ghost">◀ Salir</button><h2>${icon('family')} Familia</h2></div>
+    <div class="pestanas fam-tabs" role="tablist" aria-label="Familia">${PARTES.map(([id, ic, t]) => `<button role="tab" data-parte="${id}" aria-selected="${id === parte}">${icon(ic)} ${t}</button>`).join('')}</div>
+    <div role="tabpanel">${parte === 'ajustes' ? '' : hijosHtml(c.jugadores, c.yo)}${CUERPO[parte]({ ...c, curso: cursoActual() })}</div></section>`;
+}
+
+// acciones: pinta(foco): vuelve a pintar sin mover la página; cambia(): ha cambiado el jugador o su curso; vuelve(): pinta desde arriba; prueba(materia); sinNadie(): no queda ningún jugador; aplica(): los ajustes del dispositivo
+export function familiaActiva(app, { themes, jugadores, yo, nombre, pinta, cambia, vuelve, prueba, sinNadie, aplica }) {
+  const $ = s => app.querySelector(s), en = (s, f) => app.querySelectorAll(s).forEach(b => { b.onclick = () => f(b); }), adulto = t => window.LPPadres.pedir(t);
+  app.querySelectorAll('.parents details').forEach(d => { const k = d.id || d.dataset.d; if (!k) return; if (abiertos.has(k)) d.open = true; d.ontoggle = () => { d.open ? abiertos.add(k) : abiertos.delete(k); }; });
+  const di = (s, t) => { const m = $(s); if (m) m.textContent = t; }, guarda = (f, foco, s, t) => { const p = load(); f(p); save(p); return Promise.resolve(pinta(foco)).then(() => s && di(s, t)); };
+  en('[data-parte]', b => { parte = b.dataset.parte; cierra(); vuelve().then(() => { const t = $(`[data-parte=${parte}]`); if (t) t.focus({ preventScroll: true }); }); });
+  en('[data-hijo]', b => { elegirPerfil(b.dataset.hijo); cambia(`[data-hijo="${b.dataset.hijo}"]`); });
+
+  if (parte === 'progreso') {
+    en('[data-prueba]', b => prueba(b.dataset.prueba));
+    $('#print-sheet').onclick = () => fichaImprimir(app, themes.flatMap(t => t.words), vuelve);
+  }
+  if (parte === 'jugadores') {
+    en('#hijo-otro', () => ficha(app, jugadores.find(x => !x.usado && x.id !== yo.id).id, () => { cierra(); cambia(); window.scrollTo({ top: 0 }); }, vuelve));
+    const nombra = () => { const n = limpiaNombre($('#su-nombre').value); if (!n) { di('#fam-msg', 'Escribe un nombre.'); return $('#su-nombre').focus(); } guarda(p => { p.nombre = n; }, '#nombre-ok', '#fam-msg', 'Nombre guardado.'); };
+    $('#nombre-ok').onclick = nombra; $('#su-nombre').onkeydown = e => { if (e.key === 'Enter') nombra(); };
+    en('[data-curso]', b => { guardarCurso(b.dataset.curso); cambia(`[data-curso="${b.dataset.curso}"]`); });
+    en('[data-limite]', b => guarda(p => ponLimite(p, +b.dataset.limite), `[data-limite="${b.dataset.limite}"]`));
+    en('#limite-todos', () => { const n = load().limiteFs || 0, l = perfiles().filter(x => x.usado); for (const x of l) { elegirPerfil(x.id); const p = load(); ponLimite(p, n); save(p); } elegirPerfil(yo.id); pinta('#limite-todos').then(() => di('#limite-msg', `Puesto a los ${l.length} jugadores.`)); });
+    const linea = (modo, foco, t) => { const p = load(); if (!ponEnLinea(p, $('#alias').value, modo)) { di('#linea-msg', 'Escribe antes un alias.'); return $('#alias').focus(); } save(p); pinta(foco).then(() => di('#linea-msg', t)); };
+    en('[data-linea]', b => linea(b.dataset.linea, `[data-linea="${b.dataset.linea}"]`, 'Guardado.'));
+    $('#alias-ok').onclick = () => linea(undefined, '#alias-ok', 'Alias guardado.');
+    en('[data-voz]', b => { ponNivelVoz(b.dataset.voz); pinta(`[data-voz="${b.dataset.voz}"]`); decir([`${NIVELES_VOZ[b.dataset.voz][0]}.`, NIVELES_VOZ[b.dataset.voz][1]]); });
+    $('#export-progress').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(load())], { type: 'application/json' })); a.download = 'learn-and-play-progreso.json'; a.click(); };
+    $('#import-progress').onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      f.text().then(async t => { const copia = parseProgress(t), p = load(); if (await adulto(`Vas a cambiar el progreso de ${nombre} por el de la copia.`)) { if (!('limiteFs' in copia) && p.limiteFs) copia.limiteFs = p.limiteFs; if (!('online' in copia) && p.online) Object.assign(copia, { online: p.online, alias: p.alias }); save(copia); nube.reemplazado(yo.id); borraPausas(); cierra(); cambia(); } }).catch(() => alert('Archivo no válido'));
+      e.target.value = '';
+    };
+    const nubeTambien = nube.activada() ? ' También en la cuenta y en los demás dispositivos.' : '';
+    $('#de-cero').onclick = async () => { if (!await adulto(`Vas a borrar todo lo que ha aprendido ${nombre}, con sus estrellas, medallas y trofeos.${nubeTambien} No se puede deshacer.`)) return; save(deCero(load())); nube.reemplazado(yo.id); borraPausas(); cierra(); cambia('#nombre-ok').then(() => di('#fam-msg', `${nombre} empieza de cero.`)); };
+    $('#quitar').onclick = async () => {
+      if (!await adulto(`Vas a quitar a ${nombre} y todo lo suyo, también su partida de Friends Stars.${nubeTambien} No se puede deshacer.`)) return;
+      nube.borrado(yo.id); nube.vacia(yo.id); cierra();
+      const queda = perfiles().find(x => x.usado); if (!queda) { olvidaJugador(); return sinNadie(); }
+      elegirPerfil(queda.id); cambia(); window.scrollTo({ top: 0 });
+    };
+  }
+  if (parte === 'ajustes') {
+    cuentaActiva(app, { recien, adulto, cambia: t => { abiertos.add('cuenta'); cambia().then(() => { const m = $('#cta-msg'); if (m) { m.textContent = t; m.classList.add('ok'); m.scrollIntoView({ block: 'center' }); } }); } }); recien = false;
+    const cambiaAjuste = (k, b) => { localStorage.setItem('lp-' + k, ajuste(k) ? '0' : '1'); aplica(); pinta(b); };
+    $('#toggle-motion').onclick = () => cambiaAjuste('quieto', '#toggle-motion');
+    $('#toggle-text').onclick = () => cambiaAjuste('texto', '#toggle-text');
+    $('#toggle-mic').onclick = async () => {
+      if (micro()) localStorage.removeItem('lp-micro');
+      else if (await adulto('Vas a activar el micrófono para practicar la pronunciación. La voz se entiende dentro del móvil: no se guarda ni se envía. La primera vez se descargan unos 40 MB, mejor con wifi.')) localStorage.setItem('lp-micro', '1');
+      else return;
+      pinta('#toggle-mic');
+    };
+    en('#probar-mic', () => probarMicro(app, () => pinta('#probar-mic')));
+    $('#codigo').onclick = async () => { if (await window.LPPadres.cambiar()) di('#codigo-msg', 'Código cambiado.'); };
+    $('#share-app').onclick = async () => {
+      const data = { title: 'Learn and Play', text: 'Inglés, Matemáticas, Lengua, Naturaleza y Sociales para niños, gratis y sin publicidad. El juego es el premio por aprender.', url: location.href.split('#')[0] };
+      try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); alert('Enlace copiado'); } } catch {}
+    };
+  }
+}
+// El mismo jugador sin nada aprendido: se quedan su nombre y lo que ha decidido la familia
+export function deCero(p) { const n = sanitize(null); n.listo = true; for (const k of ['nombre', 'alias', 'online', 'limiteFs']) if (k in p) n[k] = p[k]; return n; }

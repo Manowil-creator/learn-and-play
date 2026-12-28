@@ -106,7 +106,7 @@ export function quienJuega(app, sigue, volver) {
     ${volver ? '<button id="quien-x" class="ghost">Volver</button>' : ''}</section>`;
   ponVoz(app);
   app.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { elegirPerfil(b.dataset.p); sigue(); }; });
-  const n = app.querySelector('[data-nuevo]'); if (n) n.onclick = () => ficha(app, n.dataset.nuevo, sigue, () => quienJuega(app, sigue, volver));
+  const n = app.querySelector('[data-nuevo]'); if (n) n.onclick = async () => (!window.LPPadres || !window.LPPadres.hayCodigo() || await window.LPPadres.pedir('Para añadir un jugador.')) && ficha(app, n.dataset.nuevo, sigue, () => quienJuega(app, sigue, volver));
   const x = app.querySelector('#quien-x'); if (x) x.onclick = volver;
   window.scrollTo({ top: 0 });
 }

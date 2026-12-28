@@ -71,7 +71,7 @@ create or replace function public.lp_informe(jugadores jsonb) returns boolean la
 declare yo uuid := public.lp_mia(); x jsonb;
 begin
   if not exists (select 1 from public.lp_avisos a where a.user_id = yo and (a.semanal or a.sesion or a.falta)) then return false; end if;
-  if jsonb_typeof(jugadores) <> 'array' or jsonb_array_length(jugadores) > 3 then raise exception 'datos no válidos'; end if;
+  if jsonb_typeof(jugadores) <> 'array' or jsonb_array_length(jugadores) > 6 then raise exception 'datos no válidos'; end if;
   for x in select * from jsonb_array_elements(jugadores) loop
     -- solo de jugadores que son suyos
     if exists (select 1 from public.lp_jugadores j where j.user_id = yo and j.uid = x ->> 'uid' and not j.borrado) then

@@ -44,7 +44,7 @@ test('días: un día sin entrar no quita nada, y quien tenía una racha conserva
 test('jugadores: cada uno con su nombre; los datos importados no pueden meter HTML', () => {
   ls['learn-and-play-progress'] = JSON.stringify({ nombre: '<img src=x>Ana', stars: 3 });
   ls['learn-and-play-progress-perfil-2'] = 'roto';
-  const l = P.perfiles(); assert.equal(l[0].nombre, 'img src=xAna'); assert.equal(l[1].nombre, 'Jugador 2'); assert.deepEqual(l.map(x => x.usado), [true, false, false]);
+  const l = P.perfiles(); assert.equal(l[0].nombre, 'img src=xAna'); assert.equal(l[1].nombre, 'Jugador 2'); assert.deepEqual(l.map(x => x.usado), [true, false, false, false, false, false]);
   const malo = P.sanitize({ medallas: { misiones: '<b>', __proto__: 3 }, personaje: '<x>', played: { maths: '9' }, ajedrez: { lec: 'x', w: 7 }, damas: 4, copas: 'z', learn: 5, mastery: { a: null }, bestStreak: '<i>' });
   for (const [id] of PESTANAS) { const h = panelHtml(malo, 'Ana', id); assert.ok(!/<x>|NaN|undefined/.test(h), id); }
   assert.match(consejo(malo, 'Ana'), /Ana aún no ha hecho/);

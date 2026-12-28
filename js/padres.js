@@ -9,8 +9,8 @@
   const cuando = t => new Date(t).toLocaleString('es-ES', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
   let abierta = null;
 
-  // pedir('para qué') -> Promise<boolean>
-  function pedir(motivo) {
+  // pedir('para qué') -> Promise<boolean>. nuevo: tras decir el código de ahora, se pone otro
+  function pedir(motivo, nuevo = false) {
     if (abierta) return abierta;
     abierta = new Promise(fin => {
       const d = document.createElement('div');
@@ -27,16 +27,16 @@
 
       function crear() {
         const a = 12 + Math.floor(Math.random() * 8), b = 13 + Math.floor(Math.random() * 7);
-        pinta(`${intro.outerHTML}<p>Crea un código de 4 números que solo sepan los adultos.</p>${campo('pd-c', `Para empezar: ¿cuánto es ${a} × ${b}?`, 'text')}${campo('pd-n', 'Código nuevo', 'password')}${campo('pd-r', 'Repite el código', 'password')}${boton('pd-no', 'Cancelar')}${boton('pd-ok', 'Guardar código', true)}`);
+        pinta(`${intro.outerHTML}<p>${nuevo ? 'Pon' : 'Crea'} un código de 4 números que solo sepan los adultos.</p>${nuevo ? '' : campo('pd-c', `Para empezar: ¿cuánto es ${a} × ${b}?`, 'text')}${campo('pd-n', 'Código nuevo', 'password')}${campo('pd-r', 'Repite el código', 'password')}${boton('pd-no', 'Cancelar')}${boton('pd-ok', 'Guardar código', true)}`);
         $('pd-no').onclick = () => cerrar(false);
         $('pd-ok').onclick = () => {
           const n = $('pd-n').value.trim();
-          if (Number($('pd-c').value) !== a * b) return msg('La cuenta no es correcta.');
+          if (!nuevo && Number($('pd-c').value) !== a * b) return msg('La cuenta no es correcta.');
           if (!/^\d{4}$/.test(n)) return msg('El código debe tener 4 números.');
           if (n !== $('pd-r').value.trim()) return msg('Los dos códigos no coinciden.');
           guardar({ h: huella(n) }); cerrar(true);
         };
-        $('pd-c').focus();
+        $(nuevo ? 'pd-n' : 'pd-c').focus();
       }
       function entrar() {
         pinta(`${intro.outerHTML}${campo('pd-n', 'Código de adultos', 'password')}${boton('pd-no', 'Cancelar')}${boton('pd-ok', 'Entrar', true)}<br>${boton('pd-olv', 'He olvidado el código')}`);
@@ -44,7 +44,7 @@
         const ok = () => {
           const o = leer();
           if (o.hasta > Date.now()) return msg('Demasiados intentos. Espera 5 minutos.');
-          if (huella($('pd-n').value.trim()) === o.h) { guardar({ h: o.h }); return cerrar(true); }
+          if (huella($('pd-n').value.trim()) === o.h) { guardar({ h: o.h }); return nuevo ? crear() : cerrar(true); }
           o.f = (o.f || 0) + 1; if (o.f >= MAX) { o.f = 0; o.hasta = Date.now() + ESPERA; }
           guardar(o); $('pd-n').value = ''; msg('Ese no es el código.');
         };
@@ -60,5 +60,5 @@
     });
     return abierta;
   }
-  window.LPPadres = { pedir, hayCodigo: () => !!leer().h };
+  window.LPPadres = { pedir, cambiar: () => pedir('Para cambiarlo, di primero el código de ahora.', true), hayCodigo: () => !!leer().h };
 })();

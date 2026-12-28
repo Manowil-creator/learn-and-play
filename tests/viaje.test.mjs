@@ -59,7 +59,7 @@ test('lo guardado se valida y se une entre dos dispositivos', () => {
 test('el inglés va primero: plan de hoy, mapa y familia', () => {
   mem.clear(); P.guardarCurso('2'); const p = nuevo(), app = readFileSync(raiz + 'js/app.js', 'utf8');
   assert.match(P.textoPlan(p), /haz la misión de inglés/);
-  assert.ok(app.indexOf("if (!plan.mision") < app.indexOf("if (!plan.sesion")); assert.ok(app.indexOf('${inglesFamiliaHtml') < app.indexOf('${semanaHtml'));
+  assert.ok(app.indexOf("if (!plan.mision") < app.indexOf("if (!plan.sesion")); assert.ok(/\$\{inglesFamiliaHtml[^]*\$\{semanaHtml/.test(readFileSync(raiz + 'js/familia-panel.js', 'utf8')));
   const h = valleMapa({ p, curso: '2', medias: new Set(), donde: 'maths', heroe: '', nuevas: {} }); assert.match(h, /class="lugar ingles grande"/); assert.equal(h.split(' grande"').length, 2);
   assert.match(valleHoy({ p, curso: '2', paradas: [{ ir: 'mision', n: 'Inglés', ic: 'ingles', m: 'ingles', grande: true }, { ir: 'x', n: 'x', ic: 'mates' }, { ir: 'games', n: 'Jugar', ic: 'jugar' }], titulo: '', heroe: '', nuevas: {} }), /lugar grande ahora/);
   for (const c of '123456') for (const q of [p, (x => { V.apuntaCuento(x, capitulosDe(c)[0].id); V.ponSello(x, capitulosDe(c)[0].id); return x; })(nuevo())]) for (const t of [J.viajeHtml(q, c, new Set()), J.inglesFamiliaHtml(q, 'Ana', c)]) assert.ok(!/undefined|NaN/.test(t));

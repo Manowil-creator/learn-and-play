@@ -1,7 +1,7 @@
 // La cuenta de familia (v4.0): guarda el progreso de los jugadores en el mismo Supabase que Friends Stars y con la misma sesión.
 // No se carga ni se conecta nada hasta que un adulto entra desde Familia. Cada jugador es una fila de lp_jugadores (supabase/cuenta-familia.sql).
 // No suben los nombres ni los textos del taller: se quedan en cada dispositivo. El alias para jugar en línea, que pone un adulto, sí.
-import { perfiles, sanitize, limpiaNombre, localDay } from './progress.js';
+import { PERFILES, perfiles, sanitize, limpiaNombre, localDay } from './progress.js';
 import { fusion, igual } from './fusion.js';
 import { informeDe } from './informe.js';
 
@@ -39,7 +39,8 @@ export function pon(id, o) {
   if (o.pend > 0) localStorage.setItem(K.pend + s, String(+o.pend)); else localStorage.removeItem(K.pend + s);
   if (obj(o.moto)) localStorage.setItem(K.moto + s, JSON.stringify(o.moto));
 }
-const vacia = id => { for (const k of Object.values(K)) localStorage.removeItem(k + suf(id)); localStorage.removeItem('lp-pausa' + suf(id)); };
+// Quita de este dispositivo todo lo de un jugador
+export const vacia = id => { for (const k of Object.values(K)) localStorage.removeItem(k + suf(id)); for (const k of ['lp-pausa', 'lp-sesion-t']) localStorage.removeItem(k + suf(id)); localStorage.removeItem('lp-luces-' + id); };
 
 // ---- Sesión ----
 let sb = null, sbP = null;
@@ -90,7 +91,8 @@ export async function correoPrueba() { localStorage.removeItem(CORREO); await ma
 async function mandaInforme() {
   const e = estado(), l = Object.entries(e.j).filter(([, j]) => j.v).map(([id, j]) => ({ uid: j.uid, ...informeDe(sanitize(lee(K.p + suf(id))), localStorage.getItem(K.curso + suf(id)) || '') })).slice(0, CABEN);
   const hoy = localDay(), ya = lee(CORREO), t = JSON.stringify(l); if (!l.length || (ya && (ya.t === t || (ya.no && ya.dia === hoy)))) return;
-  let si = false; try { si = await pide('lp_informe', { jugadores: l }); } catch (x) { if (!/PGRST20|42883/.test(x && x.code || '')) throw x; } // sin instalar en el servidor: como si no quisiera
+  let si = false; const envia = x => pide('lp_informe', { jugadores: x });
+  try { si = await envia(l).catch(x => { if (l.length > 3 && !/PGRST20|42883/.test(x && x.code || '')) return envia(l.slice(0, 3)); throw x; }); } catch (x) { if (!/PGRST20|42883/.test(x && x.code || '')) throw x; } // sin instalar en el servidor: como si no quisiera. El correo-familia.sql de la 4.32 solo admitía tres
   localStorage.setItem(CORREO, JSON.stringify(si ? { t } : { no: 1, dia: hoy }));
 }
 
@@ -113,7 +115,7 @@ export async function traeFs() {
     delete fs.name; localStorage.setItem(K.fs, JSON.stringify({ ...fs, ...(aqui && aqui.timeOff ? { timeOff: aqui.timeOff } : {}), giftLast: Math.max(+fs.giftLast || 0, +(aqui && aqui.giftLast) || 0) })); return true;
   } catch { return false; } // si esa tabla no está, no pasa nada
 }
-export const CABEN = 3;
+export const CABEN = PERFILES.length;
 // quien: { perfil: uid de la nube o '' si es otro jugador }. Dice si caben
 export const caben = (quien, nube) => nube.length + Object.values(quien).filter(x => !x).length <= CABEN && new Set(Object.values(quien).filter(Boolean)).size === Object.values(quien).filter(Boolean).length;
 export function junta(quien) {
@@ -143,7 +145,7 @@ async function hazlo(puede) {
     ahora(); for (const id of usados()) if (!e.j[id]) e.j[id] = { uid: nuevoUid(), v: 0, ep: 0 }; guarda(e);
     for (const x of nube.values()) {
       if (x.borrado || Object.values(estado().j).some(y => y.uid === x.uid)) continue;
-      const fila = await baja(x.uid); ahora(); const u = usados(), libre = ['', 'perfil-2', 'perfil-3'].find(id => !u.includes(id) && !e.j[id]);
+      const fila = await baja(x.uid); ahora(); const u = usados(), libre = PERFILES.find(id => !u.includes(id) && !e.j[id]);
       if (libre === undefined) { sobran++; continue; } if (!fila || !fila.datos) continue;
       vacia(libre); pon(libre, fila.datos); e.j[libre] = { uid: x.uid, v: fila.v, ep: fila.ep }; localStorage.setItem(baseKey(x.uid), JSON.stringify(fila.datos)); guarda(e); cambia = true;
     }

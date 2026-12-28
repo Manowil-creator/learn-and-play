@@ -22,7 +22,7 @@ export function errorTexto(e) {
 const nombreP = id => (CHARACTERS.find(c => c.id === id) || CHARACTERS[0]).name;
 const describe = x => `${x.alias ? esc(x.alias) + ', ' : ''}${nombreP(x.personaje)}, ${x.curso ? x.curso + '.º, ' : ''}${x.stars} ${x.stars === 1 ? 'estrella' : 'estrellas'}`;
 
-export const cuentaHtml = abierta => `<details id="cuenta" ${abierta ? 'open' : ''}><summary>${icon('mobile')} Cuenta de familia <span class="cta-est">${N.activada() ? 'Activada' : 'Sin activar'}</span></summary><div id="cuenta-c"></div></details>`;
+export const cuentaHtml = () => `<details id="cuenta"><summary>${icon('mobile')} Cuenta de familia <span class="cta-est">${N.activada() ? 'Activada' : 'Sin activar'}</span></summary><div id="cuenta-c"></div></details>`;
 // cambia(): se llama si ha llegado progreso de otro dispositivo; adulto(motivo): pide otra vez el código
 export function cuentaActiva(app, { cambia, adulto, recien = false }) {
   const c = app.querySelector('#cuenta-c'), $ = s => c.querySelector(s); let correo = false;

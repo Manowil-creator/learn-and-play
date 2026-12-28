@@ -83,6 +83,8 @@ export function semanaHtml(p, nombre, consejo) {
     ${s.parcial ? `<p class="hint">Los minutos y las misiones se cuentan desde el ${fecha(s.parcial)}.</p>` : ''}
     ${s.dias || s.aprendidos.length ? fila('check', 'Ha aprendido', s.aprendidos.length ? lista(s.aprendidos.slice(0, VISTOS)) + (s.aprendidos.length > VISTOS ? `<p class="hint">Y ${s.aprendidos.length - VISTOS} más.</p>` : '') : nada) : ''}
     ${s.cuesta.length ? fila('target', 'Le cuesta', lista(s.cuesta.slice(0, VISTOS))) : s.dias ? fila('target', 'Le cuesta', '<p>Por ahora, nada en especial.</p>') : ''}
+    ${fila('home', 'En casa', ayuda ? `<p>${ayuda.idea}</p>${ayuda === s.cuesta[0] ? `<p class="hint">Para practicar ${ayuda.que}.</p>` : `<p class="hint">Para ${ayuda === s.casi ? 'acabar de aprender' : 'que no se le olvide'}: ${ayuda.que}.</p>`}` : `<p>${consejo}</p>`)}
+    ${s.dias ? `<details data-d="semana"><summary>Más sobre su semana</summary>
     ${(x => x ? fila('hoy', 'Su sesión diaria', x) : '')(sesionHtml(p, s.desde))}
     ${(x => x ? fila('book', 'Leyendo', x) : '')(lecturaHtml(p, s.desde))}
     ${(x => x ? fila('brain', 'Memoria y lógica', x) : '')(menteHtml(p, s.desde))}
@@ -91,23 +93,23 @@ export function semanaHtml(p, nombre, consejo) {
     ${s.tienda ? fila('tienda', 'Con el dinero', `<p>Ha llevado su tienda ${s.tienda} ${s.tienda === 1 ? 'día' : 'días'} de juego. En casa, dejad que pague algo pequeño y cuente el cambio, o que compare dos precios en el supermercado.</p>`) : ''}
     ${s.enigmas ? fila('enigmas', 'Con los enigmas', `<p>Ha resuelto ${s.enigmas} ${s.enigmas === 1 ? 'enigma' : 'enigmas'}. En casa, pedidle que os cuente cómo lo ha pensado, o jugad a adivinar un objeto con preguntas de sí o no.</p>`) : ''}
     ${s.internet ? fila('escudo', 'Con la seguridad en internet', `<p>Ha superado ${s.internet} ${s.internet === 1 ? 'nivel' : 'niveles'}. En casa, acordad una palabra secreta de la familia para comprobar que sois vosotros, y que sepa que puede contaros cualquier cosa sin que le riñáis. Si tenéis un problema, el 017 de INCIBE es gratuito y confidencial.</p>`) : ''}
-    ${s.inventos ? fila('toolbox', 'En el taller de inventos', `<p>Ha hecho funcionar ${s.inventos} ${s.inventos === 1 ? 'máquina' : 'máquinas'}. En casa, montad una con cajas, libros y una canica, y dejad que falle: cada fallo le dice qué cambiar. Con los enchufes, nunca.</p>`) : ''}
-    ${fila('home', 'En casa', ayuda ? `<p>${ayuda.idea}</p>${ayuda === s.cuesta[0] ? `<p class="hint">Para practicar ${ayuda.que}.</p>` : `<p class="hint">Para ${ayuda === s.casi ? 'acabar de aprender' : 'que no se le olvide'}: ${ayuda.que}.</p>`}` : `<p>${consejo}</p>`)}</section>`;
+    ${s.inventos ? fila('toolbox', 'En el taller de inventos', `<p>Ha hecho funcionar ${s.inventos} ${s.inventos === 1 ? 'máquina' : 'máquinas'}. En casa, montad una con cajas, libros y una canica, y dejad que falle: cada fallo le dice qué cambiar. Con los enchufes, nunca.</p>`) : ''}</details>` : ''}</section>`;
 }
 
 // Límite diario: lo que hay puesto, lo que ha jugado hoy y los botones para cambiarlo
-export function limiteHtml(p, nombre, abierto = false) {
+// otros: cuántos jugadores más hay, para poder ponerles el mismo
+export function limiteHtml(p, nombre, otros = 0) {
   const t = tiempoFs(p), hoy = Math.round(t.jugados), g = Math.ceil(t.guardados);
-  return `<details class="age-picker" ${abierto ? 'open' : ''}><summary>${icon('stopwatch')} Friends Stars al día: <b>${t.limite ? min(t.limite) : 'sin límite'}</b> <span>Cambiar</span></summary>
+  return `<details id="limite" class="age-picker"><summary>${icon('stopwatch')} Friends Stars al día: <b>${t.limite ? min(t.limite) : 'sin límite'}</b> <span>Cambiar</span></summary>
     <p>Hoy ha jugado ${min(hoy)}. Tiene ${min(g)} ${g === 1 ? 'ganado' : 'ganados'} por aprender.</p>
     <div class="row limites" role="group" aria-label="Límite diario de Friends Stars">${LIMITES.map(n => `<button class="age ${n === t.limite ? 'selected' : ''}" data-limite="${n}" aria-pressed="${n === t.limite}"><strong>${n || 'Sin límite'}</strong>${n ? '<span>min</span>' : ''}</button>`).join('')}</div>
-    <p class="nota">Es el límite de ${nombre}: cada jugador tiene el suyo. Los minutos que no gasta se guardan para otro día, y un minuto antes de parar el juego avisa. Los demás juegos no tienen límite.</p></details>`;
+    ${otros ? '<p class="row"><button id="limite-todos" class="ghost">Poner el mismo a todos</button></p><p id="limite-msg" role="status" aria-live="polite"></p>' : ''}<p class="nota">Es el límite de ${nombre}: cada jugador tiene el suyo. Los minutos que no gasta se guardan para otro día, y un minuto antes de parar el juego avisa. Los demás juegos no tienen límite.</p></details>`;
 }
 // Partidas en línea: quién las permite es un adulto, y los demás jugadores solo ven el alias
 const LINEA = { no: ['No', 'Juega solo contra la máquina'], sala: ['Con código', 'Solo en salas privadas, con quien tenga el código'], todas: ['Todas', 'También en salas públicas, con gente que no conoce'] };
-export function enLineaHtml(p, nombre, abierto = false) {
+export function enLineaHtml(p, nombre) {
   const m = enLinea(p);
-  return `<details id="en-linea" class="age-picker" ${abierto ? 'open' : ''}><summary>${icon('family')} Partidas en línea: <b>${m === 'no' ? 'no permitidas' : m === 'sala' ? 'con código' : 'todas'}</b> <span>Cambiar</span></summary>
+  return `<details id="en-linea" class="age-picker"><summary>${icon('family')} Partidas en línea: <b>${m === 'no' ? 'no permitidas' : m === 'sala' ? 'con código' : 'todas'}</b> <span>Cambiar</span></summary>
     <label for="alias">Alias de ${nombre} en Friends Stars</label><div class="row alias-f"><input id="alias" class="spell-input" maxlength="14" autocomplete="off" value="${p.alias || limpiaNombre(p.nombre)}"><button id="alias-ok" class="ghost">Guardar alias</button></div>
     <p class="nota">Es lo que ven los demás en las partidas en línea. Mejor que no sea su nombre y apellidos.</p>
     <p>¿Puede jugar por internet con otras personas?</p>

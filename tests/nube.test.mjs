@@ -105,7 +105,7 @@ test('cuenta: no escribe en mitad de un juego, y sin red todo sigue aquí', asyn
 test('cuenta: con otra cuenta no se mezcla nada, y al cerrar sesión el progreso se queda', async () => {
   await listos(); entra('movil', 'u2'); const n = filas.length; await N.sincroniza(); assert.equal(filas.length, n); assert.equal(N.activada(), false); assert.ok(N.sesion());
   dev('tableta'); await N.cierra(); assert.equal(N.sesion(), null); assert.equal(de('tableta', '').stars, 90); assert.ok(![...mem.keys()].some(k => k.startsWith('lp-nube')));
-  assert.equal(N.caben({ '': '', 'perfil-2': '' }, [1, 2]), false); assert.equal(N.caben({ '': 'x', 'perfil-2': 'x' }, [1]), false); assert.equal(N.caben({ '': 'x', 'perfil-2': '' }, [1, 2]), true);
+  assert.equal(N.caben({ '': '', 'perfil-2': '' }, [1, 2, 3, 4, 5]), false); assert.equal(N.caben({ '': 'x', 'perfil-2': 'x' }, [1]), false); assert.equal(N.caben({ '': 'x', 'perfil-2': '' }, [1, 2]), true);
 });
 
 // ---- Alias y partidas en línea ----
