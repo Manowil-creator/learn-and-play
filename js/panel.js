@@ -100,25 +100,28 @@ export function panelActivo(app, acciones) {
 }
 
 // ---------- ¿Quién juega? ----------
-export function quienJuega(app, sigue, volver) {
+// familia: abre la zona de los mayores sin tener que entrar antes como un niño
+export const botonFamilia = '<p class="quien-fam"><button id="quien-f" class="ghost">' + icon('family') + '<span>Familia y ajustes</span></button></p>';
+export function quienJuega(app, sigue, volver, familia) {
   const l = perfiles(), actual = perfilActual(), libre = l.find(x => !x.usado && x.id !== actual);
-  app.innerHTML = `<section class="quien"><h1>¿Quién juega?</h1><div class="quien-l">${l.filter(x => x.usado || x.id === actual).map(x => `<button data-p="${x.id}" class="${x.id === actual ? 'yo' : ''}">${characterArt(personajeDe(x.p, x.id ? 'captain' : undefined))}<b>${x.nombre}</b><small>${icon('star')} ${miles(x.p.stars)}</small></button>`).join('')}${libre ? `<button data-nuevo="${libre.id}" class="mas"><span>+</span><b>Otro jugador</b><small>Con su propio progreso</small></button>` : ''}</div>
+  app.innerHTML = `<section class="quien">${familia ? botonFamilia : ''}<h1>¿Quién juega?</h1><div class="quien-l">${l.filter(x => x.usado || x.id === actual).map(x => `<button data-p="${x.id}" class="${x.id === actual ? 'yo' : ''}">${characterArt(personajeDe(x.p, x.id ? 'captain' : undefined))}<b>${x.nombre}</b><small>${icon('star')} ${miles(x.p.stars)}</small></button>`).join('')}${libre ? `<button data-nuevo="${libre.id}" class="mas"><span>+</span><b>Otro jugador</b><small>Con su propio progreso</small></button>` : ''}</div>
     ${volver ? '<button id="quien-x" class="ghost">Volver</button>' : ''}</section>`;
-  ponVoz(app);
+  ponVoz(app); const f = app.querySelector('#quien-f'); if (f) f.onclick = familia;
   app.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { elegirPerfil(b.dataset.p); sigue(); }; });
-  const n = app.querySelector('[data-nuevo]'); if (n) n.onclick = async () => (!window.LPPadres || !window.LPPadres.hayCodigo() || await window.LPPadres.pedir('Para añadir un jugador.')) && ficha(app, n.dataset.nuevo, sigue, () => quienJuega(app, sigue, volver));
+  const n = app.querySelector('[data-nuevo]'); if (n) n.onclick = async () => (!window.LPPadres || !window.LPPadres.hayCodigo() || await window.LPPadres.pedir('Para añadir un jugador.')) && ficha(app, n.dataset.nuevo, sigue, () => quienJuega(app, sigue, volver, familia));
   const x = app.querySelector('#quien-x'); if (x) x.onclick = volver;
   window.scrollTo({ top: 0 });
 }
 // Ficha del jugador: apodo y, si es nuevo, curso (después, el curso solo se cambia en Familia). No cambia de jugador hasta que se guarda.
-export function ficha(app, id, sigue, volver, { bienvenida = false, conCurso = true } = {}) {
+export function ficha(app, id, sigue, volver, { bienvenida = false, conCurso = true, familia } = {}) {
   const x = perfiles().find(q => q.id === id), antes = perfilActual(), nuevo = !x.usado;
   let curso = nuevo ? '' : cursoActual();
-  app.innerHTML = `<section class="quien ficha-n"><h1>${bienvenida ? '¡Hola!' : nuevo ? 'Nuevo jugador' : 'Tu ficha'} <button id="ficha-oir" class="hear" aria-label="Escuchar">${icon('speaker')}</button></h1>
+  app.innerHTML = `<section class="quien ficha-n">${familia ? botonFamilia : ''}<h1>${bienvenida ? '¡Hola!' : nuevo ? 'Nuevo jugador' : 'Tu ficha'} <button id="ficha-oir" class="hear" aria-label="Escuchar">${icon('speaker')}</button></h1>
     <label for="apodo">¿Cómo te llamas?</label><input id="apodo" class="spell-input" maxlength="14" autocomplete="off" placeholder="Tu nombre o apodo" value="${x.conNombre ? x.nombre : ''}">
     ${conCurso ? `<p id="curso-t">¿En qué curso estás?</p><div class="cursos" role="group" aria-labelledby="curso-t">${CURSOS.map(([c, e]) => `<button data-c="${c}" aria-pressed="${c === curso}"><b>${c}.º</b><small>${e}</small></button>`).join('')}</div>` : ''}
     <p id="ficha-msg" role="alert"></p><button id="ficha-ok" class="grande-b">${nuevo ? '▶ ¡A jugar!' : 'Guardar'}</button>${volver ? '<button id="ficha-x" class="ghost">Volver</button>' : ''}
-    <p class="nota">El nombre se queda en este dispositivo. No se envía a nadie, salvo que un adulto lo use como alias para jugar en línea.</p>${bienvenida ? `<p class="nota">Para los mayores: con el botón Familia, arriba, veréis el progreso y los ajustes. · <a href="privacidad.html">Privacidad</a></p>` : ''}</section>`;
+    <p class="nota">El nombre se queda en este dispositivo. No se envía a nadie, salvo que un adulto lo use como alias para jugar en línea.</p>${bienvenida ? `<p class="nota">Si ya tenéis cuenta de familia o queréis prepararlo todo antes, entrad arriba, en Familia. · <a href="privacidad.html">Privacidad</a></p>` : ''}</section>`;
+  const f = app.querySelector('#quien-f'); if (f) f.onclick = familia;
   app.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { curso = b.dataset.c; app.querySelectorAll('[data-c]').forEach(y => y.setAttribute('aria-pressed', y === b)); app.querySelector('#ficha-msg').textContent = ''; }; });
   app.querySelector('#ficha-ok').onclick = () => {
     if (!curso) { app.querySelector('#ficha-msg').textContent = 'Toca tu curso para empezar.'; return; }

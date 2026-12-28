@@ -36,3 +36,12 @@ test('las tres partes se pintan sin huecos, con uno y con seis jugadores', () =>
     F.alEntrar(); const h = F.familiaHtml(c); assert.equal(h.split('data-hijo=').length - 1, n); assert.ok(!/undefined|NaN|\[object/.test(h)); F.enCuenta(); assert.ok(!/undefined|NaN|\[object/.test(F.familiaHtml(c)));
   }
 });
+// v4.38.0: a Familia se entra también antes de elegir jugador, aunque no haya ninguno
+test('Familia sin jugadores: se puede añadir uno y llegar a los ajustes; luego salen solo los que hay', () => {
+  mem.clear(); const h = () => { const jugadores = P.perfiles(); return F.familiaHtml({ p: P.load(), nombre: 'Lola', themes: [], jugadores, yo: jugadores.find(x => x.id === P.perfilActual()) }); };
+  F.alEntrar('jugadores'); assert.match(h(), /Aún no hay jugadores/); assert.match(h(), /id="hijo-otro"/); assert.ok(!/data-hijo=|id="su-nombre"|undefined/.test(h()));
+  P.elegirPerfil('perfil-2'); P.save({ ...P.load(), nombre: 'Lola', listo: true }); assert.match(h(), /id="su-nombre"/); assert.equal(h().split('data-hijo=').length, 2);
+});
+test('al salir de Familia nunca se queda elegido un jugador que no existe', () => {
+  mem.clear(); P.elegirPerfil(''); F.recuerdaJugador(); P.elegirPerfil('perfil-3'); P.save({ ...P.load(), listo: true }); P.elegirPerfil(''); F.devuelveJugador(); assert.equal(P.perfilActual(), 'perfil-3');
+});

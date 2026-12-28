@@ -29,7 +29,7 @@ import { MINUTOS, segundosHoy } from './sesion.js';
 import * as nube from './nube.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.37.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.38.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 import { robotGame } from './robot-juego.js';
@@ -38,7 +38,7 @@ import { enigmasGame } from './enigmas-juego.js';
 import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 
-const APP_VERSION = '4.37.0';
+const APP_VERSION = '4.38.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -166,7 +166,7 @@ let temas = null, encendido = ''; // lo que se acaba de encender en el valle, pa
 const diplomasNuevos = p => { const D = learnState(p).dom; return Object.keys(D).flatMap(m => anotaDiplomas(p, D, m)).length; };
 
 async function home() {
-  if (view !== 'family') { devuelveJugador(); curso = cursoActual(); age = ageOf(curso); }
+  if (view !== 'family') { devuelveJugador(); curso = cursoActual(); age = ageOf(curso); if (aQuien || !perfiles().some(x => x.usado)) return empieza(aQuien); }
   const themes = temas = temas || await Promise.all(Object.keys(DIBUJO).map(loadTheme));
   const p = load(), jugadores = perfiles(), yo = jugadores.find(x => x.id === perfilActual()), nombre = yo.nombre, personaje = personajeDe(p);
   if (diplomasNuevos(p)) save(p);
@@ -176,19 +176,17 @@ async function home() {
   app.innerHTML = `
     ${view === 'family' ? '' : `<div class="topbar"><button id="jugador" aria-label="${nombre}. Cambiar de jugador">${characterArt(personaje, 'mini')}<b>${nombre}</b><i>▼</i></button><span title="Estrellas">${icon('star','art-icon','Estrellas')} ${p.stars}</span><span class="t-medallas" title="Medallas">${icon('medal','art-icon','Medallas')} ${ganadas}</span><span title="Minutos de premio">${icon('stopwatch','art-icon','Minutos de premio')} ${guardados(p)}</span><button id="familia" aria-label="Familia, para los mayores">${icon('family')}<small>Familia</small></button></div>`}
     ${PARTES[view]({ p, themes, jugadores, yo, nombre, personaje, paso, nuevas, luces })}
-    <nav class="bottom-nav" aria-label="Navegación principal">${NAV.map(([id,ic,label])=>`<button data-nav="${id}" class="${view===id?'active':''}" ${view===id?'aria-current="page"':''}><span>${icon(ic)}</span>${label}${id==='yo'&&nuevas?`<i class="punto" aria-label="${nuevas} por recoger">${nuevas}</i>`:''}</button>`).join('')}</nav>`;
+    ${view === 'family' ? '' : `<nav class="bottom-nav" aria-label="Navegación principal">${NAV.map(([id,ic,label])=>`<button data-nav="${id}" class="${view===id?'active':''}" ${view===id?'aria-current="page"':''}><span>${icon(ic)}</span>${label}${id==='yo'&&nuevas?`<i class="punto" aria-label="${nuevas} por recoger">${nuevas}</i>`:''}</button>`).join('')}</nav>`}`;
   if (view !== 'family') ponVoz(app);
   if (encendido) { sfx('win'); avisa([encendido, view === 'home' && paso.t], JUSTO); }
   const en = (s, f) => app.querySelectorAll(s).forEach(b => { b.onclick = e => { e.preventDefault(); f(b); }; });
   const cambia = () => { curso = cursoActual(); age = ageOf(curso); home(); };
   // Va a una pestaña desde el principio y dice dónde está
-  const ve = (v, m = '') => { view = v; materia = m; home().then(() => { window.scrollTo({ top: 0 }); if (!encendido) avisa(VISTAS[v](load(), siguientePaso(load())), v === 'home' ? JUSTO : undefined); }); };
+  const ve = (v, m = '') => { view = v; materia = m; home().then(() => { window.scrollTo({ top: 0 }); if (!app.querySelector('.quien') && !encendido) avisa(VISTAS[v](load(), siguientePaso(load())), v === 'home' ? JUSTO : undefined); }); };
   irAlPlan = () => ve('home');
   // Vuelve a pintar lo mismo sin mover la página, y deja el foco donde estaba
   const repinta = foco => { const y = window.scrollY; return home().then(() => { window.scrollTo(0, y); const b = foco && app.querySelector(foco); if (b) b.focus({ preventScroll: true }); }); };
   const vuelve = () => home().then(() => window.scrollTo({ top: 0 }));
-  // Familia se abre con el código de adultos. Si aún no hay, ahí mismo se crea y se entra
-  const familia = async () => { if (await window.LPPadres.pedir('Para ver el progreso, los jugadores y los ajustes.')) { recuerdaJugador(); alEntrar(); ve('family'); } };
   // La primera lección de Mates o de Inglés: antes se propone la prueba de nivel, una sola vez
   const prueba = (s, quieta) => pruebaGame(app, s, { quieta, back: vuelve, leccion: () => leccion(s) });
   const leccion = (s, nivel) => { if (!nivel && !pausas().some(x => x.id === s) && seOfrece(load(), s, curso)) return prueba(s); JUEGAS[s][1](app, vuelve, curso, nivel); window.scrollTo({ top: 0 }); };
@@ -227,7 +225,7 @@ async function home() {
     ve(a === 'reward' ? 'games' : a);
   };
   ponSiguiente(() => { const s = siguientePaso(load()); return { b: s.b, ir: () => ir(s.ir) }; });
-  if (view !== 'family') { app.querySelector('#jugador').onclick = () => quienJuega(app, () => { view = 'home'; materia = ''; pestana = 'casa'; cambia(); }, home); app.querySelector('#familia').onclick = familia; }
+  if (view !== 'family') { app.querySelector('#jugador').onclick = () => quienJuega(app, () => { view = 'home'; materia = ''; pestana = 'casa'; cambia(); }, home, () => familia(true)); app.querySelector('#familia').onclick = () => familia(); }
   en('[data-nav]', b => { if (b.dataset.nav === 'yo') pestana = 'casa'; ve(b.dataset.nav); });
   if (view === 'yo') return panelActivo(app, { ir, materia: s => ir('camino:' + s), pinta: home, editar: () => ficha(app, yo.id, cambia, home, { conCurso: false }), pestana: t => { pestana = t; ve('yo'); } });
   en('[data-ir]', b => ir(b.dataset.ir));
@@ -244,9 +242,24 @@ async function home() {
   }
   if (view !== 'family') nube.alLlegar(enMenu).then(r => { if (r && r.cambia && enMenu()) cambia(); });
   if (view === 'family') familiaActiva(app, { themes, jugadores, yo, nombre, vuelve, aplica: pintaAjustes, prueba: s => prueba(s, true), pinta: repinta,
-    cambia: foco => { curso = cursoActual(); age = ageOf(curso); return repinta(foco); }, sinNadie: () => { view = 'home'; ficha(app, '', arranca, null, { bienvenida: true }); } });
+    cambia: foco => { curso = cursoActual(); age = ageOf(curso); return repinta(foco); }, sinNadie: () => { view = 'home'; vuelve(); } });
 }
 
+// Familia se abre con el código de adultos. Si aún no hay, ahí mismo se crea y se entra.
+// desde: si se abre desde «¿Quién juega?» o la bienvenida, donde se va a configurar: empieza por Jugadores y al salir vuelve allí
+let aQuien = false;
+async function familia(desde = false) {
+  if (!await window.LPPadres.pedir('Para ver el progreso, los jugadores y los ajustes.')) return;
+  recuerdaJugador(); alEntrar(desde ? 'jugadores' : 'progreso'); aQuien = desde; view = 'family'; await home(); window.scrollTo({ top: 0 });
+}
+// Lo primero que se ve: la bienvenida si no hay nadie, «¿Quién juega?» si hay varios o, si no, Hoy
+function arranca() { sessionStorage.setItem('lp-quien', '1'); curso = cursoActual(); age = ageOf(curso); home(); }
+function empieza(pregunta) {
+  aQuien = false; view = 'home'; materia = ''; pestana = 'casa'; const n = perfiles().filter(x => x.usado).length;
+  if (!n) ficha(app, perfilActual(), arranca, null, { bienvenida: true, familia: () => familia(true) });
+  else if (n > 1 && pregunta) quienJuega(app, arranca, null, () => familia(true));
+  else arranca();
+}
 const enMenu = () => !!app.querySelector('.bottom-nav');
 // Si el móvil se queda un rato con Familia abierta, al volver se cierra
 let desde = 0;
@@ -261,10 +274,7 @@ function pintaAjustes() { document.body.classList.toggle('big-text', ajuste('tex
 // Primera vez: apodo y curso. Con varios jugadores se pregunta quién juega, una vez por visita.
 pintaAjustes();
 const vuelve = await nube.vuelta().catch(() => null); // de Google o de un correo: se sigue en Familia, donde estaba el adulto
-if (vuelve && (vuelve.mia || nube.pideClave())) { view = 'family'; recuerdaJugador(); enCuenta(); sessionStorage.setItem('lp-quien', '1'); }
+if (vuelve && (vuelve.mia || nube.pideClave())) { view = 'family'; recuerdaJugador(); enCuenta(); aQuien = true; }
 else devuelveJugador(); // la app se cerró con Familia abierta
 addEventListener('online', () => { if (enMenu() && view !== 'family') home(); });
-const usados = perfiles().filter(x => x.usado).length, arranca = () => { sessionStorage.setItem('lp-quien', '1'); curso = cursoActual(); age = ageOf(curso); home(); };
-if (!usados) ficha(app, perfilActual(), arranca, null, { bienvenida: true });
-else if (usados > 1 && sessionStorage.getItem('lp-quien') !== '1') quienJuega(app, arranca);
-else arranca();
+if (view === 'family') home(); else empieza(sessionStorage.getItem('lp-quien') !== '1');

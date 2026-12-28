@@ -21,7 +21,7 @@ const PARTES = [['progreso', 'target', 'Progreso'], ['jugadores', 'family', 'Jug
 let parte = 'progreso', recien = false;
 const abiertos = new Set(); // los apartados que siguen abiertos al volver a pintar
 const cierra = () => abiertos.clear();
-export const alEntrar = () => { parte = 'progreso'; cierra(); };
+export const alEntrar = (p = 'progreso') => { parte = p; cierra(); };
 export const enCuenta = () => { parte = 'ajustes'; recien = true; abiertos.add('cuenta'); }; // al volver de Google o de un correo
 const ajuste = k => localStorage.getItem('lp-' + k) === '1', micro = () => localStorage.getItem('lp-micro') === '1';
 
@@ -31,7 +31,7 @@ export const recuerdaJugador = () => { if (localStorage.getItem(ANTES) === null)
 export const olvidaJugador = () => localStorage.removeItem(ANTES);
 export function devuelveJugador() {
   const id = localStorage.getItem(ANTES); if (id === null) return; olvidaJugador();
-  if (perfiles().some(x => x.id === id && x.usado)) elegirPerfil(id); // si lo han quitado, se queda el que hay
+  const l = perfiles().filter(x => x.usado), x = l.find(x => x.id === id) || l.find(x => x.id === perfilActual()) || l[0]; if (x) elegirPerfil(x.id); // si lo han quitado, se queda otro
 }
 
 // ---- Cómo va hoy cada jugador, sin tener que elegirlo ----
@@ -40,7 +40,8 @@ export function estadoHoy(x) {
   const media = plan.mision || plan.sesion || pausas(x.id).some(y => y.dia === hoy && ['mision', 'sesion', 'lectura'].includes(y.id));
   return { que: plan.hecho ? 'hecha' : media ? 'medias' : 'no', texto: plan.hecho ? 'Sesión de hoy, hecha' : media ? 'Sesión de hoy, a medias' : 'Hoy aún no ha empezado', dias };
 }
-const hijosHtml = (jugadores, yo) => `<div class="hijos" role="group" aria-label="Elige un jugador">${jugadores.filter(x => x.usado || x.id === yo.id).map(x => { const e = estadoHoy(x); return `<button data-hijo="${x.id}" aria-pressed="${x.id === yo.id}">${characterArt(personajeDe(x.p, x.id ? 'captain' : undefined), 'mini')}<span><b>${x.nombre}</b><small>${cursoDe(x.id)}.º · ${e.dias} de 7 días</small><small class="hoy-${e.que}">${e.que === 'hecha' ? icon('check') + ' ' : ''}${e.texto}</small></span></button>`; }).join('')}</div>`;
+const nadie = `<p>Aún no hay jugadores en este dispositivo.</p><p class="row"><button id="hijo-otro" class="play-big">+ Añadir jugador</button></p><p class="hint">Si ya tenéis cuenta de familia, entra en Ajustes y vendrán solos.</p>`;
+const hijosHtml = (jugadores, yo) => `<div class="hijos" role="group" aria-label="Elige un jugador">${jugadores.filter(x => x.usado).map(x => { const e = estadoHoy(x); return `<button data-hijo="${x.id}" aria-pressed="${x.id === yo.id}">${characterArt(personajeDe(x.p, x.id ? 'captain' : undefined), 'mini')}<span><b>${x.nombre}</b><small>${cursoDe(x.id)}.º · ${e.dias} de 7 días</small><small class="hoy-${e.que}">${e.que === 'hecha' ? icon('check') + ' ' : ''}${e.texto}</small></span></button>`; }).join('')}</div>`;
 
 const CUERPO = {
   progreso: ({ p, nombre, curso, themes }) => {
@@ -54,7 +55,7 @@ const CUERPO = {
       <details data-d="ficha"><summary>${icon('printer')} Ficha para imprimir</summary><p>Lleva lo que ${nombre} falló o le toca repasar, con soluciones.</p><div class="row"><button id="print-sheet">${icon('printer')} Ver la ficha</button></div></details>`;
   },
   jugadores: ({ p, nombre, curso, jugadores, yo }) => {
-    const otros = jugadores.filter(x => x.usado && x.id !== yo.id).length, sitio = jugadores.some(x => !x.usado && x.id !== yo.id);
+    const otros = jugadores.filter(x => x.usado && x.id !== yo.id).length, sitio = jugadores.some(x => !x.usado);
     return `${sitio ? `<p class="row"><button id="hijo-otro">+ Añadir jugador</button></p>` : `<p class="nota">Caben ${PERFILES.length} jugadores en cada dispositivo. Para añadir otro, quita antes el que no uséis.</p>`}
       <section class="fam-uno" aria-labelledby="uno-t"><h3 id="uno-t">Ajustes de ${nombre}</h3>
       <label for="su-nombre">Nombre o apodo</label><div class="row alias-f"><input id="su-nombre" class="spell-input" maxlength="14" autocomplete="off" value="${limpiaNombre(p.nombre)}"><button id="nombre-ok" class="ghost">Guardar</button></div><p id="fam-msg" role="status" aria-live="polite"></p>
@@ -76,7 +77,7 @@ const CUERPO = {
 export function familiaHtml(c) {
   return `<section class="parents"><div class="mat-cab"><button data-ir="home" class="ghost">◀ Salir</button><h2>${icon('family')} Familia</h2></div>
     <div class="pestanas fam-tabs" role="tablist" aria-label="Familia">${PARTES.map(([id, ic, t]) => `<button role="tab" data-parte="${id}" aria-selected="${id === parte}">${icon(ic)} ${t}</button>`).join('')}</div>
-    <div role="tabpanel">${parte === 'ajustes' ? '' : hijosHtml(c.jugadores, c.yo)}${CUERPO[parte]({ ...c, curso: cursoActual() })}</div></section>`;
+    <div role="tabpanel">${parte !== 'ajustes' && !c.yo.usado ? nadie : `${parte === 'ajustes' ? '' : hijosHtml(c.jugadores, c.yo)}${CUERPO[parte]({ ...c, curso: cursoActual() })}`}</div></section>`;
 }
 
 // acciones: pinta(foco): vuelve a pintar sin mover la página; cambia(): ha cambiado el jugador o su curso; vuelve(): pinta desde arriba; prueba(materia); sinNadie(): no queda ningún jugador; aplica(): los ajustes del dispositivo
@@ -86,6 +87,8 @@ export function familiaActiva(app, { themes, jugadores, yo, nombre, pinta, cambi
   const di = (s, t) => { const m = $(s); if (m) m.textContent = t; }, guarda = (f, foco, s, t) => { const p = load(); f(p); save(p); return Promise.resolve(pinta(foco)).then(() => s && di(s, t)); };
   en('[data-parte]', b => { parte = b.dataset.parte; cierra(); vuelve().then(() => { const t = $(`[data-parte=${parte}]`); if (t) t.focus({ preventScroll: true }); }); });
   en('[data-hijo]', b => { elegirPerfil(b.dataset.hijo); cambia(`[data-hijo="${b.dataset.hijo}"]`); });
+  en('#hijo-otro', () => ficha(app, jugadores.find(x => !x.usado).id, () => { cierra(); cambia(); window.scrollTo({ top: 0 }); }, vuelve));
+  if (parte !== 'ajustes' && !yo.usado) return;
 
   if (parte === 'progreso') {
     en('[data-prueba]', b => prueba(b.dataset.prueba));
@@ -93,7 +96,6 @@ export function familiaActiva(app, { themes, jugadores, yo, nombre, pinta, cambi
     $('#print-sheet').onclick = () => fichaImprimir(app, themes.flatMap(t => t.words), vuelve);
   }
   if (parte === 'jugadores') {
-    en('#hijo-otro', () => ficha(app, jugadores.find(x => !x.usado && x.id !== yo.id).id, () => { cierra(); cambia(); window.scrollTo({ top: 0 }); }, vuelve));
     const nombra = () => { const n = limpiaNombre($('#su-nombre').value); if (!n) { di('#fam-msg', 'Escribe un nombre.'); return $('#su-nombre').focus(); } guarda(p => { p.nombre = n; }, '#nombre-ok', '#fam-msg', 'Nombre guardado.'); };
     $('#nombre-ok').onclick = nombra; $('#su-nombre').onkeydown = e => { if (e.key === 'Enter') nombra(); };
     en('[data-curso]', b => { guardarCurso(b.dataset.curso); cambia(`[data-curso="${b.dataset.curso}"]`); });

@@ -92,6 +92,7 @@ export function cuentaActiva(app, { cambia, adulto, recien = false }) {
   // La primera vez en este dispositivo: quién es quién. La app no puede saberlo, porque los nombres no están en la cuenta; si hay alias, lo propone
   async function quienes() {
     const { nube, aqui } = await N.porJuntar(), l = perfiles().filter(x => aqui.includes(x.id));
+    if (!l.length && nube.length) { N.junta({}); return sube(true); } // un dispositivo sin jugadores: vienen todos los de la cuenta
     if (!nube.length) { await N.traeFs(); N.junta(Object.fromEntries(aqui.map(id => [id, '']))); return sube(true); }
     const curso = id => localStorage.getItem('learn-and-play-curso' + (id && '-' + id)) || '', igual = x => { const m = nube.filter(y => y.alias && y.alias === (x.p.alias || x.nombre)); if (m.length === 1) return m[0].uid; const n = nube.filter(y => y.personaje === (x.p.personaje || 'captain') && y.curso === curso(x.id)); return n.length === 1 ? n[0].uid : null; };
     pon(`<h3>¿Quién es quién?</h3><p>En la cuenta ya hay ${nube.length === 1 ? 'un jugador' : `${nube.length} jugadores`}. Di si los de este dispositivo son los mismos: su progreso se junta y no se pierde nada.</p>
