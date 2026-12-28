@@ -1,0 +1,70 @@
+// v4.40.0 «Carreras»: rivales con la misma física, podio, motor y garaje sin azar ni ventajas
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { newMoto, stepMoto, tiempoMedalla } from '../js/moto.js';
+import { CORREDORES, nuevosRivales, correnRivales, mandos, puesto, clasificacion } from '../js/moto-rivales.js';
+import { TIENDAS, COLORES, PREMIO, POR_MEDALLA, lee, saldo, compra, pon, esSuya, aspecto } from '../js/moto-prendas.js';
+import { RIVALES } from '../js/rivales.js';
+import { fusion } from '../js/fusion.js';
+import { revoluciones } from '../js/audio.js';
+
+const azar = (n) => () => (n = (n * 16807) % 2147483647) / 2147483647;
+// Corre una pantalla entera. El jugador conduce como un rival (sin fallos) o se queda parado
+const carrera = (n, semilla, jugador) => {
+  const s = newMoto(n), rs = nuevosRivales(n, { azar: azar(semilla) }), yo = { s, ritmo: 1, malo: false }, evs = []; let t = 0;
+  while (t < 200 && (rs.some(r => !r.llega) || (jugador && !s.meta))) { t += 1 / 60; if (jugador && !s.meta) stepMoto(s, mandos(yo, s.x), 1 / 60); evs.push(...correnRivales(rs, s.x, 1 / 60, t)); }
+  return { s, rs, evs };
+};
+
+test('los tres rivales existen en los campeonatos y siempre llegan a la meta', () => {
+  assert.equal(CORREDORES.length, 3); for (const c of CORREDORES) assert.ok(RIVALES.includes(c.id), c.id);
+  for (const n of [1, 2, 3, 4, 7, 12, 20, 35]) for (const k of [5, 77]) for (const r of carrera(n, k * n, true).rs) assert.ok(r.llega && r.caidas < 3, `${r.n} no llega en la pantalla ${n}`);
+});
+
+test('saltan, y se caen alguna vez: no son perfectos', () => {
+  let caidas = 0, saltos = 0; for (let k = 1; k <= 8; k++) for (const { e } of carrera(1, k * 991, true).evs) { if (e === 'caida') caidas++; if (e === 'rampa') saltos++; }
+  assert.ok(saltos > 100 && caidas > 2 && caidas < 24, `${caidas} caídas en ${saltos} saltos`);
+});
+
+test('quien conduce bien gana a menudo en las primeras pantallas; quien no se mueve queda el último', () => {
+  let oro = 0; for (let k = 1; k <= 8; k++) { const { s, rs } = carrera(1, k * 57, true); assert.ok(s.ganada && s.t < tiempoMedalla()); if (puesto(s, rs) === 1) oro++; }
+  assert.ok(oro >= 6, `${oro} de 8`);
+  const { s, rs } = carrera(1, 3, false); assert.equal(puesto(s, rs), 4); assert.equal(clasificacion(s, rs)[3].id, 'yo');
+});
+
+test('la clasificación tiene a los cuatro, y sin llegar a la meta no hay podio', () => {
+  const { s, rs } = carrera(2, 9, true), l = clasificacion(s, rs);
+  assert.deepEqual(l.map(q => q.id).sort(), ['cometa', 'moto', 'reno', 'yo']); assert.equal(l[puesto(s, rs) - 1].id, 'yo');
+  const a = newMoto(1); a.x = 3000; assert.equal(clasificacion(a, nuevosRivales(1))[3].id, 'yo');
+});
+
+test('garaje: precio fijo, algo gratis en cada estante y nada cambia la física', () => {
+  for (const [t, l] of Object.entries(TIENDAS)) { assert.equal(l[0].precio, 0, t); for (const x of l) assert.ok(Number.isInteger(x.precio) && x.n, x.id); }
+  for (const f of ['moto-prendas.js', 'moto-garaje.js']) assert.doesNotMatch(readFileSync(new URL('../js/' + f, import.meta.url), 'utf8'), /Math\.random/);
+  assert.doesNotMatch(readFileSync(new URL('../js/moto.js', import.meta.url), 'utf8'), /prendas|garaje/);
+  assert.deepEqual([...PREMIO], [...PREMIO].sort((a, b) => b - a));
+});
+
+test('comprar descuenta, no deja deudas y lo guardado roto no rompe nada', () => {
+  const g = lee({ max: 2, med: { 1: 3 }, gan: 20 }); assert.equal(saldo(g), 20 + 3 * POR_MEDALLA);
+  assert.equal(compra(g, 'modelo', 'cohete'), false); assert.equal(pon(g, 'color', 'azul'), false);
+  assert.ok(compra(g, 'color', 'azul')); assert.equal(saldo(g), 20); assert.equal(g.puesto.color, 'azul'); assert.equal(compra(g, 'color', 'azul'), false); assert.equal(saldo(g), 20);
+  assert.ok(pon(g, 'color', 'rojo')); assert.ok(esSuya(g, 'color', 'azul'));
+  assert.deepEqual(lee(JSON.parse(JSON.stringify(g))), g);
+  for (const mal of [null, [], 'x', { gan: 'a', tiene: ['color:nada', 'toString:x', 3], puesto: { color: 'oro', dorsal: '<b>' }, med: [] }]) { const o = lee(mal); assert.equal(saldo(o), 0); assert.deepEqual(o.tiene, []); assert.equal(o.puesto.color, 'rojo'); assert.equal(o.puesto.dorsal, '7'); assert.equal(o.max, 1); }
+  assert.equal(aspecto({ color: 'nada' }).c, COLORES[0].c);
+});
+
+test('dos dispositivos: se suma lo ganado y se juntan las compras', () => {
+  const m = x => ({ p: {}, moto: x }), base = m({ max: 2, med: { 1: 2 }, gan: 100, tiene: ['color:azul'], puesto: { color: 'azul' } });
+  const a = m({ max: 3, med: { 1: 3, 2: 1 }, gan: 150, tiene: ['color:azul', 'casco:gato'], puesto: { color: 'azul' } }), b = m({ max: 2, med: { 1: 2 }, gan: 130, tiene: ['color:azul', 'color:verde'], puesto: { color: 'verde' } });
+  const o = lee(fusion(base, a, b).moto); assert.equal(o.gan, 180); assert.equal(o.max, 3); assert.deepEqual([...o.tiene].sort(), ['casco:gato', 'color:azul', 'color:verde']);
+  assert.equal(lee(fusion(null, a, a).moto).gan, 150);
+});
+
+test('el motor sube de tono al acelerar, y cambia de marcha', () => {
+  for (const g of [true, false]) assert.ok(revoluciones(0, 580, g) < revoluciones(130, 580, g));
+  let cambios = 0; for (let v = 5; v < 580; v += 5) if (revoluciones(v, 580, true) < revoluciones(v - 5, 580, true)) cambios++;
+  assert.equal(cambios, 3); assert.ok(revoluciones(400, 580, true, true) > revoluciones(400, 580, false, true));
+});

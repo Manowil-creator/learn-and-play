@@ -1,0 +1,53 @@
+// El garaje de la moto (v4.40), sin DOM: qué hay, qué cuesta y cuántas monedas quedan. Todo cambia solo el aspecto:
+// ninguna compra hace correr más. Cada cosa tiene su precio a la vista y no hay sorpresas al azar.
+// c: chapa y traje; d: su tono oscuro; a: detalles; p: pantalón; q: su tono oscuro
+export const COLORES = [
+  { id: 'rojo', n: 'Rojo', precio: 0, c: '#e63946', d: '#b52a36', a: '#ffc93c', p: '#2f6fe4', q: '#1f4fa8' },
+  { id: 'azul', n: 'Azul', precio: 60, c: '#2f6fe4', d: '#1f4fa8', a: '#ffc93c', p: '#e8edf3', q: '#c3ccd8' },
+  { id: 'verde', n: 'Verde', precio: 60, c: '#2fa84f', d: '#1f7d38', a: '#ffe066', p: '#26202f', q: '#17131f' },
+  { id: 'naranja', n: 'Naranja', precio: 60, c: '#ff7b1c', d: '#c9560a', a: '#fff3b0', p: '#26202f', q: '#17131f' },
+  { id: 'morado', n: 'Morado', precio: 80, c: '#8b45d6', d: '#6a2fab', a: '#5cf0d0', p: '#3b2466', q: '#2a1850' },
+  { id: 'rosa', n: 'Rosa', precio: 80, c: '#ff6fb5', d: '#d64a92', a: '#fff3b0', p: '#8b45d6', q: '#6a2fab' },
+  { id: 'hielo', n: 'Hielo', precio: 100, c: '#38c6e8', d: '#1f98b8', a: '#ffd23f', p: '#ffffff', q: '#d6e4ee' },
+  { id: 'oro', n: 'Negro y oro', precio: 150, c: '#2f2a3a', d: '#1b1724', a: '#ffc62e', p: '#2f2a3a', q: '#1b1724' },
+];
+export const CASCOS = [
+  { id: 'carrera', n: 'De carreras', precio: 0 },
+  { id: 'estrella', n: 'Estrella', precio: 80 },
+  { id: 'gato', n: 'Gato', precio: 120 },
+  { id: 'cresta', n: 'Cresta', precio: 120 },
+  { id: 'dino', n: 'Dinosaurio', precio: 160 },
+  { id: 'unicornio', n: 'Unicornio', precio: 200 },
+  { id: 'corona', n: 'Corona', precio: 300 },
+];
+export const MODELOS = [
+  { id: 'cross', n: 'Cross', precio: 0 },
+  { id: 'retro', n: 'Clásica', precio: 200 },
+  { id: 'tiburon', n: 'Tiburón', precio: 350 },
+  { id: 'dragon', n: 'Dragón', precio: 500 },
+  { id: 'cohete', n: 'Cohete', precio: 700 },
+];
+export const TIENDAS = { modelo: MODELOS, color: COLORES, casco: CASCOS };
+export const PREMIO = [40, 25, 15, 5], POR_MEDALLA = 20; // monedas por el puesto al llegar y por cada medalla nueva
+const DE_SERIE = { modelo: 'cross', color: 'rojo', casco: 'carrera', dorsal: '7' };
+const clave = (t, id) => t + ':' + id, cosa = k => { const [t, id] = String(k).split(':'); return (Object.hasOwn(TIENDAS, t) ? TIENDAS[t] : []).find(x => x.id === id); };
+
+// Lo guardado: max (pantalla), med (medallas por pantalla), gan (monedas ganadas corriendo), tiene (compras) y puesto (lo que lleva).
+// El saldo no se guarda: se calcula, y así al unir dos dispositivos no se pierde ni se inventa nada.
+export function lee(g) {
+  g = g && typeof g === 'object' && !Array.isArray(g) ? g : {};
+  const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, med = obj(g.med), pu = obj(g.puesto);
+  const o = { max: Math.max(1, Math.min(999, g.max | 0)), med, gan: Math.max(0, Math.floor(+g.gan) || 0), tiene: [...new Set(Array.isArray(g.tiene) ? g.tiene : [])].filter(cosa), puesto: { ...DE_SERIE } };
+  for (const t of Object.keys(TIENDAS)) if (esSuya(o, t, pu[t])) o.puesto[t] = pu[t];
+  if (/^\d{1,2}$/.test(pu.dorsal)) o.puesto.dorsal = String(pu.dorsal);
+  return o;
+}
+export const esSuya = (g, t, id) => { const x = cosa(clave(t, id)); return !!x && (!x.precio || g.tiene.includes(clave(t, id))); };
+export const saldo = g => Math.max(0, g.gan + POR_MEDALLA * Object.values(g.med).reduce((s, n) => s + Math.max(0, Math.min(3, n | 0)), 0) - g.tiene.reduce((s, k) => s + cosa(k).precio, 0));
+export function compra(g, t, id) {
+  const x = cosa(clave(t, id)); if (!x || esSuya(g, t, id) || saldo(g) < x.precio) return false;
+  g.tiene.push(clave(t, id)); g.puesto[t] = id; return true;
+}
+export const pon = (g, t, id) => esSuya(g, t, id) && !!(g.puesto[t] = id);
+// Todo lo que necesita el dibujo
+export const aspecto = p => ({ ...(COLORES.find(x => x.id === p.color) || COLORES[0]), casco: p.casco, modelo: p.modelo, dorsal: p.dorsal });

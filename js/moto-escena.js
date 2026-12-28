@@ -2,6 +2,7 @@
 // La escena usa una sola escala (Z) en horizontal y vertical y el mismo groundH(x) que la física:
 // lo que se pinta en el suelo está exactamente a la altura de las ruedas.
 import { HB, PIT, KMH, hash, groundH, arcen, ruedas, slopeAngle, tramoEn, tramosEntre, anguloCaida, margenes } from './moto.js';
+import { aspecto } from './moto-prendas.js';
 
 const INK = '#2b1d3a', TAU = Math.PI * 2;
 const mod = (a, n) => ((a % n) + n) % n;
@@ -16,12 +17,16 @@ const letrero = (c, t, x, y, size, col, borde) => { c.font = `${size}px 'Lilita 
   if (borde) { c.lineWidth = size * .2; c.strokeStyle = borde; c.strokeText(t, x, y); } c.fillStyle = col; c.fillText(t, x, y); };
 
 // ───────── Moto y piloto (mirando a la derecha; origen en el suelo, a medio camino entre las ruedas) ─────────
+// Aspecto de quien se está pintando: el jugador (lo que lleva del garaje) o un rival. Se cambia con viste() antes de dibujar.
+const BASE = aspecto({ modelo: 'cross', color: 'rojo', casco: 'carrera', dorsal: '7' });
+let P = BASE;
+export const viste = p => { P = p || BASE; };
 function rueda(c, x, y, r, giro) {
   c.save(); c.translate(x, y); c.rotate(giro);
   c.fillStyle = '#17131f'; c.beginPath();               // tacos de motocross
   for (let i = 0; i < 32; i++) { const a = i / 32 * TAU, q = i % 2 ? r : r - 2.6; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); }
   c.closePath(); c.fill();
-  circ(c, 0, 0, r - 4, '#39323f'); c.strokeStyle = '#ffc93c'; c.lineWidth = 2.4; c.beginPath(); c.arc(0, 0, r - 6.5, 0, TAU); c.stroke();
+  circ(c, 0, 0, r - 4, '#39323f'); c.strokeStyle = P.a; c.lineWidth = 2.4; c.beginPath(); c.arc(0, 0, r - 6.5, 0, TAU); c.stroke();
   circ(c, 0, 0, r - 7.7, '#cdd5df'); circ(c, 0, 0, r - 8.4, '#5b5566');
   c.strokeStyle = '#e8edf3'; c.lineWidth = .9; c.beginPath();
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; c.moveTo(Math.cos(a) * 3, Math.sin(a) * 3); c.lineTo(Math.cos(a + .25) * (r - 7.5), Math.sin(a + .25) * (r - 7.5)); }
@@ -32,9 +37,9 @@ export function drawBike(c, giro = 0, sus = 0) {
   rueda(c, rw[0], rw[1], R, giro); rueda(c, fw[0], fw[1], R, giro);
   // Basculante y cadena
   line(c, INK, 7.5, [-8, -27 + b], rw); line(c, '#c3ccd8', 4.6, [-8, -27 + b], rw);
-  line(c, '#ffc93c', 1.4, [-7, -23.5 + b], [-39, -16.5]);
+  line(c, P.a, 1.4, [-7, -23.5 + b], [-39, -16.5]);
   // Horquilla larga e inclinada: barras y botellas
-  line(c, INK, 7, fw, [23, -69 + b]); line(c, '#ffc93c', 4.2, fw, [31, -44 + b]); line(c, '#e8edf3', 4.8, [33.5, -38 + b * .5], [23, -69 + b]);
+  line(c, INK, 7, fw, [23, -69 + b]); line(c, P.a, 4.2, fw, [31, -44 + b]); line(c, '#e8edf3', 4.8, [33.5, -38 + b * .5], [23, -69 + b]);
   c.save(); c.translate(0, b);
   // Escape
   c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 6.5; c.beginPath(); c.moveTo(12, -34); c.bezierCurveTo(24, -26, 4, -18, -6, -33); c.lineTo(-16, -44); c.stroke();
@@ -45,18 +50,47 @@ export function drawBike(c, giro = 0, sus = 0) {
   box(c, -9, -38, 23, 17, 5, '#6d6879', INK, 2); circ(c, -1, -29, 6.4, '#b8c0cc'); circ(c, -1, -29, 3, '#6d6879');
   poly(c, [[1, -38], [4, -53], [15, -51], [13, -37]], '#9aa3b1', INK, 1.8); [-42, -45.5, -49].forEach(y => line(c, '#5b5566', 1.3, [3, y], [13.5, y + 1]));
   // Guardabarros trasero levantado, dorsal lateral, asiento largo y plano
-  poly(c, [[-14, -60], [-52, -70], [-58, -67], [-34, -55], [-14, -50]], '#e63946', INK, 2);
-  poly(c, [[-12, -61], [-33, -62], [-28, -46], [-10, -43]], '#fff', INK, 2); letrero(c, '7', -20.5, -48, 12, '#e63946');
+  poly(c, [[-14, -60], [-52, -70], [-58, -67], [-34, -55], [-14, -50]], P.c, INK, 2);
+  poly(c, [[-12, -61], [-33, -62], [-28, -46], [-10, -43]], '#fff', INK, 2); letrero(c, P.dorsal, -20.5, -48, P.dorsal.length > 1 ? 10 : 12, P.id === 'oro' ? INK : P.d);
   poly(c, [[-42, -69.5], [-39, -65], [4, -61], [13, -69], [9, -71], [-14, -67]], '#26202f', INK, 1.5);
   // Depósito y alerones
-  poly(c, [[2, -63], [10, -73], [22, -72], [25, -62], [31, -47], [21, -40], [8, -48]], '#e63946', INK, 2.2);
-  poly(c, [[9, -62], [23, -63], [28, -48], [21, -44]], '#ffc93c'); poly(c, [[14, -61], [20, -61.5], [24, -50], [20, -48]], '#fff');
+  poly(c, [[2, -63], [10, -73], [22, -72], [25, -62], [31, -47], [21, -40], [8, -48]], P.c, INK, 2.2);
+  poly(c, [[9, -62], [23, -63], [28, -48], [21, -44]], P.a); poly(c, [[14, -61], [20, -61.5], [24, -50], [20, -48]], '#fff');
   // Guardabarros delantero alto (sin tocar la rueda), placa y manillar
-  poly(c, [[20, -57], [34, -55], [57, -46], [62, -40], [52, -42.5], [30, -48], [21, -50]], '#e63946', INK, 2);
+  poly(c, [[20, -57], [34, -55], [57, -46], [62, -40], [52, -42.5], [30, -48], [21, -50]], P.c, INK, 2);
   poly(c, [[24, -75], [31, -73], [35, -56], [27, -56]], '#fff', INK, 2);
-  line(c, INK, 4.6, [23, -70], [20, -80], [13, -82]); line(c, '#8f99a8', 2, [23, -70], [20, -80]); line(c, '#e63946', 5, [15, -81.5], [10, -82]);
+  line(c, INK, 4.6, [23, -70], [20, -80], [13, -82]); line(c, '#8f99a8', 2, [23, -70], [20, -80]); line(c, P.c, 5, [15, -81.5], [10, -82]);
+  (MODELO[P.modelo] || (() => {}))(c);
   c.restore();
 }
+// Lo que cada modelo añade encima de la moto de cross (mismas medidas: solo cambia el aspecto)
+const MODELO = {
+  retro(c) {                                             // faro redondo, depósito cromado y maletín
+    circ(c, 34, -66, 9.5, INK); circ(c, 34, -66, 7.4, '#dfe5ec'); circ(c, 35, -66, 5, '#ffe58a');
+    c.beginPath(); c.ellipse(13, -61, 15, 8.5, .28, 0, TAU); c.fillStyle = P.c; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.2; c.stroke(); line(c, '#fff', 2.6, [4, -64], [16, -63]); oval(c, 13, -58, 5.5, 3, P.a, .28);
+    box(c, -51, -86, 21, 16, 4, '#8a5a34', INK, 2); line(c, '#e2ab6c', 2, [-50, -79], [-31, -79]); box(c, -43, -81, 5, 5, 1, P.a, INK, 1);
+  },
+  tiburon(c) {                                           // aleta, ojo, branquias y dientes
+    poly(c, [[-22, -62], [-50, -96], [-50, -68]], P.c, INK, 2.2); line(c, P.d, 2, [-44, -84], [-43, -71]);
+    poly(c, [[6, -66], [20, -80], [44, -70], [66, -52], [58, -44], [34, -47], [16, -48]], P.c, INK, 2.4); poly(c, [[30, -50], [58, -46], [64, -51], [44, -56]], '#fff');
+    poly(c, [[30, -52], [35, -44], [40, -51], [45, -42.5], [50, -50], [55, -42.5], [61, -50]], '#fff', INK, 1.6);
+    circ(c, 37, -63, 5.4, '#fff'); circ(c, 38.6, -62.6, 2.8, INK); line(c, INK, 2, [31, -70], [42, -66.5]); [17, 21.5, 26].forEach(x => line(c, INK, 1.7, [x, -66], [x - 2, -56]));
+  },
+  dragon(c) {                                            // cuello, cuernos, escamas y cola
+    poly(c, [[-40, -62], [-62, -72], [-74, -92], [-80, -78], [-90, -84], [-72, -62], [-52, -54]], P.c, INK, 2.2);
+    [[-30, -66], [-42, -69], [-54, -72]].forEach(([x, y]) => poly(c, [[x - 6, y], [x - 5, y - 13], [x + 6, y + 1]], P.a, INK, 1.8));
+    poly(c, [[26, -84], [14, -96], [33, -90]], '#fff', INK, 1.8);
+    poly(c, [[8, -66], [22, -84], [40, -84], [64, -70], [66, -60], [44, -56], [30, -48], [16, -48]], P.c, INK, 2.4); line(c, INK, 2, [66, -62], [46, -65]); poly(c, [[62, -62], [59, -55], [55, -63]], '#fff', INK, 1.3); poly(c, [[52, -63.5], [49, -57], [45.5, -64.5]], '#fff', INK, 1.3);
+    circ(c, 38, -75, 5.2, P.a); c.beginPath(); c.arc(38, -75, 5.2, 0, TAU); c.strokeStyle = INK; c.lineWidth = 1.7; c.stroke(); line(c, INK, 2.2, [39, -78], [39.4, -72]); circ(c, 60, -69, 1.6, INK);
+    [[18, -60], [25, -55], [25, -65]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 3.6, 0, Math.PI); c.strokeStyle = P.d; c.lineWidth = 1.8; c.stroke(); });
+  },
+  cohete(c) {                                            // morro, ventanilla, alerones y toberas
+    poly(c, [[-34, -66], [-66, -92], [-60, -66], [-46, -58]], P.a, INK, 2.2);
+    [[-52, -62], [-52, -51]].forEach(([x, y]) => { poly(c, [[x + 20, y - 5], [x, y - 7], [x, y + 6], [x + 20, y + 4]], '#cdd5df', INK, 2); poly(c, [[x, y - 7], [x - 7, y - 8.5], [x - 7, y + 7.5], [x, y + 6]], '#5b5566', INK, 1.8); });
+    c.beginPath(); c.moveTo(4, -68); c.quadraticCurveTo(38, -88, 70, -55); c.quadraticCurveTo(42, -42, 14, -46); c.closePath(); c.fillStyle = '#f4f7fb'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.4; c.stroke();
+    c.save(); c.clip(); poly(c, [[50, -90], [80, -90], [80, -30], [46, -30]], P.c); poly(c, [[2, -52], [80, -52], [80, -40], [2, -40]], P.c); c.restore(); circ(c, 31, -64, 7, INK); circ(c, 31, -64, 5, '#5fd0ff'); circ(c, 29.4, -66, 1.6, '#fff');
+  },
+};
 // Articulación de dos segmentos (codo o rodilla) entre a y b.
 function medio(a, b, l1, l2, lado) {
   const dx = b[0] - a[0], dy = b[1] - a[1], D = Math.min(Math.hypot(dx, dy) || 1, l1 + l2 - .1), k = (l1 * l1 - l2 * l2 + D * D) / (2 * D), q = Math.sqrt(Math.max(0, l1 * l1 - k * k)), u = Math.hypot(dx, dy) || 1;
@@ -65,33 +99,51 @@ function medio(a, b, l1, l2, lado) {
 function pierna(c, cadera, pie, tono) {
   const rod = medio(cadera, pie, 24, 25, -1);
   line(c, INK, 14.5, cadera, rod); line(c, INK, 12.5, rod, pie);
-  line(c, tono ? '#1f4fa8' : '#2f6fe4', 11.5, cadera, rod); line(c, tono ? '#1f4fa8' : '#2f6fe4', 9.5, rod, pie);
-  if (!tono) { line(c, '#fff', 2.6, [lerp(cadera[0], rod[0], .3), lerp(cadera[1], rod[1], .3)], [lerp(cadera[0], rod[0], .8), lerp(cadera[1], rod[1], .8)]); circ(c, rod[0], rod[1], 4.6, '#ffc93c'); }
+  line(c, tono ? P.q : P.p, 11.5, cadera, rod); line(c, tono ? P.q : P.p, 9.5, rod, pie);
+  if (!tono) { line(c, '#fff', 2.6, [lerp(cadera[0], rod[0], .3), lerp(cadera[1], rod[1], .3)], [lerp(cadera[0], rod[0], .8), lerp(cadera[1], rod[1], .8)]); circ(c, rod[0], rod[1], 4.6, P.a); }
   const m = [lerp(rod[0], pie[0], .42), lerp(rod[1], pie[1], .42)];
   line(c, INK, 12.5, m, pie, [pie[0] + 9, pie[1] + 1]); line(c, tono ? '#d6d9e0' : '#fff', 9.2, m, pie, [pie[0] + 9, pie[1] + 1]);
-  line(c, '#e63946', 2, [m[0] - 3, lerp(m[1], pie[1], .5)], [m[0] + 5, lerp(m[1], pie[1], .5) + 1]);
+  line(c, P.c, 2, [m[0] - 3, lerp(m[1], pie[1], .5)], [m[0] + 5, lerp(m[1], pie[1], .5) + 1]);
 }
 function brazo(c, hombro, mano, tono) {
   const codo = medio(hombro, mano, 19, 19, 1);
-  line(c, INK, 11.5, hombro, codo, mano); line(c, tono ? '#b52a36' : '#e63946', 8.6, hombro, codo, mano);
+  line(c, INK, 11.5, hombro, codo, mano); line(c, tono ? P.d : P.c, 8.6, hombro, codo, mano);
   if (!tono) line(c, '#fff', 2.2, [lerp(hombro[0], codo[0], .3), lerp(hombro[1], codo[1], .3)], [lerp(hombro[0], codo[0], .85), lerp(hombro[1], codo[1], .85)]);
-  circ(c, mano[0], mano[1], 5.4, INK); circ(c, mano[0], mano[1], 4, '#ffc93c');
+  circ(c, mano[0], mano[1], 5.4, INK); circ(c, mano[0], mano[1], 4, P.a);
 }
-function casco(c, x, y, rot) {
-  c.save(); c.translate(x, y); c.rotate(rot);
-  poly(c, [[2, -16], [25, -17], [27, -12.5], [12, -8]], '#ffc93c', INK, 2);                  // visera
+const cinco = (c, x, y, r, col, lw = 1.4) => poly(c, Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; return [x + Math.cos(a) * q, y + Math.sin(a) * q]; }), col, INK, lw);
+const oreja = (c, x, y, rot, fill, dentro) => { c.save(); c.translate(x, y); c.rotate(rot); c.beginPath(); c.ellipse(0, -13, 5.6, 16, 0, 0, TAU); c.fillStyle = fill; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.2; c.stroke(); oval(c, 0, -12, 2.6, 10, dentro); c.restore(); };
+const asta = (c, x, y, k) => { for (const [col, lw] of [[INK, 6.4], ['#b9835a', 3.6]]) { line(c, col, lw, [x, y], [x - 8 * k, y - 13], [x - 5 * k, y - 25]); line(c, col, lw, [x - 7 * k, y - 11], [x - 17 * k, y - 18]); } };
+// Adornos del casco: detrás de la calota y delante
+const DETRAS = {
+  conejo(c) { oreja(c, -8, -14, -.5, '#f1f3f5', '#ffb4c2'); }, reno(c) { asta(c, -9, -13, 1); }, gato(c) { poly(c, [[-15, -6], [-16, -27], [-2, -17]], P.c, INK, 2.2); },
+  cometa(c) { poly(c, [[-8, -16], [-44, -22], [-28, -11], [-50, -4], [-28, -1], [-38, 11], [-9, 10]], '#ff922b', INK, 2.2); poly(c, [[-8, -11], [-31, -14], [-22, -7], [-34, -2], [-10, 5]], '#ffe066'); },
+  cresta(c) { [[-20, 2, 3.5], [-19, -10, 2.9], [-12, -19, 2.3], [-2, -23, 1.7], [8, -21, 1.2]].forEach(([x, y, a]) => { c.save(); c.translate(x * .82, y * .82); c.rotate(-a + Math.PI / 2); poly(c, [[-2, -6.5], [15, 0], [-2, 6.5]], P.a, INK, 2); c.restore(); }); },
+  dino(c) { [[-17, 5, 3.3], [-17, -7, 2.8], [-9, -17, 2.1], [2, -20, 1.6]].forEach(([x, y, a]) => { c.save(); c.translate(x * .9, y * .9); c.rotate(-a + Math.PI / 2); poly(c, [[-2, -5.5], [11, 0], [-2, 5.5]], '#ffd23f', INK, 1.9); c.restore(); }); },
+  unicornio(c) { ['#ff6fb5', '#8b45d6', '#38c6e8', '#5cd65c'].forEach((k, i) => { line(c, INK, 9.5, [-8 - i * 2, -15 + i * 6], [-21 - i, -13 + i * 7]); line(c, k, 6.6, [-8 - i * 2, -15 + i * 6], [-21 - i, -13 + i * 7]); }); },
+};
+const DELANTE = {
+  conejo(c) { oreja(c, 1, -15, -.1, '#f1f3f5', '#ffb4c2'); }, reno(c) { asta(c, 5, -15, -1); circ(c, 19, 5, 4.6, INK); circ(c, 19, 5, 3.4, '#ff4d5e'); },
+  gato(c) { poly(c, [[-3, -16], [4, -31], [11, -14]], P.c, INK, 2.2); poly(c, [[1, -18], [4.4, -25.5], [7.6, -16.5]], '#ffb4c2'); [8, 11.5].forEach(y => line(c, INK, 1.4, [16, y], [27, y - 9 + (y - 8) * 2.4])); },
+  estrella(c) { cinco(c, -5, -9.5, 7.6, '#ffd23f'); }, cometa(c) { cinco(c, -4, -10, 6.6, '#ffe066'); }, dino(c) { poly(c, [[5, 6], [8, 12], [11, 6.4], [14, 11.5], [17, 5.4]], '#fff', INK, 1.2); circ(c, -5, -9, 4.4, '#fff'); circ(c, -3.8, -9, 2.2, INK); },
+  unicornio(c) { poly(c, [[2, -17], [18, -40], [11, -15]], '#ffe066', INK, 2); line(c, '#d9982c', 1.6, [6, -23], [12, -20]); line(c, '#d9982c', 1.6, [10, -29], [14, -27]); },
+  corona(c) { poly(c, [[-14, -13], [-19, -32], [-9, -24], [-3, -37], [4, -24], [14, -31], [11, -14]], '#ffc62e', INK, 2.2); circ(c, -3, -21, 2.8, '#ff4d5e'); circ(c, -11, -19.5, 1.9, '#5fd0ff'); circ(c, 6, -19.5, 1.9, '#5fd0ff'); },
+};
+export function casco(c, x, y, rot) {
+  c.save(); c.translate(x, y); c.rotate(rot); DETRAS[P.casco]?.(c);
+  poly(c, [[2, -16], [25, -17], [27, -12.5], [12, -8]], P.a, INK, 2);                  // visera
   c.beginPath(); c.moveTo(-14, 5); c.bezierCurveTo(-19, -20, 13, -23, 15, -6); c.lineTo(17.5, 4); c.quadraticCurveTo(19, 13, 11, 14.5); c.lineTo(1, 15); c.quadraticCurveTo(-11, 14, -14, 5); c.closePath();
   c.fillStyle = '#fff'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.2; c.stroke();
-  c.save(); c.clip(); poly(c, [[-20, -22], [-2, -22], [-12, 0], [-22, 4]], '#e63946'); poly(c, [[-1, -22], [4, -22], [-7, 2], [-13, 2]], '#2f6fe4'); c.restore();
+  c.save(); c.clip(); poly(c, [[-20, -22], [-2, -22], [-12, 0], [-22, 4]], P.c); poly(c, [[-1, -22], [4, -22], [-7, 2], [-13, 2]], P.a); c.restore();
   poly(c, [[0, -9.5], [15, -9], [17.5, 2], [2, 4]], '#26202f', INK, 1.4); poly(c, [[3, -7], [14, -6.8], [15.6, .4], [4.4, 1.8]], '#5fd0ff'); line(c, '#fff', 1.8, [6.5, -4.6], [10.5, -4.4]);
-  line(c, '#26202f', 3.4, [-13, -2], [4, -3]); line(c, INK, 1.5, [9, 8], [16, 7.4]); line(c, INK, 1.5, [9.5, 11], [15, 10.6]);
+  line(c, '#26202f', 3.4, [-13, -2], [4, -3]); line(c, INK, 1.5, [9, 8], [16, 7.4]); line(c, INK, 1.5, [9.5, 11], [15, 10.6]); DELANTE[P.casco]?.(c);
   c.restore();
 }
 function cuerpo(c, cadera, hombro) {
-  line(c, INK, 21.5, cadera, hombro); line(c, '#e63946', 18, cadera, hombro);
+  line(c, INK, 21.5, cadera, hombro); line(c, P.c, 18, cadera, hombro);
   const a = Math.atan2(hombro[1] - cadera[1], hombro[0] - cadera[0]);
   c.save(); c.translate(lerp(cadera[0], hombro[0], .62), lerp(cadera[1], hombro[1], .62)); c.rotate(a + Math.PI / 2);
-  box(c, -8.5, -8, 17, 17, 4, '#fff', INK, 1.4); letrero(c, '7', 0, 5.5, 14, '#2f6fe4'); c.restore();
+  box(c, -8.5, -8, 17, 17, 4, '#fff', INK, 1.4); letrero(c, P.dorsal, 0, 5.5, P.dorsal.length > 1 ? 11.5 : 14, P.d); c.restore();
   line(c, '#26202f', 3, [cadera[0] - 6, cadera[1] - 4], [cadera[0] + 7, cadera[1] - 1]);
 }
 // p: {de: de pie 0..1, atras: cuerpo hacia atrás -1..1, sus}
@@ -171,8 +223,8 @@ const TEMAS = [
 ];
 
 export function makeScene() {
-  let Z = 1, W = 0, H = 0, camY = null, T = 0, giro = 0, gx = 0, C = TEMAS[0];
-  const pose = { de: 0, atras: 0 }, cache = new Map(), parts = [];
+  let Z = 1, W = 0, H = 0, camY = null, T = 0, gx = 0, C = TEMAS[0];
+  const yo = { s: null, giro: 0, pose: { de: 0, atras: 0 }, piel: null }, cache = new Map(), parts = [];
   let px = 0, baseY = 0, camX = 0;
   const X = x => px + (x - camX) * Z, Y = y => baseY - (y - camY) * Z;
   const lienzo = (w, h) => { const k = document.createElement('canvas'); k.width = Math.max(1, Math.ceil(w)); k.height = Math.max(1, Math.ceil(h)); return k; };
@@ -345,15 +397,18 @@ export function makeScene() {
     else if (e === 'bote-piloto' && s.crash) polvo(s.crash.piloto.x, s.crash.piloto.y - 18, 6, 30, C.polvo, 9);
   }
 
-  function moto(c, s, activo) {
+  // m: { s, giro, pose, piel } del jugador o de un rival
+  function moto(c, q, activo) {
+    const { s, giro, pose } = q; viste(q.piel);
     if (s.crash) {
-      const { moto: m, piloto: p, t } = s.crash;
+      const { moto: m, piloto: p, t } = s.crash; if (X(Math.max(m.x, p.x)) < -90 * Z || X(Math.min(m.x, p.x)) > W + 90 * Z) return;
       c.save(); c.translate(X(m.x), Y(m.y)); c.rotate(-m.rot); c.scale(Z, Z); c.translate(0, 36); drawBike(c, T * 9, 0); c.restore();
       const quieto = p.b > 1 && Math.abs(p.vx) < 60;
       c.save(); c.translate(X(p.x), Y(p.y)); c.rotate(-p.rot); c.scale(Z, Z); drawRiderFall(c, t, quieto); c.restore();
       if (quieto || t > 1.1) for (let i = 0; i < 4; i++) { const a = T * 5 + i * TAU / 4; estrella(c, X(p.x) + Math.cos(a) * 36 * Z, Y(p.y + 48) + Math.sin(a) * 10 * Z, 8 * Z); }
       return;
     }
+    if (X(s.x) < -90 * Z || X(s.x) > W + 90 * Z) return;
     const w = ruedas(s), ang = -Math.atan2(w.fy - w.ry, w.fx - w.rx);
     // Sombra pegada al suelo, más pequeña cuanto más alto se salta
     const g = groundH(s.x), alto = Math.max(0, s.y - g), k = Math.max(.35, 1 - alto / 420);
@@ -362,6 +417,16 @@ export function makeScene() {
     c.save(); c.translate(X((w.rx + w.fx) / 2), Y((w.ry + w.fy) / 2)); c.rotate(ang); c.scale(Z, Z);
     if (s.turboOn && activo) { const f = R(34, 62); [['#ff5964', 1], ['#ff9f1c', .72], ['#fff3b0', .4]].forEach(([col, q]) => { c.save(); c.translate(-44, -54); c.rotate(.32); c.fillStyle = col; c.beginPath(); c.moveTo(0, -8 * q); c.quadraticCurveTo(-f * .5 * q, -9 * q, -f * q, 0); c.quadraticCurveTo(-f * .5 * q, 9 * q, 0, 8 * q); c.fill(); c.restore(); }); }
     const sus = s.squash + (s.air ? -.35 : 0); drawBike(c, giro, sus); drawRiderOn(c, { de: pose.de, atras: pose.atras, sus }); c.restore(); c.globalAlpha = 1;
+  }
+  function nombre(c, r, i) {                                // etiqueta del rival, encima de su casco
+    const s = r.s, x = X(s.crash ? s.crash.piloto.x : s.x), y = Y((s.crash ? s.crash.piloto.y - 10 : s.y) + (i % 2 ? 196 : 168)); if (x < -60 * Z || x > W + 60 * Z) return;
+    c.save(); c.translate(x, y); c.scale(Z, Z); c.font = "19px 'Lilita One',system-ui"; const w = c.measureText(r.corto).width + 20;
+    poly(c, [[-7, 5], [7, 5], [0, 14]], r.piel.c, INK, 2.4); box(c, -w / 2, -19, w, 26, 9, r.piel.c, INK, 2.6); letrero(c, r.corto, 0, 1, 19, '#fff', INK); c.restore();
+  }
+  // Movimiento de las ruedas y del cuerpo de cada piloto
+  function anima(q, I, dt, activo) {
+    const { s, pose } = q, amort = Math.min(1, 9 * dt); q.giro += s.v * dt / 22;
+    pose.de += ((s.air || (activo && s.x > tramoEn(s.x).r - 40) ? 1 : s.turboOn ? .1 : activo ? .35 : 0) - pose.de) * amort; pose.atras += ((s.rel > .15 || (s.air && I.lean) ? 1 : I.fwd ? -.9 : s.turboOn ? -.5 : 0) - pose.atras) * amort;
   }
   function estrella(c, x, y, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fillStyle = '#ffd23f'; c.fill(); c.strokeStyle = INK; c.lineWidth = r * .16; c.stroke(); }
   function recogibles(c, s, secs) {
@@ -375,7 +440,7 @@ export function makeScene() {
   return {
     evento, reset() { parts.length = 0; camY = null; },
     pos: () => ({ x: px, y: Y(gx) }),
-    draw(c, w, h, s, input, dt, activo) {
+    draw(c, w, h, s, input, dt, activo, piel, rivales = []) {
       // Plano alejado: caben unas 700 unidades de alto (la moto mide 125) y al menos 1150 de ancho (860 en vertical).
       const z = Math.min(h / 700, w / (w < h ? 860 : 1150)); if (z !== Z || w !== W || h !== H) { Z = z; W = w; H = h; cache.clear(); }
       const tema = TEMAS[(s.pantalla - 1) % TEMAS.length]; if (tema !== C) { C = tema; cache.clear(); }
@@ -383,8 +448,8 @@ export function makeScene() {
       camX = s.crash ? lerp(s.x, foco.x, Math.min(1, s.crash.t)) : s.x; px = w * (w < h ? .22 : .27); baseY = h * (w < h ? .64 : .72);
       const meta = arcen(camX) + Math.max(0, foco.y - arcen(camX) - 90) * .6;
       if (camY === null || Math.abs(camY - meta) > 900) camY = meta; camY += (meta - camY) * Math.min(1, 6 * dt); gx = foco.y + 60;
-      giro += s.v * dt / 22; const amort = Math.min(1, 9 * dt);
-      pose.de += ((s.air || (activo && s.x > tramoEn(s.x).r - 40) ? 1 : s.turboOn ? .1 : activo ? .35 : 0) - pose.de) * amort; pose.atras += ((s.rel > .15 || (s.air && input.lean) ? 1 : input.fwd ? -.9 : s.turboOn ? -.5 : 0) - pose.atras) * amort;
+      yo.s = s; yo.piel = piel; anima(yo, input, dt, activo);
+      for (const r of rivales) { r.giro ??= 0; r.pose ??= { de: 0, atras: 0 }; r.piel ??= aspecto(r); anima(r, {}, dt, activo); }
       if (activo && !s.air && !s.crash && s.v > 90 && (input.gas || s.turboOn) && Math.random() < dt * 42) polvo(s.x - HB - 10, groundH(s.x - HB), 1, -s.v * .15, C.polvo, s.turboOn ? 12 : 8);
 
       if (activo && s.zona === 'barro' && !s.air && !s.crash && s.v > 60 && Math.random() < dt * 40) { trozos(s.x + (s.rel < .16 ? HB : -HB), groundH(s.x) + 4, 2, ['#5b3a22', '#80573a'], .5); parts.slice(-2).forEach(p => { p.k = 'gota'; }); }
@@ -400,7 +465,8 @@ export function makeScene() {
       const mx = X(s.metaX); for (let i = 0; i < 24; i++) { const k = i % 12, f = i < 12 ? 0 : 1; c.fillStyle = (k + f) % 2 ? '#fff' : INK; c.fillRect(mx + (k - 6) * 15 * Z, Y(groundH(s.metaX)) + f * 9 * Z, 15.5 * Z, 9.5 * Z); }
       for (const q of secs) { zona(c, q); if (q.fin) continue; if (q.pit) foso(c, q, false); rampa(c, q); cartel(c, q);
         for (const o of q.items) { oval(c, X(o.x), Y(q.level) + 2 * Z, o.w * .56 * Z, 6 * Z, 'rgba(43,29,58,.28)'); sprite(c, OBST, o.tipo, X(o.x), Y(q.level), o.tipo === 'piedras' ? o.k % 2 : 0); } }
-      recogibles(c, s, secs); moto(c, s, activo); if (activo && !s.crash && !s.meta) indicador(c, s); for (const q of secs) if (q.pit) foso(c, q, true); pintaParts(c, dt);
+      recogibles(c, s, secs); for (let i = rivales.length; i--;) moto(c, rivales[i], activo);
+      moto(c, yo, activo); if (activo && !s.crash && !s.meta) indicador(c, s); for (const q of secs) if (q.pit) foso(c, q, true); pintaParts(c, dt); rivales.forEach((q, i) => nombre(c, q, i));
       if (s.turboOn && activo) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 3 * Z; c.lineCap = 'round'; for (let i = 0; i < 7; i++) { const y = R(.2, .8) * h, x = R(0, w), l = R(80, 200) * Z; c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y); c.stroke(); } }
       c.restore();
     },
