@@ -89,3 +89,26 @@ test('mapa: cada pantalla en su sitio, sin pisarse, y se ven las siguientes cerr
   }
   assert.equal(totalMedallas({ med: { 1: 3, 2: 1, 3: 9, 4: -2 } }), 7);
 });
+
+// v4.42.0: dos jugadores por turnos
+import { nuevaGrabacion, graba, repite, avanza, nuevoDuelo, quien, pantalla, mejor, apunta, sigue, campeon, RONDAS } from '../js/moto-dos.js';
+
+test('la moto del primer jugador repite su carrera exacta, aunque el móvil vaya a otro ritmo', () => {
+  for (const n of [1, 3, 6]) {
+    const s = newMoto(n), g = nuevaGrabacion(n), r = { s, ritmo: 1, malo: false }, a = azar(n + 5); let caidas = 0;
+    for (let i = 0; i < 9000 && !s.over; i++) { const dt = .01 + a() * .02, I = a() < .04 ? { gas: true, lean: true } : mandos(r, s.x); graba(g, I, dt); if (stepMoto(s, I, dt).includes('caida')) caidas++; }
+    assert.ok(s.over && g.pasos.length > 500);
+    const q = repite(g, 0); let t = 0, otras = 0; while (q.i < g.pasos.length) { t += 1 / 47; for (const { e } of avanza(q, t)) if (e === 'caida') otras++; }
+    assert.equal(q.s.x, s.x); assert.equal(q.s.t, s.t); assert.equal(q.s.ganada, s.ganada); assert.equal(otras, caidas); assert.equal(q.llega, s.ganada ? s.t : 0);
+  }
+});
+
+test('duelo: turnos alternos, quién gana la ronda y quién gana la partida', () => {
+  const fin = (ganada, t, dist = 5000) => ({ ganada, t, dist, metaX: 5000 });
+  assert.equal(mejor([fin(true, 20), fin(true, 21)]), 0); assert.equal(mejor([fin(false, 9, 4000), fin(true, 40)]), 1); assert.equal(mejor([fin(false, 9, 900), fin(false, 9, 2000)]), 1); assert.equal(mejor([fin(true, 20), fin(true, 20)]), null);
+  const D = nuevoDuelo(9, 4); assert.equal(D.base, 2); assert.equal(nuevoDuelo(1, 1).base, 1);
+  assert.equal(quien(D), 0); assert.equal(apunta(D, fin(true, 20)), 'pasa'); assert.equal(quien(D), 1); assert.equal(apunta(D, fin(true, 25)), 'ronda'); assert.deepEqual(D.puntos, [1, 0]);
+  sigue(D); assert.equal(quien(D), 1); assert.equal(pantalla(D), 3); apunta(D, fin(true, 20)); assert.equal(apunta(D, fin(false, 5, 100)), 'ronda'); assert.deepEqual(D.puntos, [1, 1]);
+  sigue(D); assert.equal(quien(D), 0); apunta(D, fin(true, 20)); assert.equal(apunta(D, fin(true, 19)), 'final'); assert.equal(campeon(D), 1); assert.equal(D.ronda, RONDAS - 1);
+  const E = nuevoDuelo(1, 1); for (let k = 0; k < 2; k++) { if (k) sigue(E); for (let j = 0; j < 2; j++) apunta(E, fin(true, quien(E) ? 30 : 20)); } assert.ok(E.fin, 'con dos rondas ganadas ya está decidido'); assert.equal(campeon(E), 0);
+});
