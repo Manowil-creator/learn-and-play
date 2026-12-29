@@ -17,6 +17,7 @@ import { rivalSVG } from './rivales.js';
 import { speak } from './speech.js';
 import { newRana, stepRana, boca, cruza } from './rana.js';
 import { unidad, fruta, PULPA, burbuja, brillo, bola, porteria, portero, posePortero, levanta, tocaCuerpo, guantes, guantesEn, biomaEn, TRAMO, escenaMercado, escenaMar, escenaBosque, escenaConcierto, escenaCharca, escenaLaboratorio, escenaJuguetes, escenaEstadio, escenaCarretera, escenaIslas } from './escenarios.js';
+import { FRUTAS, TALLA, REGALO, GIGANTE, HUECO, PUNTOS_ESTRELLA, oleada, premioCombo, record, apuntaRecord, final } from './frutas.js';
 import { hayEjercicio, dejarEjercicio, ejercicio } from './entre.js';
 import { avisa, JUSTO } from './voz.js';
 import { ENTRADAS, entradaHtml, tocaEntrada, apuntaEntrada } from './entradas.js';
@@ -60,9 +61,9 @@ export function shell(app,title,icon,back){
     q('#pz-snd').onclick=()=>{setMuted(!isMuted());paintMute();drawMenu()};if(q('#pz-mus'))q('#pz-mus').onclick=()=>{setMusica(!hayMusica());drawMenu()};q('#pz-vib').onclick=()=>{setHaptic(!isHapticOn());drawMenu()};q('#pz-out').onclick=()=>{hold(false);goBack()}}
   const pb=document.createElement('button');pb.id='pause-btn';pb.setAttribute('aria-label','Pausa');pb.innerHTML='<span class="lp-pause-bars" aria-hidden="true"><i></i><i></i></span>';pb.style.cssText=mb.style.cssText.replace(/right:calc\(12px/,'right:calc(70px');pb.onclick=e=>{e.stopPropagation();setPaused(true)};box.appendChild(pb);
   _autoPause=()=>{if(box.isConnected&&!paused)setPaused(true)};
-  const TUT={"Ajedrez": "Toca una pieza blanca y luego el círculo verde donde quieres moverla. Si es tu primera vez, empieza por Aprende paso a paso.", "Damas": "Toca una de tus fichas y luego el círculo donde quieres moverla. Salta sobre las moradas para comerlas.", "Corta la fruta": "Desliza el dedo para cortar la fruta. ¡Cuidado con las bombas!", "Burbujas": "Toca las burbujas con estrella. Las bombas restan puntos.", "Memoria de animales": "Toca las cartas y encuentra las parejas iguales con pocos movimientos.", "Simón dice": "Mira la secuencia de colores y repítela en el mismo orden.", "Alimenta a la rana": "Desliza el dedo sobre la cuerda para cortarla y que el caramelo llegue a la rana.", "Ordena las bolas": "Toca un tubo y luego otro para mover las bolas. Cada tubo, de un solo color.", "2048": "Desliza para mover los números. Junta los iguales hasta llegar a 2048.", "Penaltis": "Desliza rápido del balón a la portería, ¡el tiempo corre! Cambia de sitio, que el portero aprende. Con 2 jugadores, el portero marca en secreto dónde se tira, pasa el móvil y el otro chuta.", "Motocross": "Con mucho GAS se levanta la rueda. En el aire, con gas sube el morro y sin gas baja. ¡Pon la flecha en lo verde con ATRÁS y ADELANTE para caer bien! Haz caso a los carteles azules y llega a la META. En el aire, mantén TRUCO y suéltalo antes de caer: cada vez sale uno distinto.", "Esquiva el tráfico": "Cambia de carril para esquivar los coches y coge las estrellas.", "Carrera de puentes": "Mueve el joystick, recoge fichas azules y cruza el río antes que tus rivales."};
+  const TUT={"Ajedrez": "Toca una pieza blanca y luego el círculo verde donde quieres moverla. Si es tu primera vez, empieza por Aprende paso a paso.", "Damas": "Toca una de tus fichas y luego el círculo donde quieres moverla. Salta sobre las moradas para comerlas.", "Corta la fruta": "Desliza el dedo para cortar la fruta: varias de un tajo dan puntos de más. El hielo lo frena todo, el racimo suelta uvas y la sandía gigante pide cinco cortes. ¡Cuidado con las bombas!", "Burbujas": "Toca las burbujas con estrella. Las bombas restan puntos.", "Memoria de animales": "Toca las cartas y encuentra las parejas iguales con pocos movimientos.", "Simón dice": "Mira la secuencia de colores y repítela en el mismo orden.", "Alimenta a la rana": "Desliza el dedo sobre la cuerda para cortarla y que el caramelo llegue a la rana.", "Ordena las bolas": "Toca un tubo y luego otro para mover las bolas. Cada tubo, de un solo color.", "2048": "Desliza para mover los números. Junta los iguales hasta llegar a 2048.", "Penaltis": "Desliza rápido del balón a la portería, ¡el tiempo corre! Cambia de sitio, que el portero aprende. Con 2 jugadores, el portero marca en secreto dónde se tira, pasa el móvil y el otro chuta.", "Motocross": "Con mucho GAS se levanta la rueda. En el aire, con gas sube el morro y sin gas baja. ¡Pon la flecha en lo verde con ATRÁS y ADELANTE para caer bien! Haz caso a los carteles azules y llega a la META. En el aire, mantén TRUCO y suéltalo antes de caer: cada vez sale uno distinto.", "Esquiva el tráfico": "Cambia de carril para esquivar los coches y coge las estrellas.", "Carrera de puentes": "Mueve el joystick, recoge fichas azules y cruza el río antes que tus rivales."};
   // Cómo se juega en el nivel experto, con retos
-  const TUT_EXP={"Corta la fruta": "Desliza el dedo para cortar la fruta, sin tocar las bombas. Cuando salga un reto, corta solo la fruta que diga el cartel: vale el triple.", "Burbujas": "Lee la pregunta de arriba y toca la burbuja con la respuesta. Las estrellas también suman. Las bombas restan.", "Memoria de animales": "Cada pareja son dos cartas que dicen lo mismo: el dibujo y su palabra en inglés, o la cuenta y su resultado.", "Simón dice": "Mira los colores y repítelos en el mismo orden. ¡Ojo! A veces no se encienden: te los dirán en inglés.", "Alimenta a la rana": "Desliza el dedo sobre la cuerda para cortarla y que el caramelo llegue a la rana. Por el camino, recoge los trozos de la palabra en inglés.", "Ordena las bolas": "Toca un tubo y luego otro para mover las bolas. En cada tubo van las que valen lo mismo. ¡Hay dos familias del mismo color: lee las bolas!", "2048": "Desliza para mover los números y junta los iguales. Resuelve la misión de arriba y fabrica esa ficha para ganar más puntos.", "Penaltis": "Chuta a la zona de la respuesta correcta: desliza rápido desde el balón, porque solo tienes un momento. Si aciertas, ¡el portero se tira al otro lado!", "Motocross": "Con mucho GAS se levanta la rueda. En el aire, con gas sube el morro y sin gas baja. ¡Pon la flecha en lo verde con ATRÁS y ADELANTE para caer bien! Haz caso a los carteles azules y llega a la META. En el aire, mantén TRUCO y suéltalo antes de caer: cada vez sale uno distinto. Las monedas te dan las letras de una palabra en inglés.", "Esquiva el tráfico": "Cambia de carril para esquivar los coches. Cuando salga una pregunta, ponte en el carril de la respuesta.", "Carrera de puentes": "Mueve el joystick, recoge fichas azules y cruza el río antes que tus rivales. La respuesta correcta te da 4 fichas de golpe."};
+  const TUT_EXP={"Corta la fruta": "Desliza el dedo para cortar la fruta, sin tocar las bombas. Entre oleadas sale un reto: corta solo la fruta que diga el cartel: vale el triple.", "Burbujas": "Lee la pregunta de arriba y toca la burbuja con la respuesta. Las estrellas también suman. Las bombas restan.", "Memoria de animales": "Cada pareja son dos cartas que dicen lo mismo: el dibujo y su palabra en inglés, o la cuenta y su resultado.", "Simón dice": "Mira los colores y repítelos en el mismo orden. ¡Ojo! A veces no se encienden: te los dirán en inglés.", "Alimenta a la rana": "Desliza el dedo sobre la cuerda para cortarla y que el caramelo llegue a la rana. Por el camino, recoge los trozos de la palabra en inglés.", "Ordena las bolas": "Toca un tubo y luego otro para mover las bolas. En cada tubo van las que valen lo mismo. ¡Hay dos familias del mismo color: lee las bolas!", "2048": "Desliza para mover los números y junta los iguales. Resuelve la misión de arriba y fabrica esa ficha para ganar más puntos.", "Penaltis": "Chuta a la zona de la respuesta correcta: desliza rápido desde el balón, porque solo tienes un momento. Si aciertas, ¡el portero se tira al otro lado!", "Motocross": "Con mucho GAS se levanta la rueda. En el aire, con gas sube el morro y sin gas baja. ¡Pon la flecha en lo verde con ATRÁS y ADELANTE para caer bien! Haz caso a los carteles azules y llega a la META. En el aire, mantén TRUCO y suéltalo antes de caer: cada vez sale uno distinto. Las monedas te dan las letras de una palabra en inglés.", "Esquiva el tráfico": "Cambia de carril para esquivar los coches. Cuando salga una pregunta, ponte en el carril de la respuesta.", "Carrera de puentes": "Mueve el joystick, recoge fichas azules y cruza el río antes que tus rivales. La respuesta correcta te da 4 fichas de golpe."};
   function tutorial(force){
     // La entrada: el gesto dibujado, una frase y «Jugar», que ya empieza la partida (en ajedrez y damas, lleva a su menú)
     // La moto enseña con su escuela; en Pausa y en los campeonatos salen los mandos dibujados con la moto de verdad
@@ -221,69 +222,98 @@ function cartel(ctx,w,h,titulo,sub,now){const u=unidad(w,h),y=h*.5-62*u;ctx.fill
   let z=21*u;ctx.font=`${z}px 'Lilita One',system-ui`;z*=Math.min(1,w*.94/ctx.measureText(sub).width);text(ctx,sub,w/2,y+34*u,z)}
 export const nota=(f,dur=.22,vol=.12)=>{if(isMuted())return;try{const a=unlock();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(vol,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.start();o.stop(a.currentTime+dur)}catch(e){}};
 
-// Corta la fruta: un solo gesto, deslizar
+// Corta la fruta: un solo gesto, deslizar. Qué sale en cada oleada, los combos y el récord están en frutas.js
 export function fruitSlice(app,back){
   const{cv,ctx,hud,start}=shell(app,'Corta la fruta',icon('watermelon'),back);
-  const fruits=['sandia','manzana','naranja','fresa','pina','kiwi','melocoton'],esc=escenaMercado(),fx=fxMake();
-  let items=[],halves=[],manchas=[],trail=[],score=0,lives=3,running=false,spawn=0,shake=0,lento=0,prev=null,fin=null,reto=null,prox=9,vez=0;const R=retos(cv.parentElement);
-  const D=()=>devicePixelRatio,U=()=>unidad(cv.width,cv.height);
-  const showHud=()=>{hud.textContent=`${score} pts`};
-  function spawnItem(){const w=cv.width,h=cv.height,bomb=Math.random()<Math.min(.26,.1+score*.004),oro=!bomb&&score>8&&Math.random()<.07,x=w*(.15+Math.random()*.7);
-    items.push({x,y:h+60*U(),vx:(w/2-x)*(.1+Math.random()*.35)+(Math.random()-.5)*90*U(),vy:-h*(1.12+Math.random()*.22),e:bomb?'bomba':oro?'dorada':fruits[Math.floor(Math.random()*fruits.length)],bomb,oro,rot:Math.random()*6,vr:(Math.random()-.5)*5})}
-  // Oleada de reto: fruta con números o palabras; hay que cortar solo la que cumple la regla. No quita vidas.
+  const esc=escenaMercado(),fx=fxMake(),dedos=new Map(); // cada dedo lleva su propio corte: { x, y, trail, n: frutas del combo, tc: cuándo fue la última }
+  let items=[],halves=[],manchas=[],score=0,lives=3,running=false,shake=0,lento=0,frio=0,fin=null,reto=null,vez=0,tocaReto=false,reloj=0,ola=0,cola=[],to=0,descanso=0,limpia=true,rec=record(load());const R=retos(cv.parentElement);
+  const D=()=>devicePixelRatio,U=()=>unidad(cv.width,cv.height),radio=(it,u)=>42*u*(TALLA[it.e]||1);
+  const showHud=()=>{hud.textContent=`${score} pts · Oleada ${ola.n}`};
+  function siguiente(){ola=oleada((ola.n||0)+1);cola=ola.salidas.slice();to=0;limpia=true;descanso=1.9;showHud()}
+  function lanza(s){const w=cv.width,h=cv.height,u=U(),g=s.e==='gigante',x=Math.max(40*u,Math.min(w-40*u,w*s.c+s.k*Math.min(w*.2,120*u)));
+    items.push({x,y:h+(g?90:60)*u,vx:(w/2-w*s.c)*.28,vy:-h*(g?.72:s.alto),g:g?.4:1,e:s.e,bomb:s.e==='bomba',golpes:0,toque:-1,cortes:[],rot:g?0:Math.random()*6,vr:g?.5:(Math.random()-.5)*5})}
+  // Reto entre oleadas (nivel experto): fruta con números o palabras; hay que cortar solo la que cumple la regla. No quita vidas.
   function empiezaReto(){const g=vez++%2?reglaPalabras(R.curso):reglaMates(R.nivel('maths'));reto={g,n:9,t:1.7,bien:0,orden:[...Array(9).keys()].map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1])};R.html(`<span>Corta <b>${g.texto}</b></span>`);if(!isMuted()){if(g.decir)speak(g.decir);else if(R.curso<=2)speak('Corta '+g.texto,'es-ES')}}
   function lanzaReto(){const w=cv.width,h=cv.height,u=U(),si=reto.orden[reto.n-1]<5,x=w*(.5+(reto.n%2?-1:1)*(.08+Math.random()*.26));reto.n--;
-    items.push({x,y:h+60*u,vx:(w/2-x)*(.1+Math.random()*.3),vy:-h*(1.16+Math.random()*.14),e:fruits[Math.floor(Math.random()*fruits.length)],rot:0,vr:0,si,et:si?reto.g.si():reto.g.no()})}
+    items.push({x,y:h+60*u,vx:(w/2-x)*(.1+Math.random()*.3),vy:-h*(1.16+Math.random()*.14),g:1,e:FRUTAS[Math.floor(Math.random()*FRUTAS.length)],cortes:[],rot:0,vr:0,si,et:si?reto.g.si():reto.g.no()})}
+  function avanza(dt,q){
+    if(reto){reto.t-=dt;if(reto.t<=0&&reto.n>0){reto.t=.95;lanzaReto()}
+      if(!reto.n&&!items.length){fx.pop(cv.width/2,cv.height*.4,reto.bien?`¡Reto! ${reto.bien} bien`:'¡A la próxima!','#4ee06b');reto=null;R.quita();siguiente()}return}
+    if(descanso>0){descanso-=dt;return}
+    to+=q;while(cola.length&&cola[0].t<=to)lanza(cola.shift());
+    if(cola.length||items.length)return;
+    if(limpia){const cura=lives<3;if(cura)lives++;score+=3;fx.pop(cv.width/2,cv.height*.62,cura?'¡Oleada perfecta! +3 y un corazón':'¡Oleada perfecta! +3','#4ee06b')}
+    if(_exp)empiezaReto();else siguiente();
+  }
+  function sol(it,r,now,u,col){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=col;ctx.lineWidth=5*u;for(let i=0;i<8;i++){const a=now/500+i*.785;ctx.beginPath();ctx.moveTo(it.x+Math.cos(a)*r*1.1,it.y+Math.sin(a)*r*1.1);ctx.lineTo(it.x+Math.cos(a)*r*1.5,it.y+Math.sin(a)*r*1.5);ctx.stroke()}ctx.restore()}
+  function pinta(it,now,u){const r=radio(it,u);
+    if(it.bomb){const k=.5+.5*Math.sin(now/70);ctx.fillStyle=`rgba(255,60,60,${.18+.2*k})`;ctx.beginPath();ctx.arc(it.x,it.y,r*1.25,0,7);ctx.fill();drawBombShape(ctx,it.x,it.y,r*.92,it.rot);return}
+    if(it.e==='dorada')sol(it,r,now,u,'rgba(255,220,90,.55)');if(it.e==='hielo')sol(it,r,now,u,'rgba(150,225,255,.6)');
+    const t=it.e==='gigante'?Math.max(0,1-(reloj-it.toque)/.15)*(it.toque>=0):0;fruta(ctx,it.e==='gigante'?'sandia':it.e,it.x+t*Math.sin(now/12)*6*u,it.y,r,it.rot);
+    it.cortes.forEach(a=>{ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.rot+a);ctx.fillStyle='#e9ffd9';ctx.beginPath();ctx.ellipse(0,0,r*.88,r*.13,0,0,7);ctx.fill();ctx.fillStyle=PULPA.sandia;ctx.beginPath();ctx.ellipse(0,0,r*.82,r*.085,0,0,7);ctx.fill();ctx.restore()});
+    if(it.e==='gigante')text(ctx,String(GIGANTE-it.golpes),it.x,it.y+16*u,46*u,'#ffd23f');
+    if(it.et)drawOp(ctx,{t:it.et},it.x,it.y,31*u,96*u)}
   function paso(dt,now){
-    const w=cv.width,h=cv.height,u=U(),R0=42*u;
+    const w=cv.width,h=cv.height,u=U();reloj+=dt;
     ctx.save();if(shake>0){shake=Math.max(0,shake-dt);const s=48*u*shake;ctx.translate((Math.random()-.5)*s,(Math.random()-.5)*s)}
     esc.fondo(ctx,w,h);
     // Manchas de zumo que resbalan por la madera y se borran
     manchas=manchas.filter(m=>{m.t+=dt;if(m.t>5)return false;ctx.globalAlpha=.5*Math.min(1,(5-m.t)/2);ctx.fillStyle=m.c;m.g.forEach(([x,y,r],i)=>{ctx.beginPath();ctx.arc(m.x+x,m.y+y,r,0,7);ctx.fill();if(i%3===0){ctx.beginPath();ctx.roundRect(m.x+x-r*.3,m.y+y,r*.6,r+Math.min(1,m.t)*r*2.6,r*.3);ctx.fill()}});ctx.globalAlpha=1;return true});
-    if(!running){const t=now/1000;fruits.forEach((f,i)=>{const a=t*.5+i*Math.PI*2/7;fruta(ctx,f,w/2+Math.cos(a)*Math.min(w*.4,300*u),h*.47+Math.sin(a)*h*.3,34*u,Math.sin(t+i)*.4)})}
+    if(!running){const t=now/1000;FRUTAS.forEach((f,i)=>{const a=t*.5+i*Math.PI*2/7;fruta(ctx,f,w/2+Math.cos(a)*Math.min(w*.4,300*u),h*.47+Math.sin(a)*h*.3,34*u,Math.sin(t+i)*.4)})}
     else{
-      if(lento>0)lento-=dt;const q=dt*(lento>0?.45:reto?.7:1);
-      if(!reto){if(_exp)prox-=dt;if(prox<=0&&!items.length)empiezaReto()}
-      else{reto.t-=dt;if(reto.t<=0&&reto.n>0){reto.t=.95;lanzaReto()}
-        if(!reto.n&&!items.length){fx.pop(w/2,h*.4,reto.bien?`¡Reto! ${reto.bien} bien`:'¡A la próxima!','#4ee06b');reto=null;prox=13;spawn=.8;R.quita()}}
-      if(!reto&&prox>0)spawn-=q;
-      if(spawn<=0&&!reto&&prox>0){spawn=Math.max(.36,.8-score*.012);spawnItem();if(score>15&&Math.random()<.3)spawnItem()}
-      items=items.filter(it=>{it.vy+=h*1.15*q;it.x+=it.vx*q;it.y+=it.vy*q;it.rot+=q*it.vr;
-        if(it.bomb){const k=.5+.5*Math.sin(now/70);ctx.fillStyle=`rgba(255,60,60,${.18+.2*k})`;ctx.beginPath();ctx.arc(it.x,it.y,R0*1.25,0,7);ctx.fill();drawBombShape(ctx,it.x,it.y,R0*.92,it.rot)}
-        else{if(it.oro){ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<8;i++){const a=now/500+i*.785;ctx.strokeStyle='rgba(255,220,90,.55)';ctx.lineWidth=5*u;ctx.beginPath();ctx.moveTo(it.x+Math.cos(a)*R0*1.1,it.y+Math.sin(a)*R0*1.1);ctx.lineTo(it.x+Math.cos(a)*R0*1.55,it.y+Math.sin(a)*R0*1.55);ctx.stroke()}ctx.restore()}
-          fruta(ctx,it.e,it.x,it.y,R0,it.rot);if(it.et)drawOp(ctx,{t:it.et},it.x,it.y,31*u,96*u)}
-        if(it.y>h+80*u&&it.vy>0){if(!it.et&&!it.bomb&&!it.oro&&running){lives--;fx.pop(Math.max(50*u,Math.min(w-50*u,it.x)),h-30*u,'-1','#ff4d5e');showHud();if(lives<=0)end()}return false}
+      if(lento>0)lento-=dt;if(frio>0)frio-=dt;const q=dt*(lento>0?.4:reto?.7:1);
+      dedos.forEach(d=>{if(d.n&&reloj-d.tc>HUECO)cierraCombo(d)});
+      avanza(dt,q);
+      let pierde=false;
+      items=items.filter(it=>{it.vy+=h*1.15*it.g*q;it.x+=it.vx*q;it.y+=it.vy*q;it.rot+=q*it.vr;pinta(it,now,u);
+        if(it.y>h+radio(it,u)*2&&it.vy>0){if(!it.et&&!it.bomb&&!REGALO.has(it.e)&&!ola.lluvia){lives--;limpia=false;fx.pop(Math.max(50*u,Math.min(w-50*u,it.x)),h-30*u,'-1','#ff4d5e');if(lives<=0)pierde=true}return false}
         return true});
-      halves=halves.filter(hf=>{hf.vy+=h*1.15*q;hf.x+=hf.vx*q;hf.y+=hf.vy*q;hf.rot+=hf.vr*q;fruta(ctx,hf.e,hf.x,hf.y,R0,hf.rot,hf.side);return hf.y<h+90*u});
+      halves=halves.filter(hf=>{hf.vy+=h*1.15*q;hf.x+=hf.vx*q;hf.y+=hf.vy*q;hf.rot+=hf.vr*q;fruta(ctx,hf.e,hf.x,hf.y,hf.r,hf.rot,hf.side);return hf.y<h+hf.r*2.2});
+      if(pierde)end();
     }
     esc.frente(ctx,w,h);
     if(running){ // vidas en corazones
       for(let i=0;i<3;i++){ctx.globalAlpha=i<lives?1:.35;drawHeartShape(ctx,w/2+(i-1)*30*u,68*u,12*u,i<lives?'#ff4d6d':'#6b5a7a')}ctx.globalAlpha=1;
-      if(lento>0){ctx.fillStyle=`rgba(255,215,90,${.12*Math.min(1,lento*2)})`;ctx.fillRect(0,0,w,h)}}
-    trail=trail.filter(p=>now-p.t<170); // filo del cuchillo: más ancho cerca del dedo
-    if(trail.length>1)[['rgba(255,220,120,.55)',13],['#fff',6]].forEach(([c,g])=>{ctx.fillStyle=c;ctx.beginPath();const a=[],b=[];trail.forEach((p,i)=>{const o=trail[Math.max(0,i-1)],n=trail[Math.min(trail.length-1,i+1)],l=Math.hypot(n.x-o.x,n.y-o.y)||1,k=g*u*i/trail.length;a.push([p.x-(n.y-o.y)/l*k,p.y+(n.x-o.x)/l*k]);b.unshift([p.x+(n.y-o.y)/l*k,p.y-(n.x-o.x)/l*k])});a.concat(b).forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.fill()});
+      if(frio>0){ctx.fillStyle=`rgba(120,205,255,${.26*Math.min(1,frio*2)})`;ctx.fillRect(0,0,w,h)}
+      if(!reto&&descanso>0&&descanso<1.7){const k=Math.min(1,(1.7-descanso)*6)*Math.min(1,descanso*5);ctx.globalAlpha=k;text(ctx,ola.lluvia?'¡Lluvia de fruta!':`Oleada ${ola.n}`,w/2,h*.44,46*u*(.7+.3*k),'#ffd23f');
+        if(ola.lluvia||ola.n===1)text(ctx,ola.lluvia?'Sin bombas. ¡Córtalo todo!':'¡Corta varias de un tajo!',w/2,h*.44+34*u,22*u);ctx.globalAlpha=1}}
+    dedos.forEach(({trail})=>{while(trail.length&&now-trail[0].t>=170)trail.shift(); // filo del cuchillo: más ancho cerca del dedo
+      if(trail.length>1)[['rgba(255,220,120,.55)',13],['#fff',6]].forEach(([c,g])=>{ctx.fillStyle=c;ctx.beginPath();const a=[],b=[];trail.forEach((p,i)=>{const o=trail[Math.max(0,i-1)],n=trail[Math.min(trail.length-1,i+1)],l=Math.hypot(n.x-o.x,n.y-o.y)||1,k=g*u*i/trail.length;a.push([p.x-(n.y-o.y)/l*k,p.y+(n.x-o.x)/l*k]);b.unshift([p.x+(n.y-o.y)/l*k,p.y-(n.x-o.x)/l*k])});a.concat(b).forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.fill()})});
     fx.draw(ctx,dt);ctx.restore();
-    if(!running)cartel(ctx,w,h,fin?fin:'¡Corta la fruta!',fin?`${score} puntos`:_exp?'Varias de un tajo dan combo · En los retos, lee antes de cortar':'Desliza el dedo · Varias de un tajo dan combo',now);
+    if(!running)cartel(ctx,w,h,fin?fin:'¡Corta la fruta!',fin?`${score} puntos · Tu récord: ${rec.max}`:rec.max?`Tu récord: ${rec.max} puntos · Oleada ${rec.ola}`:'Desliza el dedo · Varias de un tajo dan combo',now);
   }
-  function end(){if(!running)return;running=false;reto=null;R.quita();fin=score>=30?'¡Eres un ninja!':'¡Buen trabajo!';items=[];halves=[];const stars=Math.max(1,Math.floor(score/6));fx.fiesta(cv.width);try{addStars(stars)}catch(e){}hud.textContent=`★ ${score} pts\u00a0· +${stars} estrellas`;start.textContent='▶ Otra vez';start.style.display='block'}
-  start.onclick=()=>{reto=null;prox=9;R.quita();items=[];halves=[];manchas=[];trail=[];prev=null;shake=0;lento=0;spawn=.2;score=0;lives=3;running=true;fx.clear();start.style.display='none';showHud()};
+  function end(){if(!running)return;running=false;dedos.forEach(cierraCombo);dedos.clear();reto=null;R.quita();items=[];halves=[];cola=[];
+    const p=load(),nuevo=apuntaRecord(p,score,ola.n);save(p);rec=record(p);fin=final(score,nuevo);const stars=Math.max(1,Math.floor(score/PUNTOS_ESTRELLA));if(score)fx.fiesta(cv.width,nuevo?120:70);try{addStars(stars)}catch(e){}hud.textContent=`★ ${score} pts\u00a0· +${stars} ${stars===1?'estrella':'estrellas'}`;start.textContent='▶ Otra vez';start.style.display='block'}
+  start.onclick=()=>{reto=null;R.quita();items=[];halves=[];manchas=[];dedos.clear();shake=lento=frio=0;score=0;lives=3;ola=0;running=true;fx.clear();start.style.display='none';siguiente()};
+  // El combo se cierra cuando ese dedo pasa un momento sin cortar nada, o al levantarlo
+  function cierraCombo(d){const x=premioCombo(d.n);if(x){score+=x;if(running)showHud();fx.pop(d.cx,d.cy-24*U(),`¡Combo x${d.n}! +${x}`)}d.n=0}
+  function parte(it,ang,u,e=it.e){const c=Math.cos(ang),s=Math.sin(ang),r=radio(it,u);
+    [-1,1].forEach(side=>halves.push({x:it.x+side*c*9*u,y:it.y+side*s*9*u,vx:it.vx*.5+side*c*190*u,vy:it.vy*.45+side*s*120*u,rot:ang,vr:side*(2.2+Math.random()*2),e,side,r}))}
+  function mancha(it,u,col,z=1){const g=[];for(let i=0;i<9;i++){const a=Math.random()*6.28,q=Math.random()*38*u*z;g.push([Math.cos(a)*q,Math.sin(a)*q,(5+Math.random()*13)*u*z])}manchas.push({x:it.x,y:it.y,c:col,g,t:0});if(manchas.length>12)manchas.shift();fx.burst(it.x,it.y,col,14*z,460)}
   // El corte se comprueba a lo largo de todo el trazo (antes solo en el punto final: los deslizamientos rápidos atravesaban la fruta)
-  function cut(ax,ay,bx,by){const u=U(),ang=Math.atan2(by-ay,bx-ax)-Math.PI/2;let n=0,bomba=false;
+  function cut(d,ax,ay,bx,by){const u=U(),ang=Math.atan2(by-ay,bx-ax)-Math.PI/2,nuevas=[];let pierde=false,corta=0;
     items=items.filter(it=>{const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1,k=Math.max(0,Math.min(1,((it.x-ax)*dx+(it.y-ay)*dy)/l2));
-      if(Math.hypot(it.x-(ax+k*dx),it.y-(ay+k*dy))>=52*u)return true;
-      if(it.bomb){sfx('crash');haptic(60);lives--;score=Math.max(0,score-5);shake=.35;fx.burst(it.x,it.y,'#ff4d5e',18,520);fx.burst(it.x,it.y,'#ffd23f',12,420);fx.aro(it.x,it.y,50*u,'#ff9f1c');fx.pop(it.x,it.y,'-5','#ff4d5e');if(lives<=0)bomba=true;return false}
-      if(it.et){apuntar({materia:reto?reto.g.materia:'maths'},it.si);if(it.si){score+=3;if(reto){reto.bien++;if(reto.g.materia==='ingles'&&!isMuted())speak(it.et)}fx.pop(it.x,it.y-30*u,`¡${it.et}! +3`,'#4ee06b')}else{score=Math.max(0,score-2);haptic(30);fx.pop(it.x,it.y-30*u,`-2 · ${it.et} no`,'#ff4d5e');sfx('bad');if(reto)R.html(`<span>Corta <b>${reto.g.texto}</b>: ${reto.g.porque}</span>`,'mal')}}
-      else{score+=it.oro?5:1;n++}
-      const c=Math.cos(ang),s=Math.sin(ang);
-      [-1,1].forEach(side=>halves.push({x:it.x+side*c*9*u,y:it.y+side*s*9*u,vx:it.vx*.5+side*c*190*u,vy:it.vy*.45+side*s*120*u,rot:ang,vr:side*(2.2+Math.random()*2),e:it.e,side}));
-      const g=[];for(let i=0;i<9;i++){const a=Math.random()*6.28,q=Math.random()*38*u;g.push([Math.cos(a)*q,Math.sin(a)*q,(5+Math.random()*13)*u])}manchas.push({x:it.x,y:it.y,c:PULPA[it.e],g,t:0});if(manchas.length>12)manchas.shift();
-      fx.burst(it.x,it.y,PULPA[it.e],14,460);if(it.oro){lento=3;fx.aro(it.x,it.y,60*u,'#ffd23f');fx.pop(it.x,it.y,'¡Fruta de oro! +5')}return false});
-    if(n>0){sfx('pop');haptic(10)}
-    if(n>=2){score+=n;fx.pop(bx,by-20*u,`¡Combo x${n}!`)}
-    if(running)showHud();if(bomba)end()}
-  cv.onpointermove=e=>{if(!running)return;const r=cv.getBoundingClientRect(),d=D(),x=(e.clientX-r.left)*d,y=(e.clientY-r.top)*d;
-    trail.push({x,y,t:performance.now()});if(prev)cut(prev.x,prev.y,x,y);prev={x,y}};
-  cv.onpointerup=cv.onpointerleave=()=>{prev=null;trail=[]};
+      if(reloj<it.libre||Math.hypot(it.x-(ax+k*dx),it.y-(ay+k*dy))>=radio(it,u)+10*u)return true;
+      if(it.bomb){sfx('crash');haptic(60);lives--;limpia=false;score=Math.max(0,score-5);shake=.35;fx.burst(it.x,it.y,'#ff4d5e',18,520);fx.burst(it.x,it.y,'#ffd23f',12,420);fx.aro(it.x,it.y,50*u,'#ff9f1c');fx.pop(it.x,it.y,'-5','#ff4d5e');if(lives<=0)pierde=true;return false}
+      if(it.et){apuntar({materia:reto?reto.g.materia:'maths'},it.si);if(it.si){score+=3;if(reto){reto.bien++;if(reto.g.materia==='ingles'&&!isMuted())speak(it.et)}fx.pop(it.x,it.y-30*u,`¡${it.et}! +3`,'#4ee06b')}else{score=Math.max(0,score-2);haptic(30);fx.pop(it.x,it.y-30*u,`-2 · ${it.et} no`,'#ff4d5e');sfx('bad');if(reto)R.html(`<span>Corta <b>${reto.g.texto}</b>: ${reto.g.porque}</span>`,'mal')}
+        parte(it,ang,u);mancha(it,u,PULPA[it.e]);return false}
+      if(it.e==='gigante'){if(it.toque>=0&&reloj-it.toque<.16)return true; // cada pasada cuenta una vez
+        it.toque=reloj;it.golpes++;score++;corta++;mancha(it,u,PULPA.sandia);if(it.golpes<GIGANTE){it.cortes.push(ang+Math.PI/2-it.rot);it.vy=Math.min(it.vy,-cv.height*.08);return true}
+        score+=5;shake=.2;haptic(40);fx.aro(it.x,it.y,110*u,'#ff4d6d');fx.burst(it.x,it.y,'#ff4d6d',40,760);fx.pop(it.x,it.y,'¡Sandía gigante! +5');parte(it,ang,u,'sandia');return false}
+      score+=it.e==='dorada'?5:1;corta++;d.n++;d.tc=reloj;d.cx=it.x;d.cy=it.y;mancha(it,u,PULPA[it.e],it.e==='uva'?.5:1);
+      if(it.e==='racimo'){for(let i=0;i<5;i++)nuevas.push({x:it.x+(i-2)*14*u,y:it.y,vx:(i-2)*95*u,vy:-cv.height*(.5+(i%2)*.09),g:1,e:'uva',cortes:[],rot:0,vr:3,libre:reloj+.18});fx.pop(it.x,it.y,'¡Racimo!','#d9a6ff');return false}
+      if(it.e==='hielo'){lento=frio=3.5;fx.aro(it.x,it.y,70*u,'#bfeaff');fx.pop(it.x,it.y,'¡Todo despacio!','#bfeaff')}
+      if(it.e==='dorada'){fx.aro(it.x,it.y,60*u,'#ffd23f');fx.pop(it.x,it.y,'¡Fruta de oro! +5')}
+      parte(it,ang,u);return false});
+    items.push(...nuevas);
+    if(corta){sfx('pop');haptic(10);if(d.n>1)nota(440*2**(Math.min(12,d.n*2)/12),.18,.1)}
+    if(running)showHud();if(pierde)end()}
+  const punto=e=>{const r=cv.getBoundingClientRect(),d=D();return[(e.clientX-r.left)*d,(e.clientY-r.top)*d]};
+  const dedo=(e,x,y)=>{const d={x,y,trail:[{x,y,t:performance.now()}],n:0,tc:0};dedos.set(e.pointerId,d);return d};
+  cv.onpointerdown=e=>{if(running)dedo(e,...punto(e))};
+  cv.onpointermove=e=>{if(!running)return;const[x,y]=punto(e),d=dedos.get(e.pointerId);if(!d){dedo(e,x,y);return}
+    d.trail.push({x,y,t:performance.now()});const ax=d.x,ay=d.y;d.x=x;d.y=y;cut(d,ax,ay,x,y)};
+  cv.onpointerup=cv.onpointerleave=cv.onpointercancel=e=>{const d=dedos.get(e.pointerId);if(!d)return;if(running)cierraCombo(d);dedos.delete(e.pointerId)};
   bucle(cv,paso);
 }
 

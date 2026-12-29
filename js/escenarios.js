@@ -54,19 +54,24 @@ export function escenaMercado() {
 }
 
 // Fruta propia, entera y cortada por dentro (los iconos no enseñan la pulpa). Se guarda ya dibujada: hay muchas a la vez.
-const PIEL = { sandia: ['#5dbb4a', '#1f7a35'], manzana: ['#ff6b6b', '#c81d2f'], naranja: ['#ffb347', '#f07d00'], fresa: ['#ff6680', '#d61f3e'], pina: ['#ffd65a', '#e39a10'], kiwi: ['#b08a55', '#775428'], melocoton: ['#ffc48f', '#ff8a5c'], dorada: ['#fff6b8', '#ffb703'] };
-export const PULPA = { sandia: '#ff4d6d', manzana: '#fff1c9', naranja: '#ffa62b', fresa: '#ff8fa3', pina: '#ffe169', kiwi: '#8ac926', melocoton: '#ffb56b', dorada: '#ffe45c' };
+const PIEL = { sandia: ['#5dbb4a', '#1f7a35'], manzana: ['#ff6b6b', '#c81d2f'], naranja: ['#ffb347', '#f07d00'], fresa: ['#ff6680', '#d61f3e'], pina: ['#ffd65a', '#e39a10'], kiwi: ['#b08a55', '#775428'], melocoton: ['#ffc48f', '#ff8a5c'], dorada: ['#fff6b8', '#ffb703'], hielo: ['#f2fcff', '#6cc7f5'], uva: ['#c58bff', '#6a2fb5'] };
+export const PULPA = { sandia: '#ff4d6d', manzana: '#fff1c9', naranja: '#ffa62b', fresa: '#ff8fa3', pina: '#ffe169', kiwi: '#8ac926', melocoton: '#ffb56b', dorada: '#ffe45c', hielo: '#d6f3ff', uva: '#d9b3ff', racimo: '#b98aff' };
 function contorno(c, tipo, r) {
   c.beginPath();
   if (tipo === 'fresa') { c.moveTo(0, r * 1.05); c.bezierCurveTo(-r * .75, r * .7, -r * 1.25, -r * .45, -r * .55, -r * .75); c.quadraticCurveTo(0, -r * .95, r * .55, -r * .75); c.bezierCurveTo(r * 1.25, -r * .45, r * .75, r * .7, 0, r * 1.05); }
   else if (tipo === 'manzana' || tipo === 'dorada' || tipo === 'melocoton') { c.moveTo(0, -r * .68); c.bezierCurveTo(-r * .55, -r * 1.12, -r * 1.15, -r * .6, -r * .98, r * .1); c.bezierCurveTo(-r * .86, r * .78, -r * .4, r * 1.05, 0, r * .88); c.bezierCurveTo(r * .4, r * 1.05, r * .86, r * .78, r * .98, r * .1); c.bezierCurveTo(r * 1.15, -r * .6, r * .55, -r * 1.12, 0, -r * .68); }
   else if (tipo === 'pina') c.ellipse(0, r * .12, r * .8, r * .98, 0, 0, 7);
   else if (tipo === 'kiwi') c.ellipse(0, 0, r * .98, r * .84, 0, 0, 7);
+  else if (tipo === 'hielo') c.roundRect(-r * .9, -r * .9, r * 1.8, r * 1.8, r * .38);
   else c.arc(0, 0, r, 0, 7);
   c.closePath();
 }
 function hoja(c, x, y, l, rot, col = '#4caf50') { c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = col; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(l * .5, -l * .42, l, 0); c.quadraticCurveTo(l * .5, l * .42, 0, 0); c.fill(); c.strokeStyle = 'rgba(20,70,30,.6)'; c.lineWidth = l * .06; c.stroke(); c.restore(); }
 function pintaEntera(c, tipo, r) {
+  if (tipo === 'racimo') { // uvas en triángulo, con su rabito y su hoja
+    c.strokeStyle = '#6b3f1d'; c.lineWidth = r * .12; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, -r * .7); c.lineTo(r * .1, -r * 1.15); c.stroke(); hoja(c, r * .05, -r * .85, r * .8, -.3);
+    [[-.62, -.5], [0, -.58], [.62, -.5], [-.34, 0], [.34, 0], [0, .52]].forEach(([x, y]) => { c.save(); c.translate(x * r, y * r); pintaEntera(c, 'uva', r * .42); c.restore(); }); return;
+  }
   const [cl, os] = PIEL[tipo];
   if (tipo === 'pina') for (let i = -3; i <= 3; i++) hoja(c, 0, -r * .72, r * (.95 - Math.abs(i) * .1), -Math.PI / 2 + i * .32, i % 2 ? '#2f9e44' : '#51b85a');
   const g = c.createRadialGradient(-r * .35, -r * .4, r * .1, 0, 0, r * 1.15); g.addColorStop(0, cl); g.addColorStop(1, os);
@@ -77,6 +82,7 @@ function pintaEntera(c, tipo, r) {
   if (tipo === 'fresa') for (let y = -2; y <= 3; y++) for (let x = -3; x <= 3; x++) oval(c, (x + (y & 1) * .5) * r * .32, y * r * .3, r * .045, r * .075, '#ffe08a');
   if (tipo === 'pina') { c.strokeStyle = 'rgba(150,85,0,.6)'; c.lineWidth = r * .06; for (let i = -7; i <= 7; i++) { c.beginPath(); c.moveTo(i * r * .33 - r, -r); c.lineTo(i * r * .33 + r, r * 1.3); c.moveTo(i * r * .33 + r, -r); c.lineTo(i * r * .33 - r, r * 1.3); c.stroke(); } }
   if (tipo === 'kiwi') { const q = azar(9); c.strokeStyle = 'rgba(70,45,15,.45)'; c.lineWidth = r * .03; for (let i = 0; i < 60; i++) { const x = (q() - .5) * r * 2, y = (q() - .5) * r * 1.8; c.beginPath(); c.moveTo(x, y); c.lineTo(x + r * .07, y + r * .05); c.stroke(); } }
+  if (tipo === 'hielo') { c.strokeStyle = '#fff'; c.lineWidth = r * .1; c.lineCap = 'round'; for (let i = 0; i < 6; i++) { c.save(); c.rotate(i * Math.PI / 3); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -r * .62); c.moveTo(-r * .17, -r * .54); c.lineTo(0, -r * .36); c.lineTo(r * .17, -r * .54); c.stroke(); c.restore(); } }
   if (tipo === 'melocoton') { luz(c, r * .5, r * .2, r * .9, 'rgba(230,60,60,.5)', 'rgba(230,60,60,0)'); c.strokeStyle = 'rgba(190,70,40,.55)'; c.lineWidth = r * .06; c.beginPath(); c.moveTo(0, -r * .7); c.quadraticCurveTo(-r * .4, 0, -r * .05, r * .85); c.stroke(); }
   c.restore();
   oval(c, -r * .42, -r * .42, r * .25, r * .13, 'rgba(255,255,255,.6)', -.7);

@@ -1,6 +1,8 @@
 // Campeonatos: datos de las copas con historia, objetivos de cada juego y lógica de la Liga y la Copa Relámpago.
 // Aquí no hay pantalla (está en copa.js): todo se puede probar con node.
 
+import { PUNTOS_ESTRELLA } from './frutas.js';
+
 // Estrellas que puede dar cada juego, de menos a más. Sin lista: 1, 2, 3...
 const PASOS = { memory: [3, 4, 5], sort: [4, 5, 6], rope: [2, 3, 4, 5], penalties: [1, 2, 4, 6, 8, 10], moto: [1, 2, 3, 4, 5], bridge: [2, 3, 4, 6], damas: [1, 2, 3] };
 export const JUEGOS = { fruit: 'Corta la fruta', bubbles: 'Burbujas', memory: 'Memoria', simon: 'Simón dice', rope: 'La rana', sort: 'Ordena las bolas', g2048: '2048', penalties: 'Penaltis', moto: 'Motocross', traffic: 'Tráfico', bridge: 'Puentes', damas: 'Damas' };
@@ -14,7 +16,7 @@ export const objetivo = (r, fallos = 0) => paso(r.g, r.t, -Math.floor(fallos / 2
 // Qué hay que hacer en el juego para llegar a t estrellas (sigue las cuentas de addStars en fun.js; en los campeonatos se juega siempre sin retos)
 export function meta(g, t) {
   switch (g) {
-    case 'fruit': return `Haz ${t * 6} puntos cortando fruta`;
+    case 'fruit': return `Haz ${t * PUNTOS_ESTRELLA} puntos cortando fruta`;
     case 'bubbles': return `Haz ${t * 5} puntos explotando burbujas`;
     case 'memory': return t >= 5 ? 'Encuentra las 6 parejas en 10 movimientos' : t === 4 ? 'Encuentra las 6 parejas en 14 movimientos' : 'Encuentra las 6 parejas';
     case 'simon': return `Repite bien ${t} colores seguidos`;
