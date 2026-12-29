@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FRUTAS, LLUVIA, REGALO, PUNTOS_ESTRELLA, oleada, especial, premioCombo, record, apuntaRecord, final } from '../js/frutas.js';
+import { FRUTAS, LLUVIA, REGALO, PUNTOS_ESTRELLA, oleada, especial, premioCombo, record, apuntaRecord, final, TODAS, MUNDOS, PANTALLAS, POR_MUNDO, mundoDe, titulo, marcador, cumplida, oleadaDe, medallas, abiertas, apuntaMedallas } from '../js/frutas.js';
 import { meta } from '../js/campeonatos.js';
 import { fusion } from '../js/fusion.js';
 import { sanitize } from '../js/progress.js';
@@ -45,4 +45,23 @@ test('récord: se guarda el mejor, aguanta datos rotos y se une entre dos dispos
 test('final honesto y metas de campeonato según las estrellas', () => {
   assert.equal(final(0, false), '¡Casi! Prueba otra vez'); assert.equal(final(50, true), '¡Nuevo récord!');
   assert.equal(meta('fruit', 3), `Haz ${3 * PUNTOS_ESTRELLA} puntos cortando fruta`);
+});
+test('pantallas: cinco por mercado, con metas que se pueden cumplir y se leen bien', () => {
+  assert.equal(PANTALLAS.length, MUNDOS.length * POR_MUNDO);
+  PANTALLAS.forEach((m, i) => {
+    const n = i + 1, h = {}; assert.doesNotMatch(titulo(m) + marcador(m, {}), /undefined|NaN/); assert.ok(titulo(m).length <= 44, titulo(m));
+    for (let o = 1; o <= 40; o++) for (const x of oleadaDe(n, o, semilla(o * 13 + n)).salidas) { assert.ok(TODAS.includes(x.e) || REGALO.has(x.e) || x.e === 'bomba', x.e); h[x.e] = (h[x.e] || 0) + 1; }
+    for (const k of Object.keys(m)) if (TODAS.includes(k) || k === 'gigante') assert.ok(h[k] >= m[k] * 2, `${n}: ${k}`);
+    const propia = MUNDOS[mundoDe(n)].e; if (propia) assert.ok(h[propia] > 0);
+  });
+  assert.deepEqual(oleadaDe(1, 1).salidas.filter(x => x.e === 'bomba'), []);
+  assert.equal(titulo({ kiwi: 6, pina: 1 }), 'Corta 6 kiwis y 1 piña'); assert.equal(marcador({ fresa: 8 }, { fresa: 9 }), '8/8 fresas');
+  assert.ok(cumplida({ fresa: 2, kiwi: 1 }, { fresa: 2, kiwi: 3 })); assert.ok(!cumplida({ fresa: 2, kiwi: 1 }, { fresa: 5 }));
+});
+test('medallas: abren la siguiente, no bajan, conviven con el récord y se unen entre dispositivos', () => {
+  const p = {}; assert.equal(abiertas(p), 1); apuntaMedallas(p, 1, 3); apuntaMedallas(p, 1, 1); assert.deepEqual(medallas(p), { 1: 3 }); assert.equal(abiertas(p), 2);
+  apuntaRecord(p, 50, 4); assert.deepEqual(medallas(p), { 1: 3 }); apuntaMedallas(p, 2, 2); assert.deepEqual(record(p), { max: 50, ola: 4 });
+  assert.deepEqual(medallas({ fruta: { med: { 1: 9, 2: 'x', 99: 3, 3: -1 } } }), { 1: 3 }); assert.deepEqual(medallas(sanitize({ fruta: p.fruta })), { 1: 3, 2: 2 });
+  for (let i = 1; i <= PANTALLAS.length; i++) apuntaMedallas(p, i, 1); assert.equal(abiertas(p), PANTALLAS.length);
+  assert.deepEqual(medallas(fusion(null, { p: { fruta: { max: 1, ola: 1, med: { 1: 1, 2: 3 } } } }, { p: { fruta: { max: 1, ola: 1, med: { 1: 2 } } } }).p), { 1: 2, 2: 3 });
 });

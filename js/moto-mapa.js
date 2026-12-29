@@ -13,6 +13,11 @@ const AMBIENTE = [
   ['#f0cd82', '#d9a95a', `<path d="M0 0v-34M0-10h-12v-11M0-15h12v-11" fill="none" stroke="${K}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0v-34M0-10h-12v-11M0-15h12v-11" fill="none" stroke="#3ba676" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`],
   ['#3a3f8a', '#25275e', `<path d="M0 0v-40" stroke="${K}" stroke-width="7"/><circle cy="-44" r="17" fill="#ffe066" fill-opacity=".35"/><circle cy="-44" r="9" fill="#ffe066" stroke="${K}" stroke-width="3"/>`],
 ];
+// Los mercados de Corta la fruta, en el orden de MUNDOS de frutas.js
+const PUESTO = (a, b) => `<path d="M-17 0v-26M17 0v-26" stroke="${K}" stroke-width="5"/><path d="M-22-10h44v10h-44z" fill="#e7ad69" stroke="${K}" stroke-width="3"/><path d="M-20-40h40l6 14h-52z" fill="${a}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M-7-40h14l2 14h-18z" fill="${b}"/>`;
+export const MERCADOS = [['#e9b876', '', PUESTO('#e8483f', '#fff4df')],
+  ['#ffe3a3', '', `<path d="M0 0q6-20 0-38" fill="none" stroke="${K}" stroke-width="10"/><path d="M0 0q6-20 0-38" fill="none" stroke="#b9783f" stroke-width="5"/><path d="M0-38q-22-14-28 6 14-8 28-6 14-2 28 6-6-20-28-6z" fill="#3ba676" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`],
+  AMBIENTE[1], AMBIENTE[3]];
 const medallasDe = (g, n) => Math.max(0, Math.min(3, g.med[n] | 0));
 export const totalMedallas = g => Object.keys(g.med).reduce((s, n) => s + medallasDe(g, n), 0);
 // Se enseñan las abiertas y, detrás, unas cuantas cerradas hasta completar la fila
@@ -22,22 +27,24 @@ export function sitios(total, ancho, col) {
   const paso = ancho / col; return Array.from({ length: total }, (_, i) => { const f = Math.floor(i / col), c = i % col; return { x: paso * ((f % 2 ? col - 1 - c : c) + .5), y: 96 + f * 150 + (c % 2 ? 22 : -4) }; });
 }
 
-export function mapaMoto(box, g, nivel, piel, elige) {
+export const mapaMoto = (box, g, nivel, piel, elige) => mapa(box, g, nivel, elige, { yo: c => pinta(c, piel, 'casco') });
+// g: { max: última abierta, med }. total: cuántas hay (sin él, no se acaban); zona: ambiente de cada pantalla; yo: dibuja la marca de dónde está
+export function mapa(box, g, nivel, elige, { yo, total: hay = 0, ambiente = AMBIENTE, zona = i => i % 4, fondo = '#a9dca0' }) {
   const P = document.createElement('div'); P.className = 'mapa-moto';
-  P.innerHTML = `<div class="g-cab"><button class="g-sale">◀ Volver</button><h3>Mapa</h3><b class="g-saldo">${totalMedallas(g)} de ${3 * g.max} ${ESTRELLA}</b></div><div class="mm-vista"></div>`;
+  P.innerHTML = `<div class="g-cab"><button class="g-sale">◀ Volver</button><h3>Mapa</h3><b class="g-saldo">${totalMedallas(g)} de ${3 * (hay || g.max)} ${ESTRELLA}</b></div><div class="mm-vista"></div>`;
   box.appendChild(P); const V = P.querySelector('.mm-vista'), cierra = () => { removeEventListener('resize', dibuja); P.remove(); };
   function dibuja() {
     if (!P.isConnected) { removeEventListener('resize', dibuja); return; }
-    const w = V.clientWidth, col = Math.max(3, Math.min(7, Math.floor(w / 112))), total = cuantas(g.max, col), S = sitios(total, w, col), alto = Math.max(V.clientHeight, S[total - 1].y + 80);
+    const w = V.clientWidth, col = Math.max(3, Math.min(7, Math.floor(w / 112))), total = hay || cuantas(g.max, col), S = sitios(total, w, col), alto = Math.max(V.clientHeight, S[total - 1].y + 80);
     const d = S.map((p, i) => { if (!i) return `M${p.x} ${p.y}`; const a = S[i - 1], mx = (a.x + p.x) / 2; return a.x === p.x || i % col === 0 ? `C${a.x + (a.x > w / 2 ? 50 : -50)} ${a.y + 50} ${p.x + (p.x > w / 2 ? 50 : -50)} ${p.y - 50} ${p.x} ${p.y}` : `C${mx} ${a.y} ${mx} ${p.y} ${p.x} ${p.y}`; }).join('');
     // Cada pantalla tiñe su trozo de terreno con su ambiente
-    const zonas = S.map((p, i) => `<ellipse cx="${p.x}" cy="${p.y + 8}" rx="${w / col * .62}" ry="84" fill="${AMBIENTE[i % 4][0]}"/>`).join('');
-    const cosas = S.map((p, i) => p.x > w - w / col ? '' : `<g transform="translate(${p.x + w / col * .5} ${p.y - 26}) scale(.8)">${AMBIENTE[i % 4][2]}</g>`).join('');
-    V.innerHTML = `<svg width="${w}" height="${alto}" aria-hidden="true"><rect width="100%" height="100%" fill="#a9dca0"/>${zonas}${cosas}<path d="${d}" fill="none" stroke="${K}" stroke-width="34" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#c98a52" stroke-width="27" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f0c088" stroke-width="3" stroke-dasharray="12 14"/></svg>`
+    const zonas = S.map((p, i) => `<ellipse cx="${p.x}" cy="${p.y + 8}" rx="${w / col * .62}" ry="84" fill="${ambiente[zona(i)][0]}"/>`).join('');
+    const cosas = S.map((p, i) => p.x > w - w / col ? '' : `<g transform="translate(${p.x + w / col * .5} ${p.y - 26}) scale(.8)">${ambiente[zona(i)][2]}</g>`).join('');
+    V.innerHTML = `<svg width="${w}" height="${alto}" aria-hidden="true"><rect width="100%" height="100%" fill="${fondo}"/>${zonas}${cosas}<path d="${d}" fill="none" stroke="${K}" stroke-width="34" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#c98a52" stroke-width="27" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f0c088" stroke-width="3" stroke-dasharray="12 14"/></svg>`
       + S.map((p, i) => { const n = i + 1, m = medallasDe(g, n), si = n <= g.max;
         return `<button data-n="${n}" style="left:${p.x}px;top:${p.y}px" class="${m ? 'hecha' : si ? 'toca' : ''}" ${si ? '' : 'disabled'} aria-label="Pantalla ${n}${si ? `, ${m} de 3 medallas` : ', cerrada'}"><span class="mm-n">${si ? n : CANDADO}</span>${si ? `<span class="mm-e">${[1, 2, 3].map(k => estrella(k <= m)).join('')}</span>` : ''}</button>`; }).join('')
       + `<canvas class="mm-yo" style="left:${S[nivel - 1].x}px;top:${S[nivel - 1].y - 22}px"></canvas>`;
-    pinta(V.querySelector('.mm-yo'), piel, 'casco');
+    yo(V.querySelector('.mm-yo'));
     V.querySelectorAll('button').forEach(b => b.onclick = () => { cierra(); elige(+b.dataset.n); });
     V.scrollTop = S[nivel - 1].y - V.clientHeight / 2;
   }
