@@ -2,7 +2,7 @@
 // Reutilizan los juegos de fun.js: copaHook avisa de las estrellas de cada partida. Datos y reglas, en campeonatos.js.
 import { load, save } from './progress.js';
 import { ponVoz } from './voz.js';
-import { copaHook } from './fun.js?v=4.49.0';
+import { copaHook } from './fun.js?v=4.50.0';
 import { icon } from './art.js';
 import { estadioSVG } from './feria.js';
 import { rivalSVG, trofeoSVG } from './rivales.js';
@@ -134,7 +134,7 @@ function duelo(app, o) {
 
 function jugar(app, L, o) {
   const { r } = o; let espera = false;
-  copaHook.vel = o.vel || r.vel || 1; copaHook.moto = r.moto || 3;
+  copaHook.vel = o.vel || r.vel || 1; copaHook.moto = r.moto || 3; copaHook.rana = Math.max(2, Math.min(5, r.t || 2));
   const caja = () => document.querySelector('.lp-fs'), salir = () => { soltar(); o.menu(); arriba(); };
   const chip = () => { const box = caja(); if (!box) return; box.querySelector('.copa-chip')?.remove(); const d = document.createElement('div'); d.className = 'copa-chip'; d.innerHTML = `${rivalSVG(r.id, 40)}<b>${est(o.chip())}</b>`; box.append(d); };
   copaHook.fn = estrellas => {

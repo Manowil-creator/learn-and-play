@@ -25,6 +25,7 @@ const SFX = {
   turbo: () => tone(300, 0, .45, 'sawtooth', .08, 900),
   crash: () => { tone(160, 0, .35, 'sawtooth', .14, -110); tone(90, .05, .4, 'triangle', .14, -50); },
   land: () => tone(130, 0, .14, 'triangle', .13, -70),
+  whoosh: () => { tone(260, 0, .22, 'sine', .1, 320); tone(180, .04, .26, 'triangle', .07, 240); },
   splash: () => tone(700, 0, .18, 'sine', .1, -450),
   semaforo: () => tone(440, 0, .16, 'square', .07), salida: () => tone(880, 0, .5, 'square', .08),
   publico: () => suena('animo', .1), ovacion: () => suena('ovacion', .3), uy: () => suena('uy', .2),

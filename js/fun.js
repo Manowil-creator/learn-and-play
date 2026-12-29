@@ -12,10 +12,10 @@ import { garaje, MONEDA } from './moto-garaje.js';
 import { EQUIPOS as MOTEROS, RONDAS, nuevaGrabacion, graba, repite, avanza, nuevoDuelo, quien, pantalla, apunta, sigue, campeon } from './moto-dos.js';
 import { nuevaEscuela, avanzaEscuela, DICE, FIN } from './moto-escuela.js';
 import { guiaHtml, pintaGuia } from './moto-guia.js';
-import { mapa, mapaMoto, MERCADOS, totalMedallas, ESTRELLA } from './moto-mapa.js';
+import { mapa, mapaMoto, MERCADOS, CHARCAS, totalMedallas, ESTRELLA } from './moto-mapa.js';
 import { rivalSVG } from './rivales.js';
 import { speak } from './speech.js';
-import { newRana, stepRana, boca, cruza } from './rana.js';
+import { crea, nivel as nivelRana, campo, boca, mueve, cortar, explotar, soplar, cruza, camino, medallas as medallasRana, abiertas as abiertasRana, apuntaMedallas as apuntaMedallasRana, premio as premioRana, mundoDe as mundoRana, MUNDOS as MUNDOS_RANA, TOTAL as TOTAL_RANA, AYUDA as AYUDA_RANA, CON_AYUDA, BURBUJA, SETA, ZARZA, ALCANCE as SOPLA } from './rana.js';
 import { unidad, fruta, PULPA, burbuja, brillo, bola, porteria, portero, posePortero, levanta, tocaCuerpo, guantes, guantesEn, biomaEn, TRAMO, escenaMercado, escenaMar, escenaBosque, escenaConcierto, escenaCharca, escenaLaboratorio, escenaJuguetes, escenaEstadio, escenaCarretera, escenaIslas } from './escenarios.js';
 import { FRUTAS, TALLA, REGALO, GIGANTE, HUECO, PUNTOS_ESTRELLA, oleada, premioCombo, record, apuntaRecord, final, TODAS, MUNDOS, PANTALLAS, mundoDe as mercadoDe, titulo, marcador as marcaMeta, cumplida, oleadaDe, medallas as medallasFruta, abiertas, apuntaMedallas } from './frutas.js';
 import { creaDuelo } from './fruta-duelo.js';
@@ -27,11 +27,11 @@ import { retos, cargarPalabras, guardarRetos, apuntar, reglaMates, reglaPalabras
 const RAF=typeof window!=='undefined'?window.requestAnimationFrame.bind(window):cb=>setTimeout(cb,16); // el original: la pausa lo envuelve
 let _autoPause=null;if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden&&_autoPause)_autoPause()});
 // Gancho de los campeonatos: copa.js lo rellena para enterarse del resultado de cada partida.
-// vel = velocidad de los juegos en esa ronda (1 = normal); moto = pantalla máxima de Motocross.
-export const copaHook={fn:null,vel:1,moto:3};let _game='',_exp=false,_boton=()=>{};
+// vel = velocidad de los juegos en esa ronda (1 = normal); moto = pantalla máxima de Motocross; rana = pantalla de la rana.
+export const copaHook={fn:null,vel:1,moto:3,rana:2};let _game='',_exp=false,_boton=()=>{};
 // _exp: en esta partida hay retos (nivel experto encendido y fuera de los campeonatos). Sin él, los juegos van limpios: ni números ni preguntas.
 const SIN_PREGUNTAS=new Set(['Ajedrez','Damas']); // ni preguntas entre partidas ni cuentan para la siguiente
-// cuenta = false: aún no es una partida entera (los niveles de la rana)
+// cuenta = false: aún no es una partida entera (las pantallas de la rana)
 export function addStars(n,g,cuenta=true){guardarRetos();_addStars(n,g||_game);const r=load();apuntaPartida(r,_game,n);save(r);if(cuenta&&!SIN_PREGUNTAS.has(_game))dejarEjercicio();_boton();sfx('win');haptic(40);if(copaHook.fn)copaHook.fn(n);return r}
 
 export function shell(app,title,icon,back){
@@ -62,7 +62,7 @@ export function shell(app,title,icon,back){
     q('#pz-snd').onclick=()=>{setMuted(!isMuted());paintMute();drawMenu()};if(q('#pz-mus'))q('#pz-mus').onclick=()=>{setMusica(!hayMusica());drawMenu()};q('#pz-vib').onclick=()=>{setHaptic(!isHapticOn());drawMenu()};q('#pz-out').onclick=()=>{hold(false);goBack()}}
   const pb=document.createElement('button');pb.id='pause-btn';pb.setAttribute('aria-label','Pausa');pb.innerHTML='<span class="lp-pause-bars" aria-hidden="true"><i></i><i></i></span>';pb.style.cssText=mb.style.cssText.replace(/right:calc\(12px/,'right:calc(70px');pb.onclick=e=>{e.stopPropagation();setPaused(true)};box.appendChild(pb);
   _autoPause=()=>{if(box.isConnected&&!paused)setPaused(true)};
-  const TUT={"Ajedrez": "Toca una pieza blanca y luego el círculo verde donde quieres moverla. Si es tu primera vez, empieza por Aprende paso a paso.", "Damas": "Toca una de tus fichas y luego el círculo donde quieres moverla. Salta sobre las moradas para comerlas.", "Corta la fruta": "Cumple la meta de cada pantalla: los corazones que te queden son tus medallas. Desliza el dedo para cortar la fruta: varias de un tajo dan puntos de más. El hielo lo frena todo, el racimo suelta uvas y la sandía gigante pide cinco cortes. Con «2 jugadores», cada uno corta en su lado. ¡Cuidado con las bombas!", "Burbujas": "Toca las burbujas con estrella. Las bombas restan puntos.", "Memoria de animales": "Toca las cartas y encuentra las parejas iguales con pocos movimientos.", "Simón dice": "Mira la secuencia de colores y repítela en el mismo orden.", "Alimenta a la rana": "Desliza el dedo sobre la cuerda para cortarla y que el caramelo llegue a la rana.", "Ordena las bolas": "Toca un tubo y luego otro para mover las bolas. Cada tubo, de un solo color.", "2048": "Desliza para mover los números. Junta los iguales hasta llegar a 2048.", "Penaltis": "Desliza rápido del balón a la portería, ¡el tiempo corre! Cambia de sitio, que el portero aprende. Con 2 jugadores, el portero marca en secreto dónde se tira, pasa el móvil y el otro chuta.", "Motocross": "Con mucho GAS se levanta la rueda. En el aire, con gas sube el morro y sin gas baja. ¡Pon la flecha en lo verde con ATRÁS y ADELANTE para caer bien! Haz caso a los carteles azules y llega a la META. En el aire, mantén TRUCO y suéltalo antes de caer: cada vez sale uno distinto.", "Esquiva el tráfico": "Cambia de carril para esquivar los coches y coge las estrellas.", "Carrera de puentes": "Mueve el joystick, recoge fichas azules y cruza el río antes que tus rivales."};
+  const TUT={"Ajedrez": "Toca una pieza blanca y luego el círculo verde donde quieres moverla. Si es tu primera vez, empieza por Aprende paso a paso.", "Damas": "Toca una de tus fichas y luego el círculo donde quieres moverla. Salta sobre las moradas para comerlas.", "Corta la fruta": "Cumple la meta de cada pantalla: los corazones que te queden son tus medallas. Desliza el dedo para cortar la fruta: varias de un tajo dan puntos de más. El hielo lo frena todo, el racimo suelta uvas y la sandía gigante pide cinco cortes. Con «2 jugadores», cada uno corta en su lado. ¡Cuidado con las bombas!", "Burbujas": "Toca las burbujas con estrella. Las bombas restan puntos.", "Memoria de animales": "Toca las cartas y encuentra las parejas iguales con pocos movimientos.", "Simón dice": "Mira la secuencia de colores y repítela en el mismo orden.", "Alimenta a la rana": "Desliza el dedo sobre la cuerda para cortarla y que el caramelo llegue a la rana. Las estrellas que cojas son tus medallas. Toca la burbuja para explotarla y el ventilador para soplar. La seta hace rebotar y las zarzas pinchan.", "Ordena las bolas": "Toca un tubo y luego otro para mover las bolas. Cada tubo, de un solo color.", "2048": "Desliza para mover los números. Junta los iguales hasta llegar a 2048.", "Penaltis": "Desliza rápido del balón a la portería, ¡el tiempo corre! Cambia de sitio, que el portero aprende. Con 2 jugadores, el portero marca en secreto dónde se tira, pasa el móvil y el otro chuta.", "Motocross": "Con mucho GAS se levanta la rueda. En el aire, con gas sube el morro y sin gas baja. ¡Pon la flecha en lo verde con ATRÁS y ADELANTE para caer bien! Haz caso a los carteles azules y llega a la META. En el aire, mantén TRUCO y suéltalo antes de caer: cada vez sale uno distinto.", "Esquiva el tráfico": "Cambia de carril para esquivar los coches y coge las estrellas.", "Carrera de puentes": "Mueve el joystick, recoge fichas azules y cruza el río antes que tus rivales."};
   // Cómo se juega en el nivel experto, con retos
   const TUT_EXP={"Corta la fruta": "Desliza el dedo para cortar la fruta, sin tocar las bombas. Entre oleadas sale un reto: corta solo la fruta que diga el cartel: vale el triple.", "Burbujas": "Lee la pregunta de arriba y toca la burbuja con la respuesta. Las estrellas también suman. Las bombas restan.", "Memoria de animales": "Cada pareja son dos cartas que dicen lo mismo: el dibujo y su palabra en inglés, o la cuenta y su resultado.", "Simón dice": "Mira los colores y repítelos en el mismo orden. ¡Ojo! A veces no se encienden: te los dirán en inglés.", "Alimenta a la rana": "Desliza el dedo sobre la cuerda para cortarla y que el caramelo llegue a la rana. Por el camino, recoge los trozos de la palabra en inglés.", "Ordena las bolas": "Toca un tubo y luego otro para mover las bolas. En cada tubo van las que valen lo mismo. ¡Hay dos familias del mismo color: lee las bolas!", "2048": "Desliza para mover los números y junta los iguales. Resuelve la misión de arriba y fabrica esa ficha para ganar más puntos.", "Penaltis": "Chuta a la zona de la respuesta correcta: desliza rápido desde el balón, porque solo tienes un momento. Si aciertas, ¡el portero se tira al otro lado!", "Motocross": "Con mucho GAS se levanta la rueda. En el aire, con gas sube el morro y sin gas baja. ¡Pon la flecha en lo verde con ATRÁS y ADELANTE para caer bien! Haz caso a los carteles azules y llega a la META. En el aire, mantén TRUCO y suéltalo antes de caer: cada vez sale uno distinto. Las monedas te dan las letras de una palabra en inglés.", "Esquiva el tráfico": "Cambia de carril para esquivar los coches. Cuando salga una pregunta, ponte en el carril de la respuesta.", "Carrera de puentes": "Mueve el joystick, recoge fichas azules y cruza el río antes que tus rivales. La respuesta correcta te da 4 fichas de golpe."};
   function tutorial(force){
@@ -475,54 +475,95 @@ export function simon(app,back){
     else{fx.burst(g.x,g.y,'#ff4d5e',30,600);sfx('bad');haptic(60);running=false;if(voz)fx.pop(g.x,g.y-g.R*.5,'Era '+EN[seq[step]],'#fff');const stars=Math.max(1,seq.length-1);fin=seq.length>5?'¡Qué memoria!':'¡Casi, casi!';addStars(stars);hud.textContent=`★ Nivel ${seq.length}\u00a0· +${stars} estrellas`;start.textContent='▶ Otra vez';start.style.display='block'}};
 }
 
-// Alimenta a la rana: corta la cuerda (física y niveles en rana.js)
+// Alimenta a la rana: cortar cuerdas, explotar burbujas y soplar. La física, el mapa y las medallas están en rana.js; las pantallas, en rana-niveles.js
 export function cutRope(app,back){
   const{cv,ctx,hud,start}=shell(app,'Alimenta a la rana',icon('candy'),back),esc=escenaCharca();
-  let s,level=1,running=false,trail=[],won=false,eatT=0,hearts=[],prev=null,espera=0,sig=null,salto=0,giro=0,pal=null,palNivel=0;const fx=fxMake(),cabos=[],R=retos(cv.parentElement);
-  // En el nivel experto, las tres estrellas llevan los trozos de una palabra en inglés; la misma hasta pasar de nivel
-  function palabra(){if(!_exp||!R.palabras.length)return;if(!pal||palNivel!==level){const l=palabrasDe(R.palabras,R.curso,w=>deletreable(w)&&(R.curso>2||w.en.length<=5)&&(!pal||w.en!==pal.w.en));const w=l[Math.floor(Math.random()*l.length)];pal={w,t:trozos(w.en)};palNivel=level}pinta()}
+  let n=copaHook.fn?copaHook.rana:abiertasRana(load()),N,s,G,running=false,won=false,fin=null,gana=0,got=0,fallos=0,pasadas=0,toco=false,eatT=0,hearts=[],espera=0,sig=null,salto=0,giro=0,pal=null,palNivel=0,guia=null;
+  const fx=fxMake(),cabos=[],soplos=[],dedos=new Map(),box=cv.parentElement,R=retos(box); // cada dedo lleva su propio trazo: { x, y, trail }
+  const mundo=()=>mundoRana(n),X=x=>G.x+x*G.k,Y=y=>G.y+y*G.k;
+  // En el nivel experto, las tres estrellas llevan los trozos de una palabra en inglés; la misma hasta pasar de pantalla
+  function palabra(){if(!_exp||!R.palabras.length)return;if(!pal||palNivel!==n){const l=palabrasDe(R.palabras,R.curso,w=>deletreable(w)&&(R.curso>2||w.en.length<=5)&&(!pal||w.en!==pal.w.en));const w=l[Math.floor(Math.random()*l.length)];pal={w,t:trozos(w.en)};palNivel=n}pinta()}
   const pinta=()=>{if(running&&pal)R.html(`<img src="${artPath(pal.w.art)}" alt=""><span class="trozos">${pal.t.map((x,i)=>`<i class="${s.estrellas[i]&&s.estrellas[i].got?'si':''}">${s.estrellas[i]&&s.estrellas[i].got?x:'_'.repeat(x.length)}</i>`).join('')}</span>`)};
-  function setup(){s=newRana(level,cv.width,cv.height);won=false;eatT=0;cabos.length=0;giro=0;espera=0;sig=null}
+  // La ayuda va en el marcador, donde no tapa nada, hasta que el niño hace algo
+  const marca=()=>{hud.textContent=!running?'':!toco&&AYUDA_RANA[n]?AYUDA_RANA[n]:`Pantalla ${n} · ★ ${got} de 3`};
+  function setup(){G=campo(cv.width,cv.height,54*devicePixelRatio);N=nivelRana(n,G.vertical);s=crea(N,G.vertical);s.w=cv.width;s.h=cv.height;won=false;got=0;eatT=0;toco=false;cabos.length=soplos.length=0;giro=0;espera=0;sig=null;guia=fallos>=CON_AYUDA?camino(N,G.vertical):null}
   const luego=(seg,f)=>{espera=seg;sig=f};
   function cuerda(ax,ay,bx,by,L,u){const sag=Math.sqrt(Math.max(0,L*L-(bx-ax)**2-(by-ay)**2))*.45,mx=(ax+bx)/2,my=(ay+by)/2+sag;
     ctx.lineCap='round';[['#6e4420',8],['#d9a05b',5]].forEach(([c,g])=>{ctx.strokeStyle=c;ctx.lineWidth=g*u;ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo(mx,my,bx,by);ctx.stroke()});
     ctx.strokeStyle='rgba(110,68,32,.8)';ctx.lineWidth=1.8*u;const n=Math.max(3,Math.floor(L/(9*u)));for(let i=1;i<n;i++){const t=i/n,q=1-t,x=q*q*ax+2*q*t*mx+t*t*bx,y=q*q*ay+2*q*t*my+t*t*by;ctx.beginPath();ctx.moveTo(x-2.4*u,y-2.4*u);ctx.lineTo(x+2.4*u,y+2.4*u);ctx.stroke()}}
+  function come(u){won=true;eatT=1.2;salto=1;haptic(40);const b=boca(s),rx=X(s.rana.x),ry=Y(s.rana.y);fx.burst(X(b.x),Y(b.y),'#ff8fab',18,420);fallos=0;pasadas++;
+    for(let k=0;k<8;k++)hearts.push({x:rx+(Math.random()-.5)*150*u,y:ry-30*u,life:1+Math.random()});
+    if(!copaHook.fn){const p=load();apuntaMedallasRana(p,n,got);save(p)}
+    const pts=got+2;addStars(pts,'',pasadas%3===0); // tres pantallas cuentan como una partida
+    if(got===3)fx.fiesta(cv.width,60);if(pal){if(got===3)apuntar({materia:'ingles'},true);R.aviso(`${pal.w.en} = ${pal.w.es}`,true,1.5);if(!isMuted())speak(pal.w.en)}
+    hud.textContent=`¡Ñam! ${got} de 3 estrellas · +${pts}`;
+    luego(1.5,()=>{running=false;gana=premioRana(got);fin=n===TOTAL_RANA?'¡Has pasado el mapa!':got===3?'¡Perfecto!':'¡Ñam, qué rico!';start.textContent=n<TOTAL_RANA&&!copaHook.fn?'▶ Siguiente':'▶ Otra vez';start.style.display='block';hud.textContent='';dedos.clear();R.quita();pon()})}
+  function falla(r,u){fallos++;const x=X(s.c.x),y=Y(s.c.y);if(r==='pincha'){sfx('crash');haptic(40);fx.burst(x,y,'#ff4d6d',22,420)}else if(r==='cae'&&s.c.y>s.H*.9){sfx('splash');fx.burst(x,cv.height*.95,'#bdf0ff',20,480)}else sfx('bad');
+    hud.textContent=r==='pincha'?'¡Ay, pincha! Prueba otra vez':r==='sube'?'¡Se fue volando! Prueba otra vez':s.c.y>s.H*.9?'¡Al agua! Prueba otra vez':'¡Se escapó! Prueba otra vez';luego(.9,()=>{setup();pinta();marca()})}
+  function piezas(u,t){
+    const H=cv.height,palo=(x,y)=>{if(y<H*.9)esc.poste(ctx,x,y,H,u)};
+    s.ventiladores.forEach(v=>palo(X(v.x)-v.d*19*u,Y(v.y)+14*u));s.setas.forEach(e=>palo(X(e.x),Y(e.y)+SETA*G.k*1.2));
+    if(s.rana.y<s.H*.78){[-1,1].forEach(k=>palo(X(s.rana.x)+k*62*u,Y(s.rana.y)+54*u));esc.tronco(ctx,X(s.rana.x),Y(s.rana.y)+44*u,u)}
+    s.setas.forEach(e=>esc.seta(ctx,X(e.x),Y(e.y),SETA*G.k,Math.max(0,1-(s.t-e.t)*4)));
+    s.zarzas.forEach(e=>esc.zarza(ctx,X(e.x),Y(e.y),ZARZA*G.k));
+    s.burbujas.forEach(b=>{if(b.usada)return;const y=Y(b.y)+Math.sin(t*2+b.x)*2*u;burbuja(ctx,X(b.x),y,BURBUJA*G.k,false,t);brillo(ctx,X(b.x),y,BURBUJA*G.k)});
+    s.ventiladores.forEach(v=>{const a=s.t-v.t;esc.ventilador(ctx,X(v.x),Y(v.y),v.d,u,a<.8?t*26:t*1.5)});
+    for(let i=soplos.length-1;i>=0;i--){const p=soplos[i];p.t+=p.dt;if(p.t>.5){soplos.splice(i,1);continue}ctx.strokeStyle='#fff';ctx.lineCap='round';ctx.lineWidth=3.5*u;ctx.globalAlpha=.85*(1-p.t/.5);for(let j=-1;j<2;j++){const x=X(p.x)+p.d*(14+p.t*2*(SOPLA-18)+Math.abs(j)*-6)*G.k,y=Y(p.y)+j*8*G.k;ctx.beginPath();ctx.moveTo(x-p.d*13*G.k,y);ctx.quadraticCurveTo(x-p.d*6*G.k,y+3*u*(j||1),x,y);ctx.stroke()}ctx.globalAlpha=1}
+  }
+  // La mano enseña el gesto en la primera pantalla de cada pieza
+  function mano(u,t){if(won||sig)return;const k=(t*.8)%1;let x,y;
+    if(n===1&&!toco){x=X(s.c.x)+(k-.5)*130*u;y=Y((s.cuerdas[0].ay+s.c.y)/2)}
+    else if(n===6&&s.burbuja){x=X(s.c.x);y=Y(s.c.y)+Math.sin(t*7)*5*u}
+    else if(n===11&&s.ventiladores[0].t<0){x=X(s.ventiladores[0].x);y=Y(s.ventiladores[0].y)+Math.sin(t*7)*5*u}else return;
+    ctx.globalAlpha=n===1?Math.sin(k*Math.PI):1;fluentImg(ctx,'index-pointing-up',x,y+26*u,50*u);ctx.globalAlpha=1}
   function paso(dt,now){
-    const w=cv.width,h=cv.height,u=unidad(w,h),t=now/1000;
-    if(s.w!==w||s.h!==h)setup(); // giró el móvil: se recoloca el nivel
+    const w=cv.width,h=cv.height,t=now/1000;
+    if(s.w!==w||s.h!==h){if(sig&&won){const e=espera,f=sig,g=got;setup();won=true;got=g;luego(e,f)}else{setup();if(running){marca();pinta()}}} // giró el móvil: se recoloca la pantalla
+    const u=G.k/3.9;
     if(espera>0){espera-=dt;if(espera<=0&&sig){const f=sig;sig=null;f()}}
-    if(running&&!won&&!sig){const r=stepRana(s,dt);giro+=s.c.vx/w*dt*4;
-      s.estrellas.forEach(e=>{if(!e.got&&Math.hypot(e.x-s.c.x,e.y-s.c.y)<40*u){e.got=true;sfx('coin');fx.aro(e.x,e.y,24*u,'#ffd23f');fx.burst(e.x,e.y,'#ffd23f',12,360);fx.pop(e.x,e.y,pal?pal.t[s.estrellas.indexOf(e)]:'+1');pinta()}});
-      if(r==='come'){won=true;eatT=1.2;salto=1;haptic(40);const b=boca(s);fx.burst(b.x,b.y,'#ff8fab',18,420);
-        for(let k=0;k<8;k++)hearts.push({x:s.rana.x+(Math.random()-.5)*150*u,y:s.rana.y-30*u,life:1+Math.random()});
-        const got=s.estrellas.filter(e=>e.got).length,pts=got+2;addStars(pts,'',level%3===0);if(got===3)fx.fiesta(w,40);if(pal){if(got===3)apuntar({materia:'ingles'},true);R.aviso(`${pal.w.en} = ${pal.w.es}`,true,1.5);if(!isMuted())speak(pal.w.en)}hud.textContent=`¡Ñam! Nivel ${level} · ${got} de 3 estrellas · +${pts}`;
-        level++;const sigue=()=>{setup();palabra();hud.textContent='Nivel '+level+' · corta la cuerda'};
-        // Este juego no tiene final: tres niveles cuentan como una partida
-        luego(1.6,()=>{if(level%3===1&&hayEjercicio())ejercicio(cv.parentElement,sigue,()=>app.querySelector('#exit-fs').click(),cv.parentElement._plan);else sigue()})}
-      else if(r==='cae'){sfx('splash');if(s.c.y>h*.9)fx.burst(s.c.x,h*.95,'#bdf0ff',20,480);hud.textContent='¡Al agua! Prueba otra vez';luego(.9,()=>{setup();pinta();hud.textContent='Nivel '+level+' · corta la cuerda'})}}
-    if(eatT>0)eatT-=dt;salto=Math.max(0,salto-dt*1.4);
-    esc.fondo(ctx,w,h,t);
-    s.cuerdas.forEach(r=>{ctx.fillStyle='#8a5a34';ctx.beginPath();ctx.roundRect(r.ax-19*u,r.ay-17*u,38*u,15*u,6*u);ctx.fill();ctx.strokeStyle='#5d3a1c';ctx.lineWidth=2.5*u;ctx.stroke();if(!r.cut)cuerda(r.ax,r.ay,s.c.x,s.c.y,r.L,u);ctx.fillStyle='#cfd8e3';ctx.beginPath();ctx.arc(r.ax,r.ay,7*u,0,7);ctx.fill();ctx.strokeStyle='#5b6b7d';ctx.stroke()});
+    if(running&&!won&&!sig){const r=mueve(s,dt*(guia?.8:1));giro+=s.c.vx/s.W*dt*4;
+      s.estrellas.forEach((e,i)=>{if(e.got&&!e.visto){e.visto=true;got++;marca();sfx('coin');fx.aro(X(e.x),Y(e.y),24*u,'#ffd23f');fx.burst(X(e.x),Y(e.y),'#ffd23f',12,360);fx.pop(X(e.x),Y(e.y),pal?pal.t[i]:'+1');pinta()}});
+      (s.pasa||[]).forEach(q=>{sfx('pop');if(q==='seta'){nota(330,.2,.14);haptic(12)}else fx.aro(X(s.c.x),Y(s.c.y),40*u,'#bfeaff')});s.pasa=null;
+      if(r==='come')come(u);else if(r)falla(r,u)}
+    if(eatT>0)eatT-=dt;salto=Math.max(0,salto-dt*1.4);soplos.forEach(p=>{p.dt=dt});
+    esc.fondo(ctx,w,h,t,mundo());
+    if(guia&&!won&&running){ctx.fillStyle='rgba(255,255,255,.75)';guia.forEach(([x,y],i)=>{if(i%3===0){ctx.beginPath();ctx.arc(X(x),Y(y),4*u,0,7);ctx.fill()}})}
+    piezas(u,t);
+    s.cuerdas.forEach(r=>{const ax=X(r.ax),ay=Y(r.ay);ctx.fillStyle='#8a5a34';ctx.beginPath();ctx.roundRect(ax-19*u,ay-17*u,38*u,15*u,6*u);ctx.fill();ctx.strokeStyle='#5d3a1c';ctx.lineWidth=2.5*u;ctx.stroke();if(!r.cut)cuerda(ax,ay,X(s.c.x),Y(s.c.y),r.L*G.k,u);ctx.fillStyle='#cfd8e3';ctx.beginPath();ctx.arc(ax,ay,7*u,0,7);ctx.fill();ctx.strokeStyle='#5b6b7d';ctx.lineWidth=2.5*u;ctx.stroke()});
     for(let i=cabos.length-1;i>=0;i--){const c=cabos[i];c.t+=dt;if(c.t>.7){cabos.splice(i,1);continue}ctx.globalAlpha=1-c.t/.7;cuerda(c.ax,c.ay,c.ax+(c.bx-c.ax)*(1-c.t),c.ay+(c.by-c.ay)*(1-c.t)+c.t*50*u,c.L*(1-c.t*.4),u);ctx.globalAlpha=1}
-    // Rana sobre su nenúfar: sigue el caramelo y abre la boca cuando se acerca
-    const b=boca(s),cerca=running&&!won&&Math.hypot(b.x-s.c.x,b.y-s.c.y)<s.R*2.6;esc.hoja(ctx,s.rana.x,s.rana.y+42*u,82*u);
-    drawFrogShape(ctx,s.rana.x,s.rana.y-Math.sin(salto*Math.PI)*24*u,u*(cerca?1.04:.94),eatT>0?'eat':cerca?'open':'idle',t);
-    s.estrellas.forEach((e,i)=>{if(!e.got){const k=1+Math.sin(t*3+i)*.09;ctx.fillStyle='rgba(255,230,120,.35)';ctx.beginPath();ctx.arc(e.x,e.y,25*u*k,0,7);ctx.fill();drawStarShape(ctx,e.x,e.y,(pal&&running?23:18)*u*k);if(pal&&running)text(ctx,pal.t[i],e.x,e.y+8*u,22*u)}});
+    // La rana sigue el caramelo y abre la boca cuando se acerca
+    const b=boca(s),cerca=running&&!won&&Math.hypot(b.x-s.c.x,b.y-s.c.y)<44,rx=X(s.rana.x),ry=Y(s.rana.y);if(s.rana.y>=s.H*.78)esc.hoja(ctx,rx,ry+42*u,82*u);
+    drawFrogShape(ctx,rx,ry-Math.sin(salto*Math.PI)*24*u,u*(cerca?1.04:.94),eatT>0?'eat':cerca?'open':'idle',t);
+    s.estrellas.forEach((e,i)=>{if(!e.got){const k=1+Math.sin(t*3+i)*.09,x=X(e.x),y=Y(e.y);ctx.fillStyle='rgba(255,230,120,.35)';ctx.beginPath();ctx.arc(x,y,25*u*k,0,7);ctx.fill();drawStarShape(ctx,x,y,(pal&&running?23:18)*u*k);if(pal&&running)text(ctx,pal.t[i],x,y+8*u,22*u)}});
     hearts=hearts.filter(q=>{q.y-=95*u*dt;q.life-=dt;ctx.globalAlpha=Math.min(1,Math.max(0,q.life)*1.6);drawHeartShape(ctx,q.x,q.y,13*u,'#ff5d8f');ctx.globalAlpha=1;return q.life>0});
-    if(!won&&!(sig&&running))drawCandyShape(ctx,s.c.x,s.c.y,25*u,giro+Math.sin(t*1.7)*.1);
-    trail=trail.filter(p=>now-p.t<160);if(trail.length>1){ctx.strokeStyle='#fff';ctx.lineCap='round';for(let i=1;i<trail.length;i++){ctx.globalAlpha=i/trail.length;ctx.lineWidth=(2+6*i/trail.length)*u;ctx.beginPath();ctx.moveTo(trail[i-1].x,trail[i-1].y);ctx.lineTo(trail[i].x,trail[i].y);ctx.stroke()}ctx.globalAlpha=1}
+    if(!won&&!(sig&&running)){const x=X(s.c.x),y=Y(s.c.y);if(s.burbuja)burbuja(ctx,x,y,BURBUJA*G.k,false,t);drawCandyShape(ctx,x,y,25*u,giro+Math.sin(t*1.7)*.1);if(s.burbuja)brillo(ctx,x,y,BURBUJA*G.k)}
+    if(running)mano(u,t);
+    dedos.forEach(d=>pintaFilo(ctx,d.trail,u,now));
     fx.draw(ctx,dt);
     if(running&&!pal)palabra(); // las palabras pueden llegar con la partida empezada
-    if(running&&level===2&&!won&&s.cuerdas.every(r=>!r.cut))text(ctx,'Corta una, espera el balanceo y corta la otra',w/2,h*.68,Math.min(19*u,w/24));
-    if(!running)cartel(ctx,w,h,'¡La rana tiene hambre!','Desliza el dedo para cortar la cuerda',now);
+    if(!running){const z=unidad(w,h);cartel(ctx,w,h,fin||`Pantalla ${n} · ${MUNDOS_RANA[mundo()].n}`,fin?`${got} de 3 estrellas`:AYUDA_RANA[n]||'Da el caramelo a la rana',now);
+      if(gana)for(let i=0;i<3;i++)drawStarShape(ctx,w/2+(i-1)*52*z,h*.5-(i===1?128:120)*z,(i===1?25:21)*z,i<got?'#ffd23f':'#6b5a7a')}
   }
-  start.onclick=()=>{level=1;setup();fx.clear();running=true;start.style.display='none';pal=null;palabra();hud.textContent='Nivel 1 · corta la cuerda'};
-  setup();bucle(cv,paso);
-  cv.onpointermove=e=>{if(!running)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*devicePixelRatio,y=(e.clientY-r.top)*devicePixelRatio,u=unidad(cv.width,cv.height);
-    trail.push({x,y,t:performance.now()});
-    if(prev&&!won&&!sig)s.cuerdas.forEach(c=>{if(!c.cut&&cruza(prev.x,prev.y,x,y,c.ax,c.ay,s.c.x,s.c.y,12*u)){c.cut=true;cabos.push({ax:c.ax,ay:c.ay,bx:s.c.x,by:s.c.y,L:c.L,t:0});sfx('pop');haptic(12);fx.burst(x,y,'#d9a05b',8,240)}});
-    prev={x,y}};
-  cv.onpointerup=cv.onpointerleave=()=>{trail=[];prev=null};
+  start.onclick=()=>{if(gana&&n<TOTAL_RANA&&!copaHook.fn){n++;fallos=0}empieza()};
+  function empieza(){gana=0;fin=null;setup();fx.clear();hearts=[];running=true;start.style.display='none';pal=null;palabra();marca();pon()}
+  // Mapa y repetir: solo con la partida parada y fuera de los campeonatos
+  const menu=document.createElement('div');menu.className='moto-menu';menu.innerHTML=`<button><span>Mapa</span><b></b>${ESTRELLA}</button><button>Repetir</button>`;menu.onclick=e=>e.stopPropagation();if(!copaHook.fn)box.appendChild(menu);
+  const[plano,otra]=menu.children;
+  function pon(){menu.style.display=running?'none':'';plano.querySelector('b').textContent=totalMedallas({med:medallasRana(load())});otra.style.display=gana&&n<TOTAL_RANA?'':'none'}
+  function irA(k){n=k;fallos=0;fin=null;gana=0;setup();start.textContent='▶ Empezar';pon()}
+  plano.onclick=()=>{sfx('click');const p=load();mapa(box,{max:abiertasRana(p),med:medallasRana(p)},n,irA,{total:TOTAL_RANA,ambiente:CHARCAS,zona:i=>mundoRana(i+1),fondo:'#8fd6e8',yo:c=>{c.width=116;c.height=104;drawFrogShape(c.getContext('2d'),58,66,.6)}})};
+  otra.onclick=()=>{sfx('click');empieza()};
+  setup();pon();bucle(cv,paso);
+  const punto=e=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio;return[(e.clientX-r.left)*d,(e.clientY-r.top)*d]};
+  const dedo=(e,x,y)=>dedos.set(e.pointerId,{x,y,trail:[{x,y,t:performance.now()}]}),hizo=()=>{if(!toco){toco=true;marca()}};
+  cv.onpointerdown=e=>{if(!running)return;const[x,y]=punto(e);dedo(e,x,y);if(won||sig)return;
+    if(s.burbuja&&Math.hypot(x-X(s.c.x),y-Y(s.c.y))<(BURBUJA+6)*G.k){explotar(s);hizo();sfx('pop');haptic(12);fx.aro(x,y,40*G.k/3.9,'#bfeaff');fx.burst(x,y,'#d6f3ff',14,300);return}
+    const i=s.ventiladores.findIndex(v=>Math.hypot(x-X(v.x),y-Y(v.y))<15*G.k);if(i>=0&&soplar(s,i)){const v=s.ventiladores[i];hizo();sfx('whoosh');haptic(12);soplos.push({x:v.x,y:v.y,d:v.d,t:0,dt:0})}};
+  cv.onpointermove=e=>{if(!running||(e.pointerType==='mouse'&&!e.buttons))return;const[x,y]=punto(e),d=dedos.get(e.pointerId);if(!d){dedo(e,x,y);return}
+    d.trail.push({x,y,t:performance.now()});
+    if(!won&&!sig)s.cuerdas.forEach((c,i)=>{const ax=X(c.ax),ay=Y(c.ay),bx=X(s.c.x),by=Y(s.c.y),u=G.k/3.9;if(!c.cut&&cruza(d.x,d.y,x,y,ax,ay,bx,by,12*u)){cortar(s,i);hizo();cabos.push({ax,ay,bx,by,L:c.L*G.k,t:0});sfx('pop');haptic(12);fx.burst(x,y,'#d9a05b',8,240)}});
+    d.x=x;d.y=y};
+  cv.onpointerup=cv.onpointerleave=cv.onpointercancel=e=>dedos.delete(e.pointerId);
 }
 
 // Ordena las bolas (estilo Ball Sort)

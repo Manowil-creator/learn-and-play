@@ -18,6 +18,12 @@ const PUESTO = (a, b) => `<path d="M-17 0v-26M17 0v-26" stroke="${K}" stroke-wid
 export const MERCADOS = [['#e9b876', '', PUESTO('#e8483f', '#fff4df')],
   ['#ffe3a3', '', `<path d="M0 0q6-20 0-38" fill="none" stroke="${K}" stroke-width="10"/><path d="M0 0q6-20 0-38" fill="none" stroke="#b9783f" stroke-width="5"/><path d="M0-38q-22-14-28 6 14-8 28-6 14-2 28 6-6-20-28-6z" fill="#3ba676" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`],
   AMBIENTE[1], AMBIENTE[3]];
+// Las charcas de la rana, en el orden de MUNDOS de rana.js
+const junco = `<path d="M-9 0v-30M7 0v-40" stroke="${K}" stroke-width="8" stroke-linecap="round"/><path d="M-9 0v-30M7 0v-40" stroke="#3f8f45" stroke-width="4" stroke-linecap="round"/><path d="M-9-24v-12M7-34v-13" stroke="#7a4a24" stroke-width="9" stroke-linecap="round"/>`;
+export const CHARCAS = [['#8ddf9a', '', junco],
+  ['#f6bfe0', '', `<g stroke="${K}" stroke-width="3"><circle cx="-6" cy="-14" r="13" fill="#d8f5ff"/><circle cx="11" cy="-32" r="9" fill="#d8f5ff"/><circle cx="-8" cy="-42" r="6" fill="#d8f5ff"/></g>`],
+  ['#ffd894', '', `<path d="M0 0v-30" stroke="${K}" stroke-width="8"/><path d="M0 0v-30" stroke="#fff" stroke-width="4"/><g stroke="${K}" stroke-width="2.5" stroke-linejoin="round"><path d="M0-32l-6-20h16z" fill="#ff8a3d"/><path d="M0-32l20-6v16z" fill="#ffd23f"/><path d="M0-32l6 20h-16z" fill="#ff8a3d"/><path d="M0-32l-20 6v-16z" fill="#ffd23f"/></g>`],
+  ['#4a4fa0', '', `<path d="M-6 0v-20h12v20z" fill="#fff1d6" stroke="${K}" stroke-width="3"/><path d="M-22-18q2-26 22-26t22 26q-22 8-44 0z" fill="#f0476a" stroke="${K}" stroke-width="3"/><circle cx="-8" cy="-28" r="4" fill="#fff"/><circle cx="8" cy="-32" r="5" fill="#fff"/>`]];
 const medallasDe = (g, n) => Math.max(0, Math.min(3, g.med[n] | 0));
 export const totalMedallas = g => Object.keys(g.med).reduce((s, n) => s + medallasDe(g, n), 0);
 // Se enseñan las abiertas y, detrás, unas cuantas cerradas hasta completar la fila
