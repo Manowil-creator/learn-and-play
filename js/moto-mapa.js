@@ -1,0 +1,45 @@
+// El mapa de pantallas de la moto (v4.41): un camino que serpentea, con las medallas de cada pantalla. Se toca una y se corre.
+import { pinta } from './moto-garaje.js';
+
+const K = '#1d1440';
+const estrella = si => `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l4 8.6 9.4 1.2-6.9 6.5 1.8 9.3L16 24l-8.3 4.6 1.8-9.3-6.9-6.5L12 11.6z" fill="${si ? '#ffd23f' : '#554d78'}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+export const ESTRELLA = estrella(true).replace('#ffd23f', '#ff8a3d').replace('<svg', '<svg class="moneda"');
+const CANDADO = `<svg viewBox="0 0 24 26" aria-hidden="true"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="${K}" stroke-width="3.4"/><rect x="3" y="11" width="18" height="13" rx="3.5" fill="${K}"/></svg>`;
+// Los cuatro ambientes, en el mismo orden que TEMAS de moto-escena.js: [campo, orilla, dibujo]
+const pino = (c, l) => `<path d="M0 0v-9" stroke="#6d4327" stroke-width="6"/><path d="M-19-7L0-42 19-7z" fill="${c}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M-9-26L0-42 9-26z" fill="${l}"/>`;
+const AMBIENTE = [
+  ['#84d06d', '#5fae58', `<path d="M0 0v-14" stroke="#7a4b2a" stroke-width="7"/><circle cy="-28" r="17" fill="#3d9a4a" stroke="${K}" stroke-width="3"/><circle cx="-5" cy="-33" r="6" fill="#74cc68"/>`],
+  ['#ffb98a', '#e8895a', `<path d="M0 0v-14" stroke="#7a4b2a" stroke-width="7"/><circle cy="-28" r="17" fill="#e8893a" stroke="${K}" stroke-width="3"/><circle cx="-5" cy="-33" r="6" fill="#ffd08a"/>`],
+  ['#e2eff9', '#b5d3ea', pino('#2f9165', '#ffffff')],
+  ['#f0cd82', '#d9a95a', `<path d="M0 0v-34M0-10h-12v-11M0-15h12v-11" fill="none" stroke="${K}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0v-34M0-10h-12v-11M0-15h12v-11" fill="none" stroke="#3ba676" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`],
+];
+const medallasDe = (g, n) => Math.max(0, Math.min(3, g.med[n] | 0));
+export const totalMedallas = g => Object.keys(g.med).reduce((s, n) => s + medallasDe(g, n), 0);
+// Se enseñan las abiertas y, detrás, unas cuantas cerradas hasta completar la fila
+export const cuantas = (max, col) => Math.ceil((max + Math.max(3, col)) / col) * col;
+// Sitio de cada pantalla: filas que van y vuelven, con el camino ondulado
+export function sitios(total, ancho, col) {
+  const paso = ancho / col; return Array.from({ length: total }, (_, i) => { const f = Math.floor(i / col), c = i % col; return { x: paso * ((f % 2 ? col - 1 - c : c) + .5), y: 96 + f * 150 + (c % 2 ? 22 : -4) }; });
+}
+
+export function mapaMoto(box, g, nivel, piel, elige) {
+  const P = document.createElement('div'); P.className = 'mapa-moto';
+  P.innerHTML = `<div class="g-cab"><button class="g-sale">◀ Volver</button><h3>Mapa</h3><b class="g-saldo">${totalMedallas(g)} de ${3 * g.max} ${ESTRELLA}</b></div><div class="mm-vista"></div>`;
+  box.appendChild(P); const V = P.querySelector('.mm-vista'), cierra = () => { removeEventListener('resize', dibuja); P.remove(); };
+  function dibuja() {
+    if (!P.isConnected) { removeEventListener('resize', dibuja); return; }
+    const w = V.clientWidth, col = Math.max(3, Math.min(7, Math.floor(w / 112))), total = cuantas(g.max, col), S = sitios(total, w, col), alto = Math.max(V.clientHeight, S[total - 1].y + 80);
+    const d = S.map((p, i) => { if (!i) return `M${p.x} ${p.y}`; const a = S[i - 1], mx = (a.x + p.x) / 2; return a.x === p.x || i % col === 0 ? `C${a.x + (a.x > w / 2 ? 50 : -50)} ${a.y + 50} ${p.x + (p.x > w / 2 ? 50 : -50)} ${p.y - 50} ${p.x} ${p.y}` : `C${mx} ${a.y} ${mx} ${p.y} ${p.x} ${p.y}`; }).join('');
+    // Cada pantalla tiñe su trozo de terreno con su ambiente
+    const zonas = S.map((p, i) => `<ellipse cx="${p.x}" cy="${p.y + 8}" rx="${w / col * .62}" ry="84" fill="${AMBIENTE[i % 4][0]}"/>`).join('');
+    const cosas = S.map((p, i) => p.x > w - w / col ? '' : `<g transform="translate(${p.x + w / col * .5} ${p.y - 26}) scale(.8)">${AMBIENTE[i % 4][2]}</g>`).join('');
+    V.innerHTML = `<svg width="${w}" height="${alto}" aria-hidden="true"><rect width="100%" height="100%" fill="#a9dca0"/>${zonas}${cosas}<path d="${d}" fill="none" stroke="${K}" stroke-width="34" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#c98a52" stroke-width="27" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f0c088" stroke-width="3" stroke-dasharray="12 14"/></svg>`
+      + S.map((p, i) => { const n = i + 1, m = medallasDe(g, n), si = n <= g.max;
+        return `<button data-n="${n}" style="left:${p.x}px;top:${p.y}px" class="${m ? 'hecha' : si ? 'toca' : ''}" ${si ? '' : 'disabled'} aria-label="Pantalla ${n}${si ? `, ${m} de 3 medallas` : ', cerrada'}"><span class="mm-n">${si ? n : CANDADO}</span>${si ? `<span class="mm-e">${[1, 2, 3].map(k => estrella(k <= m)).join('')}</span>` : ''}</button>`; }).join('')
+      + `<canvas class="mm-yo" style="left:${S[nivel - 1].x}px;top:${S[nivel - 1].y - 22}px"></canvas>`;
+    pinta(V.querySelector('.mm-yo'), piel, 'casco');
+    V.querySelectorAll('button').forEach(b => b.onclick = () => { cierra(); elige(+b.dataset.n); });
+    V.scrollTop = S[nivel - 1].y - V.clientHeight / 2;
+  }
+  P.onclick = e => e.stopPropagation(); P.querySelector('.g-sale').onclick = cierra; addEventListener('resize', dibuja); dibuja();
+}

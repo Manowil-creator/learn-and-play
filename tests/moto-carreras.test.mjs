@@ -68,3 +68,24 @@ test('el motor sube de tono al acelerar, y cambia de marcha', () => {
   let cambios = 0; for (let v = 5; v < 580; v += 5) if (revoluciones(v, 580, true) < revoluciones(v - 5, 580, true)) cambios++;
   assert.equal(cambios, 3); assert.ok(revoluciones(400, 580, true, true) > revoluciones(400, 580, false, true));
 });
+
+// v4.41.0: motor nuevo y mapa
+import { MOTORES, ondaMotor, ondaPublico, ondaTambor, ACORDES, MELODIA } from '../js/moto-sonido.js';
+import { sitios, cuantas, totalMedallas } from '../js/moto-mapa.js';
+
+test('las ondas no saturan, y el motor se repite sin chasquido y se oye en el altavoz de un móvil', () => {
+  const sr = 11025, L = [ondaPublico(sr, 'e', { palmas: 9 }), ondaPublico(sr, 'o'), ...['bombo', 'caja', 'plato'].map(k => ondaTambor(sr, k))];
+  for (const t of Object.keys(MOTORES)) for (const alta of [false, true]) { const o = ondaMotor(sr, t, alta); L.push(o);
+    let salto = 0; for (let i = 1; i < o.length; i++) salto = Math.max(salto, Math.abs(o[i] - o[i - 1])); assert.ok(Math.abs(o[0] - o.at(-1)) <= salto, t);
+    let graves = 0, todo = 0, b = 0; for (const v of o) { b += (v - b) * .1; graves += b * b; todo += v * v; } assert.ok(graves / todo < .75, `${t}: solo graves`); }
+  for (const o of L) { let m = 0; for (const v of o) { assert.ok(Number.isFinite(v)); m = Math.max(m, Math.abs(v)); } assert.ok(m > .85 && m <= .901); }
+  assert.equal(ACORDES.length, MELODIA.length); for (const c of MELODIA) assert.equal(c.length, 8);
+});
+
+test('mapa: cada pantalla en su sitio, sin pisarse, y se ven las siguientes cerradas', () => {
+  for (const [w, col] of [[364, 3], [818, 7]]) for (const max of [1, 5, 40]) {
+    const n = cuantas(max, col), S = sitios(n, w, col); assert.ok(n >= max + 3 && n % col === 0);
+    S.forEach((p, i) => { assert.ok(p.x > 45 && p.x < w - 45); for (let j = 0; j < i; j++) assert.ok(Math.hypot(p.x - S[j].x, p.y - S[j].y) > 90, `${i} pisa ${j}`); });
+  }
+  assert.equal(totalMedallas({ med: { 1: 3, 2: 1, 3: 9, 4: -2 } }), 7);
+});

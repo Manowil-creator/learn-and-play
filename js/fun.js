@@ -1,5 +1,5 @@
 import { addStars as _addStars, cursoActual, load, save } from './progress.js';
-import { sfx, haptic, isMuted, setMuted, unlock, isHapticOn, setHaptic, motor, musica, revoluciones, hayMusica, setMusica } from './audio.js';
+import { sfx, haptic, isMuted, setMuted, unlock, isHapticOn, setHaptic, motor, musica, preparaMoto, revoluciones, hayMusica, setMusica } from './audio.js';
 import { icon, artPath } from './art.js';
 import { KENNEY_ANIMALS } from './kenney-animals.js';
 import { KENNEY_GAMES } from './kenney-games.js';
@@ -9,6 +9,7 @@ import { makeScene, casco, viste } from './moto-escena.js';
 import { CORREDORES, nuevosRivales, correnRivales, puesto, clasificacion } from './moto-rivales.js';
 import { lee as leeMoto, saldo, aspecto, PREMIO } from './moto-prendas.js';
 import { garaje, MONEDA } from './moto-garaje.js';
+import { mapaMoto, totalMedallas, ESTRELLA } from './moto-mapa.js';
 import { rivalSVG } from './rivales.js';
 import { speak } from './speech.js';
 import { newRana, stepRana, boca, cruza } from './rana.js';
@@ -861,22 +862,24 @@ export function hillMoto(app,back){
     b.onpointerdown=on;b.onpointerup=b.onpointerleave=b.onpointercancel=off;b.oncontextmenu=e=>e.preventDefault()};
   hold(mk('ATRÁS',L(12)+';'+B(14),'rgba(144,224,239,.9)',88),'lean');hold(mk('ADELANTE',L(112)+';'+B(14),'rgba(255,209,102,.92)',88),'fwd');
   hold(mk('TURBO',D(126)+';'+B(14),'rgba(255,159,28,.9)',84),'turbo');hold(mk('GAS',D(13)+';'+B(14),'rgba(78,224,107,.9)',100),'gas');
-  // El garaje: solo con la moto parada y fuera de los campeonatos
-  const taller=document.createElement('button');taller.className='moto-garaje';taller.innerHTML=`<span>Garaje</span><b></b>${MONEDA}`;box.appendChild(taller);
-  taller.onclick=e=>{e.stopPropagation();sfx('click');garaje(box,guardado,()=>{guarda();piel=aspecto(guardado.puesto)},elegir)};
+  // El garaje y el mapa: solo con la moto parada y fuera de los campeonatos
+  const menu=document.createElement('div');menu.className='moto-menu';menu.innerHTML=`<button><span>Garaje</span><b></b>${MONEDA}</button><button><span>Mapa</span><b></b>${ESTRELLA}</button>`;box.appendChild(menu);
+  const[taller,plano]=menu.children;menu.onclick=e=>e.stopPropagation();
+  taller.onclick=()=>{sfx('click');garaje(box,guardado,()=>{guarda();piel=aspecto(guardado.puesto)},elegir)};
+  plano.onclick=()=>{sfx('click');mapaMoto(box,guardado,nivel,piel,n=>{fin=false;nivel=n;pon()})};
   // Elegir pantalla entre las ya desbloqueadas (en la Copa la fija la ronda)
   const elige=[-1,1].map(q=>{const b=document.createElement('button');b.textContent='▶';b.setAttribute('aria-label',q<0?'Pantalla anterior':'Pantalla siguiente');
     b.style.cssText=`position:absolute;left:calc(50% + ${q}*min(170px,36vw));top:27%;transform:translate(-50%,-70%)${q<0?' scaleX(-1)':''};z-index:5;width:54px;height:54px;padding:0;border-radius:50%;border:3px solid #fff;background:rgba(29,20,64,.8);color:#ffd23f;font-size:1.3rem;touch-action:manipulation`;
     b.onclick=e=>{e.stopPropagation();sfx('click');fin=false;nivel=Math.max(1,Math.min(guardado.max,nivel+q));pon()};box.appendChild(b);return b});
   function pon(){s=newMoto(nivel);parrilla();escena.reset();start.style.top='56%';start.textContent='▶ Empezar';elegir()}
-  function elegir(){taller.style.display=running||copaHook.fn?'none':'flex';taller.querySelector('b').textContent=saldo(guardado);elige.forEach((b,i)=>{b.style.display=!running&&!fin&&!copaHook.fn&&(i?nivel<guardado.max:nivel>1)?'block':'none'})}
+  function elegir(){menu.style.display=running||copaHook.fn?'none':'';taller.querySelector('b').textContent=saldo(guardado);plano.querySelector('b').textContent=totalMedallas(guardado);elige.forEach((b,i)=>{b.style.display=!running&&!fin&&!copaHook.fn&&(i?nivel<guardado.max:nivel>1)?'block':'none'})}
   elegir();
   const KEYS={ArrowUp:'gas',w:'gas',ArrowLeft:'lean',a:'lean',ArrowRight:'fwd',d:'fwd',' ':'turbo'};
   const kd=e=>{const k=KEYS[e.key];if(k&&box.isConnected){input[k]=true;e.preventDefault()}};
   const ku=e=>{const k=KEYS[e.key];if(k)input[k]=false};
   addEventListener('keydown',kd);addEventListener('keyup',ku);
   start.style.top='56%';
-  start.onclick=()=>{s=newMoto(nivel);parrilla();cuenta=2.4;sfx('semaforo');son.reset();warnT=0;fin=false;Object.keys(input).forEach(k=>input[k]=false);fx.clear();escena.reset();running=true;sigPal=0;pal=null;elegir();start.style.display='none'};
+  start.onclick=()=>{s=newMoto(nivel);parrilla();cuenta=2.4;preparaMoto();sfx('semaforo');son.reset();warnT=0;fin=false;Object.keys(input).forEach(k=>input[k]=false);fx.clear();escena.reset();running=true;sigPal=0;pal=null;elegir();start.style.display='none'};
   requestAnimationFrame(loop);
 }
 
