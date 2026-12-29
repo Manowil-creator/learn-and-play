@@ -112,3 +112,23 @@ test('duelo: turnos alternos, quién gana la ronda y quién gana la partida', ()
   sigue(D); assert.equal(quien(D), 0); apunta(D, fin(true, 20)); assert.equal(apunta(D, fin(true, 19)), 'final'); assert.equal(campeon(D), 1); assert.equal(D.ronda, RONDAS - 1);
   const E = nuevoDuelo(1, 1); for (let k = 0; k < 2; k++) { if (k) sigue(E); for (let j = 0; j < 2; j++) apunta(E, fin(true, quien(E) ? 30 : 20)); } assert.ok(E.fin, 'con dos rondas ganadas ya está decidido'); assert.equal(campeon(E), 0);
 });
+
+test('trucos: se cobran al caer bien, y no soltar a tiempo tira al piloto', async () => {
+  const { newMoto, stepMoto, tramoEn, anguloCaida, wrapPi, faltaCaer, SUELTA, PAGA_TRUCO, TRUCOS } = await import('../js/moto.js');
+  const corre = (n, margen) => {
+    const s = newMoto(n); let monedas = 0, porTruco = 0; const vistos = new Set();
+    while (!s.meta && !s.over) {
+      const k = tramoEn(s.x), I = { gas: true, turbo: k.turbo && k.r - s.x < 430 && k.r > s.x };
+      if (s.air) { const d = wrapPi(anguloCaida(s) - s.pitch - s.pitchV * .2); I.gas = d > .05; I.lean = d > .6; I.fwd = d < -.45; I.truco = s.airT > .12 && faltaCaer(s) > margen; }
+      else { const z = k.zona && s.x > k.zona.a - 150 && s.x < k.zona.b ? k.zona.tipo : ''; if (z === 'barro') { I.lean = s.rel < .45; I.gas = s.rel < .8; } else { if (s.rel > .5) I.gas = false; if (z) I.fwd = true; } }
+      const antes = s.coins, ev = stepMoto(s, I, 1 / 60);
+      for (const e of ev) { if (e.startsWith('trucos-')) { monedas += PAGA_TRUCO * +e.slice(7); assert.ok(s.coins >= antes + PAGA_TRUCO * +e.slice(7)); } else if (e.startsWith('truco-')) vistos.add(e.slice(6)); if (e === 'choque-truco') porTruco++; }
+    }
+    return { s, monedas, porTruco, vistos };
+  };
+  assert.equal(Object.keys(TRUCOS).length, 3);
+  for (const n of [1, 3, 6, 12]) {
+    const bien = corre(n, SUELTA); assert.ok(bien.s.ganada && bien.s.trucos > 0, `pantalla ${n}`); assert.equal(bien.porTruco, 0); assert.equal(bien.monedas, bien.s.trucos * PAGA_TRUCO);
+    const mal = corre(n, -1); assert.equal(mal.s.trucos, 0); assert.equal(mal.porTruco > 0, n > 2, `pantalla ${n}: solo castiga desde la 3`);
+  }
+});

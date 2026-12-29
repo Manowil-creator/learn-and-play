@@ -4,7 +4,7 @@ import { newMoto, stepMoto } from './moto.js';
 
 export const EQUIPOS = [{ n: 'Rojo', color: 'rojo', c: '#e63946' }, { n: 'Azul', color: 'azul', c: '#2f6fe4' }];
 export const RONDAS = 3;
-const TECLAS = ['gas', 'turbo', 'lean', 'fwd'];
+const TECLAS = ['gas', 'turbo', 'lean', 'fwd', 'truco'];
 
 export const nuevaGrabacion = n => ({ n, pasos: [] });
 export function graba(g, input, dt) { g.pasos.push([dt, TECLAS.reduce((s, k, i) => s | (input[k] ? 1 << i : 0), 0)]); }

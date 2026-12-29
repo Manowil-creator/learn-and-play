@@ -147,12 +147,17 @@ function cuerpo(c, cadera, hombro) {
   line(c, '#26202f', 3, [cadera[0] - 6, cadera[1] - 4], [cadera[0] + 7, cadera[1] - 1]);
 }
 // p: {de: de pie 0..1, atras: cuerpo hacia atrás -1..1, sus}
+// truco: { id, p } mientras hace uno en el aire (p va de 0, sentado, a 1, estirado del todo)
 export function drawRiderOn(c, p = {}) {
-  const de = p.de || 0, at = p.atras || 0, b = (p.sus || 0) * 6, pie = [-4, -29 + b], mano = [12, -83 + b];
-  const cad = [-15 - at * 12 - de * 3, -73 - de * 13 + b * 1.6], hom = [lerp(3, 1, de) - at * 11, -106 - de * 7 + b * 2 + Math.abs(at) * 2];
-  brazo(c, [hom[0] + 2, hom[1] + 5], [mano[0] + 3, mano[1]], true);
+  const de = p.de || 0, at = p.atras || 0, b = (p.sus || 0) * 6, q = p.truco ? p.truco.p * p.truco.p * (3 - 2 * p.truco.p) : 0, id = q ? p.truco.id : '', va = (a, z) => [lerp(a[0], z[0], q), lerp(a[1], z[1], q)];
+  let pie = [-4, -29 + b], pie2 = pie, mano = [12, -83 + b], mano2 = [mano[0] + 3, mano[1]], giro = at * -.12 + de * .06;
+  let cad = [-15 - at * 12 - de * 3, -73 - de * 13 + b * 1.6], hom = [lerp(3, 1, de) - at * 11, -106 - de * 7 + b * 2 + Math.abs(at) * 2];
+  if (id === 'volador') { cad = va(cad, [-56, -108]); hom = va(hom, [-21, -101]); pie = va(pie, [-103, -112]); pie2 = va(pie2, [-101, -99]); giro -= q * .1; }
+  else if (id === 'manos') { cad = va(cad, [-19, -84]); hom = va(hom, [-14, -121]); mano = va(mano, [8, -150]); mano2 = va(mano2, [-37, -149]); giro -= q * .25; }
+  else if (id === 'pies') { cad = va(cad, [-20, -90]); hom = va(hom, [-4, -118]); pie = va(pie, [25, -76]); pie2 = va(pie2, [-64, -73]); }
+  brazo(c, [hom[0] + 2, hom[1] + 5], mano2, true); if (q) pierna(c, cad, pie2, true);
   pierna(c, cad, pie, false); cuerpo(c, cad, hom);
-  casco(c, hom[0] + 8, hom[1] - 17, at * -.12 + de * .06); brazo(c, [hom[0], hom[1] + 5], mano, false);
+  casco(c, hom[0] + 8, hom[1] - 17, giro); brazo(c, [hom[0], hom[1] + 5], mano, false);
 }
 // Piloto suelto en una caída (origen en el centro del cuerpo).
 export function drawRiderFall(c, t, quieto) {
@@ -384,7 +389,7 @@ export function makeScene() {
       else { p.vy -= 1000 * dt; const g = groundH(p.x); if (p.y < g && p.vy < 0) { p.y = g; p.vy *= -.35; p.vx *= .6; } p.rot += p.vr * dt; c.globalAlpha = Math.min(1, (1 - q) * 2.5); c.save(); c.translate(X(p.x), Y(p.y)); c.rotate(p.rot); c.fillStyle = p.col; if (p.k === 'gota') { c.beginPath(); c.arc(0, 0, p.r * Z * .8, 0, TAU); c.fill(); } else c.fillRect(-p.r * Z, -p.r * .55 * Z, p.r * 2 * Z, p.r * 1.1 * Z); c.restore(); } }
     c.globalAlpha = 1;
   }
-  const RESTOS = { piedras: ['#8b93a1', '#c1c8d2'], troncos: ['#7a4b2a', '#e9c79a'], barrera: ['#e63946', '#fff'], neumaticos: ['#2a2433', '#fff'], barriles: ['#e63946', '#2f6fe4', '#ffc93c'], paja: ['#efc04e', '#c9942c'], coche: ['#4fb3a5', '#c9eef7'], agua: ['#5fc4ff', '#d5f3ff'], barro: ['#70482a', '#a9784c'], aterrizaje: ['#c98a52', '#e63946'], caballito: ['#c98a52', '#ffc93c'] };
+  const RESTOS = { piedras: ['#8b93a1', '#c1c8d2'], troncos: ['#7a4b2a', '#e9c79a'], barrera: ['#e63946', '#fff'], neumaticos: ['#2a2433', '#fff'], barriles: ['#e63946', '#2f6fe4', '#ffc93c'], paja: ['#efc04e', '#c9942c'], coche: ['#4fb3a5', '#c9eef7'], agua: ['#5fc4ff', '#d5f3ff'], barro: ['#70482a', '#a9784c'], aterrizaje: ['#c98a52', '#e63946'], caballito: ['#c98a52', '#ffc93c'], truco: ['#c98a52', '#ff8fc7'] };
   function evento(e, s) {
     if (e === 'rampa') polvo(s.x - HB, s.y, 7, -120, C.polvo);
     else if (e === 'toma' || e === 'brusco') { const w = ruedas(s), n = e === 'brusco' ? 16 : 9; polvo(w.rx, w.ry, n, s.v * .25, C.polvo, 12); polvo(w.fx, w.fy, n, s.v * .45, C.polvo, 11); }
@@ -416,7 +421,7 @@ export function makeScene() {
     if (s.inv > 0 && Math.floor(s.inv * 9) % 2) c.globalAlpha = .45;
     c.save(); c.translate(X((w.rx + w.fx) / 2), Y((w.ry + w.fy) / 2)); c.rotate(ang); c.scale(Z, Z);
     if (s.turboOn && activo) { const f = R(34, 62); [['#ff5964', 1], ['#ff9f1c', .72], ['#fff3b0', .4]].forEach(([col, q]) => { c.save(); c.translate(-44, -54); c.rotate(.32); c.fillStyle = col; c.beginPath(); c.moveTo(0, -8 * q); c.quadraticCurveTo(-f * .5 * q, -9 * q, -f * q, 0); c.quadraticCurveTo(-f * .5 * q, 9 * q, 0, 8 * q); c.fill(); c.restore(); }); }
-    const sus = s.squash + (s.air ? -.35 : 0); drawBike(c, giro, sus); drawRiderOn(c, { de: pose.de, atras: pose.atras, sus }); c.restore(); c.globalAlpha = 1;
+    const sus = s.squash + (s.air ? -.35 : 0); drawBike(c, giro, sus); drawRiderOn(c, { de: pose.de, atras: pose.atras, sus, truco: s.air ? s.truco : null }); c.restore(); c.globalAlpha = 1;
   }
   function nombre(c, r, i) {                                // etiqueta del rival, encima de su casco
     const s = r.s, x = X(s.crash ? s.crash.piloto.x : s.x), y = Y((s.crash ? s.crash.piloto.y - 10 : s.y) + (i % 2 ? 196 : 168)); if (x < -60 * Z || x > W + 60 * Z) return;

@@ -1,6 +1,6 @@
 // Rivales del motocross (v4.40): tres pilotos que corren con la misma física que el jugador (moto.js), sin DOM.
 // No hacen trampas: aceleran, saltan, se equivocan y se caen igual. Lo único que cambia es el ritmo que llevan.
-import { newMoto, stepMoto, tramoEn, anguloCaida, wrapPi, MAX_CAIDAS } from './moto.js';
+import { newMoto, stepMoto, tramoEn, anguloCaida, wrapPi, faltaCaer, SUELTA, MAX_CAIDAS } from './moto.js';
 
 // Los tres motoristas de los campeonatos (js/rivales.js). ritmo: parte de la velocidad punta; fallo: probabilidad de caerse en un salto.
 // aspecto: colores y casco, con las mismas claves que las prendas del garaje.
@@ -15,7 +15,7 @@ const SALIDA = [-40, -80, -118];                        // parrilla: el jugador 
 export function nuevosRivales(n, { azar = Math.random, facil = false } = {}) {
   return CORREDORES.map((c, i) => {
     const s = newMoto(n); s.x = SALIDA[i];
-    return { ...c, s, ritmo: Math.min(.97, c.ritmo + Math.min(.12, .015 * (n - 1)) - (facil ? .06 : 0)), fallo: c.fallo * Math.max(.4, 1 - .06 * (n - 1)), azar, salto: -1, malo: false, caidas: 0, llega: 0 };
+    return { ...c, s, ritmo: Math.min(.97, c.ritmo + Math.min(.12, .015 * (n - 1)) - (facil ? .06 : 0)), fallo: c.fallo * Math.max(.4, 1 - .06 * (n - 1)), azar, salto: -1, malo: false, pinta: -1, caidas: 0, llega: 0 };
   });
 }
 
@@ -24,7 +24,7 @@ export function mandos(r, xJugador) {
   const s = r.s, k = tramoEn(s.x);
   if (s.air) {
     if (r.malo) return { gas: true, lean: true };       // hoy se le va la mano en el aire
-    const d = wrapPi(anguloCaida(s) - s.pitch - s.pitchV * .2); return { gas: d > .05, lean: d > .6, fwd: d < -.45 };
+    const d = wrapPi(anguloCaida(s) - s.pitch - s.pitchV * .2); return { gas: d > .05, lean: r.pinta === 1 ? s.truco === null && s.airT < .2 || d > .6 : d > .6, fwd: r.pinta === 2 ? s.truco === null && s.airT < .2 || d < -.45 : d < -.45, truco: r.pinta >= 0 && s.airT > .1 && faltaCaer(s) > SUELTA + .1 };
   }
   const z = k.zona && s.x > k.zona.a - 150 && s.x < k.zona.b ? k.zona.tipo : '', falta = k.r - s.x, d = s.x - xJugador;
   // Si se escapa mucho afloja un poco, y si se queda atrás aprieta: la carrera se mantiene viva
@@ -41,7 +41,7 @@ export function correnRivales(rs, xJugador, dt, t) {
   for (const r of rs) {
     const s = r.s; if (s.over) continue;
     for (const e of stepMoto(s, mandos(r, xJugador), dt)) {
-      if (e === 'rampa' && s.sec.i !== r.salto) { r.salto = s.sec.i; r.malo = r.caidas < MAX_CAIDAS - 1 && r.azar() < r.fallo; }
+      if (e === 'rampa' && s.sec.i !== r.salto) { r.salto = s.sec.i; r.malo = r.caidas < MAX_CAIDAS - 1 && r.azar() < r.fallo; r.pinta = r.azar() < .4 ? Math.floor(r.azar() * 3) : -1; }
       if (e === 'toma' || e === 'caida') r.malo = false;
       if (e === 'caida') { r.caidas++; s.hits = Math.min(s.hits, MAX_CAIDAS - 1); } // un rival nunca abandona
       if (e === 'meta') r.llega = t;

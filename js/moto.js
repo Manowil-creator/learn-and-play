@@ -151,6 +151,22 @@ export function slopeAngle(x) {
 }
 export const rideY = x => groundH(x - HB) + HB * Math.sin(slopeAngle(x));
 
+// Trucos en el aire: se mantiene el botón y hay que soltarlo a tiempo para volver a sentarse antes de tocar el suelo.
+// Cuál sale depende de lo que se pulse a la vez: nada, ATRÁS o ADELANTE. Se cobran al caer bien.
+export const TRUCOS = { volador: { n: '¡Volador!' }, manos: { n: '¡Sin manos!' }, pies: { n: '¡Sin pies!' } };
+export const PAGA_TRUCO = 3, SUELTA = .42;               // monedas por truco; segundos antes de caer en que hay que soltar
+const SUBE = 3.8, BAJA = 5;                             // lo rápido que se hace y se deshace
+// Segundos que faltan para tocar el suelo
+export const faltaCaer = s => { const y = groundH(Math.max(s.x, s.sec.zoneEnd + 60)), h = Math.max(0, s.y - y); return (s.vy + Math.sqrt(s.vy * s.vy + 2 * G * h)) / G; };
+function truco(s, input, dt, ev) {
+  if (input.truco && !s.truco && !s.pulsado) s.truco = { id: input.lean ? 'manos' : input.fwd ? 'pies' : 'volador', p: 0, sigue: true };
+  s.pulsado = !!input.truco; const q = s.truco; if (!q) return;
+  if (!input.truco) q.sigue = false;
+  q.p += (q.sigue ? SUBE : -BAJA) * dt;
+  if (q.p >= 1) { q.p = 1; if (!s.hechos.includes(q.id)) { s.hechos.push(q.id); ev.push('truco-' + q.id); } }
+  if (q.p <= 0) s.truco = null;
+}
+
 export function newMoto(n = 1) {
   usarPantalla(n);
   return {
@@ -159,6 +175,7 @@ export function newMoto(n = 1) {
     pitch: slopeAngle(0), pitchV: 0, rel: 0, relV: 0, wheelie: 0, // rel: rueda delantera levantada
     turbo: 40, turboOn: false, coins: 0, score: 0, dist: 0, hits: 0, saltos: 0,
     crash: null, inv: 0, minX: -120, squash: 0, over: false, reason: '', done: {}, shake: 0,
+    truco: null, pulsado: false, hechos: [], trucos: 0,  // truco en marcha, los de este salto y los cobrados
   };
 }
 
@@ -180,7 +197,7 @@ export function ruedas(s) {
 
 const MOTIVO = { piedras: '¡Contra las piedras!', troncos: '¡Contra los troncos!', barrera: '¡Contra la barrera!', neumaticos: '¡Contra los neumáticos!',
   barriles: '¡Contra los barriles!', paja: '¡Contra la paja!', coche: '¡Contra el coche!', agua: '¡Al agua!', barro: '¡Al barro!',
-  aterrizaje: '¡Mal aterrizaje!', caballito: '¡Te pasaste de caballito!' };
+  aterrizaje: '¡Mal aterrizaje!', caballito: '¡Te pasaste de caballito!', truco: '¡Suelta antes el truco!' };
 // Caída: moto y piloto salen por separado y ruedan; luego se vuelve a la pista pasado el obstáculo.
 function caer(s, tipo, ev) {
   const foso = tipo === 'agua' || tipo === 'barro', v = Math.max(120, s.v);
@@ -188,7 +205,7 @@ function caer(s, tipo, ev) {
   s.crash = { t: 0, tipo, foso,
     moto: { x: s.x, y: s.y + 22, vx: foso ? v * .35 : cb ? v * .6 : tipo === 'aterrizaje' ? v * .5 : -90, vy: foso ? -60 : cb ? 90 : 250, rot: s.pitch, vr: foso ? -2 : cb ? 3 : 4.5, r: 36, b: 0 },
     piloto: { x: s.x - 4, y: s.y + 80, vx: foso ? v * .4 : cb ? v * .15 : v * .55, vy: foso ? 170 : cb ? 150 : 390, rot: s.pitch, vr: cb ? 5 : -8, r: 20, b: 0 } };
-  s.hits++; s.shake = .6; s.v = 0; s.vy = 0; s.air = false; s.turboOn = false; s.wheelie = 0; s.rel = 0; s.relV = 0; s.combo = 0;
+  s.truco = null; s.hechos = []; s.hits++; s.shake = .6; s.v = 0; s.vy = 0; s.air = false; s.turboOn = false; s.wheelie = 0; s.rel = 0; s.relV = 0; s.combo = 0;
   s.reason = MOTIVO[tipo]; ev.push('caida', 'choque-' + tipo);
 }
 function rodar(b, dt, sec, ev, solido) {
@@ -281,7 +298,7 @@ function paso(s, input, dt, ev) {
       s.x = sec.lip - HB; s.y = (groundH(s.x - HB) + groundH(sec.lip - .5)) / 2;
       s.pitch = Math.atan2(groundH(sec.lip - .5) - groundH(s.x - HB), 2 * HB) + s.rel;
       s.v = Math.max(150, s.v); s.vy = launchVy(sec.tipo, s.v);
-      s.pitchV = RAMPAS[sec.tipo].giro; s.air = true; s.airT = 0; s.airFrom = s.x; s.sec = sec; s.rot = 0; s.rel = 0; s.relV = 0; s.wheelie = 0;
+      s.pitchV = RAMPAS[sec.tipo].giro; s.air = true; s.airT = 0; s.airFrom = s.x; s.sec = sec; s.rot = 0; s.truco = null; s.hechos = []; s.pulsado = !!input.truco; s.rel = 0; s.relV = 0; s.wheelie = 0;
       ev.push('rampa');
     } else {
       s.y = rideY(s.x); s.pitch = slopeAngle(s.x) + s.rel;
@@ -298,7 +315,7 @@ function paso(s, input, dt, ev) {
     const deriva = (input.gas || s.turboOn ? 1.15 : -.75) * (.55 + .45 * e);
     const ayuda = clamp(wrapPi(anguloCaida(s) - s.pitch) * 2, -1, 1) * (1 - e) * .8;
     s.pitchV += ((giro ? giro * 5.2 : deriva + ayuda) - s.pitchV) * Math.min(1, (giro ? 6 : 4.5) * dt);
-    s.pitch += s.pitchV * dt; s.rot += s.pitchV * dt;
+    s.pitch += s.pitchV * dt; s.rot += s.pitchV * dt; truco(s, input, dt, ev);
     if (choca(s, sec, ev)) return;
     aterriza(s, sec, ev); if (s.crash) return;
   }
@@ -331,15 +348,20 @@ function aterriza(s, sec, ev) {
     if (sec.pit.b - (s.x - HB) > 46) { caer(s, sec.pit.tipo, ev); return; }
     s.x = sec.pit.b + HB + 1;                               // por los pelos: la rueda trasera sube al borde
   }
-  const ang = slopeAngle(s.x), kind = landingKind(s.pitch, ang, s.exig), largo = s.x - s.airFrom;
+  const ang = slopeAngle(s.x), q = s.truco ? s.truco.p : 0, largo = s.x - s.airFrom;
+  let kind = landingKind(s.pitch, ang, s.exig);
   if (kind === 'caida') { caer(s, 'aterrizaje', ev); return; }
+  if (q > .35 && s.exig > .7) { caer(s, 'truco', ev); return; } // en las dos primeras pantallas solo es un susto
+  if (q > .15) kind = 'brusco';
   s.air = false; s.y = rideY(s.x); s.squash = Math.min(1, -s.vy / 520); s.vy = 0;
   ev.push('toma');
   if (s.x - HB >= sec.zoneEnd - 2) {
     s.minX = Math.max(s.minX, sec.zoneEnd + HB + 2);
     if (!s.done['s' + sec.i]) { s.done['s' + sec.i] = 1; s.saltos++; s.score += 25; ev.push('superado-' + sec.obst); }
   }
-  const limpio = kind === 'limpio';
+  const limpio = kind === 'limpio'; s.truco = null;
+  if (s.hechos.length && limpio) { const n = s.hechos.length; s.trucos += n; s.coins += PAGA_TRUCO * n; s.score += 50 * n * n; s.turbo = Math.min(100, s.turbo + 20 * n); ev.push('trucos-' + n); }
+  s.hechos = [];
   if (limpio) s.combo++; else s.combo = 0;
   if (Math.abs(s.rot) > 5) { s.score += 120; s.turbo = Math.min(100, s.turbo + 30); ev.push('voltereta'); }
   else if (!limpio) { s.v *= .6; s.shake = .4; ev.push('brusco'); }
