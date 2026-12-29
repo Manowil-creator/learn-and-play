@@ -75,3 +75,19 @@ export const medallas = p => { const o = p.fruta && typeof p.fruta === 'object' 
 export const abiertas = p => { const m = medallas(p); let n = 1; while (n < PANTALLAS.length && m[n]) n++; return n; };
 // Cambia p; quien llama lo guarda
 export function apuntaMedallas(p, pantalla, n) { const m = medallas(p); m[pantalla] = Math.max(m[pantalla] || 0, Math.min(3, nat(n))); p.fruta = { ...record(p), med: m }; }
+
+// ---- Duelo de dos en el mismo móvil (v4.49): a los dos les sale la misma fruta a la vez. Al mejor de tres rondas ----
+export const DUELO = { rondas: 3, seg: 30, bomba: 3, regalo: 3 }; // bomba: puntos que quita; regalo: frutas del combo que le lanza una bomba al otro
+export function salidasDuelo(ronda, azar = Math.random) {
+  const l = []; let t = 0;
+  for (let k = 1; t < DUELO.seg - 2.5; k++) {
+    const o = oleada(k * 4 - 3, azar, { dif: Math.min(6, ronda + k), esp: k === 3 ? 'gigante' : uno(azar, ['hielo', 'racimo', 'dorada']) }).salidas, t0 = t;
+    for (const x of o) { const s = t0 + x.t; if (s < DUELO.seg - (x.e === 'gigante' ? 4 : 2.2)) l.push({ ...x, t: s }); t = Math.max(t, s); }
+    t += 1.1;
+  }
+  return l;
+}
+// rondas: lista de [puntos de Rojo, puntos de Azul]. Devuelve las que ha ganado cada uno
+export const ganadas = rondas => rondas.reduce((g, [a, b]) => [g[0] + (a > b), g[1] + (b > a)], [0, 0]);
+export const acabado = rondas => rondas.length >= DUELO.rondas || Math.max(...ganadas(rondas)) > DUELO.rondas / 2;
+export const campeon = rondas => { const [a, b] = ganadas(rondas); return a === b ? -1 : a > b ? 0 : 1; }; // -1: empate

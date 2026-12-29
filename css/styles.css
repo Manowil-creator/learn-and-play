@@ -780,3 +780,9 @@ input,select,textarea,#cuenta .spell-input{font-family:var(--letra);font-weight:
 
 /* 4.46 El dibujo del botón cambia (TURBO y TRUCO) con el dedo encima: si el dedo tocase el dibujo, al quitarlo no se sabría que ha soltado */
 .moto-mando *{pointer-events:none}
+
+/* 4.49 Dos jugadores en Corta la fruta: durante el duelo, salir está dentro de Pausa, y Pausa en la raya que separa los campos */
+.lp-fs.fruta-dos #exit-fs,.lp-fs.fruta-dos #mute-btn{display:none!important}
+.fruta-dos #pause-btn{top:50%!important;right:calc(4px + env(safe-area-inset-right))!important;transform:translateY(-50%)}
+@media(orientation:landscape){.fruta-dos #pause-btn{top:calc(4px + env(safe-area-inset-top))!important;right:50%!important;transform:translateX(50%)}}
+.fruta-fin #start{top:50%!important}@media(orientation:landscape){.fruta-fin #start{top:82%!important}}
