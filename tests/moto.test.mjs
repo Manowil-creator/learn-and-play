@@ -136,3 +136,25 @@ test('más largas que antes, y se pueden acabar todas', () => {
 test('un salto seguido deja sitio aunque se llegue a todo gas', () => {
   let hay = 0; for (let n = 3; n <= 30; n++) { newMoto(n); for (let i = 1; i < saltosDe(n); i++) { const s = tramo(i); if (!s.seguido) continue; hay++; assert.ok(s.r - s.from >= 100 && !s.zona && !s.turbo); } } assert.ok(hay > 10);
 });
+
+// v4.45.0: la escuela
+test('escuela: quien pulsa lo que se ilumina la acaba, aprende todos los mandos y no se cae', async () => {
+  const { nuevaEscuela, avanzaEscuela, DICE } = await import('../js/moto-escuela.js');
+  for (const tarda of [0, .5, 3]) {
+    const E = nuevaEscuela(), vistos = new Set(['gas']), I = {}; let t = 0, quieta = 0, x = 0, caidas = 0, malos = 0;
+    while (!E.fin && t < 150) {
+      quieta = E.pide ? quieta + 1 / 60 : 0; I.gas = true;
+      if (!E.pide || quieta >= tarda) { I.lean = E.luz === 'lean'; I.fwd = E.luz === 'fwd'; I.turbo = E.luz === 'turbo' || E.s.turboOn && !E.s.air; if (E.luz === 'truco') I.truco = true; if (E.luz === 'no-truco') I.truco = false; }
+      if (E.pide) { const antes = E.s.x; assert.deepEqual(avanzaEscuela(E, {}, 1 / 60).length && !E.pide.startsWith('no-') ? 1 : 0, 0); if (!E.pide.startsWith('no-') && E.pide) assert.equal(E.s.x, antes, 'espera quieta'); }
+      for (const e of avanzaEscuela(E, I, 1 / 60)) { if (e === 'caida') caidas++; if (e === 'di') vistos.add(E.paso); if (e === 'brusco') malos++; } t += 1 / 60;
+    }
+    assert.ok(E.fin, `no acaba: ${E.paso} en ${E.s.x}`); assert.equal(caidas, 0); assert.equal(E.fallos, 0); assert.ok(E.s.trucos >= 1);
+    for (const k of Object.keys(DICE)) if (k !== 'otra') assert.ok(vistos.has(k), `falta ${k}`);
+    if (!tarda) assert.ok(t < 60, `${t} s`);
+  }
+});
+test('escuela: caerse repite el tramo y no acaba el juego', async () => {
+  const { nuevaEscuela, avanzaEscuela } = await import('../js/moto-escuela.js'); const E = nuevaEscuela(); let caidas = 0;
+  for (let t = 0; t < 90 && !E.fin; t += 1 / 60) { const I = { gas: true, lean: true, fwd: E.pide === 'fwd', turbo: E.pide === 'turbo', truco: E.pide === 'truco' }; if (avanzaEscuela(E, I, 1 / 60).includes('caida')) caidas++; assert.ok(E.s.hits < 3); }
+  assert.ok(caidas > 3);
+});

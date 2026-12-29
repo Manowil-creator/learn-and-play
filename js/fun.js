@@ -6,10 +6,12 @@ import { KENNEY_GAMES } from './kenney-games.js';
 import { buildShot, routePos, classify, potencia, vuelo, salto, manos, parada, planPortero, zonaDe, lejos, marcador, TIEMPO_GESTO, REPOSO, VEL, ALCANCE, ALCANCE_DOS } from './trayectoria.js';
 import { OBSTACULOS, mundoDe, newMoto, stepMoto, medallas, tiempoMedalla, faltaCaer, TRUCOS, PAGA_TRUCO, SUELTA, KMH, MAX_CAIDAS } from './moto.js';
 import { makeScene, casco, viste } from './moto-escena.js';
-import { CORREDORES, nuevosRivales, correnRivales, puesto, clasificacion } from './moto-rivales.js';
+import { CORREDORES, nuevosRivales, correnRivales, mandos, puesto, clasificacion } from './moto-rivales.js';
 import { lee as leeMoto, saldo, aspecto, PREMIO } from './moto-prendas.js';
 import { garaje, MONEDA } from './moto-garaje.js';
 import { EQUIPOS as MOTEROS, RONDAS, nuevaGrabacion, graba, repite, avanza, nuevoDuelo, quien, pantalla, apunta, sigue, campeon } from './moto-dos.js';
+import { nuevaEscuela, avanzaEscuela, DICE, FIN } from './moto-escuela.js';
+import { guiaHtml, pintaGuia } from './moto-guia.js';
 import { mapaMoto, totalMedallas, ESTRELLA } from './moto-mapa.js';
 import { rivalSVG } from './rivales.js';
 import { speak } from './speech.js';
@@ -63,6 +65,9 @@ export function shell(app,title,icon,back){
   const TUT_EXP={"Corta la fruta": "Desliza el dedo para cortar la fruta, sin tocar las bombas. Cuando salga un reto, corta solo la fruta que diga el cartel: vale el triple.", "Burbujas": "Lee la pregunta de arriba y toca la burbuja con la respuesta. Las estrellas también suman. Las bombas restan.", "Memoria de animales": "Cada pareja son dos cartas que dicen lo mismo: el dibujo y su palabra en inglés, o la cuenta y su resultado.", "Simón dice": "Mira los colores y repítelos en el mismo orden. ¡Ojo! A veces no se encienden: te los dirán en inglés.", "Alimenta a la rana": "Desliza el dedo sobre la cuerda para cortarla y que el caramelo llegue a la rana. Por el camino, recoge los trozos de la palabra en inglés.", "Ordena las bolas": "Toca un tubo y luego otro para mover las bolas. En cada tubo van las que valen lo mismo. ¡Hay dos familias del mismo color: lee las bolas!", "2048": "Desliza para mover los números y junta los iguales. Resuelve la misión de arriba y fabrica esa ficha para ganar más puntos.", "Penaltis": "Chuta a la zona de la respuesta correcta: desliza rápido desde el balón, porque solo tienes un momento. Si aciertas, ¡el portero se tira al otro lado!", "Motocross": "Con mucho GAS se levanta la rueda. En el aire, con gas sube el morro y sin gas baja. ¡Pon la flecha en lo verde con ATRÁS y ADELANTE para caer bien! Haz caso a los carteles azules y llega a la META. En el aire, mantén TRUCO y suéltalo antes de caer: con ATRÁS o ADELANTE salen otros. Las monedas te dan las letras de una palabra en inglés.", "Esquiva el tráfico": "Cambia de carril para esquivar los coches. Cuando salga una pregunta, ponte en el carril de la respuesta.", "Carrera de puentes": "Mueve el joystick, recoge fichas azules y cruza el río antes que tus rivales. La respuesta correcta te da 4 fichas de golpe."};
   function tutorial(force){
     // La entrada: el gesto dibujado, una frase y «Jugar», que ya empieza la partida (en ajedrez y damas, lleva a su menú)
+    // La moto enseña con su escuela; en Pausa y en los campeonatos salen los mandos dibujados con la moto de verdad
+    if(title==='Motocross'&&!_exp){if(!force&&!(copaHook.fn&&tocaEntrada(title)))return;const d=document.createElement('div');d.className='lp-tut con-guia';d.innerHTML=`<h3>Cómo se lleva la moto</h3>${guiaHtml()}<button>¡Entendido!</button>`;box.appendChild(d);hold(true);pintaGuia(d,aspecto(motoGuardado().puesto));
+      d.querySelector('button').onclick=()=>{d.remove();hold(false);if(!force)apuntaEntrada(title)};return}
     if(!force&&!_exp){if(!tocaEntrada(title))return;const f=ENTRADAS[title].f,d=document.createElement('div');d.className='lp-tut con-dibujo';d.innerHTML=`${entradaHtml(title)}<h3>${title}</h3><p>${f}</p><button class="ya-juego">▶ Jugar</button>`;box.appendChild(d);hold(true);avisa([f],JUSTO);
       d.querySelector('button').onclick=()=>{d.remove();hold(false);apuntaEntrada(title);if(startBtn.style.display!=='none')startBtn.click()};return}
     const clave=_exp?title+' experto':title,tt=_exp&&TUT_EXP[title]||TUT[title];if(!tt)return;let seen={};try{seen=JSON.parse(localStorage.getItem('learn-and-play-tut')||'{}')}catch{}
@@ -772,6 +777,28 @@ export function hillMoto(app,back){
     else if(s.air&&!s.truco&&!s.hechos.length&&guardado.tru+s.trucos<3&&faltaCaer(s)>.6)text(ctx,'Mantén TRUCO y suelta antes de caer',w/2,h*.36,Math.min(24*d,w/22),'#ff8fc7');
     if(s.crash&&s.crash.t>.25)text(ctx,s.reason,w/2,h*.36,38*d,'#ffd23f');
   }
+  // La portada: la moto corre sola por la pantalla elegida, con sus rivales
+  let demo=null;const ALTO=()=>cv.width<cv.height?'72%':'84%',quieto=matchMedia('(prefers-reduced-motion:reduce)').matches,DI={gas:true};
+  function portada(dt){
+    if(!demo||demo.s.over||demo.n!==nivel){demo={n:nivel,s:newMoto(nivel),t:0,rs:nuevosRivales(nivel,{facil:true})};for(let k=0;k<150;k++)rueda(1/60)}
+    if(!quieto)rueda(dt);escena.draw(ctx,cv.width,cv.height,demo.s,DI,dt,!quieto,piel,demo.rs);
+    const w=cv.width,h=cv.height,d=devicePixelRatio,alto=w<h,g=ctx.createLinearGradient(0,0,0,h*.42);g.addColorStop(0,'rgba(29,20,64,.62)');g.addColorStop(1,'rgba(29,20,64,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h*.42);
+    ctx.save();ctx.translate(w/2,h*(alto?.225:.155));ctx.rotate(-.035);text(ctx,'MOTOCROSS',0,0,(alto?50:58)*d,'#ffd23f');ctx.restore();
+    text(ctx,`Pantalla ${nivel}: ${mundoDe(nivel).n.toLowerCase()}`,w/2,h*(alto?.29:.27),(alto?22:24)*d);if(alto)text(ctx,'Gira el móvil para verlo mejor',w/2,h*.33,17*d,'#90e0ef');
+  }
+  function rueda(dt){const q=demo;Object.assign(DI,{lean:false,fwd:false,turbo:false,truco:false},mandos({s:q.s,ritmo:.9,malo:false,pinta:0},q.s.x));if(q.s.hits)q.s.hits=1;q.t+=dt;for(const e of stepMoto(q.s,DI,dt))escena.evento(e,q.s);for(const{r:o,e}of correnRivales(q.rs,q.s.x,dt,q.t))escena.evento(e,o.s)}
+  // La escuela: un recorrido que se para a enseñar cada mando (reglas en moto-escuela.js)
+  let E=null,luz='';const novato=()=>!copaHook.fn&&!guardado.esc&&guardado.max===1&&!guardado.med[1];
+  const cartel=document.createElement('div');cartel.className='moto-di';cartel.hidden=true;cartel.setAttribute('aria-live','polite');const dedo=document.createElement('img');dedo.className='moto-dedo';dedo.src=artPath('index-pointing-up');dedo.alt='';dedo.hidden=true;cv.parentElement.append(cartel,dedo);
+  const decir=t=>{cartel.textContent=t;cartel.hidden=!t;if(t)avisa([t],JUSTO)};
+  function escuela(){E=nuevaEscuela();s=E.s;rivales=[];preparaMoto();warnT=0;fin=false;Object.keys(input).forEach(k=>input[k]=false);fx.clear();escena.reset();running=true;elegir();start.style.display='none';decir(DICE.gas[1])}
+  function acabaEscuela(bien){E=null;running=false;ilumina('');decir('');guardado.esc=1;guarda();demo=null;escena.reset();s=newMoto(nivel);hud.textContent='';start.style.display='block';elegir();if(bien){sfx('win');fx.fiesta(cv.width);decir(FIN);setTimeout(()=>{if(!running&&cartel.textContent===FIN)decir('')},4200)}}
+  // Se enciende el botón que toca; mientras la moto espera, los demás se apagan
+  function ilumina(q,espera){const k=q+(espera?'!':'');if(k===luz)return;luz=k;const suelta=q.startsWith('no-'),id=(suelta?q.slice(3):q).replace('truco','turbo');
+    for(const[n,b]of Object.entries(MANDO)){b.classList.toggle('moto-pide',n===id&&!suelta);b.classList.toggle('moto-suelta',n===id&&suelta);b.classList.toggle('moto-apaga',!!espera&&n!==id)}
+    dedo.hidden=!id||suelta;if(id){const b=MANDO[id];dedo.style.left=b.offsetLeft+b.offsetWidth*.5+'px';dedo.style.top=b.offsetTop-b.offsetHeight*.06+'px'}}
+  function clase(dt,p,d){const antes=E.s;for(const e of avanzaEscuela(E,input,dt)){if(e==='di'){decir(DICE[E.paso][1]);if(E.paso==='bien')sfx('coin')}else if(E.s===antes)efectos(e,p.x,p.y,d)}
+    if(E.s!==antes){s=E.s;escena.reset()}ponTruco(s.air);ilumina(E.luz,!!E.pide);ruge.pon(revoluciones(s.v,580,input.gas||s.turboOn,s.air),input.gas,s.crash||s.meta||E.pide?0:1);if(E.fin)acabaEscuela(true)}
   // Dos jugadores por turnos (reglas en moto-dos.js). fase: pasa (cambio de turno), ronda o final
   let D=null,fase='',cinta=null,volver=1;const vestido=i=>aspecto({...guardado.puesto,color:MOTEROS[i].color,dorsal:String(i+1)});
   function duelo(){volver=D?volver:nivel;D=nuevoDuelo(volver,guardado.max);turno('pasa')}
@@ -867,7 +894,8 @@ export function hillMoto(app,back){
     const dt=Math.min(.04,Math.max(0,(now-last)/1000)),d=devicePixelRatio;last=now;
     warnT=Math.max(0,warnT-dt);
     ponTruco(running&&s.air);
-    if(running){
+    if(E)clase(dt,escena.pos(),d);
+    else if(running){
       if(sigPal>0)sigPal-=dt;if(!D&&sigPal<=0&&(!pal||mon/2>=pal.en.length))palabra();
       const p=escena.pos();
       if(cuenta>0){const n=Math.ceil(cuenta/.8);cuenta-=dt;if(cuenta<=0)sfx('salida');else if(Math.ceil(cuenta/.8)<n)sfx('semaforo')}
@@ -878,52 +906,52 @@ export function hillMoto(app,back){
       son.sigue();const gas=input.gas||s.turboOn;ruge.pon(revoluciones(cuenta>0?(gas?500:0):s.v,580,gas,s.air),gas,s.crash||s.meta?0:1);
       hud.textContent=`${tiempo(s.t)} · ${cv.width>cv.height?Math.round(Math.abs(s.v)*KMH)+' km/h · ':''}caídas ${s.hits}/${MAX_CAIDAS}`;
     }
-    escena.draw(ctx,cv.width,cv.height,s,input,dt,running,piel,rivales);
-    if(running)marcadores();
+    const cubre=!running&&!D&&!fin;if(cubre)portada(dt);else escena.draw(ctx,cv.width,cv.height,s,E&&E.pide?{}:input,E&&E.pide?0:dt,running,piel,rivales);
+    if(E){if(s.crash&&s.crash.t>.25&&cv.width>cv.height)text(ctx,s.reason,cv.width/2,cv.height*.42,34*d,'#ffd23f')}
+    else if(running)marcadores();
     else if(D)entreTurnos();
     else if(fin)resultado();
-    else{text(ctx,'Pantalla '+nivel,cv.width/2,cv.height*.27-(cv.width<cv.height?0:12*d),46*d,'#ffd23f');text(ctx,mundoDe(nivel).n,cv.width/2,cv.height*(cv.width<cv.height?.21:.115),24*d,'#fff');text(ctx,cv.width<cv.height?'Gira el móvil para verlo mejor':'Pon la flecha en lo verde y llega a la meta',cv.width/2,cv.height*.27+32*d,20*d)}
     fx.draw(ctx,dt);
-    if(running&&s.over)endGame();
+    if(running&&!E&&s.over)endGame();
     requestAnimationFrame(loop);
   }
   // Mandos grandes: el cuerpo (ATRÁS y ADELANTE) a la izquierda, el motor (TURBO y GAS) a la derecha.
   const box=cv.parentElement;
   const DIB={'ATRÁS':'<path d="M20 17A9 9 0 1 0 4 12"/><path d="M1 8l3 5 5-3"/>','ADELANTE':'<path d="M4 17A9 9 0 1 1 20 12"/><path d="M23 8l-3 5-5-3"/>','TURBO':'<path d="M13 2L5 13h6l-1 9 9-12h-7z" fill="#fff"/>','GAS':'<path d="M12 21V5M5 11l7-7 7 7"/>','TRUCO':'<path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.7 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="#fff"/>'};
   const mk=(label,css,col,size)=>{const b=document.createElement('button');b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true" style="display:block;width:46%;margin:0 auto 1px" fill="none" stroke="#1d1440" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${DIB[label]}</svg>${label}`;
-    b.style.cssText=`position:absolute;${css};z-index:6;width:min(${size}px,20vw);height:min(${size}px,20vw);border-radius:50%;background:${col};border:4px solid #fff;font-family:'Lilita One',system-ui;font-size:min(1rem,3.5vw);line-height:1;color:#1d1440;touch-action:none;user-select:none;-webkit-user-select:none;padding:0`;
+    b.className='moto-mando';b.style.cssText=`position:absolute;${css};z-index:6;width:min(${size}px,20vw);height:min(${size}px,20vw);border-radius:50%;background:${col};border:4px solid #fff;font-family:'Lilita One',system-ui;font-size:min(1rem,3.5vw);line-height:1;color:#1d1440;touch-action:none;user-select:none;-webkit-user-select:none;padding:0`;
     box.appendChild(b);return b};
   const L=n=>`left:calc(min(${n}px,${n/4.2}vw) + env(safe-area-inset-left))`,Der=n=>`right:calc(min(${n}px,${n/4.6}vw) + env(safe-area-inset-right))`,B=n=>`bottom:calc(${n}px + env(safe-area-inset-bottom))`;
   const hold=(b,key)=>{const on=e=>{e.preventDefault();input[key]=true;b.style.transform='scale(.93)'};
     const off=()=>{input[key]=false;b.style.transform=''};
     b.onpointerdown=on;b.onpointerup=b.onpointerleave=b.onpointercancel=off;b.oncontextmenu=e=>e.preventDefault()};
-  hold(mk('ATRÁS',L(12)+';'+B(14),'rgba(144,224,239,.9)',88),'lean');hold(mk('ADELANTE',L(112)+';'+B(14),'rgba(255,209,102,.92)',88),'fwd');
+  const MANDO={};hold(MANDO.lean=mk('ATRÁS',L(12)+';'+B(14),'rgba(144,224,239,.9)',88),'lean');hold(MANDO.fwd=mk('ADELANTE',L(112)+';'+B(14),'rgba(255,209,102,.92)',88),'fwd');
   // En el aire, el botón del TURBO es el de los trucos. Quien ya venía con el turbo pulsado lo sigue usando: el truco pide volver a tocar.
   const bT=mk('TURBO',Der(126)+';'+B(14),'rgba(255,159,28,.9)',84),caraT=bT.innerHTML;let enAire=false;
   function ponTruco(v){if(v===enAire)return;enAire=v;input.truco=false;bT.innerHTML=v?caraT.replace(/(<svg[^>]*>)[\s\S]*?<\/svg>/,'$1'+DIB.TRUCO+'</svg>').replace('TURBO','TRUCO'):caraT;bT.style.background=v?'rgba(255,143,199,.95)':'rgba(255,159,28,.9)'}
   const pisa=()=>{if(s.air&&running)input.truco=true;else input.turbo=true};
-  hold(bT,'turbo');bT.onpointerdown=e=>{e.preventDefault();pisa();bT.style.transform='scale(.93)'};
+  MANDO.turbo=bT;hold(bT,'turbo');bT.onpointerdown=e=>{e.preventDefault();pisa();bT.style.transform='scale(.93)'};
   bT.onpointerup=bT.onpointerleave=bT.onpointercancel=()=>{input.turbo=input.truco=false;bT.style.transform=''};
-  hold(mk('GAS',Der(13)+';'+B(14),'rgba(78,224,107,.9)',100),'gas');
+  hold(MANDO.gas=mk('GAS',Der(13)+';'+B(14),'rgba(78,224,107,.9)',100),'gas');
   // El garaje y el mapa: solo con la moto parada y fuera de los campeonatos
-  const menu=document.createElement('div');menu.className='moto-menu';menu.innerHTML=`<button><span>Garaje</span><b></b>${MONEDA}</button><button><span>Mapa</span><b></b>${ESTRELLA}</button>`;box.appendChild(menu);
-  const[taller,plano]=menu.children;menu.onclick=e=>e.stopPropagation();
+  const menu=document.createElement('div');menu.className='moto-menu';menu.innerHTML=`<button><span>Garaje</span><b></b>${MONEDA}</button><button><span>Mapa</span><b></b>${ESTRELLA}</button><button class="m-esc"><span>Escuela</span></button>`;box.appendChild(menu);
+  const[taller,plano,aula]=menu.children;aula.onclick=()=>{sfx('click');escuela()};menu.onclick=e=>e.stopPropagation();
   taller.onclick=()=>{sfx('click');garaje(box,guardado,()=>{guarda();piel=aspecto(guardado.puesto)},elegir)};
   plano.onclick=()=>{sfx('click');mapaMoto(box,guardado,nivel,piel,n=>{fin=false;nivel=n;pon()})};
-  const dos=document.createElement('button');dos.className='lp-dos moto-dos';box.appendChild(dos);dos.onclick=e=>{e.stopPropagation();sfx('click');D?solo():duelo()};
+  const dos=document.createElement('button');dos.className='lp-dos moto-dos';box.appendChild(dos);dos.onclick=e=>{e.stopPropagation();sfx('click');if(E)acabaEscuela(false);else if(novato()&&!D){guardado.esc=1;guarda();start.click()}else D?solo():duelo()};
   // Elegir pantalla entre las ya desbloqueadas (en la Copa la fija la ronda)
   const elige=[-1,1].map(q=>{const b=document.createElement('button');b.textContent='▶';b.setAttribute('aria-label',q<0?'Pantalla anterior':'Pantalla siguiente');
     b.style.cssText=`position:absolute;left:calc(50% + ${q}*min(170px,36vw));top:27%;transform:translate(-50%,-70%)${q<0?' scaleX(-1)':''};z-index:5;width:54px;height:54px;padding:0;border-radius:50%;border:3px solid #fff;background:rgba(29,20,64,.8);color:#ffd23f;font-size:1.3rem;touch-action:manipulation`;
     b.onclick=e=>{e.stopPropagation();sfx('click');fin=false;nivel=Math.max(1,Math.min(guardado.max,nivel+q));pon()};box.appendChild(b);return b});
-  function pon(){s=newMoto(nivel);parrilla();escena.reset();start.style.top='56%';start.textContent='▶ Empezar';elegir()}
-  function elegir(){menu.style.display=running||D||copaHook.fn?'none':'';dos.hidden=running||fin||!!copaHook.fn;box.classList.toggle('en-duelo',!!D);dos.textContent=D?'1 jugador':'2 jugadores';taller.querySelector('b').textContent=saldo(guardado);plano.querySelector('b').textContent=totalMedallas(guardado);elige.forEach((b,i)=>{b.style.display=!running&&!fin&&!D&&!copaHook.fn&&(i?nivel<guardado.max:nivel>1)?'block':'none'})}
+  function pon(){s=newMoto(nivel);parrilla();escena.reset();start.style.top=ALTO();demo=null;elegir()}
+  function elegir(){menu.style.display=running||D||copaHook.fn?'none':'';aula.style.display=fin?'none':'';dos.hidden=(running||fin||!!copaHook.fn)&&!E;box.classList.toggle('en-escuela',!!E);box.classList.toggle('en-portada',!running&&!D&&!fin);if(!running&&!D&&!fin)start.textContent=novato()?'▶ Aprender a llevarla':'▶ Empezar';cartel.hidden=!E;box.classList.toggle('en-duelo',!!D);dos.textContent=E?'Saltar':novato()?'Ya sé: a correr':D?'1 jugador':'2 jugadores';taller.querySelector('b').textContent=saldo(guardado);plano.querySelector('b').textContent=totalMedallas(guardado);elige.forEach((b,i)=>{b.style.display=!running&&!fin&&!D&&!copaHook.fn&&(i?nivel<guardado.max:nivel>1)?'block':'none'})}
   elegir();
   const KEYS={ArrowUp:'gas',w:'gas',ArrowLeft:'lean',a:'lean',ArrowRight:'fwd',d:'fwd',' ':'turbo'};
   const kd=e=>{const k=KEYS[e.key];if(k&&box.isConnected){e.preventDefault();if(k!=='turbo')input[k]=true;else if(!e.repeat)pisa()}};
   const ku=e=>{const k=KEYS[e.key];if(k)input[k]=false;if(k==='turbo')input.truco=false};
   addEventListener('keydown',kd);addEventListener('keyup',ku);
-  start.style.top='56%';
-  start.onclick=()=>{if(D){if(!salida())return;s=newMoto(nivel)}else{s=newMoto(nivel);parrilla()}cuenta=2.4;preparaMoto();sfx('semaforo');son.reset();warnT=0;fin=false;Object.keys(input).forEach(k=>input[k]=false);fx.clear();escena.reset();running=true;sigPal=0;pal=null;elegir();start.style.display='none'};
+  start.style.top=ALTO();cv.addEventListener('lp-resize',()=>{if(box.classList.contains('en-portada'))start.style.top=ALTO()});
+  start.onclick=()=>{if(!D&&!fin&&novato()){escuela();return}if(!cartel.hidden)decir('');if(D){if(!salida())return;s=newMoto(nivel)}else{s=newMoto(nivel);parrilla()}cuenta=2.4;preparaMoto();sfx('semaforo');son.reset();warnT=0;fin=false;Object.keys(input).forEach(k=>input[k]=false);fx.clear();escena.reset();running=true;sigPal=0;pal=null;elegir();start.style.display='none'};
   requestAnimationFrame(loop);
 }
 

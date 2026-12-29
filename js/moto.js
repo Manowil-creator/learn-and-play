@@ -36,7 +36,7 @@ export const MUNDOS = [
   { id: 'desierto', n: 'El desierto', propios: ['cactus', 'huesos', 'arenas'], zonas: ['dunas', 'baches', 'cuesta'] },
   { id: 'noche', n: 'La noche', propios: ['calabazas', 'hoguera', 'lava'], zonas: ['cuesta', 'barro', 'baches'] },
 ];
-export const mundoDe = n => MUNDOS[(n - 1) % MUNDOS.length];
+export const mundoDe = n => MUNDOS[Math.max(0, n - 1) % MUNDOS.length]; // la 0 es la escuela (moto-escuela.js)
 const COMUNES = ['piedras', 'barrera', 'neumaticos', 'barriles', 'coche', 'conos', 'cajas', 'autobus'];
 // Obstáculos: w ancho y h alto de cada pieza; los fosos son un hueco de verdad en el suelo.
 export const OBSTACULOS = {
@@ -53,6 +53,8 @@ const INICIO = [
   [['camello', 'cactus'], ['tierra', 'arenas'], ['pared', 'huesos']],
   [['muelle', 'calabazas'], ['doble', 'lava'], ['camello', 'hoguera']],
 ];
+
+const ESCUELA = [['madera', 'conos'], ['tierra', 'troncos'], ['madera', 'piedras'], ['muelle', 'cajas']];
 
 function launchVy(tipo, v) {
   const r = RAMPAS[tipo];
@@ -77,19 +79,19 @@ export const ZONAS = {
 };
 const tramos = [];
 let pantalla = 1;
-export const saltosDe = n => Math.min(13, 7 + Math.floor(n / 2));
+export const saltosDe = n => n ? Math.min(13, 7 + Math.floor(n / 2)) : ESCUELA.length;
 export const exigencia = n => Math.min(1, .55 + .09 * (n - 1)); // las primeras perdonan más
 export function usarPantalla(n) { if (n !== pantalla) { pantalla = n; tramos.length = 0; } }
 export function tramo(i) {
   while (tramos.length <= i) construir(tramos.length);
   return tramos[i];
 }
-export const metaX = () => tramo(saltosDe(pantalla) - 1).end + 520;
+export const metaX = () => tramo(saltosDe(pantalla) - 1).end + (pantalla ? 520 : 1300);
 // Tiempo de la medalla: exige llevar buen ritmo, no perfección.
 export const tiempoMedalla = () => Math.round(metaX() / 455 + 1);
 function construir(i) {
   const p = tramos[i - 1], h = k => hash((pantalla * 1009 + i) * 131 + k), N = saltosDe(pantalla), fin = i >= N;
-  const dif = (pantalla - 1) * 2 + i * .5, M = mundoDe(pantalla), guion = INICIO[pantalla - 1]?.[i];
+  const dif = (pantalla - 1) * 2 + i * .5, M = mundoDe(pantalla), guion = pantalla ? INICIO[pantalla - 1]?.[i] : ESCUELA[i];
   let tipo, obst;
   if (guion) [tipo, obst] = guion;
   else {
@@ -98,17 +100,17 @@ function construir(i) {
   }
   if (tipo === 'plataforma' && obst === 'coche') obst = 'conos';
   const R = RAMPAS[tipo];
-  const turbo = pantalla > 1 && i === N - 1 && tipo !== 'plataforma'; // el último salto es el grande
+  const turbo = pantalla ? pantalla > 1 && i === N - 1 && tipo !== 'plataforma' : i === 2; // el último salto es el grande
   // Velocidad mínima para pasar: sube poco a poco; los saltos de turbo piden más de la punta normal.
-  const vReq = turbo ? (tipo === 'gigante' ? 590 : 650) : 320 + Math.min(130, dif * 13) + h(3) * 25;
+  const vReq = turbo ? (!pantalla ? 600 : tipo === 'gigante' ? 590 : 650) : 320 + Math.min(130, dif * 13) + h(3) * 25;
   const from = p ? p.end : 260, level0 = p ? p.level : 0;
   // Zona de habilidad antes de la carrerilla
-  const Z = fin || i === 0 ? null : pantalla === 1 ? [null, 'cuesta', null, 'barro', null, 'cuesta'][i] : i === 1 && pantalla < 4 ? M.zonas[0] : i === 3 && pantalla === 2 ? 'baches' : h(9) < .45 + pantalla * .03 ? M.zonas[Math.floor(h(10) * 3)] : null;
-  const alta = p && ALTAS.includes(p.tipo), za = alta ? 900 : 420; // sitio para aterrizar y leer el cartel
+  const Z = fin || i === 0 ? null : !pantalla ? [null, 'cuesta'][i] : pantalla === 1 ? [null, 'cuesta', null, 'barro', null, 'cuesta'][i] : i === 1 && pantalla < 4 ? M.zonas[0] : i === 3 && pantalla === 2 ? 'baches' : h(9) < .45 + pantalla * .03 ? M.zonas[Math.floor(h(10) * 3)] : null;
+  const alta = p && ALTAS.includes(p.tipo), za = alta || !pantalla ? 900 : 420; // sitio para aterrizar y leer el cartel
   const zona = Z ? { tipo: Z, a: from + za, b: from + za + ZONAS[Z].L } : null, f2 = zona ? zona.b : from;
   // Salto seguido: la rampa siguiente espera justo detrás del aterrizaje (contando el salto más largo a todo gas)
   const seguido = !fin && !Z && !turbo && !alta && p && pantalla > 2 && h(11) < .5;
-  const r = seguido ? p.zoneEnd + Math.max(460, alcance(p.tipo, VMAX + 20, p.landH) - (p.zoneEnd - p.lip) + 300) : f2 + (fin ? 4000 : 780) + h(4) * 260 + (!zona && alta ? 350 : 0);
+  const r = seguido ? p.zoneEnd + Math.max(460, alcance(p.tipo, VMAX + 20, p.landH) - (p.zoneEnd - p.lip) + 300) : f2 + (fin ? 4000 : 780) + h(4) * 260 + (!zona && (alta || !pantalla && i) ? pantalla ? 350 : 600 : 0);
   const lip = r + R.L + R.top, level = seguido ? level0 : (h(5) - .5) * 110;
   const landH = tipo === 'doble' ? 55 : 0;
   const zoneEnd = lip + Math.max(110, alcance(tipo, vReq, landH) - 12);

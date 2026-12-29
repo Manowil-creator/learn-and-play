@@ -168,7 +168,7 @@ for (const t of ['¡Lección terminada!', '¡Repaso terminado!', '¡Misión term
 // El valle (js/valle.js): carteles, títulos y los faroles del sendero (los de Inglés llevan palabras inglesas)
 for (const x of ['Repaso', 'Inglés', 'Mates', 'Lengua', 'Naturaleza', 'Sociales', 'Jugar', '¿Adónde vamos hoy?', 'Toca un farol para ver cómo se hace.', 'Calle de los talleres', 'A medias', ...[1, 2, 3, 4, 5, 6].map(c => `${c}.º de primaria`)]) pon('comun', paraVoz(x));
 for (const [mat, niveles] of Object.entries(TEMARIO)) niveles.forEach(n => n.temas.forEach(t => pon('comun', paraVoz(t[0].replace(/\p{L}/u, l => l.toUpperCase())), 'vera', { mezcla: mat === 'ingles' })));
-literales(leer('js/voz.js')).concat(literales(leer('js/mapa.js')), literales(leer('js/app.js')), literales(leer('js/logros.js')), literales(leer('js/panel.js')), literales(leer('js/valle.js')), literales(leer('js/entradas.js')), literales(leer('js/feria.js')), literales(leer('js/casa.js'))).filter(parece).forEach(x => pon('comun', paraVoz(x)));
+literales(leer('js/voz.js')).concat(literales(leer('js/mapa.js')), literales(leer('js/app.js')), literales(leer('js/logros.js')), literales(leer('js/panel.js')), literales(leer('js/valle.js')), literales(leer('js/entradas.js')), literales(leer('js/moto-escuela.js')), literales(leer('js/feria.js')), literales(leer('js/casa.js'))).filter(parece).forEach(x => pon('comun', paraVoz(x)));
 // Lo que solo se ve jugando
 try { for (const [voz, l] of Object.entries(JSON.parse(leer('tools/voces/extra.json')))) for (const x of l) pon({ hugo: 'juegos', emma: 'palabras' }[voz] || 'comun', x, voz, { trozos: /\d/.test(x), mezcla: voz === 'vera' }); } catch {}
 

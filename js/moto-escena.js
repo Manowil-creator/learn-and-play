@@ -476,7 +476,7 @@ export function makeScene() {
     draw(c, w, h, s, input, dt, activo, piel, rivales = []) {
       // Plano alejado: caben unas 700 unidades de alto (la moto mide 125) y al menos 1150 de ancho (860 en vertical).
       const z = Math.min(h / 700, w / (w < h ? 860 : 1150)); if (z !== Z || w !== W || h !== H) { Z = z; W = w; H = h; cache.clear(); }
-      const tema = TEMAS[(s.pantalla - 1) % MUNDOS.length]; if (tema !== C) { C = tema; cache.clear(); }
+      const tema = TEMAS[Math.max(0, s.pantalla - 1) % MUNDOS.length]; if (tema !== C) { C = tema; cache.clear(); }
       T += dt; const foco = s.crash ? s.crash.piloto : s;
       camX = s.crash ? lerp(s.x, foco.x, Math.min(1, s.crash.t)) : s.x; px = w * (w < h ? .22 : .27); baseY = h * (w < h ? .64 : .72);
       const meta = arcen(camX) + Math.max(0, foco.y - arcen(camX) - 90) * .6;

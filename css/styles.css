@@ -761,3 +761,19 @@ input,select,textarea,#cuenta .spell-input{font-family:var(--letra);font-weight:
 /* 4.42 Dos jugadores en la moto */
 @media(orientation:landscape) and (max-height:520px){.moto-dos{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));min-height:48px;font-size:var(--t2)}}
 .en-duelo .lp-experto{display:none}@media(orientation:landscape) and (max-height:520px){.lp-experto:not([hidden])~.moto-dos{left:calc(50% - 125px)}.lp-fs:has(.moto-dos) .lp-experto{left:calc(50% + 72px)}.en-duelo .moto-dos{left:50%!important}}
+
+/* 4.45 Portada, escuela y guía de la moto */
+.moto-di{position:absolute;z-index:6;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(calc(100vw - 170px),600px);padding:.5rem 1.2rem;border-radius:var(--r2);border:4px solid var(--tinta);background:var(--blanco);color:var(--tinta);font:400 var(--t4)/1.15 var(--titulo);text-align:center;text-wrap:balance;pointer-events:none;box-shadow:var(--sombra)}.moto-di[hidden],.moto-dedo[hidden]{display:none}
+.moto-dedo{position:absolute;z-index:8;width:64px;height:64px;transform:translate(-50%,-70%) rotate(180deg);pointer-events:none;animation:moto-dedo .8s ease-in-out infinite}@keyframes moto-dedo{50%{transform:translate(-50%,-92%) rotate(180deg)}}
+.moto-pide{box-shadow:0 0 0 7px var(--amar),0 0 0 11px var(--tinta)!important}.moto-suelta{box-shadow:0 0 0 7px var(--rojo),0 0 0 11px var(--tinta)!important}.moto-apaga{opacity:.3}
+.en-escuela .lp-experto,.en-escuela .moto-menu{display:none!important}.lp-fs.en-escuela #start~.lp-dos,.lp-fs.en-escuela #start[style*="display: none"]~.lp-dos{display:block;left:50%!important;top:auto;bottom:calc(14px + env(safe-area-inset-bottom));min-height:48px;transform:translateX(-50%);font-size:var(--t2);background:var(--blanco)}
+@media(orientation:portrait){.lp-fs.en-escuela #start~.lp-dos,.lp-fs.en-escuela #start[style*="display: none"]~.lp-dos{bottom:calc(150px + env(safe-area-inset-bottom))}}
+.con-guia{gap:.5rem;background:var(--azul2);overflow:auto}.con-guia h3{margin:0;font:400 var(--t4)/1.1 var(--titulo);color:var(--amar)}.con-guia>button{min-height:52px;min-width:220px;margin:0}
+.moto-guia{display:grid;grid-template-columns:repeat(2,minmax(0,170px));gap:.5rem}.moto-guia div{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.35rem;border-radius:var(--r1);background:var(--blanco);color:var(--tinta)}.moto-guia canvas{width:100%;height:92px;border-radius:var(--r1)}.moto-guia b{margin-top:-.55rem;padding:.05rem .7rem;border-radius:var(--r3);border:3px solid var(--tinta);font:400 var(--t2)/1.2 var(--titulo)}.moto-guia span{font:800 var(--t1)/1.15 var(--letra);min-height:2.3em}
+@media(orientation:landscape){.moto-guia{grid-template-columns:repeat(3,minmax(0,220px))}}@media(orientation:landscape) and (max-height:480px){.moto-guia canvas{height:72px}.moto-guia span{min-height:0}.con-guia{padding:.4rem}}
+@media(prefers-reduced-motion:reduce){.moto-dedo{animation:none}}
+.lp-fs:not(.en-escuela)>.moto-di{top:38%}
+.en-portada .moto-mando{display:none}
+@media(orientation:landscape){.en-portada .moto-menu{left:auto;right:calc(12px + env(safe-area-inset-right));align-items:stretch}.lp-fs.en-portada .moto-dos{left:auto!important;right:calc(12px + env(safe-area-inset-right));top:calc(252px + env(safe-area-inset-top));bottom:auto;transform:none;min-height:48px;font-size:var(--t2);padding:.3rem .9rem;box-shadow:none}.lp-fs.en-portada .lp-experto{left:calc(12px + env(safe-area-inset-left));transform:none}}
+@media(orientation:portrait){.en-portada .moto-dos{top:calc(72% + 70px)}.lp-fs.en-portada .lp-experto{bottom:calc(20px + env(safe-area-inset-bottom))}}
+@media(orientation:portrait){.lp-fs.en-escuela>.moto-di{top:calc(84px + env(safe-area-inset-top));max-width:92vw}}
