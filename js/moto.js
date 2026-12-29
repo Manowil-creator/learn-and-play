@@ -183,18 +183,19 @@ export function slopeAngle(x) {
 export const rideY = x => groundH(x - HB) + HB * Math.sin(slopeAngle(x));
 
 // Trucos en el aire: se mantiene el botón y hay que soltarlo a tiempo para volver a sentarse antes de tocar el suelo.
-// Cuál sale depende de lo que se pulse a la vez: nada, ATRÁS o ADELANTE. Se cobran al caer bien.
-export const TRUCOS = { volador: { n: '¡Volador!' }, manos: { n: '¡Sin manos!' }, pies: { n: '¡Sin pies!' } };
+// Con un solo botón salen todos, por turno: cada vez que se completa uno, el siguiente es otro. Se cobran al caer bien.
+export const TRUCOS = { volador: { n: '¡Volador!' }, manos: { n: '¡Sin manos!' }, pies: { n: '¡Sin pies!' }, saludo: { n: '¡Hola!' }, pino: { n: '¡El pino!' } };
+const TURNO = ['volador', 'manos', 'pino', 'pies', 'saludo'];
 export const PAGA_TRUCO = 3, SUELTA = .42;               // monedas por truco; segundos antes de caer en que hay que soltar
 const SUBE = 3.8, BAJA = 5;                             // lo rápido que se hace y se deshace
 // Segundos que faltan para tocar el suelo
 export const faltaCaer = s => { const y = groundH(Math.max(s.x, s.sec.zoneEnd + 60)), h = Math.max(0, s.y - y); return (s.vy + Math.sqrt(s.vy * s.vy + 2 * G * h)) / G; };
 function truco(s, input, dt, ev) {
-  if (input.truco && !s.truco && !s.pulsado) s.truco = { id: input.lean ? 'manos' : input.fwd ? 'pies' : 'volador', p: 0, sigue: true };
+  if (input.truco && !s.truco && !s.pulsado) s.truco = { id: TURNO[s.sig % TURNO.length], p: 0, sigue: true };
   s.pulsado = !!input.truco; const q = s.truco; if (!q) return;
   if (!input.truco) q.sigue = false;
   q.p += (q.sigue ? SUBE : -BAJA) * dt;
-  if (q.p >= 1) { q.p = 1; if (!s.hechos.includes(q.id)) { s.hechos.push(q.id); ev.push('truco-' + q.id); } }
+  if (q.p >= 1) { q.p = 1; if (!s.hechos.includes(q.id)) { s.hechos.push(q.id); s.sig++; ev.push('truco-' + q.id); } }
   if (q.p <= 0) s.truco = null;
 }
 
@@ -206,7 +207,7 @@ export function newMoto(n = 1) {
     pitch: slopeAngle(0), pitchV: 0, rel: 0, relV: 0, wheelie: 0, // rel: rueda delantera levantada
     turbo: 40, turboOn: false, coins: 0, score: 0, dist: 0, hits: 0, saltos: 0,
     crash: null, inv: 0, minX: -120, squash: 0, over: false, reason: '', done: {}, shake: 0,
-    truco: null, pulsado: false, hechos: [], trucos: 0,  // truco en marcha, los de este salto y los cobrados
+    truco: null, pulsado: false, hechos: [], trucos: 0, sig: Math.max(0, n - 1),  // truco en marcha, los de este salto y los cobrados
   };
 }
 

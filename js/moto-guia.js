@@ -9,7 +9,7 @@ const FICHAS = [
   ['ADELANTE', M, 'Baja la rueda', .32, 34],
   ['Flecha', '#ffffff', 'En lo verde caes bien', -.1, 30, 'arco'],
   ['TURBO', N, 'Salta más lejos', -.2, 22, 'fuego'],
-  ['TRUCO', R, 'Mantén y suelta antes de caer', -.1, 14, 'truco'],
+  ['TRUCO', R, 'Suelta antes de caer. ¡Hay cinco!', -.1, 14, 'truco'],
 ];
 export const guiaHtml = () => `<div class="moto-guia">${FICHAS.map(([b, col, q]) => `<div><canvas></canvas><b style="background:${col}">${b}</b><span>${q}</span></div>`).join('')}</div>`;
 export function pintaGuia(caja, piel) {

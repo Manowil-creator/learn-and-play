@@ -156,9 +156,12 @@ export function drawRiderOn(c, p = {}) {
   if (id === 'volador') { cad = va(cad, [-56, -108]); hom = va(hom, [-21, -101]); pie = va(pie, [-103, -112]); pie2 = va(pie2, [-101, -99]); giro -= q * .1; }
   else if (id === 'manos') { cad = va(cad, [-19, -84]); hom = va(hom, [-14, -121]); mano = va(mano, [8, -150]); mano2 = va(mano2, [-37, -149]); giro -= q * .25; }
   else if (id === 'pies') { cad = va(cad, [-20, -90]); hom = va(hom, [-4, -118]); pie = va(pie, [25, -76]); pie2 = va(pie2, [-64, -73]); }
+  else if (id === 'saludo') { cad = va(cad, [-16, -98]); hom = va(hom, [-8, -132]); mano = va(mano, [26, -166 + Math.sin(performance.now() / 70) * 7]); mano2 = va(mano2, [-42, -152]); giro -= q * .1; }
+  let cab = [hom[0] + 8, hom[1] - 17];
+  if (id === 'pino') { cad = va(cad, [2, -158]); hom = va(hom, [8, -119]); pie = va(pie, [12, -207]); pie2 = va(pie2, [-22, -199]); cab = va([cab[0], cab[1]], [28, -112]); giro += q * .5; }
   brazo(c, [hom[0] + 2, hom[1] + 5], mano2, true); if (q) pierna(c, cad, pie2, true);
   pierna(c, cad, pie, false); cuerpo(c, cad, hom);
-  casco(c, hom[0] + 8, hom[1] - 17, giro); brazo(c, [hom[0], hom[1] + 5], mano, false);
+  casco(c, cab[0], cab[1], giro); brazo(c, [hom[0], hom[1] + 5], mano, false);
 }
 // Piloto suelto en una caída (origen en el centro del cuerpo).
 export function drawRiderFall(c, t, quieto) {

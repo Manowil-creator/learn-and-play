@@ -14,7 +14,7 @@ const SALIDA = [-40, -80, -118];                        // parrilla: el jugador 
 // facil: ritmo algo más bajo (en los campeonatos lo que cuenta es el objetivo de la ronda, no el puesto).
 export function nuevosRivales(n, { azar = Math.random, facil = false } = {}) {
   return CORREDORES.map((c, i) => {
-    const s = newMoto(n); s.x = SALIDA[i];
+    const s = newMoto(n); s.x = SALIDA[i]; s.sig += i + 1;
     return { ...c, s, ritmo: Math.min(.97, c.ritmo + Math.min(.12, .015 * (n - 1)) - (facil ? .06 : 0)), fallo: c.fallo * Math.max(.4, 1 - .06 * (n - 1)), azar, salto: -1, malo: false, pinta: -1, caidas: 0, llega: 0 };
   });
 }
@@ -24,7 +24,7 @@ export function mandos(r, xJugador) {
   const s = r.s, k = tramoEn(s.x);
   if (s.air) {
     if (r.malo) return { gas: true, lean: true };       // hoy se le va la mano en el aire
-    const d = wrapPi(anguloCaida(s) - s.pitch - s.pitchV * .2); return { gas: d > .05, lean: r.pinta === 1 ? s.truco === null && s.airT < .2 || d > .6 : d > .6, fwd: r.pinta === 2 ? s.truco === null && s.airT < .2 || d < -.45 : d < -.45, truco: r.pinta >= 0 && s.airT > .1 && faltaCaer(s) > SUELTA + .1 };
+    const d = wrapPi(anguloCaida(s) - s.pitch - s.pitchV * .2); return { gas: d > .05, lean: d > .6, fwd: d < -.45, truco: r.pinta >= 0 && s.airT > .1 && faltaCaer(s) > SUELTA + .1 };
   }
   const z = k.zona && s.x > k.zona.a - 150 && s.x < k.zona.b ? k.zona.tipo : '', falta = k.r - s.x, d = s.x - xJugador;
   // Si se escapa mucho afloja un poco, y si se queda atrás aprieta: la carrera se mantiene viva

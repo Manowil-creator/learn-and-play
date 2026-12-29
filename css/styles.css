@@ -777,3 +777,6 @@ input,select,textarea,#cuenta .spell-input{font-family:var(--letra);font-weight:
 @media(orientation:landscape){.en-portada .moto-menu{left:auto;right:calc(12px + env(safe-area-inset-right));align-items:stretch}.lp-fs.en-portada .moto-dos{left:auto!important;right:calc(12px + env(safe-area-inset-right));top:calc(252px + env(safe-area-inset-top));bottom:auto;transform:none;min-height:48px;font-size:var(--t2);padding:.3rem .9rem;box-shadow:none}.lp-fs.en-portada .lp-experto{left:calc(12px + env(safe-area-inset-left));transform:none}}
 @media(orientation:portrait){.en-portada .moto-dos{top:calc(72% + 70px)}.lp-fs.en-portada .lp-experto{bottom:calc(20px + env(safe-area-inset-bottom))}}
 @media(orientation:portrait){.lp-fs.en-escuela>.moto-di{top:calc(84px + env(safe-area-inset-top));max-width:92vw}}
+
+/* 4.46 El dibujo del botón cambia (TURBO y TRUCO) con el dedo encima: si el dedo tocase el dibujo, al quitarlo no se sabría que ha soltado */
+.moto-mando *{pointer-events:none}

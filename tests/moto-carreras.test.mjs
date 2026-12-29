@@ -126,7 +126,8 @@ test('trucos: se cobran al caer bien, y no soltar a tiempo tira al piloto', asyn
     }
     return { s, monedas, porTruco, vistos };
   };
-  assert.equal(Object.keys(TRUCOS).length, 3);
+  assert.equal(Object.keys(TRUCOS).length, 5);
+  { const t = new Set(); for (const n of [1, 2]) corre(n, SUELTA).vistos.forEach(k => t.add(k)); assert.deepEqual([...t].sort(), Object.keys(TRUCOS).sort(), 'solo con TRUCO salen todos'); assert.ok(corre(1, SUELTA).vistos.size >= 4); }
   for (const n of [1, 3, 6, 12]) {
     const bien = corre(n, SUELTA); assert.ok(bien.s.ganada && bien.s.trucos > 0, `pantalla ${n}`); assert.equal(bien.porTruco, 0); assert.equal(bien.monedas, bien.s.trucos * PAGA_TRUCO);
     const mal = corre(n, -1); assert.equal(mal.s.trucos, 0); assert.equal(mal.porTruco > 0, n > 2, `pantalla ${n}: solo castiga desde la 3`);
