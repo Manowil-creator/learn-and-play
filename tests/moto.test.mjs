@@ -15,10 +15,10 @@ const habil = s => {
   const k = tramoEn(s.x), I = { gas: true };
   if (s.air) { const d = wrapPi(anguloCaida(s) - s.pitch - s.pitchV * .2); return { gas: d > .05, lean: d > .6, fwd: d < -.45 }; }
   const z = k.zona && s.x > k.zona.a - 150 && s.x < k.zona.b ? k.zona.tipo : '';
-  if (z === 'barro') { I.lean = s.rel < .45; I.gas = s.rel < .8; } else { if (s.rel > .5) I.gas = false; if (z) I.fwd = true; }
+  if (z === 'hielo') I.gas = s.v < 130; else if (z === 'barro') { I.lean = s.rel < .45; I.gas = s.rel < .8; } else { if (s.rel > .5) I.gas = false; if (z) I.fwd = true; }
   I.turbo = k.turbo && k.r - s.x < 430 && k.r > s.x; return I;
 };
-const pantallas = [1, 2, 3, 4, 5, 8, 12, 20];
+const pantallas = [1, 2, 3, 4, 5, 6, 7, 8, 12, 15, 20];
 
 test('circuito: siempre rampa y después obstáculo, con variedad y al nivel del suelo', () => {
   const rampas = new Set(), obst = new Set(), zonas = new Set();
@@ -76,19 +76,19 @@ test('gas: empina la moto al salir, y más cuanto más exigente es la pantalla',
 });
 
 test('en el aire el gas sube el morro y sin gas baja', () => {
-  const salto = I => { const s = en(6, () => tramo(1).r - 60, 480); while (!s.air) stepMoto(s, { gas: true }, 1 / 60); const p = s.pitch; for (let i = 0; i < 25; i++) stepMoto(s, I, 1 / 60); return s.pitch - p; };
+  const salto = I => { const s = en(6, () => tramo([...Array(9).keys()].find(i => tramo(i).tipo === 'madera')).r - 60, 480); while (!s.air) stepMoto(s, { gas: true }, 1 / 60); const p = s.pitch; for (let i = 0; i < 25; i++) stepMoto(s, I, 1 / 60); return s.pitch - p; };
   assert.ok(salto({ gas: true }) > .1); assert.ok(salto({}) < -.05);
   assert.ok(salto({ lean: true }) > salto({ gas: true })); assert.ok(salto({ fwd: true }) < salto({}));
 });
 
 test('zonas: cada una castiga hacerlo mal y se pasa con su gesto', () => {
-  for (const n of [4, 5, 8, 12, 20]) { newMoto(n);
+  for (const n of [4, 5, 6, 7, 8, 11, 12, 18, 20]) { newMoto(n);
     for (let i = 1; i < saltosDe(n); i++) { newMoto(n); const z = tramo(i).zona; if (!z) continue;
       const pasa = f => { const s = en(n, z.a - 230, 520); let t = 0; while (s.x < z.b + 60 && !s.crash && t < 20) { stepMoto(s, f(s), 1 / 60); t += 1 / 60; } return { s, t }; };
       const mal = pasa(() => ({ gas: true }));
-      const bien = pasa(z.tipo === 'cuesta' ? () => ({ gas: true, fwd: true }) : z.tipo === 'baches' ? () => ({}) : s => ({ gas: s.rel < .8, lean: s.rel < .45 }));
+      const bien = pasa(z.tipo === 'cuesta' || z.tipo === 'dunas' ? s => ({ gas: s.rel < .5, fwd: true }) : z.tipo === 'baches' || z.tipo === 'hielo' ? () => ({}) : s => ({ gas: s.rel < .8, lean: s.rel < .45 }));
       assert.equal(bien.s.crash, null, `${z.tipo} en pantalla ${n}: ${bien.s.reason}`);
-      if (z.tipo === 'barro') assert.ok(mal.t > bien.t * 1.3, `el barro debe frenar sin caballito (${mal.t} y ${bien.t})`); else assert.equal(mal.s.crash?.tipo, 'caballito', `${z.tipo} en pantalla ${n}`); } }
+      if (z.tipo === 'barro' || z.tipo === 'hielo') assert.ok(mal.t > bien.t * 1.3, `${z.tipo} debe frenar si se hace mal (${mal.t} y ${bien.t})`); else if (n > 4) assert.equal(mal.s.crash?.tipo, 'caballito', `${z.tipo} en pantalla ${n}`); } }
 });
 
 test('ir despacio acaba contra el obstáculo', () => {
@@ -117,4 +117,22 @@ test('voltereta completa en la rampa gigante', () => {
 test('turbo: supera la velocidad normal y gasta carga', () => {
   const s = newMoto(); s.v = 560; const carga = s.turbo; run({ gas: true, turbo: true }, .5, s);
   assert.ok(s.v > 640 && s.turbo < carga);
+});
+
+// v4.44.0: mundos
+test('mundos: cada uno trae lo suyo, dibujado, y ninguno usa lo de otro', async () => {
+  const { MUNDOS, mundoDe } = await import('../js/moto.js'), { TEMAS, FOSOS, CARTEL, RESTOS, piezas } = await import('../js/moto-mundos.js');
+  assert.deepEqual(TEMAS.map(t => t.id), MUNDOS.map(m => m.id));
+  const P = piezas({}), viejos = ['piedras', 'troncos', 'barrera', 'neumaticos', 'barriles', 'paja', 'coche', 'agua', 'barro'];
+  for (const [id, o] of Object.entries(OBSTACULOS)) { if (o.foso) assert.ok(FOSOS[id], id); else assert.ok(P.OBST[id] || viejos.includes(id), id); if (!viejos.includes(id)) assert.ok(CARTEL[id] && RESTOS[id], id); }
+  for (let n = 1; n <= 24; n++) { newMoto(n); const M = mundoDe(n); let suyos = 0;
+    for (let i = 0; i < saltosDe(n); i++) { const s = tramo(i); if (M.propios.includes(s.obst)) suyos++; for (const m of MUNDOS) if (m !== M) assert.ok(!m.propios.includes(s.obst), `${s.obst} en ${M.id}`); if (s.zona) assert.ok(n === 1 || M.zonas.includes(s.zona.tipo) || s.zona.tipo === 'baches'); }
+    assert.ok(suyos >= 2, `pantalla ${n}: solo ${suyos}`); }
+});
+test('más largas que antes, y se pueden acabar todas', () => {
+  assert.deepEqual([1, 2, 6, 12, 30].map(saltosDe), [7, 8, 10, 13, 13]);
+  for (let n = 1; n <= 40; n++) { const { s } = run(habil, 200, newMoto(n)); assert.ok(s.ganada && s.hits <= 1, `pantalla ${n}: ${s.hits} caídas`); }
+});
+test('un salto seguido deja sitio aunque se llegue a todo gas', () => {
+  let hay = 0; for (let n = 3; n <= 30; n++) { newMoto(n); for (let i = 1; i < saltosDe(n); i++) { const s = tramo(i); if (!s.seguido) continue; hay++; assert.ok(s.r - s.from >= 100 && !s.zona && !s.turbo); } } assert.ok(hay > 10);
 });

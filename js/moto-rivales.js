@@ -30,7 +30,7 @@ export function mandos(r, xJugador) {
   // Si se escapa mucho afloja un poco, y si se queda atrás aprieta: la carrera se mantiene viva
   const v = Math.max(580 * Math.min(1, r.ritmo * (d > 420 ? .84 : d < -600 ? 1.08 : 1)), falta > -240 && falta < 700 ? k.vReq * 1.12 : 0);
   const I = { gas: s.v < v };
-  if (z === 'barro') { I.lean = s.rel < .45; I.gas = s.rel < .8; } else { if (s.rel > .5) I.gas = false; if (z) I.fwd = true; }
+  if (z === 'hielo') I.gas = s.v < 130; else if (z === 'barro') { I.lean = s.rel < .45; I.gas = s.rel < .8; } else { if (s.rel > .5) I.gas = false; if (z) I.fwd = true; }
   I.turbo = k.turbo && falta < 430 && falta > 0;
   return I;
 }

@@ -4,7 +4,7 @@ import { icon, artPath } from './art.js';
 import { KENNEY_ANIMALS } from './kenney-animals.js';
 import { KENNEY_GAMES } from './kenney-games.js';
 import { buildShot, routePos, classify, potencia, vuelo, salto, manos, parada, planPortero, zonaDe, lejos, marcador, TIEMPO_GESTO, REPOSO, VEL, ALCANCE, ALCANCE_DOS } from './trayectoria.js';
-import { newMoto, stepMoto, medallas, tiempoMedalla, faltaCaer, TRUCOS, PAGA_TRUCO, SUELTA, KMH, MAX_CAIDAS } from './moto.js';
+import { OBSTACULOS, mundoDe, newMoto, stepMoto, medallas, tiempoMedalla, faltaCaer, TRUCOS, PAGA_TRUCO, SUELTA, KMH, MAX_CAIDAS } from './moto.js';
 import { makeScene, casco, viste } from './moto-escena.js';
 import { CORREDORES, nuevosRivales, correnRivales, puesto, clasificacion } from './moto-rivales.js';
 import { lee as leeMoto, saldo, aspecto, PREMIO } from './moto-prendas.js';
@@ -750,7 +750,7 @@ export function hillMoto(app,back){
   function moneda(x,y,d){if(!pal||sigPal>0)return;mon++;if(mon%2)return;
     if(mon/2<pal.en.length){letras();return}
     apuntar({materia:'ingles'},true);R.aviso(`${pal.en} = ${pal.es}`,true,2.4);if(!isMuted())speak(pal.en);s.turbo=100;s.score+=50;sigPal=2.5;fx.pop(x,y-88*d,`¡${pal.en}! Turbo lleno`,'#4ee06b')}
-  const SUPERADO={piedras:'¡Piedras superadas!',troncos:'¡Troncos superados!',barrera:'¡Barrera superada!',neumaticos:'¡Neumáticos superados!',barriles:'¡Barriles superados!',paja:'¡Paja superada!',coche:'¡Coche superado!',agua:'¡Foso superado!',barro:'¡Foso superado!'};
+  const SUPERADO={piedras:'¡Piedras superadas!',troncos:'¡Troncos superados!',barrera:'¡Barrera superada!',neumaticos:'¡Neumáticos superados!',barriles:'¡Barriles superados!',paja:'¡Paja superada!',coche:'¡Coche superado!',agua:'¡Foso superado!',barro:'¡Foso superado!',conos:'¡Conos superados!',cajas:'¡Cajas superadas!',autobus:'¡Autobús superado!',muneco:'¡Muñeco superado!',bloques:'¡Hielo superado!',cactus:'¡Cactus superado!',huesos:'¡Huesos superados!',calabazas:'¡Calabazas superadas!',hoguera:'¡Hoguera superada!',grieta:'¡Grieta superada!',arenas:'¡Arenas superadas!',lava:'¡Lava superada!'};
   const tiempo=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
   function marcadores(){
     const w=cv.width,h=cv.height,d=devicePixelRatio;if(D)text(ctx,MOTEROS[quien(D)].n,44*d,146*d,18*d,'#fff');
@@ -794,7 +794,7 @@ export function hillMoto(app,back){
       text(ctx,q.n,x,y+104*u,25*u);for(let k=0;k<2;k++)drawStarShape(ctx,x+(k?17:-17)*u,y+126*u,13*u,k<D.puntos[i]?'#ffd23f':'rgba(29,20,64,.5)');
       text(ctx,c?c.ganada?c.t.toFixed(1).replace('.',',')+' s':'Llegó al '+c.parte+' %':'Sin correr',x,y+162*u,17*u,'#fff');ctx.globalAlpha=1});
     const y=alto?h*.15+224*u:h*.3,otro=MOTEROS[1-yo].n,g=fase==='final'?campeon(D):D.ultimo;
-    const l=fase==='pasa'?[`¡Turno de ${MOTEROS[yo].n}!`,D.turno?`Pásale el móvil a ${MOTEROS[yo].n}`:`Pantalla ${nivel}`,D.turno?`Corres contra la moto de ${otro}`:`Corre ${MOTEROS[yo].n} y después ${otro}`]
+    const l=fase==='pasa'?[`¡Turno de ${MOTEROS[yo].n}!`,D.turno?`Pásale el móvil a ${MOTEROS[yo].n}`:`Pantalla ${nivel}: ${mundoDe(nivel).n.toLowerCase()}`,D.turno?`Corres contra la moto de ${otro}`:`Corre ${MOTEROS[yo].n} y después ${otro}`]
       :fase==='ronda'?[g===null?'¡Empate!':`¡Ronda para ${MOTEROS[g].n}!`,`Ahora sale primero ${MOTEROS[yo].n}`,`No sueltes el móvil, ${MOTEROS[yo].n}`]
       :[g===null?'¡Empate!':`¡Gana ${MOTEROS[g].n}!`,g===null?'¡Qué carrera tan igualada!':'¡Bien corrido los dos!',''];
     text(ctx,l[0],w/2,y,(alto?34:36)*u,'#ffd23f');text(ctx,l[1],w/2,y+34*u,21*u);if(l[2])text(ctx,l[2],w/2,y+61*u,17*u,'#90e0ef');
@@ -840,6 +840,8 @@ export function hillMoto(app,back){
     else if(e==='turbo-carga'){sfx('turbo');fx.pop(px,py-40*d,'¡Turbo cargado!','#ff9f1c')}
     else if(e==='hundida'){sfx('splash');fx.pop(px,py-60*d,'¡Levanta la rueda!','#90e0ef')}
     else if(e==='bache'){sfx('land');haptic(12)}
+    else if(e==='patina'){sfx('bad');fx.pop(px,py-60*d,'¡Patinas! Suelta gas','#90e0ef')}
+    else if(e==='muelle'){sfx('turbo');haptic(30);fx.pop(px,py-60*d,'¡Boing!','#ff8fc7')}
     else if(e==='meta'){sfx('win');haptic(60);['#ffd23f','#ff8fc7','#90e0ef','#4ee06b'].forEach(c=>fx.burst(px,py,c,14,620))}
     else if(e==='rampa'){sfx('pop');haptic(18)}
     else if(e==='toma'){sfx('land');haptic(15)}
@@ -854,7 +856,7 @@ export function hillMoto(app,back){
     else if(e==='salto-largo')fx.pop(px,py-88*d,'¡Salto largo! +60','#90e0ef');
     else if(e==='aterrizaje')fx.pop(px,py-88*d,s.combo>1?'¡Perfecto x'+Math.min(5,s.combo)+'! +'+30*Math.min(5,s.combo):'¡Aterrizaje perfecto! +30','#4ee06b');
     else if(e==='brusco'){sfx('bad');haptic(35);fx.pop(px,py-88*d,'¡Uy, casi!','#ff9f1c')}
-    else if(e==='choque-agua'||e==='choque-barro'){sfx('splash');haptic(60)}
+    else if(e.startsWith('choque-')&&OBSTACULOS[e.slice(7)]?.foso){sfx('splash');haptic(60)}
     else if(e==='caida'){sfx('crash');haptic(90)}
     else if(e==='bote-moto'||e==='bote-piloto')sfx('land');
     else if(e==='vuelve')fx.pop(px,py-50*d,MAX_CAIDAS-s.hits===1?'¡Última oportunidad!':'¡Arriba, tú puedes!','#4ee06b');
@@ -880,7 +882,7 @@ export function hillMoto(app,back){
     if(running)marcadores();
     else if(D)entreTurnos();
     else if(fin)resultado();
-    else{text(ctx,'Pantalla '+nivel,cv.width/2,cv.height*.27,46*d,'#ffd23f');text(ctx,cv.width<cv.height?'Gira el móvil para verlo mejor':'Pon la flecha en lo verde y llega a la meta',cv.width/2,cv.height*.27+32*d,20*d)}
+    else{text(ctx,'Pantalla '+nivel,cv.width/2,cv.height*.27-(cv.width<cv.height?0:12*d),46*d,'#ffd23f');text(ctx,mundoDe(nivel).n,cv.width/2,cv.height*(cv.width<cv.height?.21:.115),24*d,'#fff');text(ctx,cv.width<cv.height?'Gira el móvil para verlo mejor':'Pon la flecha en lo verde y llega a la meta',cv.width/2,cv.height*.27+32*d,20*d)}
     fx.draw(ctx,dt);
     if(running&&s.over)endGame();
     requestAnimationFrame(loop);

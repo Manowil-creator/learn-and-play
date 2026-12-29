@@ -120,7 +120,7 @@ test('trucos: se cobran al caer bien, y no soltar a tiempo tira al piloto', asyn
     while (!s.meta && !s.over) {
       const k = tramoEn(s.x), I = { gas: true, turbo: k.turbo && k.r - s.x < 430 && k.r > s.x };
       if (s.air) { const d = wrapPi(anguloCaida(s) - s.pitch - s.pitchV * .2); I.gas = d > .05; I.lean = d > .6; I.fwd = d < -.45; I.truco = s.airT > .12 && faltaCaer(s) > margen; }
-      else { const z = k.zona && s.x > k.zona.a - 150 && s.x < k.zona.b ? k.zona.tipo : ''; if (z === 'barro') { I.lean = s.rel < .45; I.gas = s.rel < .8; } else { if (s.rel > .5) I.gas = false; if (z) I.fwd = true; } }
+      else { const z = k.zona && s.x > k.zona.a - 150 && s.x < k.zona.b ? k.zona.tipo : ''; if (z === 'hielo') I.gas = s.v < 130; else if (z === 'barro') { I.lean = s.rel < .45; I.gas = s.rel < .8; } else { if (s.rel > .5) I.gas = false; if (z) I.fwd = true; } }
       const antes = s.coins, ev = stepMoto(s, I, 1 / 60);
       for (const e of ev) { if (e.startsWith('trucos-')) { monedas += PAGA_TRUCO * +e.slice(7); assert.ok(s.coins >= antes + PAGA_TRUCO * +e.slice(7)); } else if (e.startsWith('truco-')) vistos.add(e.slice(6)); if (e === 'choque-truco') porTruco++; }
     }

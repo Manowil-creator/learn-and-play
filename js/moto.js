@@ -24,19 +24,42 @@ export const RAMPAS = {
   plataforma: { L: 210, H: 92, top: 240, exp: 0, giro: 0 },
   doble: { L: 240, H: 112, top: 0, exp: 1.5, giro: .1 },
   gigante: { L: 300, H: 160, top: 0, exp: 1.8, giro: .7 },
+  muelle: { L: 170, H: 90, top: 0, exp: 1, giro: .1 },      // cama elástica: lanza muy alto, vayas como vayas
+  camello: { L: 540, H: 112, top: 0, exp: 0, giro: .1 },    // dos jorobas: subir, bajar y volver a subir
+  pared: { L: 270, H: 150, top: 0, exp: 2, giro: .5 },      // curva que acaba casi de pie
 };
+const ALTAS = ['gigante', 'muelle', 'pared'];              // piden más sitio para aterrizar
+// Mundos: cambian con cada pantalla. Cada uno trae sus obstáculos, su foso y sus zonas (el dibujo está en moto-escena.js).
+export const MUNDOS = [
+  { id: 'valle', n: 'El valle', propios: ['troncos', 'paja', 'agua', 'barro'], zonas: ['cuesta', 'barro', 'baches'] },
+  { id: 'nieve', n: 'La nieve', propios: ['muneco', 'bloques', 'grieta'], zonas: ['hielo', 'cuesta', 'baches'] },
+  { id: 'desierto', n: 'El desierto', propios: ['cactus', 'huesos', 'arenas'], zonas: ['dunas', 'baches', 'cuesta'] },
+  { id: 'noche', n: 'La noche', propios: ['calabazas', 'hoguera', 'lava'], zonas: ['cuesta', 'barro', 'baches'] },
+];
+export const mundoDe = n => MUNDOS[(n - 1) % MUNDOS.length];
+const COMUNES = ['piedras', 'barrera', 'neumaticos', 'barriles', 'coche', 'conos', 'cajas', 'autobus'];
 // Obstáculos: w ancho y h alto de cada pieza; los fosos son un hueco de verdad en el suelo.
 export const OBSTACULOS = {
   piedras: { w: 78, h: 50 }, troncos: { w: 108, h: 62 }, barrera: { w: 66, h: 56 }, neumaticos: { w: 84, h: 60 },
   barriles: { w: 92, h: 62 }, paja: { w: 96, h: 56 }, coche: { w: 170, h: 68 },
-  agua: { foso: true }, barro: { foso: true },
+  conos: { w: 72, h: 46 }, cajas: { w: 88, h: 60 }, autobus: { w: 240, h: 74 },
+  muneco: { w: 66, h: 64 }, bloques: { w: 90, h: 56 }, cactus: { w: 66, h: 64 }, huesos: { w: 112, h: 58 }, calabazas: { w: 98, h: 54 }, hoguera: { w: 84, h: 60 },
+  agua: { foso: true }, barro: { foso: true }, grieta: { foso: true }, arenas: { foso: true }, lava: { foso: true },
 };
-const INICIO = [['madera', 'piedras'], ['tierra', 'troncos'], ['plataforma', 'barrera'], ['doble', 'agua'], ['gigante', 'neumaticos'], ['madera', 'barro'], ['tierra', 'coche']];
+// Las primeras pantallas van presentando lo nuevo; después, el recorrido sale solo.
+const INICIO = [
+  [['madera', 'piedras'], ['tierra', 'troncos'], ['plataforma', 'barrera'], ['doble', 'agua'], ['muelle', 'paja'], ['gigante', 'neumaticos'], ['tierra', 'coche']],
+  [['gigante', 'muneco'], ['madera', 'grieta'], ['camello', 'bloques']],
+  [['camello', 'cactus'], ['tierra', 'arenas'], ['pared', 'huesos']],
+  [['muelle', 'calabazas'], ['doble', 'lava'], ['camello', 'hoguera']],
+];
 
 function launchVy(tipo, v) {
   const r = RAMPAS[tipo];
   if (tipo === 'plataforma') return 130;
-  return Math.min(tipo === 'gigante' ? 590 : 480, v * (r.exp * r.H / r.L) * 1.1 + 40);
+  if (tipo === 'muelle') return 640;
+  if (tipo === 'camello') return Math.min(480, v * .58 + 40);
+  return Math.min(ALTAS.includes(tipo) ? 590 : 480, v * (r.exp * r.H / r.L) * 1.1 + 40);
 }
 // Hasta dónde llega la rueda trasera (medido desde el borde de la rampa) saltando a velocidad v.
 export function alcance(tipo, v, yL = 0) {
@@ -49,10 +72,12 @@ export const ZONAS = {
   cuesta: { L: 1250, alto: 300 },   // la pendiente empina la moto: ADELANTE o soltar gas
   barro: { L: 430 },               // la rueda delantera se hunde: pasar en caballito
   baches: { L: 560, n: 5 },        // de prisa rebotan y empinan: soltar gas o echarse ADELANTE
+  hielo: { L: 520 },               // con gas la rueda patina y frena: soltarlo y dejarse llevar
+  dunas: { L: 1260, alto: 120, n: 3 }, // tres cuestas seguidas: ADELANTE en cada una
 };
 const tramos = [];
 let pantalla = 1;
-export const saltosDe = n => Math.min(10, 5 + Math.floor(n / 2));
+export const saltosDe = n => Math.min(13, 7 + Math.floor(n / 2));
 export const exigencia = n => Math.min(1, .55 + .09 * (n - 1)); // las primeras perdonan más
 export function usarPantalla(n) { if (n !== pantalla) { pantalla = n; tramos.length = 0; } }
 export function tramo(i) {
@@ -64,30 +89,33 @@ export const metaX = () => tramo(saltosDe(pantalla) - 1).end + 520;
 export const tiempoMedalla = () => Math.round(metaX() / 455 + 1);
 function construir(i) {
   const p = tramos[i - 1], h = k => hash((pantalla * 1009 + i) * 131 + k), N = saltosDe(pantalla), fin = i >= N;
-  const dif = (pantalla - 1) * 2 + i * .5, guion = pantalla === 1 ? i : pantalla === 2 && i < 3 ? 4 + i : 99;
+  const dif = (pantalla - 1) * 2 + i * .5, M = mundoDe(pantalla), guion = INICIO[pantalla - 1]?.[i];
   let tipo, obst;
-  if (guion < INICIO.length) [tipo, obst] = INICIO[guion];
+  if (guion) [tipo, obst] = guion;
   else {
-    const T = Object.keys(RAMPAS).filter(t => t !== p?.tipo), O = Object.keys(OBSTACULOS).filter(o => o !== p?.obst);
+    const T = (i === N - 1 ? ['madera', 'tierra', 'doble', 'gigante', 'plataforma'] : Object.keys(RAMPAS)).filter(t => t !== p?.tipo), O = (h(12) < .55 ? M.propios : COMUNES).filter(o => o !== p?.obst);
     tipo = T[Math.floor(h(1) * T.length)]; obst = O[Math.floor(h(2) * O.length)];
   }
-  if (tipo === 'plataforma' && obst === 'coche') obst = 'paja';
+  if (tipo === 'plataforma' && obst === 'coche') obst = 'conos';
   const R = RAMPAS[tipo];
   const turbo = pantalla > 1 && i === N - 1 && tipo !== 'plataforma'; // el último salto es el grande
   // Velocidad mínima para pasar: sube poco a poco; los saltos de turbo piden más de la punta normal.
-  const vReq = turbo ? 650 : 320 + Math.min(130, dif * 13) + h(3) * 25;
+  const vReq = turbo ? (tipo === 'gigante' ? 590 : 650) : 320 + Math.min(130, dif * 13) + h(3) * 25;
   const from = p ? p.end : 260, level0 = p ? p.level : 0;
   // Zona de habilidad antes de la carrerilla
-  const Z = fin || i === 0 ? null : pantalla === 1 ? [null, 'cuesta', null, 'barro', 'cuesta'][i] : i === 1 && pantalla === 2 ? 'baches' : h(9) < .5 + pantalla * .03 ? Object.keys(ZONAS)[Math.floor(h(10) * 3)] : null;
-  const za = p?.tipo === 'gigante' ? 900 : 420;          // sitio para aterrizar y leer el cartel
+  const Z = fin || i === 0 ? null : pantalla === 1 ? [null, 'cuesta', null, 'barro', null, 'cuesta'][i] : i === 1 && pantalla < 4 ? M.zonas[0] : i === 3 && pantalla === 2 ? 'baches' : h(9) < .45 + pantalla * .03 ? M.zonas[Math.floor(h(10) * 3)] : null;
+  const alta = p && ALTAS.includes(p.tipo), za = alta ? 900 : 420; // sitio para aterrizar y leer el cartel
   const zona = Z ? { tipo: Z, a: from + za, b: from + za + ZONAS[Z].L } : null, f2 = zona ? zona.b : from;
-  const r = f2 + (fin ? 4000 : 780) + h(4) * 260 + (!zona && p?.tipo === 'gigante' ? 350 : 0);
-  const lip = r + R.L + R.top, level = (h(5) - .5) * 110;
+  // Salto seguido: la rampa siguiente espera justo detrás del aterrizaje (contando el salto más largo a todo gas)
+  const seguido = !fin && !Z && !turbo && !alta && p && pantalla > 2 && h(11) < .5;
+  const r = seguido ? p.zoneEnd + Math.max(460, alcance(p.tipo, VMAX + 20, p.landH) - (p.zoneEnd - p.lip) + 300) : f2 + (fin ? 4000 : 780) + h(4) * 260 + (!zona && alta ? 350 : 0);
+  const lip = r + R.L + R.top, level = seguido ? level0 : (h(5) - .5) * 110;
   const landH = tipo === 'doble' ? 55 : 0;
   const zoneEnd = lip + Math.max(110, alcance(tipo, vReq, landH) - 12);
-  const s = { i, tipo, obst, r, L: R.L, H: R.H, top: R.top, lip, level, level0, from, zoneEnd, vReq, turbo, landH,
-    a1: 14 + h(6) * 24, a2: (h(7) - .5) * 26, zona, f2, fin, items: [], pit: null };
+  const s = { i, tipo, obst, r, L: R.L, H: R.H, top: R.top, lip, level, level0, from, zoneEnd, vReq, turbo, landH, seguido: !!seguido,
+    a1: seguido ? 0 : 14 + h(6) * 24, a2: seguido ? 0 : (h(7) - .5) * 26, zona, f2, fin, items: [], pit: null };
   s.end = zoneEnd + (landH ? 300 : 40);
+  if (OBSTACULOS[obst].w > zoneEnd - lip - 45) s.obst = obst = 'conos'; // no cabe
   const O = OBSTACULOS[obst];
   if (O.foso) s.pit = { a: lip + 22, b: zoneEnd, tipo: obst };
   else {
@@ -118,6 +146,7 @@ export function tramosEntre(a, b) { const out = []; let i = tramoEn(a).i; do out
 export function arcen(x, s = tramoEn(x)) {
   if (x >= s.r) return s.level;
   if (x <= s.f2) {
+    if (s.zona?.tipo === 'dunas' && x > s.zona.a) return s.level0 + ZONAS.dunas.alto / 2 * (1 - Math.cos((x - s.zona.a) / ZONAS.dunas.L * Math.PI * 2 * ZONAS.dunas.n));
     if (s.zona?.tipo !== 'cuesta' || x <= s.zona.a) return s.level0;
     const u = x - s.zona.a, H = ZONAS.cuesta.alto;       // subida fuerte, cima y bajada larga
     return s.level0 + H * (u < 560 ? smooth(u / 560) : u < 630 ? 1 : 1 - smooth(clamp((u - 630) / 620, 0, 1)));
@@ -127,7 +156,7 @@ export function arcen(x, s = tramoEn(x)) {
   y += win * (s.a1 * Math.sin(t * Math.PI * 4) + s.a2 * Math.sin(t * Math.PI * 7));
   return y;
 }
-const perfil = (s, u) => s.tipo === 'plataforma' ? smooth(u) : Math.pow(u, RAMPAS[s.tipo].exp);
+const perfil = (s, u) => s.tipo === 'plataforma' ? smooth(u) : s.tipo === 'camello' ? (u < .4 ? .85 * smooth(u / .4) : u < .68 ? .85 - .45 * smooth((u - .4) / .28) : .4 + .6 * ((u - .68) / .32) ** 1.4) : Math.pow(u, RAMPAS[s.tipo].exp);
 export function groundH(x, s = tramoEn(x)) {
   const b = arcen(x, s);
   if (x < s.r) {
@@ -197,10 +226,12 @@ export function ruedas(s) {
 
 const MOTIVO = { piedras: '¡Contra las piedras!', troncos: '¡Contra los troncos!', barrera: '¡Contra la barrera!', neumaticos: '¡Contra los neumáticos!',
   barriles: '¡Contra los barriles!', paja: '¡Contra la paja!', coche: '¡Contra el coche!', agua: '¡Al agua!', barro: '¡Al barro!',
+  conos: '¡Contra los conos!', cajas: '¡Contra las cajas!', autobus: '¡Contra el autobús!', muneco: '¡Contra el muñeco de nieve!', bloques: '¡Contra el hielo!', cactus: '¡Ay, qué pinchos!', huesos: '¡Contra los huesos!',
+  calabazas: '¡Contra las calabazas!', hoguera: '¡Contra la hoguera!', grieta: '¡Al agua helada!', arenas: '¡A las arenas movedizas!', lava: '¡Uy, quema!',
   aterrizaje: '¡Mal aterrizaje!', caballito: '¡Te pasaste de caballito!', truco: '¡Suelta antes el truco!' };
 // Caída: moto y piloto salen por separado y ruedan; luego se vuelve a la pista pasado el obstáculo.
 function caer(s, tipo, ev) {
-  const foso = tipo === 'agua' || tipo === 'barro', v = Math.max(120, s.v);
+  const foso = !!OBSTACULOS[tipo]?.foso, v = Math.max(120, s.v);
   const cb = tipo === 'caballito';
   s.crash = { t: 0, tipo, foso,
     moto: { x: s.x, y: s.y + 22, vx: foso ? v * .35 : cb ? v * .6 : tipo === 'aterrizaje' ? v * .5 : -90, vy: foso ? -60 : cb ? 90 : 250, rot: s.pitch, vr: foso ? -2 : cb ? 3 : 4.5, r: 36, b: 0 },
@@ -274,6 +305,10 @@ function paso(s, input, dt, ev) {
       s.v -= Math.max(0, s.v - 130) * 2.4 * dt;
       if (!s.done['h' + sec.i]) { s.done['h' + sec.i] = 1; ev.push('hundida'); }
     }
+    if (z === 'hielo') {                                 // sin gas se desliza sin perder velocidad; con gas patina
+      s.v += s.v * .27 * dt;
+      if (input.gas || s.turboOn) { s.v -= Math.max(0, s.v - 130) * 3.2 * dt; if (s.v > 160 && !s.done['h' + sec.i]) { s.done['h' + sec.i] = 1; ev.push('patina'); } }
+    }
     if (z === 'baches') {
       const k = Math.floor((s.x + HB - sec.zona.a) / (ZONAS.baches.L / ZONAS.baches.n));
       if (k !== s.bache) { s.bache = k; const f = clamp((s.v - 270) / 300, 0, 1);
@@ -299,7 +334,7 @@ function paso(s, input, dt, ev) {
       s.pitch = Math.atan2(groundH(sec.lip - .5) - groundH(s.x - HB), 2 * HB) + s.rel;
       s.v = Math.max(150, s.v); s.vy = launchVy(sec.tipo, s.v);
       s.pitchV = RAMPAS[sec.tipo].giro; s.air = true; s.airT = 0; s.airFrom = s.x; s.sec = sec; s.rot = 0; s.truco = null; s.hechos = []; s.pulsado = !!input.truco; s.rel = 0; s.relV = 0; s.wheelie = 0;
-      ev.push('rampa');
+      ev.push('rampa'); if (sec.tipo === 'muelle') ev.push('muelle');
     } else {
       s.y = rideY(s.x); s.pitch = slopeAngle(s.x) + s.rel;
       if (choca(s, sec, ev)) return;
