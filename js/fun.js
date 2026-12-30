@@ -910,7 +910,7 @@ export function hillMoto(app,back){
   // Prepara la moto de quien corre ahora y enseña la pantalla entre carreras
   function turno(f){fase=f;fin=false;nivel=pantalla(D);if(f!=='final')piel=vestido(quien(D));
     s=newMoto(nivel);rivales=[];cuenta=0;reloj=0;avisoT=0;escena.reset();hud.textContent=f==='final'?'+2 estrellas':`Ronda ${D.ronda+1} de ${RONDAS}`;
-    start.textContent=f==='final'?'▶ Revancha':f==='ronda'?`▶ Ronda ${D.ronda+2}`:'▶ ¡Preparado!';start.style.top=cv.width<cv.height?'62%':'60%';start.style.display='block';elegir()}
+    start.textContent=f==='final'?'▶ Revancha':f==='ronda'?`▶ Ronda ${D.ronda+2}`:'▶ ¡Vamos allá!';start.style.top=cv.width<cv.height?'62%':'60%';start.style.display='block';elegir()}
   function finTurno(){running=false;const f=apunta(D,s);if(f==='final'){const g=campeon(D);piel=vestido(g===null?0:g);fx.fiesta(cv.width);addStars(2)}else if(f==='ronda')sfx('win');turno(f)}
   // Al salir: el primero corre contra los tres rivales; el segundo, contra la carrera del primero
   function salida(){if(fase==='final'){duelo();return false}if(fase==='ronda'){sigue(D);turno('pasa')}

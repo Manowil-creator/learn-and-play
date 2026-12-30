@@ -155,10 +155,10 @@ export function familiaActiva(app, { themes, jugadores, yo, nombre, pinta, cambi
     en('#probar-mic', () => probarMicro(app, () => pinta('#probar-mic')));
     $('#codigo').onclick = async () => { if (await window.LPPadres.cambiar()) di('#codigo-msg', 'Código cambiado.'); };
     $('#share-app').onclick = async () => {
-      const data = { title: 'Learn and Play', text: 'Inglés, Matemáticas, Lengua, Naturaleza y Sociales para niños, gratis y sin publicidad. El juego es el premio por aprender.', url: location.href.split('#')[0] };
+      const data = { title: 'Learn and Play', text: 'Inglés, Matemáticas, Lengua, Naturaleza y Sociales para niñas y niños, gratis y sin publicidad. El juego es el premio por aprender.', url: location.href.split('#')[0] };
       try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); alert('Enlace copiado'); } } catch {}
     };
   }
 }
 // El mismo jugador sin nada aprendido: se quedan su nombre y lo que ha decidido la familia
-export function deCero(p) { const n = sanitize(null); n.listo = true; for (const k of ['nombre', 'alias', 'online', 'limiteFs']) if (k in p) n[k] = p[k]; return n; }
+export function deCero(p) { const n = sanitize(null); n.listo = true; for (const k of ['nombre', 'alias', 'online', 'limiteFs', 'tema']) if (k in p) n[k] = p[k]; return n; }

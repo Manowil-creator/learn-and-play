@@ -32,16 +32,18 @@ import { errorTexto } from './cuenta.js';
 import { apuntaTodos, punto } from './buzon.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.59.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.60.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
+import { modaGame } from './moda-juego.js';
+import { temaDe, ponTema } from './temas.js';
 import { robotGame } from './robot-juego.js';
 import { tiendaGame } from './tienda-juego.js';
 import { enigmasGame } from './enigmas-juego.js';
 import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 
-const APP_VERSION = '4.59.0';
+const APP_VERSION = '4.60.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -83,6 +85,7 @@ const TALLERES = [
   ['inventos', (el, back) => inventosGame(el, back, curso), 'taller', 'Taller de inventos', 'Monta máquinas y pruébalas', 'orange'],
 ];
 const PENSAR = [
+  ['moda', (el, back) => modaGame(el, back, curso), 'moda', 'Taller de moda', 'Diseña ropa y lee en inglés', 'purple'],
   ['ajedrez', ajedrez, 'ajedrez', 'Ajedrez', 'Lecciones, retos y 5 rivales', 'blue'],
   ['damas', damas, 'damas', 'Damas', 'Piensa, salta y corona', 'purple'],
   ['2048', game2048, 'numbers', '2048', 'Suma iguales', 'green'],
@@ -174,6 +177,7 @@ async function home() {
   const themes = temas = temas || await Promise.all(Object.keys(DIBUJO).map(loadTheme));
   const p = load(), jugadores = perfiles(), yo = jugadores.find(x => x.id === perfilActual()), nombre = yo.nombre, personaje = personajeDe(p);
   if (diplomasNuevos(p)) save(p);
+  ponTema(view === 'family' ? 'valle' : temaDe(p)); // los colores del jugador
   const paso = siguientePaso(p), nuevas = medallas(p).filter(m => m.nueva).length + cosasNuevas(p).length, ganadas = medallas(p).reduce((s, m) => s + m.rango, 0);
   const luces = view === 'home' || (view === 'learn' && !materia) ? lucesNuevas(p) : {};
   encendido = fraseLuces(luces);

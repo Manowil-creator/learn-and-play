@@ -169,6 +169,11 @@ for (const t of ['¡Lección terminada!', '¡Repaso terminado!', '¡Misión term
 for (const x of ['Repaso', 'Inglés', 'Mates', 'Lengua', 'Naturaleza', 'Sociales', 'Jugar', '¿Adónde vamos hoy?', 'Toca un farol para ver cómo se hace.', 'Calle de los talleres', 'A medias', ...[1, 2, 3, 4, 5, 6].map(c => `${c}.º de primaria`)]) pon('comun', paraVoz(x));
 for (const [mat, niveles] of Object.entries(TEMARIO)) niveles.forEach(n => n.temas.forEach(t => pon('comun', paraVoz(t[0].replace(/\p{L}/u, l => l.toUpperCase())), 'vera', { mezcla: mat === 'ingles' })));
 literales(leer('js/voz.js')).concat(literales(leer('js/mapa.js')), literales(leer('js/app.js')), literales(leer('js/logros.js')), literales(leer('js/panel.js')), literales(leer('js/valle.js')), literales(leer('js/entradas.js')), literales(leer('js/moto-escuela.js')), literales(leer('js/feria.js')), literales(leer('js/casa.js'))).filter(parece).forEach(x => pon('comun', paraVoz(x)));
+// El taller de moda (js/moda.js): todas las prendas con todos los colores, en inglés, y lo que se dice en sus pantallas. Y las paletas
+for (const x of (await m('moda.js')).frases()) pon('moda', x, 'emma');
+for (const x of literales(leer('js/moda-juego.js')).filter(parece)) pon('comun', paraVoz(x));
+for (const x of ['Taller de moda', 'Encargos', 'Lee en inglés qué quieren y prepara el desfile', 'Diseño libre', 'Inventa la ropa que quieras', '¿Qué quiere? Toca una frase si no la entiendes.', 'Toca la ropa, el color y el dibujo. ¡Como tú quieras!', 'Casi. Mira la frase marcada y cámbialo.', 'Ponle algo de ropa antes de guardarlo.', '¡Qué desfile! El público aplaude tus diseños.', '¡Guardado en tu álbum!', 'Este diseño es tuyo.', 'Mi álbum', '¿Con quién quieres jugar?', 'Elige tus colores.', 'Falta 1 encargo para abrir otra prenda', ...(await m('temas.js')).TEMAS.map(t => t.n)]) pon('comun', x);
+for (const n of [2, 3, 6]) pon('comun', `Faltan ${n} encargos para abrir otra prenda`, 'vera', { trozos: true });
 // Lo que solo se ve jugando
 try { for (const [voz, l] of Object.entries(JSON.parse(leer('tools/voces/extra.json')))) for (const x of l) pon({ hugo: 'juegos', emma: 'palabras' }[voz] || 'comun', x, voz, { trozos: /\d/.test(x), mezcla: voz === 'vera' }); } catch {}
 

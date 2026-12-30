@@ -11,11 +11,12 @@ import { sfx } from './audio.js';
 import { decir } from './speech.js';
 import { cuartoSVG, cosasDe, cosasNuevas, cosasVistas, cambiaCosa } from './casa.js';
 import { ponVoz } from './voz.js';
+import { temaDe, ponTema, temasHtml } from './temas.js';
 import { mapaHtml, diplomasHtml, verDiploma } from './mapa.js';
 
 export const CURSOS = [['1', '6-7 años'], ['2', '7-8 años'], ['3', '8-9 años'], ['4', '9-10 años'], ['5', '10-11 años'], ['6', '11-12 años']];
 const SUBJ = { ingles: ['ingles', 'Inglés'], maths: ['mates', 'Mates'], lengua: ['lengua', 'Lengua'], natura: ['natura', 'Naturaleza'], sociales: ['sociales', 'Sociales'] };
-const INSIGNIAS = [['first-mission', 'rocket', 'Primera misión'], ['perfect', 'trophy', 'Sesión perfecta'], ['hero-50', 'hero', 'Héroe de 50 estrellas'], ['streak-3', 'fire', 'Racha de 3 días'], ['explorer', 'map', 'Explorador de temas']];
+const INSIGNIAS = [['first-mission', 'rocket', 'Primera misión'], ['perfect', 'trophy', 'Sesión perfecta'], ['hero-50', 'hero', '50 estrellas'], ['streak-3', 'fire', 'Racha de 3 días'], ['explorer', 'map', 'A explorar temas']];
 const barra = (pct, texto) => `<span class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${texto}"><i style="width:${pct}%"></i></span>`;
 const miles = n => String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
@@ -27,14 +28,14 @@ export function personajeDe(p, antes = localStorage.getItem('learn-and-play-char
 // El siguiente personaje que se abre con estrellas, y cuánto falta
 export function proximoPersonaje(p) {
   const next = CHARACTERS.find(c => c.stars > p.stars), antes = Math.max(0, ...CHARACTERS.filter(c => c.stars <= p.stars).map(c => c.stars));
-  return next && { ...next, faltan: next.stars - p.stars, pct: Math.min(100, Math.round((p.stars - antes) / (next.stars - antes) * 100)) };
+  return next && { ...next, nombres: CHARACTERS.filter(c => c.stars === next.stars).map(c => c.name).join(' y '), faltan: next.stars - p.stars, pct: Math.min(100, Math.round((p.stars - antes) / (next.stars - antes) * 100)) };
 }
 const dibujo = d => `<img src="${artPath(d)}" alt="" draggable="false">`;
 export const medallaSVG = (m, r = m.rango) => `<span class="medalla r${r}">${icon(m.i)}</span>`;
 
 // ---------- Panel ----------
 // La casa es la primera; las demás se abren desde ella
-export const PESTANAS = [['casa', 'yo', 'Mi casa'], ['medallas', 'trophy', 'Mi vitrina'], ['sabe', 'bulb', 'Lo que ya sé'], ['cosas', 'gift', 'Mis cosas'], ['heroe', 'hero', 'Mi héroe']];
+export const PESTANAS = [['casa', 'yo', 'Mi casa'], ['medallas', 'trophy', 'Mi vitrina'], ['sabe', 'bulb', 'Lo que ya sé'], ['cosas', 'gift', 'Mis cosas'], ['heroe', 'hero', 'Mi personaje']];
 // Palabras que ya domina, primero las últimas; palabras: las de los temas, con su dibujo
 export function palabrasSabidas(p, palabras) {
   const M = p.mastery || {}, vistas = new Set();
@@ -61,7 +62,8 @@ export function panelHtml(p, nombre, pestana, palabras = []) {
       <details class="mas-v"><summary>${icon('trophy')} Cómo van tus copas</summary><ul class="filas">${COPAS.map(c => { const a = avance(p, c.id), n = c.rondas.length; return `<li><b>${c.nombre}</b>${barra(Math.round(100 * a.cur / n), c.nombre)}<small>${a.campeon ? '¡Copa ganada!' : `${a.w.filter(Boolean).length} de ${n} rivales`}</small></li>`; }).join('')}</ul><button class="grande-b" data-ir="copa">${icon('trophy')} Ir al estadio</button></details>`;
     },
     cosas: () => `<p class="hint">Enciende luces en el valle y gana cosas para tu cuarto.</p><div class="cosas">${cosas.map(c => c.ganada ? `<button class="cosa" data-cosa="${c.id}" aria-pressed="${c.puesta}">${dibujo(c.d)}<b>${c.n}</b><small>${c.puesta ? 'En mi cuarto' : 'Guardado'}</small></button>` : `<button class="cosa falta" ${c.m ? `data-materia="${c.m}"` : `data-ir="${c.ir}"`}><span class="sombra">${dibujo(c.d)}</span><b>${c.m ? SUBJ[c.m][1] : c.que}</b><small>${c.m ? `${c.faltan === 1 ? 'Falta 1 luz' : `Faltan ${c.faltan} luces`}` : 'Gana su medalla'}</small></button>`).join('')}</div>`,
-    heroe: () => `<div class="ficha"><div class="ficha-cara">${characterArt(personajeDe(p))}</div><div class="ficha-txt"><b class="ficha-n1">${nombre}</b><p>${curso}.º de primaria </p>${next ? barra(next.pct, 'Próximo personaje') : ''}<p class="ficha-falta">${next ? `${next.faltan === 1 ? 'Te falta 1' : `Te faltan ${next.faltan}`} ${icon('star')} para abrir a ${next.name}` : '¡Has abierto todos los personajes!'}</p></div><button id="editar" class="ghost">${icon('pencil')} Cambiar nombre</button></div>
+    heroe: () => `<div class="ficha"><div class="ficha-cara">${characterArt(personajeDe(p))}</div><div class="ficha-txt"><b class="ficha-n1">${nombre}</b><p>${curso}.º de primaria </p>${next ? barra(next.pct, 'Próximo personaje') : ''}<p class="ficha-falta">${next ? `${next.faltan === 1 ? 'Te falta 1' : `Te faltan ${next.faltan}`} ${icon('star')} para abrir a ${next.nombres}` : '¡Has abierto todos los personajes!'}</p></div><button id="editar" class="ghost">${icon('pencil')} Cambiar nombre</button></div>
+      <h3>Elige tus colores</h3>${temasHtml(temaDe(p))}
       <h3>Elige tu personaje</h3><div class="character-grid">${CHARACTERS.map(c => { const ok = p.stars >= c.stars, yo = personajeDe(p) === c.id; return `<button class="character ${yo ? 'selected' : ''}" data-character="${c.id}" ${ok ? '' : 'disabled'}><span class="${ok ? '' : 'sombra'}">${characterArt(c.id)}</span><strong>${c.name}</strong><small>${ok ? (yo ? '¡Eres tú!' : 'Tócame') : `Con ${c.stars} ${icon('star')}`}</small></button>`; }).join('')}</div>`,
   };
   if (!cuerpo[pestana]) { // la casa: cabe entera, sin deslizar
@@ -83,6 +85,7 @@ export function panelActivo(app, acciones) {
   en('[data-diploma]', b => verDiploma(app, b.dataset.diploma, acciones.pinta));
   en('[data-cosa]', b => { const p = load(); cambiaCosa(p, b.dataset.cosa); save(p); acciones.pinta(); });
   en('[data-character]', b => { const p = load(); p.personaje = b.dataset.character; save(p); acciones.pinta(); });
+  en('[data-tema-c]', b => { const p = load(); p.tema = b.dataset.temaC; save(p); acciones.pinta(); });
   en('#editar', acciones.editar);
   en('#recoger', () => {
     const p = load(), { nuevas, creditos } = recoger(p);
@@ -103,6 +106,7 @@ export function panelActivo(app, acciones) {
 // familia: abre la zona de los mayores sin tener que entrar antes como un niño
 export const botonFamilia = '<p class="quien-fam"><button id="quien-f" class="ghost">' + icon('family') + '<span>Familia y ajustes</span></button></p>';
 export function quienJuega(app, sigue, volver, familia) {
+  ponTema(); // aquí aún no juega nadie: los colores de siempre
   const l = perfiles(), actual = perfilActual(), libre = l.find(x => !x.usado && x.id !== actual);
   app.innerHTML = `<section class="quien">${familia ? botonFamilia : ''}<h1>¿Quién juega?</h1><div class="quien-l">${l.filter(x => x.usado || x.id === actual).map(x => `<button data-p="${x.id}" class="${x.id === actual ? 'yo' : ''}">${characterArt(personajeDe(x.p, x.id ? 'captain' : undefined))}<b>${x.nombre}</b><small>${icon('star')} ${miles(x.p.stars)}</small></button>`).join('')}${libre ? `<button data-nuevo="${libre.id}" class="mas"><span>+</span><b>Otro jugador</b><small>Con su propio progreso</small></button>` : ''}</div>
     ${volver ? '<button id="quien-x" class="ghost">Volver</button>' : ''}</section>`;
@@ -115,21 +119,25 @@ export function quienJuega(app, sigue, volver, familia) {
 // Ficha del jugador: apodo y, si es nuevo, curso (después, el curso solo se cambia en Familia). No cambia de jugador hasta que se guarda.
 export function ficha(app, id, sigue, volver, { bienvenida = false, conCurso = true, familia } = {}) {
   const x = perfiles().find(q => q.id === id), antes = perfilActual(), nuevo = !x.usado;
-  let curso = nuevo ? '' : cursoActual();
+  let curso = nuevo ? '' : cursoActual(), quien = '', tema = temaDe(x.p); ponTema(tema);
   app.innerHTML = `<section class="quien ficha-n">${familia ? botonFamilia : ''}<h1>${bienvenida ? '¡Hola!' : nuevo ? 'Nuevo jugador' : 'Tu ficha'} <button id="ficha-oir" class="hear" aria-label="Escuchar">${icon('speaker')}</button></h1>
     <label for="apodo">¿Cómo te llamas?</label><input id="apodo" class="spell-input" maxlength="14" autocomplete="off" placeholder="Tu nombre o apodo" value="${x.conNombre ? x.nombre : ''}">
     ${conCurso ? `<p id="curso-t">¿En qué curso estás?</p><div class="cursos" role="group" aria-labelledby="curso-t">${CURSOS.map(([c, e]) => `<button data-c="${c}" aria-pressed="${c === curso}"><b>${c}.º</b><small>${e}</small></button>`).join('')}</div>` : ''}
+    ${nuevo ? `<p id="pers-t" class="pide-t">¿Con quién quieres jugar?</p><div class="elige-p" role="group" aria-labelledby="pers-t">${CHARACTERS.filter(c => !c.stars).map(c => `<button data-pers="${c.id}" aria-pressed="false">${characterArt(c.id, '')}<b lang="en">${c.name}</b></button>`).join('')}</div><p class="nota">Con estrellas abrirás más.</p><p class="pide-t">Elige tus colores</p>${temasHtml(tema)}` : ''}
     <p id="ficha-msg" role="alert"></p><button id="ficha-ok" class="grande-b">${nuevo ? '▶ ¡A jugar!' : 'Guardar'}</button>${volver ? '<button id="ficha-x" class="ghost">Volver</button>' : ''}
     <p class="nota">El nombre se queda en este dispositivo, salvo que un adulto active la cuenta de familia o lo use como alias para jugar en línea.</p>${bienvenida ? `<p class="nota">Si ya tenéis cuenta de familia o queréis prepararlo todo antes, entrad arriba, en Familia. · <a href="privacidad.html">Privacidad</a></p>` : ''}</section>`;
   const f = app.querySelector('#quien-f'); if (f) f.onclick = familia;
   app.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { curso = b.dataset.c; app.querySelectorAll('[data-c]').forEach(y => y.setAttribute('aria-pressed', y === b)); app.querySelector('#ficha-msg').textContent = ''; }; });
+  const marca = (s, b) => app.querySelectorAll(s).forEach(y => y.setAttribute('aria-pressed', y === b));
+  app.querySelectorAll('[data-pers]').forEach(b => { b.onclick = () => { quien = b.dataset.pers; marca('[data-pers]', b); }; });
+  app.querySelectorAll('[data-tema-c]').forEach(b => { b.onclick = () => { tema = b.dataset.temaC; marca('[data-tema-c]', b); ponTema(tema); }; });
   app.querySelector('#ficha-ok').onclick = () => {
     if (!curso) { app.querySelector('#ficha-msg').textContent = 'Toca tu curso para empezar.'; return; }
     elegirPerfil(id); if (conCurso) guardarCurso(curso);
-    const p = load(), n = limpiaNombre(app.querySelector('#apodo').value); p.listo = true; if (nuevo && limiteHeredado()) p.limiteFs = limiteHeredado(); if (n) p.nombre = n; else delete p.nombre;
+    const p = load(), n = limpiaNombre(app.querySelector('#apodo').value); p.listo = true; if (nuevo && limiteHeredado()) p.limiteFs = limiteHeredado(); if (n) p.nombre = n; else delete p.nombre; if (quien) p.personaje = quien; if (nuevo) p.tema = tema;
     save(p); sigue();
   };
-  app.querySelector('#ficha-oir').onclick = () => decir(['¿Cómo te llamas? Escribe tu nombre.', conCurso && '¿En qué curso estás? Toca tu curso.', `Después, toca el botón verde.`]);
+  app.querySelector('#ficha-oir').onclick = () => decir(['¿Cómo te llamas? Escribe tu nombre.', conCurso && '¿En qué curso estás? Toca tu curso.', nuevo && '¿Con quién quieres jugar?', nuevo && 'Elige tus colores.', `Después, toca el botón verde.`]);
   const v = app.querySelector('#ficha-x'); if (v) v.onclick = () => { elegirPerfil(antes); volver(); };
   window.scrollTo({ top: 0 });
 }

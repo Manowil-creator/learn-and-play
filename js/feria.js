@@ -17,7 +17,7 @@ export function feriaHtml({ p, tiempo, accion, pensar, hecho }) {
   const t = trofeos(p);
   return `<div class="feria"><h1 class="f-titulo">La feria</h1><div class="f-alto"><section class="f-arena">${icon('star')}<div><h2>Friends Stars</h2><p>${tiempo}</p></div><a class="play-big" href="friends-stars/">▶ Jugar</a></section>
     <button data-ir="copa" class="copa-banner f-estadio">${estadioSVG(false)}<b>El estadio</b><em>${icon('trophy', 'art-icon', 'Trofeos')} ${t.filter(x => x.ganado).length}/${t.length}</em></button></div>
-    ${toldo('rapido', 'Juegos de acción', accion)}${toldo('calma', 'Juegos de pensar', pensar)}
+    ${toldo('rapido', 'Juegos de acción', accion)}${toldo('calma', 'Pensar y crear', pensar)}
     <button class="fila-b" data-ir="calle">${icon('robot')}<span><b>Calle de los talleres</b></span><em>▶</em></button>
     <p class="hint">${hecho ? 'Sesión de hoy hecha: hoy juegas sin preguntas.' : 'Acaba la sesión de hoy y juega sin preguntas.'}</p></div>`;
 }
