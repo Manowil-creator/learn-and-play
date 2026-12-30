@@ -63,6 +63,7 @@ export async function conGoogle() { ida(); const c = await cliente(), { error } 
 export async function conCorreo(email, password) { const c = await cliente(), { error } = await c.auth.signInWithPassword({ email, password }); if (error) throw error; }
 // Devuelve true si ya ha entrado y false si falta confirmar el correo
 export async function creaCuenta(email, password) {
+  ida(); // si hay que confirmar el correo, al volver del enlace en este dispositivo Familia se abre sin pedir otra vez el código
   const c = await cliente(), { data, error } = await c.auth.signUp({ email, password, options: { emailRedirectTo: destino() } }); if (error) throw error;
   if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) throw new Error('already registered');
   return !!data.session;
