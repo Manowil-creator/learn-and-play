@@ -32,7 +32,7 @@ import { errorTexto } from './cuenta.js';
 import { apuntaTodos, punto } from './buzon.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.60.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.61.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 import { modaGame } from './moda-juego.js';
@@ -42,8 +42,9 @@ import { tiendaGame } from './tienda-juego.js';
 import { enigmasGame } from './enigmas-juego.js';
 import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
+import { vigila, avisoHtml, avisoActivo } from './version.js';
 
-const APP_VERSION = '4.60.0';
+const APP_VERSION = '4.61.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -183,9 +184,11 @@ async function home() {
   encendido = fraseLuces(luces);
   app.innerHTML = `
     ${view === 'family' ? '' : `<div class="topbar"><button id="jugador" aria-label="${nombre}. Cambiar de jugador">${characterArt(personaje, 'mini')}<b>${nombre}</b><i>▼</i></button><span title="Estrellas">${icon('star','art-icon','Estrellas')} ${p.stars}</span><span class="t-medallas" title="Medallas">${icon('medal','art-icon','Medallas')} ${ganadas}</span><span title="Minutos de premio">${icon('stopwatch','art-icon','Minutos de premio')} ${guardados(p)}</span><button id="familia" aria-label="Familia, para los mayores">${icon('family')}<small>Familia</small>${punto()}</button></div>`}
+    ${avisoHtml()}
     ${PARTES[view]({ p, themes, jugadores, yo, nombre, personaje, paso, nuevas, luces })}
     ${view === 'family' ? '' : `<nav class="bottom-nav" aria-label="Navegación principal">${NAV.map(([id,ic,label])=>`<button data-nav="${id}" class="${view===id?'active':''}" ${view===id?'aria-current="page"':''}><span>${icon(ic)}</span>${label}${id==='yo'&&nuevas?`<i class="punto" aria-label="${nuevas} por recoger">${nuevas}</i>`:''}</button>`).join('')}</nav>`}`;
   if (view !== 'family') ponVoz(app);
+  avisoActivo(app);
   if (encendido) { sfx('win'); avisa([encendido, view === 'home' && paso.t], JUSTO); }
   const en = (s, f) => app.querySelectorAll(s).forEach(b => { b.onclick = e => { e.preventDefault(); f(b); }; });
   const cambia = () => { curso = cursoActual(); age = ageOf(curso); home(); };
@@ -293,3 +296,6 @@ if (vuelve && (vuelve.mia || nube.pideClave())) { view = 'family'; recuerdaJugad
 else devuelveJugador(); // la app se cerró con Familia abierta
 addEventListener('online', () => { if (enMenu() && view !== 'family') home(); });
 if (view === 'family') home(); else empieza(sessionStorage.getItem('lp-quien') !== '1');
+// Versión nueva: se pone sola en los menús, y nunca encima de una ventana abierta o de algo a medio escribir
+const nadaAbierto = () => enMenu() && !document.querySelector('[role=dialog],dialog[open],input:focus,textarea:focus');
+vigila(APP_VERSION, nadaAbierto, () => { if (nadaAbierto()) home(); });

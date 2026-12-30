@@ -31,3 +31,7 @@ body[data-tema=volcan] .valle:not(.noche){--lejos:#e07a5a;--medio:#ffb36b;--cerc
 .mo-nuevas{display:flex;justify-content:center;gap:1rem;padding:.6rem;background:var(--amarc);border:var(--borde);border-radius:var(--r2)}.mo-nuevas span{display:grid;justify-items:center}.mo-nuevas svg{width:84px;height:84px}.mo-nuevas b{font:400 var(--t3) var(--titulo)}
 @media(orientation:landscape) and (max-height:480px){.mo .ti-cuerpo{flex-direction:row}.mo .mo-esc{flex:1 1 46%}#mo-mesa{flex:1 1 54%;align-content:center;gap:.35rem}.mo-ropa svg{height:42px}.mo-ropa button{min-height:0}.mo-pase{height:150px}}
 @media(prefers-reduced-motion:reduce){.anda .mo-fila span,.anda .mo-fila svg,.feliz .mo-modelo{animation:none}}
+
+/* Versión nueva (js/version.js) */
+.v-nueva{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin:0 0 .75rem;padding:.6rem .8rem;background:var(--amarc);color:var(--tinta);border:var(--borde);border-radius:var(--r2)}.v-nueva p{margin:0;font-size:var(--t1)}.v-nueva b{display:block;font:400 var(--t2) var(--titulo)}.v-nueva button{flex:none;min-height:48px;background:var(--verde);color:var(--tinta)}
+.v-pone{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--papel);color:var(--tinta)}.v-pone b{font:400 var(--t4) var(--titulo)}

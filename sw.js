@@ -1,12 +1,12 @@
 // Learn and Play — modo sin conexión para la parte de aprendizaje.
 // Friends Stars queda fuera: tiene su propio service worker y su online.
-const CACHE = "learn-and-play-v4.60.0";
+const CACHE = "learn-and-play-v4.61.0";
 const CORE = [
   "./",
   "./index.html",
   "./css/styles.css",
   "./css/temas.css",
-  "./js/temas.js", "./js/moda.js", "./js/moda-juego.js",
+  "./js/temas.js", "./js/version.js", "./js/moda.js", "./js/moda-juego.js",
   "./js/app.js",
   "./js/characters.js",
   "./js/progress.js",
@@ -619,6 +619,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
   if (url.pathname.includes("/friends-stars/")) return;
+  if (url.pathname.endsWith("/version.json")) return; // si hay versión nueva se pregunta siempre a la web (js/version.js)
   if (/\/oido\/.*\.(onnx|wasm|txt)$/.test(url.pathname)) return; // lo guarda oido/trabajador.js
   if (/\/voces\/.*\.ogg$/.test(url.pathname)) return; // las voces las guarda js/speech.js, a medida que se usan
 
