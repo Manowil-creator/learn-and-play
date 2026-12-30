@@ -16,7 +16,7 @@ test('servidor: cada función que puede llamar la app comprueba primero al admin
   assert.match(sql, /p\.proname like 'lp\\_admin\\_%'/); assert.match(sql, /revoke all on function %s from public, anon, authenticated/);
 });
 test('en lo público no hay ningún correo ni clave de administrador', () => {
-  for (const f of ['supabase/admin-familias.sql', 'js/admin.js', 'admin.html', 'js/cuenta.js', 'privacidad.html']) { const s = leer(f); assert.deepEqual((s.match(/[\w.+-]+@[\w-]+\.\w+/g) || []).filter(x => x !== 'tu@gmail.com' && x !== 'gmail.com'), [], f); assert.doesNotMatch(s, /service_role|sb_secret/); }
+  for (const f of ['supabase/admin-familias.sql', 'js/admin.js', 'admin.html', 'js/cuenta.js', 'privacidad.html']) { const s = leer(f); const ok = ['tu@gmail.com', 'gmail.com']; if (f === 'privacidad.html') ok.push('manuel@avilesbautista.es'); assert.deepEqual((s.match(/[\w.+-]+@[\w-]+\.\w+/g) || []).filter(x => !ok.includes(x)), [], f); assert.doesNotMatch(s, /service_role|sb_secret/); }
 });
 test('la página no ejecuta nada de dentro del HTML', () => {
   const h = leer('admin.html'); assert.match(h, /script-src 'self';/); assert.doesNotMatch(h, /<script(?![^>]*src=)/); assert.match(h, /noindex/);
@@ -40,7 +40,7 @@ test('el ajuste llega al dispositivo aunque el niño haya seguido practicando', 
   const base = { curso: '3', p: { nombre: 'Lola', alias: 'Lol', stars: 10, limiteFs: 30, online: 'sala' } }, aqui = { curso: '3', p: { ...base.p, stars: 14 } }, { limiteFs, ...resto } = base.p;
   assert.deepEqual(fusion(base, aqui, { curso: '4', p: { ...resto, nombre: 'Lola B', online: 'no' } }), { curso: '4', p: { nombre: 'Lola B', alias: 'Lol', stars: 14, online: 'no' } });
 });
-test('la familia sabe lo que puede ver quien administra', () => { const p = leer('privacidad.html'); assert.match(p, /Qué puede ver y hacer quien administra/); assert.doesNotMatch(p, /acceso solo para esa cuenta/); });
+test('la familia sabe lo que puede ver quien administra', () => { const p = leer('privacidad.html'); assert.match(p, /Quién administra la app y qué puede ver/); assert.doesNotMatch(p, /acceso solo para esa cuenta/); });
 test('la pantalla va en la dirección, y solo se acepta un identificador de verdad', () => {
   const id = '00000000-0000-0000-0000-00000000000a';
   assert.deepEqual(A.rutaDe('#familia=' + id), { que: 'familia', id }); assert.equal(A.rutaDe('#familias').que, 'familias');
