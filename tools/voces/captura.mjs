@@ -13,7 +13,7 @@ async function juega(curso, destino) {
   const c = await b.newContext({ viewport: { width: 420, height: 900 }, serviceWorkers: 'block' }), p = await c.newPage();
   p.on('pageerror', e => console.log('ERROR', destino, curso, e.message));
   await p.exposeFunction('apunta', apunta);
-  await p.addInitScript(curso => { localStorage.setItem('learn-and-play-curso', curso); localStorage.setItem('lp-voz', '3'); addEventListener('lp-voz', e => window.apunta(e.detail)); }, String(curso));
+  await p.addInitScript(curso => { localStorage.setItem('learn-and-play-curso', curso); localStorage.setItem('lp-voz', '3'); localStorage.setItem('lp-modo', '1'); addEventListener('lp-voz', e => window.apunta(e.detail)); }, String(curso));
   await p.goto(URL_); await p.waitForTimeout(1500);
   await p.evaluate(async ({ destino, seg }) => {
     const ver = e => e.offsetParent && !e.disabled, todos = s => [...document.querySelectorAll(s)].filter(ver), duerme = ms => new Promise(r => setTimeout(r, ms)), azar = l => l[Math.floor(Math.random() * l.length)], fin = Date.now() + seg * 1000;

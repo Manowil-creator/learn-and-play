@@ -58,7 +58,7 @@ export const activada = () => !!estado().si && !!sesion();
 export const info = () => { const e = estado(); return { ultima: e.ultima || 0, error: e.error || '' }; };
 export const destino = () => location.origin + location.pathname;
 const ida = () => sessionStorage.setItem(IDA, String(Date.now())); // al volver de Google, Familia se abre sin pedir otra vez el código
-export async function conGoogle() { ida(); const c = await cliente(), { error } = await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: destino() } }); if (error) throw error; }
+export async function conGoogle() { if (navigator.onLine === false) throw new Error('network'); ida(); const c = await cliente(), { error } = await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: destino() } }); if (error) throw error; }
 export async function conCorreo(email, password) { const c = await cliente(), { error } = await c.auth.signInWithPassword({ email, password }); if (error) throw error; }
 // Devuelve true si ya ha entrado y false si falta confirmar el correo
 export async function creaCuenta(email, password) {
@@ -98,6 +98,9 @@ export async function mensajeLeido(id) {
 }
 export async function borraMensaje(id) { const c = await cliente(), { error } = await c.from(TB).delete().eq('id', id); if (error) throw error; copia(mensajes().filter(m => m.id !== id)); }
 
+// Antes de borrar la cuenta: baja lo último, para que aquí no falte nada. Si había otra sincronización en marcha, espera y la repite entera
+export async function traeTodo() { if (enCurso) await enCurso; return sincroniza(); }
+export async function esAdmin() { try { return (await (await cliente()).rpc('lp_admin_soy')).data === true; } catch { return false; } }
 // Borra la cuenta y todo lo guardado en la nube. Lo de este dispositivo se queda
 export async function borraCuenta() { const c = await cliente(), { error } = await c.rpc('lp_borrar_cuenta'); if (error) throw error; await cierra(); }
 
@@ -178,6 +181,7 @@ async function hazlo(puede) {
     return { cambia, sobran, buzon };
   } catch (x) {
     if (x === LUEGO) return { cambia: false, sobran: 0 };
+    if (x && x.code === '23503') { await cierra(); return { cambia: false, sobran: 0, sinCuenta: true }; } // la cuenta se borró desde otro dispositivo: aquí se sigue sin ella
     const y = estado(); if (y.si) { y.error = String(x && x.message || x).slice(0, 200); guarda(y); }
     return { cambia: false, sobran: 0, error: x };
   }

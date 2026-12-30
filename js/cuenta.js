@@ -3,6 +3,7 @@ import * as N from './nube.js';
 import { perfiles } from './progress.js';
 import { CHARACTERS } from './characters.js';
 import { icon } from './art.js';
+import { tarjeta, apuntaModo } from './modo.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const hace = t => { const m = Math.floor((Date.now() - t) / 60000); return !t ? 'todavía no' : m < 1 ? 'ahora mismo' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.floor(m / 60)} h` : `hace ${Math.floor(m / 1440)} ${m < 2880 ? 'día' : 'días'}`; };
@@ -22,7 +23,9 @@ export function errorTexto(e) {
 const nombreP = id => (CHARACTERS.find(c => c.id === id) || CHARACTERS[0]).name;
 const describe = x => `${x.nombre || x.alias ? esc(x.nombre || x.alias) + ', ' : ''}${nombreP(x.personaje)}, ${x.curso ? x.curso + '.º, ' : ''}${x.stars} ${x.stars === 1 ? 'estrella' : 'estrellas'}`;
 
-export const cuentaHtml = () => `<details id="cuenta"><summary>${icon('mobile')} Cuenta de familia <span class="cta-est">${N.activada() ? 'Activada' : 'Sin activar'}</span></summary><div id="cuenta-c"></div></details>`;
+const modoAhora = () => N.activada() ? 'Con cuenta de Google' : 'Solo en este dispositivo', SIN_RED = errorTexto('network');
+let borrada = false; // recién borrada: se explica qué pasa con la cuenta de Google
+export const cuentaHtml = () => `<details id="cuenta"><summary>${icon('mobile')} <span class="cta-est">${modoAhora()}</span> <small>Ver o cambiar</small></summary><div id="cuenta-c"></div></details>`;
 // cambia(): se llama si ha llegado progreso de otro dispositivo; adulto(motivo): pide otra vez el código
 export function cuentaActiva(app, { cambia, adulto, recien = false }) {
   const c = app.querySelector('#cuenta-c'), $ = s => c.querySelector(s);
@@ -36,25 +39,38 @@ export function cuentaActiva(app, { cambia, adulto, recien = false }) {
       return acc('#cta-ok', async () => { await N.ponClave($('#cta-p').value); pinta(); msg('Contraseña cambiada.', true); });
     }
     if (!s) {
-      pon(`<p>Guarda el progreso en internet para usar la app en varios dispositivos y no perderlo si cambias de móvil. La cuenta es de la madre, el padre o quien cuide de los niños: ellos no se registran, y vale también para Friends Stars. Es opcional.</p>
-        <p class="nota">Se guardan tu correo, el nombre o apodo de cada jugador, para reconocerlo en todos los dispositivos, y los datos de uso: curso, temas, estrellas, medallas, días de práctica y la partida de Friends Stars. El alias se guarda si se lo ponéis para jugar en línea. Los textos que escriben se quedan en cada dispositivo. <a href="privacidad.html">Privacidad</a></p>
-        <div class="row"><button id="cta-g">Entrar con Google</button></div>`);
+      pon(`${borrada ? '<p class="nota">Tu cuenta de Google sigue igual. Si quieres, puedes quitar también el permiso que le diste a la app: <a href="https://myaccount.google.com/linkedapps" target="_blank" rel="noopener">Aplicaciones vinculadas a Google</a></p>' : ''}<p>Ahora el progreso se guarda solo en este dispositivo. Si pasas a usar una cuenta, lo que hay aquí se sube a ella y no se pierde nada.</p>
+        ${tarjeta('cuenta', '<button id="cta-g">Entrar con Google</button>')}
+        <p class="nota">También se guardan la partida de Friends Stars y el alias, si se lo ponéis para jugar en línea. Los textos que escriben se quedan en cada dispositivo. <a href="privacidad.html">Privacidad</a></p>`);
       acc('#cta-g', N.conGoogle);
       return;
     }
     if (!N.activada()) {
-      pon(`<p>Cuenta: <b>${esc(s.correo)}</b></p><p>Falta un paso para guardar aquí el progreso.</p><div class="row"><button id="cta-usa">Usar esta cuenta</button><button id="cta-x" class="ghost">Salir de la cuenta</button></div>`);
-      acc('#cta-usa', quienes); acc('#cta-x', async () => { await N.cierra(); fin(); });
+      pon(`<p>Cuenta: <b>${esc(s.correo)}</b></p><p>Falta un paso para guardar aquí el progreso.</p><div class="row"><button id="cta-usa">Usar esta cuenta</button><button id="cta-x" class="ghost">Salir de la cuenta</button></div><p class="nota">Al salir, la cuenta sigue existiendo. Si no la quieres, puedes borrarla.</p><div class="row"><button id="cta-b" class="ghost">Borrar la cuenta y usar solo este dispositivo</button></div>`);
+      acc('#cta-b', aLocal); acc('#cta-usa', quienes); acc('#cta-x', async () => { await N.cierra(); fin(); });
       return;
     }
     const { ultima, error } = N.info();
     pon(`<p>Cuenta: <b>${esc(s.correo)}</b></p><p>Guardado: ${hace(ultima)}.</p>${error ? `<p class="hint">${errorTexto(error)}</p>` : ''}<p class="nota">Se guarda solo al terminar cada lección, si hay internet. En otro dispositivo, entra aquí con la misma cuenta.</p>${perfiles().some(x => x.usado && !x.conNombre) ? '<p class="hint">¿Algún jugador sale sin nombre? Abre la app, con internet, en el dispositivo donde sí lo tiene y después toca aquí «Guardar ahora». También puedes ponérselo en Jugadores.</p>' : ''}
-      <div class="row"><button id="cta-s">Guardar ahora</button><button id="cta-x" class="ghost">Cerrar sesión</button><button id="cta-b" class="ghost">Borrar la cuenta</button></div>`);
+      <div class="row"><button id="cta-s">Guardar ahora</button><button id="cta-x" class="ghost">Cerrar sesión</button></div><p class="nota">Cerrar sesión deja de usar la cuenta en este dispositivo, pero la cuenta y lo guardado en ella siguen en internet.</p>
+      ${tarjeta('local', `<p><b>Para pasar a este modo</b> se borra la cuenta de Learn and Play y todo lo guardado en internet. El progreso se queda en este dispositivo, y en los demás, el que ya tengan. Tu cuenta de Google no se borra.</p><button id="cta-b" class="peligro">Borrar la cuenta y usar solo este dispositivo</button>`)}`);
     acc('#cta-s', () => sube());
     acc('#cta-x', async () => { await N.cierra(); fin('Sesión cerrada. El progreso sigue en este dispositivo.'); });
-    acc('#cta-b', async () => { msg(''); if (!await adulto('Vas a borrar la cuenta y todo lo guardado en internet, también la partida de Friends Stars. Lo de este dispositivo se queda. No se puede deshacer.')) return; await N.borraCuenta(); fin('Cuenta borrada. El progreso sigue en este dispositivo.'); });
+    acc('#cta-b', aLocal);
   }
-  const fin = t => { const x = app.querySelector('.cta-est'); if (x) x.textContent = N.activada() ? 'Activada' : 'Sin activar'; pinta(); msg(t, true); };
+  // Al dejar la cuenta ya se ha elegido el otro modo: no se vuelve a preguntar al entrar
+  const fin = t => { if (!N.sesion()) apuntaModo(); const x = app.querySelector('.cta-est'); if (x) x.textContent = modoAhora(); pinta(); msg(t, true); };
+  // De la cuenta a solo este dispositivo: baja lo último, avisa de lo que se perdería y borra la cuenta
+  async function aLocal() {
+    const activa = N.activada(), r = activa ? await N.traeTodo() : { sobran: (await N.porJuntar()).nube.length }, acaba = t => { apuntaModo(); r.cambia ? cambia(t) : fin(t); };
+    if (r.sinCuenta) { borrada = true; return acaba('Esta cuenta ya estaba borrada. El progreso sigue en este dispositivo.'); }
+    if (r.error && errorTexto(r.error) === SIN_RED) return msg('Para borrar la cuenta hace falta internet. No se ha borrado nada.');
+    const avisos = [r.error && 'No se ha podido traer lo último de la cuenta: lo que se haya hecho en otros dispositivos puede faltar en este.',
+      r.sobran && `En la cuenta hay ${r.sobran === 1 ? 'un jugador que no está' : `${r.sobran} jugadores que no están`} en este dispositivo: ${r.sobran === 1 ? 'se perderá si no está' : 'se perderán si no están'} en otro.`,
+      await N.esAdmin() && 'Esta cuenta administra Learn and Play: también perderás el panel de administración.'].filter(Boolean).join(' ');
+    if (!await adulto(`Vas a borrar la cuenta de Learn and Play y todo lo guardado en internet, también los mensajes del buzón y la partida de Friends Stars. ${avisos ? avisos + ' ' : ''}Lo que hay en este dispositivo se queda, y tu cuenta de Google no se borra. No se puede deshacer.`)) return r.cambia ? cambia('No se ha borrado nada.') : msg('No se ha borrado nada.', true);
+    await N.borraCuenta(); borrada = true; acaba('Cuenta borrada. Ahora todo se guarda solo en este dispositivo.');
+  }
   async function sube(nuevo) {
     const r = await N.sincroniza();
     if (r.error) { fin(); return msg(errorTexto(r.error)); }

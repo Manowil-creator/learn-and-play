@@ -27,10 +27,12 @@ import { familiaHtml, familiaActiva, alEntrar, enCuenta, recuerdaJugador, devuel
 import { pausas } from './pausa.js';
 import { MINUTOS, segundosHoy } from './sesion.js';
 import * as nube from './nube.js';
+import { modoElegido, eligeModo } from './modo.js';
+import { errorTexto } from './cuenta.js';
 import { apuntaTodos, punto } from './buzon.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.56.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.58.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 import { robotGame } from './robot-juego.js';
@@ -39,7 +41,7 @@ import { enigmasGame } from './enigmas-juego.js';
 import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 
-const APP_VERSION = '4.56.0';
+const APP_VERSION = '4.58.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -254,10 +256,17 @@ async function familia(desde = false) {
   if (!await window.LPPadres.pedir('Para ver el progreso, los jugadores y los ajustes.')) return;
   recuerdaJugador(); alEntrar(desde ? 'jugadores' : 'progreso'); aQuien = desde; view = 'family'; await home(); window.scrollTo({ top: 0 });
 }
-// Lo primero que se ve: la bienvenida si no hay nadie, «¿Quién juega?» si hay varios o, si no, Hoy
+// Con cuenta desde la primera pantalla: el código de adultos, Google y, al volver, Familia. Si ya había entrado, directo a Familia
+async function conCuenta() {
+  if (!await window.LPPadres.pedir('Para usar la app con una cuenta de Google.')) return;
+  if (!nube.sesion()) return nube.conGoogle();
+  recuerdaJugador(); enCuenta(); aQuien = true; view = 'family'; await home(); window.scrollTo({ top: 0 });
+}
+// Lo primero que se ve: cómo se va a usar la app, si aún no se ha elegido; después, la bienvenida si no hay nadie, «¿Quién juega?» si hay varios o, si no, Hoy
 function arranca() { sessionStorage.setItem('lp-quien', '1'); curso = cursoActual(); age = ageOf(curso); home(); }
 function empieza(pregunta) {
   aQuien = false; view = 'home'; materia = ''; pestana = 'casa'; const n = perfiles().filter(x => x.usado).length;
+  if (!modoElegido()) return eligeModo(app, { local: () => empieza(pregunta), cuenta: conCuenta, error: errorTexto });
   if (!n) ficha(app, perfilActual(), arranca, null, { bienvenida: true, familia: () => familia(true) });
   else if (n > 1 && pregunta) quienJuega(app, arranca, null, () => familia(true));
   else arranca();
