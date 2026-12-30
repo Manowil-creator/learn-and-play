@@ -815,3 +815,9 @@ html:has(body.big-text) .fam-tabs{grid-template-columns:1fr 1fr}@media(max-width
 #modo-msg{color:var(--rojo2);font-weight:800;margin:.3rem}#modo-msg:empty{display:none}.modos-p .nota a{display:inline-flex;align-items:center;min-height:44px;color:var(--azul2)}#cuenta summary .cta-est{margin:0;font:inherit;color:inherit}#cuenta summary small{font:700 1rem var(--letra);color:var(--tinta2)}
 @media(max-width:700px){.modos{grid-template-columns:1fr}}
 .modos-p h1{font-size:var(--t5)}.modos-p .hear{min-height:48px;padding:.3rem .8rem;vertical-align:middle}.modos-p .hear .art-icon{width:1.6rem;height:1.6rem}.modos-p>.hint{font-size:var(--t2);margin:.3rem 0}
+
+/* 4.62 Carreras de coches: el 3D va debajo y los marcadores, encima */
+.coches-3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+.con-coches .moto-mando{box-shadow:0 5px 0 rgba(29,20,64,.55)}
+.con-coches:not(.coches-corre) .moto-mando{display:none}
+@media(orientation:portrait){.con-coches .m-turbo{right:calc(18px + env(safe-area-inset-right))!important;bottom:calc(min(124px,30vw) + env(safe-area-inset-bottom))!important}}

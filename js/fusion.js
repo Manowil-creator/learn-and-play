@@ -13,8 +13,8 @@ export function igual(a, b) { // sin mirar el orden de las claves: la base de da
 }
 const DIA = /^\d{4}-\d{2}-\d{2}/;
 // Contadores: lo de cada dispositivo se suma. Los demás números (niveles, rangos, récords) se quedan con el mayor
-const SUMA = /^p\.(stars|sessions|fsGames|comboDays|creditsEarned|aciertos|playMinutes|played\.[^.]+|diario\.[^.]+\.[^.]+|learn\.hist\.[^.]+|juegos\.[^.]+\.(ok|n))$|^pend$|^moto\.(gan|tru)$/;
-const LISTA = /^p\.(dias|badges|casa|ajedrez\.lec|moda\.looks|learn\.(guias|cuentos|vis|miss|rep)\.[^.]+)$|^moto\.tiene$/;   // conjuntos: se juntan
+const SUMA = /^p\.(stars|sessions|fsGames|comboDays|creditsEarned|aciertos|playMinutes|played\.[^.]+|diario\.[^.]+\.[^.]+|learn\.hist\.[^.]+|juegos\.[^.]+\.(ok|n))$|^pend$|^moto\.(gan|tru)$|^coches\.gan$/;
+const LISTA = /^p\.(dias|badges|casa|ajedrez\.lec|moda\.looks|learn\.(guias|cuentos|vis|miss|rep)\.[^.]+)$|^(moto|coches)\.tiene$/;   // conjuntos: se juntan
 const PUESTOS = /^p\.(copa\.[wf]|copas\.[^.]+\.[wf]|(ajedrez|damas)\.w)$/;            // una casilla por rival: la mejor de cada una
 const nid = x => obj(x) ? `${x.prompt}|${x.correct}` : typeof x + x;
 // Lo que solo tiene sentido entero: gana el que devuelva el valor mayor
@@ -48,6 +48,7 @@ function une(b0, a, b, r, gana, hay) { // hay: si hay base; un contador que no e
     if (PUESTOS.test(r)) return Array.from({ length: Math.max(a.length, b.length) }, (_, i) => Math.max(num(a[i]), num(b[i])));
     return gana === 'b' ? b : a;
   }
+  if (typeof a === 'number' && typeof b === 'number' && /^coches\.tpo\./.test(r)) return Math.min(a, b); // el mejor tiempo es el más corto
   if (typeof a === 'number' && typeof b === 'number') return SUMA.test(r) && hay ? Math.max(0, b + a - num(b0)) : Math.max(a, b);
   if (typeof a === 'boolean' && typeof b === 'boolean') return a || b;
   if (DIA.test(a) && DIA.test(b)) return r === 'p.desde' ? (a < b ? a : b) : a > b ? a : b;

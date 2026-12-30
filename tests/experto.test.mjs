@@ -22,7 +22,7 @@ test('ajedrez, damas y datos raros: nunca hay nivel experto', () => {
   for (const experto of ['x', 4, null, { Penaltis: 7 }, { Penaltis: { n: 'z', on: true } }, { Penaltis: { n: 1, on: true } }]) assert.equal(X.encendido({ experto }, 'Penaltis'), false);
 });
 test('cada juego con nivel experto existe con ese nombre en fun.js', () => {
-  const fun = fs.readFileSync(new URL('../js/fun.js', import.meta.url), 'utf8');
+  const lee = f => fs.readFileSync(new URL('../js/' + f, import.meta.url), 'utf8'), fun = lee('fun.js') + lee('coches-juego.js').replace('shell(app, TITULO', "shell(app,'" + lee('coches-juego.js').match(/TITULO = '([^']+)'/)[1] + "'");
   for (const j of Object.keys(X.PIDE)) assert.ok(fun.includes(`shell(app,'${j}'`), j);
 });
 test('la medalla de preguntas se gana sin retos, y los objetivos de las copas no los nombran', () => {

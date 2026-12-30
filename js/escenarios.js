@@ -419,32 +419,6 @@ export function portero(c, p, color, t, animo = 'listo') {
   }); c.restore(); guantes(c, p, color, t);
 }
 
-// ---------- Tráfico: carretera que cruza campo, ciudad, desierto y nieve ----------
-export const BIOMAS = [
-  { n: 'Campo', a: '#6cc75b', b: '#5cb84d', arcen: '#c99a5b' }, { n: 'Ciudad', a: '#a9b4c2', b: '#9aa6b6', arcen: '#d7dde6' },
-  { n: 'Desierto', a: '#f0c777', b: '#e6b963', arcen: '#d49a4a' }, { n: 'Nieve', a: '#eef7ff', b: '#dcecfa', arcen: '#b9cfe4' }];
-export const TRAMO = 3600; // unidades de carretera por paisaje
-export const biomaEn = p => BIOMAS[((Math.floor(p / TRAMO) % 4) + 4) % 4];
-export function escenaCarretera(sprite) { // sprite(ctx,nombre,x,y,w,h) → Kenney
-  const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
-  const cosa = (ctx, k, x, y, u, r) => {
-    const s = u;
-    if (k === 'Campo') { if (r < .55) sprite(ctx, r < .3 ? 'treeLarge' : 'treeSmall', x, y, (r < .3 ? 92 : 66) * s, (r < .3 ? 92 : 66) * s); else if (r < .7) sprite(ctx, 'rock', x, y, 44 * s, 36 * s); else for (let i = 0; i < 6; i++) { const fx = x + Math.cos(i * 2.4) * 22 * s, fy = y + Math.sin(i * 2.4) * 18 * s; disco(ctx, fx, fy, 5 * s, ['#fff', '#ff8fc7', '#ffd23f'][i % 3]); disco(ctx, fx, fy, 2 * s, '#ff9f1c'); } }
-    else if (k === 'Ciudad') { if (r < .3) { sprite(ctx, 'treeSmall', x, y, 54 * s, 54 * s); return; } const a = 84 * s, b = 76 * s; ctx.fillStyle = 'rgba(20,25,50,.25)'; ctx.fillRect(x - a / 2 + 7 * s, y - b / 2 + 8 * s, a, b); ctx.fillStyle = ['#e8705a', '#5f8fd6', '#e8b24a', '#7d6fd0'][Math.floor(r * 40) % 4]; ctx.fillRect(x - a / 2, y - b / 2, a, b); ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(x - a / 2, y - b / 2, a, b / 2); ctx.strokeStyle = 'rgba(29,20,64,.45)'; ctx.lineWidth = 3 * s; ctx.strokeRect(x - a / 2, y - b / 2, a, b); ctx.beginPath(); ctx.moveTo(x - a / 2, y); ctx.lineTo(x + a / 2, y); ctx.stroke(); ctx.fillStyle = '#8b3f2f'; ctx.fillRect(x + a * .2, y - b * .3, 12 * s, 12 * s); }
-    else if (k === 'Desierto') { if (r < .6) { oval(ctx, x + 5 * s, y + 6 * s, 19 * s, 16 * s, 'rgba(120,70,20,.25)'); disco(ctx, x, y, 17 * s, '#3f9d56'); ctx.strokeStyle = '#2b7a40'; ctx.lineWidth = 2.5 * s; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(i * 1.047) * 16 * s, y + Math.sin(i * 1.047) * 16 * s); ctx.stroke(); } disco(ctx, x, y, 5 * s, '#ff6b9d'); } else if (r < .8) sprite(ctx, 'rock', x, y, 56 * s, 46 * s); else { ctx.strokeStyle = 'rgba(190,130,50,.55)'; ctx.lineWidth = 4 * s; ctx.lineCap = 'round'; for (let i = -1; i < 2; i++) { ctx.beginPath(); ctx.arc(x, y + i * 13 * s, 26 * s, .4, 2.7); ctx.stroke(); } } }
-    else if (r < .65) { oval(ctx, x + 6 * s, y + 8 * s, 34 * s, 32 * s, 'rgba(70,110,160,.25)'); [[36, '#2f7d5b'], [27, '#e9f6ff'], [22, '#3b9169'], [13, '#fff'], [8, '#4aa87b']].forEach(([q, c]) => { ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, v = (i % 2 ? .76 : 1) * q * s; ctx.lineTo(x + Math.cos(a) * v, y + Math.sin(a) * v); } ctx.fill(); }); }
-    else { disco(ctx, x + 4 * s, y + 5 * s, 21 * s, 'rgba(70,110,160,.22)'); disco(ctx, x, y, 20 * s, '#fff'); disco(ctx, x, y - 3 * s, 13 * s, '#eaf5ff'); disco(ctx, x - 4 * s, y - 5 * s, 2 * s, '#1d1440'); disco(ctx, x + 4 * s, y - 5 * s, 2 * s, '#1d1440'); ctx.fillStyle = '#ff8c42'; ctx.beginPath(); ctx.moveTo(x - 2 * s, y - 2 * s); ctx.lineTo(x + 2 * s, y - 2 * s); ctx.lineTo(x, y + 7 * s); ctx.fill(); }
-  };
-  return { fondo(ctx, w, h, pos, rx, roadW) { // pos: recorrido en unidades; pantalla y ↔ recorrido pos+(h-y)/u
-    const u = unidad(w, h), P = y => pos + (h - y) / u, Y = p => h - (p - pos) * u, arriba = P(0), laneW = roadW / 3;
-    for (let k = Math.floor(pos / TRAMO); k <= Math.floor(arriba / TRAMO); k++) { const B = BIOMAS[((k % 4) + 4) % 4], y1 = Math.min(h, Y(k * TRAMO)), y0 = Math.max(0, Y((k + 1) * TRAMO)); ctx.fillStyle = B.a; ctx.fillRect(0, y0, w, y1 - y0 + 1); ctx.save(); ctx.beginPath(); ctx.rect(0, y0, w, y1 - y0 + 1); ctx.clip(); ctx.fillStyle = B.b; for (let p = Math.floor(P(y1) / 160) * 160; p < P(y0) + 160; p += 160) ctx.fillRect(0, Y(p + 80), w, 80 * u); ctx.fillStyle = B.arcen; ctx.fillRect(rx - 22 * u, y0, roadW + 44 * u, y1 - y0 + 1); ctx.restore(); }
-    ctx.fillStyle = '#4b5160'; ctx.fillRect(rx, 0, roadW, h); ctx.fillStyle = 'rgba(255,255,255,.035)'; for (let i = 0; i < 3; i++) ctx.fillRect(rx + laneW * (i + .3), 0, laneW * .4, h);
-    for (let p = Math.floor(pos / 40) * 40; p < arriba + 40; p += 40) { ctx.fillStyle = (Math.round(p / 40) & 1) ? '#fff' : '#ff5d5d'; const y = Y(p + 40); ctx.fillRect(rx - 9 * u, y, 9 * u, 40 * u + 1); ctx.fillRect(rx + roadW, y, 9 * u, 40 * u + 1); }
-    ctx.fillStyle = '#fff'; for (let p = Math.floor(pos / 90) * 90; p < arriba + 90; p += 90) [1, 2].forEach(i => { ctx.beginPath(); ctx.roundRect(rx + laneW * i - 3.5 * u, Y(p + 50), 7 * u, 50 * u, 3 * u); ctx.fill(); });
-    const paso = 104; for (let n = Math.ceil((arriba + 120) / paso); n >= Math.floor(pos / paso) - 1; n--) [0, 1].forEach(l => { const r = hash(n * 2 + l), libre = rx - 26 * u, x = libre < 60 * u ? libre * (.2 + r * .5) : 34 * u + (libre - 78 * u) * hash(n * 5 + l * 3), p = n * paso + r * 30; if (libre < 14 * u) return; cosa(ctx, biomaEn(p).n, l ? w - x : x, Y(p), u * Math.min(1, libre / (70 * u)), hash(n * 3 + l * 7)); });
-  } };
-}
-
 // ---------- Carrera de puentes: archipiélago ----------
 export function escenaIslas() {
   const fondo = capa();

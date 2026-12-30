@@ -16,13 +16,14 @@ const quitaBases = () => Object.keys(localStorage).filter(k => k.startsWith('lp-
 const nuevoUid = () => [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, '0')).join('');
 
 // ---- Un jugador de este dispositivo, tal como viaja ----
-const K = { p: 'learn-and-play-progress', curso: 'learn-and-play-curso', voz: 'lp-voz', fs: 'fs_save', pend: 'fs_pendiente', moto: 'learn-and-play-moto' };
+const K = { p: 'learn-and-play-progress', curso: 'learn-and-play-curso', voz: 'lp-voz', fs: 'fs_save', pend: 'fs_pendiente', moto: 'learn-and-play-moto', coches: 'learn-and-play-coches' };
 export function foto(id) {
   const s = suf(id), t = k => localStorage.getItem(K[k] + s), o = {}, p = sanitize(lee(K.p + s));
   if (limpiaNombre(p.nombre)) p.nombre = limpiaNombre(p.nombre); else delete p.nombre; if (obj(p.taller)) { p.taller = { ...p.taller }; delete p.taller.textos; }
   o.p = p; if (t('curso')) o.curso = t('curso'); if (t('voz')) o.voz = t('voz'); if (+t('pend') > 0) o.pend = +t('pend');
   const fs = obj(lee(K.fs + s)); if (fs) { delete fs.name; delete fs.timeOff; o.fs = fs; }
   const m = obj(lee(K.moto + s)); if (m) o.moto = m;
+  const co = obj(lee(K.coches + s)); if (co) o.coches = co;
   return JSON.parse(JSON.stringify(o));
 }
 // Escribe lo unido y conserva lo que no viaja: los textos y el nombre y el reloj de Friends Stars
@@ -37,6 +38,7 @@ export function pon(id, o) {
   if (obj(o.fs)) { const f = obj(lee(K.fs + s)) || {}; localStorage.setItem(K.fs + s, JSON.stringify({ ...o.fs, ...(f.name ? { name: f.name } : {}), ...(f.timeOff ? { timeOff: f.timeOff } : {}), giftLast: Math.max(+o.fs.giftLast || 0, +f.giftLast || 0) })); }
   if (o.pend > 0) localStorage.setItem(K.pend + s, String(+o.pend)); else localStorage.removeItem(K.pend + s);
   if (obj(o.moto)) localStorage.setItem(K.moto + s, JSON.stringify(o.moto));
+  if (obj(o.coches)) localStorage.setItem(K.coches + s, JSON.stringify(o.coches));
 }
 // Quita de este dispositivo todo lo de un jugador
 export const vacia = id => { for (const k of Object.values(K)) localStorage.removeItem(k + suf(id)); for (const k of ['lp-pausa', 'lp-sesion-t']) localStorage.removeItem(k + suf(id)); localStorage.removeItem('lp-luces-' + id); };

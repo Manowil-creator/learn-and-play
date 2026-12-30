@@ -7,7 +7,7 @@ export const ESTRELLA = estrella(true).replace('#ffd23f', '#ff8a3d').replace('<s
 const CANDADO = `<svg viewBox="0 0 24 26" aria-hidden="true"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="${K}" stroke-width="3.4"/><rect x="3" y="11" width="18" height="13" rx="3.5" fill="${K}"/></svg>`;
 // Los cuatro ambientes, en el mismo orden que MUNDOS de moto.js: [campo, orilla, dibujo]
 const pino = (c, l) => `<path d="M0 0v-9" stroke="#6d4327" stroke-width="6"/><path d="M-19-7L0-42 19-7z" fill="${c}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M-9-26L0-42 9-26z" fill="${l}"/>`;
-const AMBIENTE = [
+export const AMBIENTE = [
   ['#84d06d', '#5fae58', `<path d="M0 0v-14" stroke="#7a4b2a" stroke-width="7"/><circle cy="-28" r="17" fill="#3d9a4a" stroke="${K}" stroke-width="3"/><circle cx="-5" cy="-33" r="6" fill="#74cc68"/>`],
   ['#e2eff9', '#b5d3ea', pino('#2f9165', '#ffffff')],
   ['#f0cd82', '#d9a95a', `<path d="M0 0v-34M0-10h-12v-11M0-15h12v-11" fill="none" stroke="${K}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0v-34M0-10h-12v-11M0-15h12v-11" fill="none" stroke="#3ba676" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`],
@@ -35,9 +35,9 @@ export function sitios(total, ancho, col) {
 
 export const mapaMoto = (box, g, nivel, piel, elige) => mapa(box, g, nivel, elige, { yo: c => pinta(c, piel, 'casco') });
 // g: { max: última abierta, med }. total: cuántas hay (sin él, no se acaban); zona: ambiente de cada pantalla; yo: dibuja la marca de dónde está
-export function mapa(box, g, nivel, elige, { yo, total: hay = 0, ambiente = AMBIENTE, zona = i => i % 4, fondo = '#a9dca0' }) {
+export function mapa(box, g, nivel, elige, { yo, total: hay = 0, ambiente = AMBIENTE, zona = i => i % 4, fondo = '#a9dca0', titulo = 'Mapa' }) {
   const P = document.createElement('div'); P.className = 'mapa-moto';
-  P.innerHTML = `<div class="g-cab"><button class="g-sale">◀ Volver</button><h3>Mapa</h3><b class="g-saldo">${totalMedallas(g)} de ${3 * (hay || g.max)} ${ESTRELLA}</b></div><div class="mm-vista"></div>`;
+  P.innerHTML = `<div class="g-cab"><button class="g-sale">◀ Volver</button><h3>${titulo}</h3><b class="g-saldo">${totalMedallas(g)} de ${3 * (hay || g.max)} ${ESTRELLA}</b></div><div class="mm-vista"></div>`;
   box.appendChild(P); const V = P.querySelector('.mm-vista'), cierra = () => { removeEventListener('resize', dibuja); P.remove(); };
   function dibuja() {
     if (!P.isConnected) { removeEventListener('resize', dibuja); return; }

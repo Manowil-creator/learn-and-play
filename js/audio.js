@@ -1,4 +1,5 @@
 // Efectos de sonido sintetizados con WebAudio (sin archivos) y vibración. El silencio se recuerda entre partidas.
+import { ondaGoma, CARRERA } from './coches-sonido.js';
 import { MOTORES, ondaMotor, ondaPublico, ondaTambor, ACORDES, MELODIA, hz } from './moto-sonido.js';
 let ctx = null;
 const KEY = 'learn-and-play-mute';
@@ -28,7 +29,7 @@ const SFX = {
   whoosh: () => { tone(260, 0, .22, 'sine', .1, 320); tone(180, .04, .26, 'triangle', .07, 240); },
   splash: () => tone(700, 0, .18, 'sine', .1, -450),
   semaforo: () => tone(440, 0, .16, 'square', .07), salida: () => tone(880, 0, .5, 'square', .08),
-  publico: () => suena('animo', .1), ovacion: () => suena('ovacion', .3), uy: () => suena('uy', .2),
+  publico: () => suena('animo', .1), ovacion: () => suena('ovacion', .3), uy: () => suena('uy', .2), goma: () => suena('goma', .1),
 };
 export function sfx(name) { if (!isMuted() && SFX[name]) SFX[name](); }
 // La vibración tiene su propio ajuste (independiente del sonido)
@@ -38,14 +39,14 @@ export function setHaptic(on) { try { localStorage.setItem(HKEY, on ? '0' : '1')
 export function haptic(ms = 20) { if (isHapticOn() && navigator.vibrate) { try { navigator.vibrate(ms); } catch {} } }
 // ---- Motor, público y música del Motocross (v4.41), también sin archivos: las ondas se calculan en moto-sonido.js ----
 const HACE = { animo: r => ondaPublico(r, 'e', { seg: 1.1, voces: 8 }), ovacion: r => ondaPublico(r, 'e', { seg: 2.4, voces: 15, sube: .22, palmas: 60 }),
-  uy: r => ondaPublico(r, 'o', { seg: 1.2, voces: 10, sube: -.14 }), bombo: r => ondaTambor(r, 'bombo'), caja: r => ondaTambor(r, 'caja'), plato: r => ondaTambor(r, 'plato') };
+  uy: r => ondaPublico(r, 'o', { seg: 1.2, voces: 10, sube: -.14 }), bombo: r => ondaTambor(r, 'bombo'), caja: r => ondaTambor(r, 'caja'), plato: r => ondaTambor(r, 'plato'), goma: r => ondaGoma(r) };
 const MOTOR = 'cross'; // cuál de MOTORES lleva el juego
 const ondas = {}; let mesa = null;
 for (const t of Object.keys(MOTORES)) { HACE[t + 0] = r => ondaMotor(r, t, false); HACE[t + 1] = r => ondaMotor(r, t, true); }
 const onda = (a, k) => { if (!ondas[k]) { const r = 22050, d = HACE[k](r); ondas[k] = a.createBuffer(1, d.length, r); ondas[k].getChannelData(0).set(d); } return ondas[k]; };
 // Todo pasa por un compresor: aunque coincidan motor, música y público, nunca satura
 const salida = a => { if (!mesa) { mesa = a.createDynamicsCompressor(); mesa.threshold.value = -16; mesa.ratio.value = 5; mesa.connect(a.destination); } return mesa; };
-export const preparaMoto = () => { const a = unlock(); if (a) Object.keys(HACE).filter(k => !/\d$/.test(k) || k.startsWith(MOTOR)).forEach(k => onda(a, k)); }; // al empezar, para que no dé tirones en la carrera
+export const preparaMoto = (tipo = MOTOR) => { const a = unlock(); if (a) Object.keys(HACE).filter(k => !/\d$/.test(k) || k.startsWith(tipo)).forEach(k => onda(a, k)); }; // al empezar, para que no dé tirones en la carrera
 function suena(k, vol, t = 0, ritmo = .96 + Math.random() * .08) {
   const a = unlock(); if (!a) return; const n = a.createBufferSource(), g = a.createGain(); n.buffer = onda(a, k); n.playbackRate.value = ritmo; g.gain.value = vol; n.connect(g); g.connect(salida(a)); n.start(t || a.currentTime);
 }
@@ -80,7 +81,8 @@ export const hayMusica = () => { try { return localStorage.getItem(MKEY) !== '1'
 export function setMusica(on) { try { localStorage.setItem(MKEY, on ? '0' : '1'); } catch {} }
 // Canción de moto-sonido.js: bajo, acordes a contratiempo, una marimba que lleva la melodía y batería suave.
 // Se programa un poco por delante desde el bucle del juego.
-export function musica(bpm = 132) {
+export { CARRERA };
+export function musica(bpm = 132, { ACORDES: AC, MELODIA: ME, bajo8 } = { ACORDES, MELODIA }) {
   let sig = 0, paso = 0, bus = null; const c = 30 / bpm;
   const nota = (a, n, t, d, vol, tipo, brillo = 0) => { const g = a.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d); g.connect(bus);
     for (const [k, v] of brillo ? [[1, 1], [4, brillo]] : [[1, 1]]) { const o = a.createOscillator(), q = a.createGain(); o.type = tipo; o.frequency.value = hz(n) * k; q.gain.setValueAtTime(v, t); if (k > 1) q.gain.exponentialRampToValueAtTime(.001, t + .07); o.connect(q); q.connect(g); o.start(t); o.stop(t + d + .02); } };
@@ -88,9 +90,9 @@ export function musica(bpm = 132) {
     if (isMuted() || !hayMusica()) { sig = 0; return; } const a = unlock(); if (!a) return;
     if (!bus) { bus = a.createBiquadFilter(); bus.type = 'lowpass'; bus.frequency.value = 5200; bus.connect(salida(a)); }
     if (sig < a.currentTime) sig = a.currentTime + .05;      // tras una pausa sigue por donde iba
-    for (; sig < a.currentTime + .3; sig += c, paso = (paso + 1) % 128) {
-      const k = paso >> 3, i = paso % 8, [bajo, ...ac] = ACORDES[k], m = MELODIA[k][i];
-      if (i === 0 || i === 3 || i === 4 || i === 6) nota(a, bajo + (i === 6 ? 7 : 0), sig, c * 1.5, .1, 'triangle');
+    for (; sig < a.currentTime + .3; sig += c, paso = (paso + 1) % (AC.length * 8)) {
+      const k = paso >> 3, i = paso % 8, [bajo, ...ac] = AC[k], m = ME[k][i];
+      if (bajo8 || i === 0 || i === 3 || i === 4 || i === 6) nota(a, bajo + (bajo8 ? i % 2 * 12 : i === 6 ? 7 : 0), sig, c * 1.5, .1, 'triangle');
       if (i % 4 === 2) ac.forEach(n => nota(a, n, sig, .16, .018, 'triangle'));
       if (m) nota(a, m, sig, .42, .062, 'sine', .22);
       if (i % 4 === 0) suena('bombo', .16, sig, 1); if (i % 4 === 2) suena('caja', .055, sig, 1); if (i % 2) suena('plato', .02, sig, 1);

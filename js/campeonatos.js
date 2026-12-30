@@ -4,8 +4,8 @@
 import { PUNTOS_ESTRELLA } from './frutas.js';
 
 // Estrellas que puede dar cada juego, de menos a más. Sin lista: 1, 2, 3...
-const PASOS = { memory: [3, 4, 5], sort: [4, 5, 6], rope: [2, 3, 4, 5], penalties: [1, 2, 4, 6, 8, 10], moto: [1, 2, 3, 4, 5], bridge: [2, 3, 4, 6], damas: [1, 2, 3] };
-export const JUEGOS = { fruit: 'Corta la fruta', bubbles: 'Burbujas', memory: 'Memoria', simon: 'Simón dice', rope: 'La rana', sort: 'Ordena las bolas', g2048: '2048', penalties: 'Penaltis', moto: 'Motocross', traffic: 'Tráfico', bridge: 'Puentes', damas: 'Damas' };
+const PASOS = { memory: [3, 4, 5], sort: [4, 5, 6], rope: [2, 3, 4, 5], penalties: [1, 2, 4, 6, 8, 10], moto: [1, 2, 3, 4, 5], traffic: [1, 2, 3, 4, 5, 6], bridge: [2, 3, 4, 6], damas: [1, 2, 3] };
+export const JUEGOS = { fruit: 'Corta la fruta', bubbles: 'Burbujas', memory: 'Memoria', simon: 'Simón dice', rope: 'La rana', sort: 'Ordena las bolas', g2048: '2048', penalties: 'Penaltis', moto: 'Motocross', traffic: 'Coches', bridge: 'Puentes', damas: 'Damas' };
 export function paso(g, t, d) { // sube o baja d escalones desde t
   const l = PASOS[g]; if (!l) return Math.max(1, t + d);
   const i = l.findIndex(x => x >= t); return l[Math.max(0, Math.min(l.length - 1, (i < 0 ? l.length - 1 : i) + d))];
@@ -25,7 +25,7 @@ export function meta(g, t) {
     case 'g2048': return `Haz ${t * 300} puntos sumando`;
     case 'penalties': { const n = Math.ceil(t / 2); return t < 2 ? 'Chuta los 5 penaltis' : `Marca ${n} ${n === 1 ? 'gol' : 'goles'} de 5`; }
     case 'moto': return t <= 1 ? 'Haz el recorrido' : t === 2 ? 'Pasa de la mitad del camino' : t === 3 ? 'Llega a la meta' : `Llega a la meta y gana ${t - 2} medallas`;
-    case 'traffic': return `Haz ${t * 8} puntos esquivando coches`;
+    case 'traffic': return ['Termina la carrera', 'No llegues en último lugar', 'Sube al podio', 'Queda entre los dos primeros', 'Gana la carrera', 'Gana la carrera a buen ritmo'][Math.max(1, Math.min(6, t)) - 1];
     case 'bridge': return t >= 6 ? 'Llega en primer lugar' : t === 4 ? 'Queda entre los dos primeros' : t === 3 ? 'Queda entre los tres primeros' : 'Termina la carrera';
     case 'damas': return t >= 3 ? 'Gana la partida de damas' : t === 2 ? 'Gana o empata a las damas' : 'Juega una partida de damas';
   }
@@ -42,7 +42,7 @@ export const RONDAS = [
   { id: 'g2048', g: 'g2048', n: 'Profesor Tortuga', i: 'turtle', t: 2, en: 'Two plus two is four!', intro: 'El Profesor Tortuga suma despacio pero seguro. Dobla los números antes que él.', win: 'La Tortuga sonríe: ¡sumas de campeonato!' },
   { id: 'penalties', g: 'penalties', n: 'Capitán Zorro', i: 'fox', t: 4, en: 'Goal! What a shot!', intro: '¡Semifinal! El Capitán Zorro defiende la portería y aún no ha encajado ningún gol.', win: '¡Goles! El estadio entero grita tu nombre.' },
   { id: 'moto', g: 'moto', n: 'Rayo Conejo', i: 'rabbit', t: 3, en: 'Fast and safe!', intro: 'Rayo Conejo salta rampas sin pestañear. Aterriza mejor que él.', win: 'Aterrizaje perfecto. Rayo te choca los cinco.' },
-  { id: 'traffic', g: 'traffic', n: 'Lobo Bocina', i: 'wolf', t: 3, en: 'Watch the road!', intro: 'Lobo Bocina cree que la carretera es suya. Esquiva los conos y demuéstrale lo contrario.', win: 'Lobo se aparta. ¡Carretera libre hacia la final!' },
+  { id: 'traffic', g: 'traffic', n: 'Lobo Bocina', i: 'wolf', t: 3, en: 'Watch the road!', intro: 'Lobo Bocina cree que la pista es suya. Derrapa en las curvas y demuéstrale lo contrario.', win: 'Lobo se aparta. ¡Carretera libre hacia la final!' },
   { id: 'bridge', g: 'bridge', n: 'Rey Águila', i: 'eagle', t: 6, en: 'You are the champion!', intro: '¡GRAN FINAL! El Rey Águila robó la Estrella Dorada. Cruza el puente antes que nadie y recupérala.', win: '¡La Estrella Dorada brilla otra vez sobre el Valle!' },
 ];
 
@@ -55,7 +55,7 @@ export const COPAS = [
     { id: 'ballena', g: 'simon', n: 'Ballena Cantora', t: 4, en: 'Sing with me!', intro: 'Su canción se oye en todo el océano. Escúchala y repítela.', win: '¡Qué oído! Ahora cantáis a dúo.' },
     { id: 'payaso', g: 'sort', n: 'Pepo Pez Payaso', t: 4, en: 'Tidy up, please!', intro: 'Pepo tiene la anémona patas arriba. ¿Quién ordena antes los colores?', win: 'Pepo por fin encuentra sus calcetines. ¡Si no tiene pies!' },
     { id: 'cangrejo', g: 'fruit', n: 'Pinzas el Cangrejo', t: 4, en: 'Snip, snip!', intro: 'Con dos pinzas corta el doble de fruta. O eso dice.', win: 'Pinzas te prepara una macedonia de campeonato.' },
-    { id: 'tiburon', g: 'traffic', n: 'Turbo el Tiburón', t: 4, vel: 1.08, en: 'Out of my way!', intro: 'Turbo nada tan rápido que se salta los semáforos del arrecife.', win: 'Turbo promete ir más despacio. Un poquito.' },
+    { id: 'tiburon', g: 'traffic', n: 'Turbo el Tiburón', t: 4, en: 'Out of my way!', intro: 'Turbo nada tan rápido que se salta los semáforos del arrecife.', win: 'Turbo promete ir más despacio. Un poquito.' },
     { id: 'globo', g: 'penalties', n: 'Don Pez Globo', t: 4, en: 'I am a big goalkeeper!', intro: '¡Semifinal! Cuando se hincha, tapa media portería.', win: '¡Gol por toda la escuadra! Don Pez Globo se ha deshinchado.' },
     { id: 'orca', g: 'bridge', n: 'Capitana Orca', t: 6, en: 'Give me back my pearl!', intro: '¡GRAN FINAL! La Capitana Orca guarda la Perla en su barco. Cruza antes que nadie.', win: 'La Capitana cumple su palabra: la Perla es tuya.' },
   ] },
@@ -64,7 +64,7 @@ export const COPAS = [
     { id: 'pinguino', g: 'bubbles', n: 'Patín el Pingüino', t: 5, vel: 1.08, en: 'Slip and slide!', intro: 'Patín se desliza sobre la tripa y explota burbujas con el pico.', win: 'Patín te da el color naranja y una bufanda.' },
     { id: 'morsa', g: 'sort', n: 'Doña Morsa', t: 5, en: 'Everything in its place!', intro: 'Doña Morsa tiene la despensa ordenada por colores. No le muevas nada.', win: 'Doña Morsa te da el color amarillo y una sardina.' },
     { id: 'reno', g: 'moto', n: 'Trueno el Reno', t: 3, en: 'Jump, jump, jump!', intro: 'Trueno ha cambiado el trineo por una moto. ¡Y salta rampas!', win: 'Trueno te da el color rojo, como su nariz.' },
-    { id: 'husky', g: 'traffic', n: 'Kira la Husky', t: 5, vel: 1.08, en: 'Follow the road!', intro: 'Kira guía trineos en plena ventisca y nunca choca.', win: 'Kira te da el color verde y un ladrido de alegría.' },
+    { id: 'husky', g: 'traffic', n: 'Kira la Husky', t: 4, en: 'Follow the road!', intro: 'Kira guía trineos en plena ventisca y nunca choca.', win: 'Kira te da el color verde y un ladrido de alegría.' },
     { id: 'oso', g: 'fruit', n: 'Bruno el Oso Polar', t: 5, en: 'Ice cream time!', intro: 'Bruno hace helados de fruta y necesita muchísima. ¡A cortar!', win: 'Bruno te da el color azul y un helado de fresa.' },
     { id: 'foca', g: 'penalties', n: 'Flora la Foca', t: 6, en: 'Nice save!', intro: '¡Semifinal! Flora para balones hasta con la nariz.', win: 'Flora te da el color violeta y su balón firmado.' },
     { id: 'yeti', g: 'bridge', n: 'Rey Yeti', t: 6, vel: 1.08, en: 'Who dares to cross?', intro: '¡GRAN FINAL! El Rey Yeti guarda el último color al otro lado del río helado.', win: 'El Rey Yeti solo quería compañía. ¡Ya sois amigos!' },
@@ -83,7 +83,7 @@ export const COPAS = [
     { id: 'gluon', g: 'bubbles', n: 'Gluón el Moco', t: 5, vel: 1.1, en: 'Sticky bubbles!', intro: 'Gluón hace burbujas de moco espacial. ¡No te quedes pegado!', win: 'Gluón explota de risa. Lo ha dejado todo perdido.' },
     { id: 'tuerca', g: 'g2048', n: 'Robot Tuerca', t: 3, en: 'Beep! Double it!', intro: 'Tuerca calcula con luces y tornillos. Bip, bip, bop.', win: 'Error, error: Tuerca no esperaba perder.' },
     { id: 'gata', g: 'simon', n: 'Gata Cósmica', t: 6, en: 'Listen to the stars!', intro: 'Las estrellas suenan si sabes escuchar. La Gata conoce todas sus notas.', win: 'La Gata ronronea en do mayor.' },
-    { id: 'zum', g: 'traffic', n: 'Piloto Zum', t: 6, vel: 1.12, en: 'Faster than light!', intro: 'Zum conduce un platillo volante y no usa el intermitente.', win: 'Zum aparca, por primera vez en su vida.' },
+    { id: 'zum', g: 'traffic', n: 'Piloto Zum', t: 5, en: 'Faster than light!', intro: 'Zum conduce un platillo volante y no usa el intermitente.', win: 'Zum aparca, por primera vez en su vida.' },
     { id: 'planeta', g: 'penalties', n: 'Planeta Gol', t: 6, vel: 1.08, en: 'My ring stops everything!', intro: 'Tiene un anillo enorme y para casi todos los balones.', win: '¡Golazo! El balón se ha quedado en órbita.' },
     { id: 'cometa', g: 'moto', n: 'Cometa Chispa', t: 3, moto: 4, en: 'Catch my tail!', intro: '¡Semifinal! Chispa da la vuelta al Sol sin tocar el freno.', win: 'Chispa te deja su estela. ¡Quema un poco!' },
     { id: 'dragon', g: 'bridge', n: 'Dragón Nebulosa', t: 6, vel: 1.12, en: 'The stars are mine!', intro: '¡GRAN FINAL! El Dragón Nebulosa coleccionaba estrellas y desordenó el cielo. Cruza el puente antes que él.', win: 'El Dragón devuelve las estrellas y te ayuda a colocarlas.' },
@@ -120,7 +120,7 @@ export function elegirRivales(n, azar = Math.random) { // sin repetir juego; las
   return out;
 }
 // Estrellas que hace el rival, según lo difícil que sea (0-3). Siempre se le puede ganar.
-export const MARCAS = { fruit: [2, 3, 4, 5], bubbles: [2, 3, 4, 5], memory: [3, 3, 4, 4], simon: [2, 3, 4, 5], rope: [2, 2, 3, 4], sort: [4, 4, 5, 5], g2048: [1, 1, 2, 3], penalties: [2, 2, 4, 4], moto: [1, 2, 3, 3], traffic: [2, 3, 5, 6], bridge: [2, 3, 4, 4] };
+export const MARCAS = { fruit: [2, 3, 4, 5], bubbles: [2, 3, 4, 5], memory: [3, 3, 4, 4], simon: [2, 3, 4, 5], rope: [2, 2, 3, 4], sort: [4, 4, 5, 5], g2048: [1, 1, 2, 3], penalties: [2, 2, 4, 4], moto: [1, 2, 3, 3], traffic: [1, 2, 3, 4], bridge: [2, 3, 4, 4] };
 export const marca = (id, nivel) => MARCAS[rival(id).g][Math.max(0, Math.min(3, nivel))];
 
 export const DIVISIONES = [{ n: 'Bronce', c: '#d08c4e', vel: 1 }, { n: 'Plata', c: '#b8c4d2', vel: 1 }, { n: 'Oro', c: '#ffc62e', vel: 1.08 }, { n: 'Diamante', c: '#6fe3ff', vel: 1.12 }];

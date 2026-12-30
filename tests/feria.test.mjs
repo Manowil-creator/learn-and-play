@@ -10,7 +10,7 @@ const lee = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const fun = lee('js/fun.js');
 
 test('cada juego con reglas tiene su entrada dibujada', () => {
-  const titulos = new Set([...['js/fun.js', 'js/ajedrez-juego.js', 'js/damas-juego.js'].flatMap(f => [...lee(f).matchAll(/shell\(app, ?['"]([^'"]+)['"]/g)].map(m => m[1]))]);
+  const titulos = new Set([...['js/fun.js', 'js/ajedrez-juego.js', 'js/damas-juego.js'].flatMap(f => [...lee(f).matchAll(/shell\(app, ?['"]([^'"]+)['"]/g)].map(m => m[1])), lee('js/coches-juego.js').match(/TITULO ?= ?'([^']+)'/)[1]]);
   assert.ok(titulos.size >= 13, [...titulos].join());
   for (const t of titulos) assert.ok(ENTRADAS[t], t);
 });

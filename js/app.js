@@ -32,7 +32,8 @@ import { errorTexto } from './cuenta.js';
 import { apuntaTodos, punto } from './buzon.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.61.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, bridgeRace } from './fun.js?v=4.62.0';
+import { carreras } from './coches-juego.js';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 import { modaGame } from './moda-juego.js';
@@ -44,7 +45,7 @@ import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 import { vigila, avisoHtml, avisoActivo } from './version.js';
 
-const APP_VERSION = '4.61.0';
+const APP_VERSION = '4.62.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -100,11 +101,11 @@ const ACCION = [
   ['rope', cutRope, 'candy', 'Alimenta a la rana', 'Corta la cuerda', 'green'],
   ['penalties', penalties, 'soccer', 'Penaltis', 'Chuta y marca gol', 'green'],
   ['moto', hillMoto, 'moto', 'Motocross', 'Equilibrio y saltos', 'orange'],
-  ['traffic', traffic, 'car', 'Esquiva el tráfico', 'Elige tu carril', 'blue'],
+  ['traffic', carreras, 'car', 'Carreras de coches', 'Derrapes, saltos y turbo', 'blue'],
   ['bubbles', bubbles, 'bubbles', 'Burbujas', 'Explota las estrellas', 'purple'],
 ];
 // Los juegos que usan los campeonatos
-const LAUNCH = { fruit: fruitSlice, bubbles, memory: emojiMemory, simon, rope: cutRope, sort: ballSort, g2048: game2048, penalties, moto: hillMoto, traffic, bridge: bridgeRace, damas };
+const LAUNCH = { fruit: fruitSlice, bubbles, memory: emojiMemory, simon, rope: cutRope, sort: ballSort, g2048: game2048, penalties, moto: hillMoto, traffic: carreras, bridge: bridgeRace, damas };
 // Minutos de Friends Stars que puede gastar hoy (con el límite de la familia, si lo hay) y los que tiene en total
 const minutos = p => Math.ceil(tiempoFs(p).hoy), guardados = p => Math.ceil(tiempoFs(p).guardados), min = n => `${n} ${n === 1 ? 'minuto' : 'minutos'}`;
 
