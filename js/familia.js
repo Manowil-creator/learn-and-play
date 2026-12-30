@@ -96,11 +96,13 @@ export function semanaHtml(p, nombre, consejo) {
     ${s.inventos ? fila('toolbox', 'En el taller de inventos', `<p>Ha hecho funcionar ${s.inventos} ${s.inventos === 1 ? 'máquina' : 'máquinas'}. En casa, montad una con cajas, libros y una canica, y dejad que falle: cada fallo le dice qué cambiar. Con los enchufes, nunca.</p>`) : ''}</details>` : ''}</section>`;
 }
 
+// Un ajuste en una fila: qué es, cómo está ahora y «Cambiar»
+export const filaAjuste = (ic, que, ahora) => `<summary class="aj">${icon(ic)}<span class="aj-t"><small>${que}</small><b>${ahora}</b></span><span class="aj-c">Cambiar</span></summary>`;
 // Límite diario: lo que hay puesto, lo que ha jugado hoy y los botones para cambiarlo
 // otros: cuántos jugadores más hay, para poder ponerles el mismo
 export function limiteHtml(p, nombre, otros = 0) {
   const t = tiempoFs(p), hoy = Math.round(t.jugados), g = Math.ceil(t.guardados);
-  return `<details id="limite" class="age-picker"><summary>${icon('stopwatch')} Friends Stars al día: <b>${t.limite ? min(t.limite) : 'sin límite'}</b> <span>Cambiar</span></summary>
+  return `<details id="limite" class="age-picker">${filaAjuste('stopwatch', 'Friends Stars al día', t.limite ? min(t.limite) : 'Sin límite')}
     <p>Hoy ha jugado ${min(hoy)}. Tiene ${min(g)} ${g === 1 ? 'ganado' : 'ganados'} por aprender.</p>
     <div class="row limites" role="group" aria-label="Límite diario de Friends Stars">${LIMITES.map(n => `<button class="age ${n === t.limite ? 'selected' : ''}" data-limite="${n}" aria-pressed="${n === t.limite}"><strong>${n || 'Sin límite'}</strong>${n ? '<span>min</span>' : ''}</button>`).join('')}</div>
     ${otros ? '<p class="row"><button id="limite-todos" class="ghost">Poner el mismo a todos</button></p><p id="limite-msg" role="status" aria-live="polite"></p>' : ''}<p class="nota">Es el límite de ${nombre}: cada jugador tiene el suyo. Los minutos que no gasta se guardan para otro día, y un minuto antes de parar el juego avisa. Los demás juegos no tienen límite.</p></details>`;
@@ -109,7 +111,7 @@ export function limiteHtml(p, nombre, otros = 0) {
 const LINEA = { no: ['No', 'Juega solo contra la máquina'], sala: ['Con código', 'Solo en salas privadas, con quien tenga el código'], todas: ['Todas', 'También en salas públicas, con gente que no conoce'] };
 export function enLineaHtml(p, nombre) {
   const m = enLinea(p);
-  return `<details id="en-linea" class="age-picker"><summary>${icon('family')} Partidas en línea: <b>${m === 'no' ? 'no permitidas' : m === 'sala' ? 'con código' : 'todas'}</b> <span>Cambiar</span></summary>
+  return `<details id="en-linea" class="age-picker">${filaAjuste('globe', 'Partidas en línea', m === 'no' ? 'No permitidas' : m === 'sala' ? 'Con código' : 'Todas')}
     <label for="alias">Alias de ${nombre} en Friends Stars</label><div class="row alias-f"><input id="alias" class="spell-input" maxlength="14" autocomplete="off" value="${p.alias || limpiaNombre(p.nombre)}"><button id="alias-ok" class="ghost">Guardar alias</button></div>
     <p class="nota">Es lo que ven los demás en las partidas en línea. Mejor que no sea su nombre y apellidos.</p>
     <p>¿Puede jugar por internet con otras personas?</p>

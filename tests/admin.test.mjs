@@ -1,4 +1,4 @@
-// v4.54.0 «Panel de administración»: el permiso está en la base de datos, y lo que escribe una familia no puede hacer nada en la pantalla del administrador
+// v4.55.0 «Panel de administración»: el permiso está en la base de datos, y lo que escribe una familia no puede hacer nada en la pantalla del administrador
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -29,7 +29,7 @@ test('lo que manda una familia se escapa siempre', () => {
 });
 test('un jugador: su semana y sus ajustes', () => {
   const h = A.jugadorHtml({ uid: 'a', nombre: 'Lola', alias: 'Lol', curso: '3', p: { stars: 5, alias: 'Lol', online: 'sala', limiteFs: 30, dias: [localDay()], diario: { [localDay()]: { mision: 1, fs: 12 } } } }, 2);
-  assert.match(h, /1 lección o misión y 12 minutos/); assert.match(h, /selected value="30"/); assert.match(h, /solo con código/); assert.match(h, /selected value="3"/);
+  assert.match(h, /1 lección o misión y 12 minutos/); assert.match(h, /selected value="30"/); assert.match(h, /Solo con código/); assert.match(h, /selected value="3"/);
 });
 test('solo viaja lo que se ha tocado, y permitir las partidas en línea no se puede', () => {
   const c = (k, antes, value, type = 'text', checked = false) => ({ dataset: { k, antes }, value, type, checked });
@@ -41,3 +41,16 @@ test('el ajuste llega al dispositivo aunque el niño haya seguido practicando', 
   assert.deepEqual(fusion(base, aqui, { curso: '4', p: { ...resto, nombre: 'Lola B', online: 'no' } }), { curso: '4', p: { nombre: 'Lola B', alias: 'Lol', stars: 14, online: 'no' } });
 });
 test('la familia sabe lo que puede ver quien administra', () => { const p = leer('privacidad.html'); assert.match(p, /Qué puede ver y hacer quien administra/); assert.doesNotMatch(p, /acceso solo para esa cuenta/); });
+test('la pantalla va en la dirección, y solo se acepta un identificador de verdad', () => {
+  const id = '00000000-0000-0000-0000-00000000000a';
+  assert.deepEqual(A.rutaDe('#familia=' + id), { que: 'familia', id }); assert.equal(A.rutaDe('#familias').que, 'familias');
+  for (const h of ['', '#', '#resumen', '#familia=', '#familia=<img>', '#familia=' + id + 'x']) assert.equal(A.rutaDe(h).que, 'resumen', h);
+});
+test('la gráfica se puede leer sin verla, también vacía', () => {
+  const h = A.columnasHtml([{ d: '2026-12-01', n: 3 }, { d: '2026-12-02', n: 1 }]); assert.match(h, /role="img" aria-label="Últimos 2 días\. El día con más, 1 dic[^"]*: 3 jugadores/); assert.match(h, /<table>/);
+  assert.match(A.columnasHtml([]), /Sin datos/); assert.match(A.columnasHtml([{ d: '2026-12-01', n: 0 }]), /0 jugadores/);
+});
+test('en administración nada se lee por debajo de 16 px y hay dónde anunciar lo que pasa', () => {
+  const c = leer('css/admin.css'); for (const [, x] of c.matchAll(/font(?:-size)?:[^;}]*?(\d*\.?\d+)rem/g)) assert.ok(+x >= 1, x);
+  assert.match(leer('admin.html'), /<\/main>\s*<p id="ad-di" role="status">/);
+});

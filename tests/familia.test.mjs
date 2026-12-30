@@ -96,7 +96,7 @@ test('semana: sin actividad, recién llegado o con datos raros, se lee bien', ()
     const h = F.semanaHtml(p, 'Leo', consejo(p, 'Leo')) + F.limiteHtml(p, 'Leo') + familyReport(p); limpio(h); assert.doesNotMatch(h, /<b>'/);
   }
   assert.match(F.semanaHtml(P.sanitize(null), 'Leo', consejo(P.sanitize(null), 'Leo')), /aún no ha hecho lecciones/);
-  assert.match(F.limiteHtml(P.sanitize(null), 'Leo'), /sin límite<\/b>/);
+  assert.match(F.limiteHtml(P.sanitize(null), 'Leo'), /Sin límite<\/b>/);
 });
 
 test('un fallo suelto no es una dificultad, ni lo es algo que acaba de aprender', () => {
