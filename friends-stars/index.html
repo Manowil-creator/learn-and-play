@@ -152,9 +152,9 @@ body:not([data-scr=menu]) #sndBtn{display:none}
 .mfoot{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.mfoot .mid{margin-top:12px}#change{background:var(--y)}#change small{font-size:.72em}
 #tutSkip{position:fixed;top:max(6px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));margin:0;z-index:12;min-height:46px}body:not([data-tut][data-scr=play]) #tutSkip{display:none}
 .codebox{display:flex;gap:10px;justify-content:center}
-.codebox span{width:64px;height:76px;border:4px solid var(--ink);border-radius:16px;background:#fff6c9;font-size:48px;line-height:68px;color:var(--ink);box-shadow:0 4px 0 var(--ink)}
-.codebox.sm span{width:40px;height:50px;font-size:32px;line-height:44px;border-radius:12px}
-.codebox span:nth-child(1){background:#dcecff}.codebox span:nth-child(2){background:#ffe0e3}.codebox span:nth-child(3){background:#e2fbe0}.codebox span:nth-child(4){background:#fff3c4}
+.codebox span{width:52px;height:64px;border:4px solid var(--ink);border-radius:16px;background:#fff6c9;font-size:40px;line-height:56px;color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+.codebox.sm span{width:36px;height:46px;font-size:28px;line-height:40px;border-radius:12px}
+.codebox span:nth-child(1){background:#dcecff}.codebox span:nth-child(2){background:#ffe0e3}.codebox span:nth-child(3){background:#e2fbe0}.codebox span:nth-child(4){background:#fff3c4}.codebox span:nth-child(5){background:#f0e0ff}.codebox span:nth-child(6){background:#ffe8cf}
 .pad{display:grid;grid-template-columns:repeat(6,64px);gap:10px;justify-content:center;margin-top:14px}
 .pad button{height:58px;border-radius:16px;font-size:30px;background:#f1edff;box-shadow:0 4px 0 var(--ink)}
 .pad button:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
@@ -543,7 +543,7 @@ body:not([data-scr=menu]) #goalBar{display:none}
         <button id="mkPub" class="mid mk"><i data-ico="people"></i> Crear sala pública</button>
         <button id="mkPriv" class="mid pv"><i data-ico="house"></i> Crear sala privada</button>
         <button id="byCode" class="mid jn"><i data-ico="key"></i> Tengo un código</button>
-        <p class="hint">Las salas privadas no salen en la lista: comparte su código de 4 números con tus amigos.</p>
+        <p class="hint">Las salas privadas no salen en la lista: comparte su código de 6 números con tus amigos.</p>
       </div>
     </div>
   </div>
@@ -552,7 +552,7 @@ body:not([data-scr=menu]) #goalBar{display:none}
 <div id="joinpad" class="screen hidden">
   <div class="card padc">
     <button class="x" id="padX" aria-label="Volver">✕</button>
-    <div class="codebox" id="padCode"><span></span><span></span><span></span><span></span></div>
+    <div class="codebox" id="padCode"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <div class="pad" id="pad"></div>
     <p class="err" id="padErr"></p>
   </div>
@@ -3064,7 +3064,7 @@ async function roomBusOpen(){
   const bus=await getBus();if(!bus){ROOMS.users--;return null;}
   if(ROOMS.bus)return ROOMS.bus;
   const b=bus('fs-salas',(ev,m)=>{
-    if(ev==='ad'&&m&&/^\d{4}$/.test(m.code)){if(m.gone)delete ROOMS.list[m.code];else ROOMS.list[m.code]=Object.assign({},m,{t:Date.now()});if(!$('rooms').classList.contains('hidden'))renderRooms();}
+    if(ev==='ad'&&m&&/^\d{6}$/.test(m.code)){if(m.gone)delete ROOMS.list[m.code];else ROOMS.list[m.code]=Object.assign({},m,{t:Date.now()});if(!$('rooms').classList.contains('hidden'))renderRooms();}
     else if(ev==='q'&&NET.mode==='host')hostAd();
   },st=>{if(st==='ok'){b.send('q',{});if(NET.mode==='host')hostAd();}});
   ROOMS.bus=b;try{await b.ready;}catch(e){b.close();ROOMS.bus=null;ROOMS.users--;return null;}
@@ -3110,7 +3110,7 @@ async function createRoom(priv){
     await new Promise(r=>setTimeout(r,500));
     let code,sess=null;
     for(let tries=0;tries<4&&!sess;tries++){
-      for(let k=0;k<30;k++){code=String(ri(1000,9999));if(!ROOMS.list[code])break;}
+      for(let k=0;k<30;k++){code=String(ri(100000,999999));if(!ROOMS.list[code])break;}
       sess=await openSession(code,true);if(!sess){roomBusRelease();return;}
       // por si hay una sala privada con ese mismo código: se mira medio segundo y si hay alguien, se prueba otro
       await new Promise(r=>setTimeout(r,500));
@@ -3146,11 +3146,11 @@ $('roomList').addEventListener('click',e=>{const b=e.target.closest('[data-code]
 $('padX').onclick=()=>{uiSound('tap');openRooms();};
 $('byCode').onclick=()=>{uiSound('tap');openPad();};
 let padVal='';
-function renderPad(){$('padCode').innerHTML=[0,1,2,3].map(i=>`<span>${padVal[i]||''}</span>`).join('');}
+function renderPad(){$('padCode').innerHTML=[0,1,2,3,4,5].map(i=>`<span>${padVal[i]||''}</span>`).join('');}
 function openPad(){padVal='';$('padErr').textContent='';show('joinpad');
   $('pad').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-k="${n}">${n}</button>`).join('')+'<button data-k="del" class="del" aria-label="Borrar">⌫</button><button data-k="ok" class="ok">¡ENTRAR!</button>';renderPad();}
 $('pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;uiSound('tap');
-  if(k==='del')padVal=padVal.slice(0,-1);else if(k==='ok'){if(padVal.length===4)joinRoom(padVal,$('padErr'));else $('padErr').textContent='Faltan números';}else if(padVal.length<4)padVal+=k;renderPad();});
+  if(k==='del')padVal=padVal.slice(0,-1);else if(k==='ok'){if(padVal.length===6)joinRoom(padVal,$('padErr'));else $('padErr').textContent='Faltan números';}else if(padVal.length<6)padVal+=k;renderPad();});
 async function joinRoom(code,msgEl){
   if(busy||LP.online==='no')return;busy=true;msgEl.textContent='Entrando en la sala '+code+'…';
   try{const sess=await openSession(code,false);if(!sess){msgEl.textContent='';return;}
