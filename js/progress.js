@@ -82,6 +82,8 @@ export function load() {
   catch { return defaults(); }
 }
 export function save(p) { localStorage.setItem(KEY(), JSON.stringify(p)); }
+// El de otro jugador, sin elegirlo
+export const saveDe = (id, p) => localStorage.setItem('learn-and-play-progress' + (id && '-' + id), JSON.stringify(p));
 export function addStars(n, game) { const p = load(); p.stars += n; p.played[game] = (p.played[game] || 0) + 1; save(p); return p; }
 // Días en los que ha aprendido algo: los últimos (para «Esta semana») y el total (para su medalla). Un día sin entrar no quita nada.
 // Hasta la v3.23 se guardaba una racha: de ella y del historial salen los primeros días.

@@ -1,4 +1,4 @@
-// La zona de familias en pantalla (v4.36), en tres partes: el progreso de cada niño, los jugadores y los ajustes. Se entra con el código de adultos (js/app.js).
+// La zona de familias en pantalla (v4.36), en cuatro partes: el progreso de cada niño, el buzón, los jugadores y los ajustes. Se entra con el código de adultos (js/app.js).
 import { load, save, cursoActual, cursoDe, guardarCurso, masteryStats, parseProgress, sanitize, localDay, diasDe, planHoy, perfiles, perfilActual, elegirPerfil, limpiaNombre, PERFILES } from './progress.js';
 import { characterArt } from './characters.js';
 import { ficha, personajeDe, CURSOS } from './panel.js';
@@ -14,10 +14,12 @@ import { probarMicro } from './pronuncia.js';
 import { fichaImprimir } from './ficha-imprimir.js';
 import { juntosHtml, juntosGame } from './juntos.js';
 import * as nube from './nube.js';
+import { buzonHtml, leida, punto } from './buzon.js';
 import { cuentaHtml, cuentaActiva } from './cuenta.js';
 import { icon } from './art.js';
 
-const PARTES = [['progreso', 'target', 'Progreso'], ['jugadores', 'family', 'Jugadores'], ['ajustes', 'muscle', 'Ajustes']];
+const PARTES = [['progreso', 'target', 'Progreso'], ['buzon', 'buzon', 'Buzón'], ['jugadores', 'family', 'Jugadores'], ['ajustes', 'muscle', 'Ajustes']];
+const DE_TODOS = ['buzon', 'ajustes']; // no son de un jugador
 let parte = 'progreso', recien = false;
 const abiertos = new Set(); // los apartados que siguen abiertos al volver a pintar
 const cierra = () => abiertos.clear();
@@ -66,6 +68,7 @@ const CUERPO = {
       <details data-d="copia"><summary>${icon('lock')} Copia de seguridad</summary><p>Guarda en un archivo el progreso de ${nombre} y ábrelo en otro móvil. Con la cuenta de familia, en Ajustes, no hace falta.</p><div class="row"><button id="export-progress">${icon('export')} Guardar copia de ${nombre}</button><label class="import-label">${icon('import')} Abrir una copia<input id="import-progress" type="file" accept="application/json" hidden></label></div><p class="nota">La copia que abras cambia el progreso de ${nombre}, y te pediremos otra vez el código.</p></details>
       <details data-d="quitar"><summary>${icon('trash')} Empezar de cero o quitar a ${nombre}</summary><p><b>Empezar de cero</b> borra lo que ha aprendido, sus estrellas, medallas y trofeos. Se quedan su nombre, su curso, sus límites y su partida de Friends Stars.</p><p><b>Quitar jugador</b> lo borra todo, también su partida de Friends Stars.</p><p class="nota">No se puede deshacer. Si dudas, guarda antes una copia. Las dos cosas vuelven a pedir el código.</p><div class="row"><button id="de-cero" class="ghost">Empezar de cero</button><button id="quitar" class="peligro">${icon('trash')} Quitar a ${nombre}</button></div></details></section>`;
   },
+  buzon: () => buzonHtml(nube.activada()),
   ajustes: ({ version }) => `${cuentaHtml()}
       <details data-d="aparato"><summary>${icon('mobile')} Este dispositivo</summary><p class="hint">Vale para todos los jugadores.</p><div class="row"><button id="toggle-text" aria-pressed="${ajuste('texto')}">Texto grande: ${ajuste('texto') ? 'sí' : 'no'}</button><button id="toggle-motion" aria-pressed="${ajuste('quieto')}">Menos movimiento: ${ajuste('quieto') ? 'sí' : 'no'}</button><button id="toggle-mic" aria-pressed="${micro()}">${icon('microphone')} Micrófono: ${micro() ? 'sí' : 'no'}</button>${micro() ? `<button id="probar-mic">${icon('headphone')} Probar el micrófono</button>` : ''}</div>
       <p class="nota">El micrófono entiende lo que dice en inglés y le marca qué palabra repetir; en español, se graba y se oye. Todo pasa dentro del móvil: la voz no se guarda ni se envía. La primera vez se descargan unos 40 MB. Activarlo vuelve a pedir el código de adultos.</p></details>
@@ -76,8 +79,8 @@ const CUERPO = {
 };
 export function familiaHtml(c) {
   return `<section class="parents"><div class="mat-cab"><button data-ir="home" class="ghost">◀ Salir</button><h2>${icon('family')} Familia</h2></div>
-    <div class="pestanas fam-tabs" role="tablist" aria-label="Familia">${PARTES.map(([id, ic, t]) => `<button role="tab" data-parte="${id}" aria-selected="${id === parte}">${icon(ic)} ${t}</button>`).join('')}</div>
-    <div role="tabpanel">${parte !== 'ajustes' && !c.yo.usado ? nadie : `${parte === 'ajustes' ? '' : hijosHtml(c.jugadores, c.yo)}${CUERPO[parte]({ ...c, curso: cursoActual() })}`}</div></section>`;
+    <div class="pestanas fam-tabs" role="tablist" aria-label="Familia">${PARTES.map(([id, ic, t]) => `<button role="tab" data-parte="${id}" aria-selected="${id === parte}">${icon(ic)} ${t}${id === 'buzon' ? punto() : ''}</button>`).join('')}</div>
+    <div role="tabpanel">${!DE_TODOS.includes(parte) && !c.yo.usado ? nadie : `${DE_TODOS.includes(parte) ? '' : hijosHtml(c.jugadores, c.yo)}${CUERPO[parte]({ ...c, curso: cursoActual() })}`}</div></section>`;
 }
 
 // acciones: pinta(foco): vuelve a pintar sin mover la página; cambia(): ha cambiado el jugador o su curso; vuelve(): pinta desde arriba; prueba(materia); sinNadie(): no queda ningún jugador; aplica(): los ajustes del dispositivo
@@ -88,7 +91,7 @@ export function familiaActiva(app, { themes, jugadores, yo, nombre, pinta, cambi
   en('[data-parte]', b => { parte = b.dataset.parte; cierra(); vuelve().then(() => { const t = $(`[data-parte=${parte}]`); if (t) t.focus({ preventScroll: true }); }); });
   en('[data-hijo]', b => { elegirPerfil(b.dataset.hijo); cambia(`[data-hijo="${b.dataset.hijo}"]`); });
   en('#hijo-otro', () => ficha(app, jugadores.find(x => !x.usado).id, () => { cierra(); cambia(); window.scrollTo({ top: 0 }); }, vuelve));
-  if (parte !== 'ajustes' && !yo.usado) return;
+  if (!DE_TODOS.includes(parte) && !yo.usado) return;
 
   if (parte === 'progreso') {
     en('[data-prueba]', b => prueba(b.dataset.prueba));
@@ -119,6 +122,16 @@ export function familiaActiva(app, { themes, jugadores, yo, nombre, pinta, cambi
       const queda = perfiles().find(x => x.usado); if (!queda) { olvidaJugador(); return sinNadie(); }
       elegirPerfil(queda.id); cambia(); window.scrollTo({ top: 0 });
     };
+  }
+  if (parte === 'buzon') {
+    // Al abrir una carta deja de ser nueva
+    app.querySelectorAll('.bz').forEach(d => d.addEventListener('toggle', () => {
+      const x = d.querySelector('.bz-nuevo'), t = $('[data-parte=buzon]'); if (!d.open || !x) return; x.remove();
+      if (d.dataset.semana) leida(d.dataset.semana); else nube.mensajeLeido(d.dataset.mensaje).catch(() => {});
+      const y = t.querySelector('.punto'); if (y) y.outerHTML = punto();
+    }));
+    en('[data-borra]', async b => { b.disabled = true; try { await nube.borraMensaje(b.dataset.borra); pinta('[data-parte=buzon]').then(() => di('#bz-msg', 'Mensaje borrado.')); } catch { b.disabled = false; di('#bz-msg', 'No se ha podido borrar. Comprueba la conexión.'); } });
+    nube.traeMensajes().then(si => { if (si && $('#bz-t')) pinta(); }).catch(() => {});
   }
   if (parte === 'ajustes') {
     cuentaActiva(app, { recien, adulto, cambia: t => { abiertos.add('cuenta'); cambia().then(() => { const m = $('#cta-msg'); if (m) { m.textContent = t; m.classList.add('ok'); m.scrollIntoView({ block: 'center' }); } }); } }); recien = false;

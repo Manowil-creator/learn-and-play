@@ -100,8 +100,8 @@ export const cuantosSabe = (D, m) => Object.values(D[m]).filter(e => e.n).length
 // Los que dan luces y cosas para el cuarto: todos menos los que se saltó en la prueba de nivel
 export const cuantosGanados = (D, m) => Object.values(D[m]).filter(ganado).length;
 export const cuantosComprobados = (D, m) => Object.values(D[m]).filter(comprobado).length;
-// Temas aprendidos desde un día, con su guía
-export const aprendidosDesde = (D, m, dia) => Object.entries(D[m]).filter(([, e]) => e.n && e.a >= dia).sort((a, b) => a[1].a < b[1].a ? 1 : -1).map(([k]) => temaPorClave(m, k));
+// Temas aprendidos desde un día (y hasta otro), con su guía
+export const aprendidosDesde = (D, m, dia, hasta = '9') => Object.entries(D[m]).filter(([, e]) => e.n && e.a >= dia && e.a <= hasta).sort((a, b) => a[1].a < b[1].a ? 1 : -1).map(([k]) => temaPorClave(m, k));
 // Temas en marcha: { id, nombre, avance, flojo }. flojo: cinco respuestas o más y menos de la mitad a la primera
 export const enMarcha = (D, m) => Object.entries(D[m]).filter(([, e]) => !e.n && e.r.length).map(([k, e]) => { const x = temaPorClave(m, k); return { id: x.id, nombre: x.nombre, avance: avanceTema(e), flojo: e.r.length >= 5 && aciertos(e) * 2 < e.r.length }; });
 export const cuantosSeguros = (D, m) => Object.values(D[m]).filter(e => e.n >= SEGURO).length;

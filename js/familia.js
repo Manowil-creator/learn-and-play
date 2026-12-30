@@ -43,7 +43,7 @@ export function semanaDe(p) {
 }
 
 const fecha = d => { const [a, m, x] = d.split('-').map(Number); return new Date(a, m - 1, x).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }); };
-const lista = l => `<ul>${l.map(x => `<li>${x.que[0].toUpperCase() + x.que.slice(1)}${/ingl[eé]s/i.test(x.que) ? '' : ` <small>${MATERIA[x.mat]}</small>`}</li>`).join('')}</ul>`;
+export const lista = l => `<ul>${l.map(x => `<li>${x.que[0].toUpperCase() + x.que.slice(1)}${/ingl[eé]s/i.test(x.que) ? '' : ` <small>${MATERIA[x.mat]}</small>`}</li>`).join('')}</ul>`;
 const VISTOS = 3;
 const y = l => l.join(', ').replace(/, ([^,]*)$/, ' y $1');
 // A qué ritmo responde: una frase con lo que significa, las materias que se salen de su ritmo y los temas que acierta despacio

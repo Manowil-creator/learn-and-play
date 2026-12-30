@@ -1,9 +1,8 @@
 // La cuenta de familia (v4.0): guarda el progreso de los jugadores en el mismo Supabase que Friends Stars y con la misma sesión.
 // No se carga ni se conecta nada hasta que un adulto entra desde Familia. Cada jugador es una fila de lp_jugadores (supabase/cuenta-familia.sql).
 // Suben el nombre de cada jugador, para reconocerlo en todos los dispositivos (v4.39), y su alias. No suben los textos del taller.
-import { PERFILES, perfiles, sanitize, limpiaNombre, localDay } from './progress.js';
+import { PERFILES, perfiles, sanitize, limpiaNombre } from './progress.js';
 import { fusion, igual } from './fusion.js';
-import { informeDe } from './informe.js';
 
 import { SUPA } from './nube-datos.js';
 export { SUPA };
@@ -80,21 +79,24 @@ export async function vuelta() {
   history.replaceState(null, '', location.pathname);
   return { error, mia };
 }
-export async function cierra() { try { await (await cliente()).auth.signOut({ scope: 'local' }); } catch {} localStorage.removeItem(SESION); localStorage.removeItem(CLAVE); localStorage.removeItem(CORREO); quitaBases(); }
-// ---- Informe por correo (supabase/correo-familia.sql) ----
-const CORREO = 'lp-nube-correo', pide = async (f, x) => { const c = await cliente(), { data, error } = await c.rpc(f, x); if (error) throw error; return data; };
-// { listo: si el servidor puede enviar correos, semanal, sesion, falta }
-export const correos = () => pide('lp_avisos_lee');
-export async function ponCorreos({ semanal, sesion, falta }) { await pide('lp_avisos_pon', { semanal: !!semanal, sesion: !!sesion, falta: !!falta }); localStorage.removeItem(CORREO); await mandaInforme(); }
-export async function correoPrueba() { localStorage.removeItem(CORREO); await mandaInforme(); return pide('lp_correo_prueba'); }
-// El resumen de cada jugador, si ha cambiado. Si la cuenta no quiere correos el servidor dice que no, y no se vuelve a preguntar hasta otro día
-async function mandaInforme() {
-  const e = estado(), l = Object.entries(e.j).filter(([, j]) => j.v).map(([id, j]) => ({ uid: j.uid, ...informeDe(sanitize(lee(K.p + suf(id))), localStorage.getItem(K.curso + suf(id)) || '') })).slice(0, CABEN);
-  const hoy = localDay(), ya = lee(CORREO), t = JSON.stringify(l); if (!l.length || (ya && (ya.t === t || (ya.no && ya.dia === hoy)))) return;
-  let si = false; const envia = x => pide('lp_informe', { jugadores: x });
-  try { si = await envia(l).catch(x => { if (l.length > 3 && !/PGRST20|42883/.test(x && x.code || '')) return envia(l.slice(0, 3)); throw x; }); } catch (x) { if (!/PGRST20|42883/.test(x && x.code || '')) throw x; } // sin instalar en el servidor: como si no quisiera. El correo-familia.sql de la 4.32 solo admitía tres
-  localStorage.setItem(CORREO, JSON.stringify(si ? { t } : { no: 1, dia: hoy }));
+export async function cierra() { try { await (await cliente()).auth.signOut({ scope: 'local' }); } catch {} localStorage.removeItem(SESION); localStorage.removeItem(CLAVE); localStorage.removeItem(BUZON); localStorage.removeItem('lp-nube-correo'); quitaBases(); }
+// ---- Mensajes del buzón (supabase/buzon-familia.sql). Se guarda una copia para verlos sin conexión ----
+const BUZON = 'lp-nube-buzon', TB = 'lp_buzon', copia = l => localStorage.setItem(BUZON, JSON.stringify({ u: sesion().id, l }));
+export function mensajes() {
+  const b = obj(lee(BUZON)), s = sesion(); if (!activada() || !b || b.u !== s.id || !Array.isArray(b.l)) return [];
+  return b.l.filter(m => obj(m) && typeof m.id === 'string' && typeof m.titulo === 'string' && typeof m.texto === 'string' && !Number.isNaN(Date.parse(m.creado)));
 }
+// Devuelve si ha cambiado algo. Si la tabla aún no está en el servidor, el buzón solo lleva los informes
+export async function traeMensajes() {
+  if (!activada()) return false; const c = await cliente(), { data, error } = await c.from(TB).select('id,titulo,texto,creado,leido').order('creado', { ascending: false }).limit(50);
+  if (error) { if (/PGRST205|42P01/.test(error.code || '')) return false; throw error; }
+  if (!activada() || igual(data || [], mensajes())) return false; copia(data || []); return true;
+}
+export async function mensajeLeido(id) {
+  const leido = new Date().toISOString(); copia(mensajes().map(m => m.id === id ? { ...m, leido } : m));
+  const c = await cliente(), { error } = await c.from(TB).update({ leido }).eq('id', id); if (error) throw error;
+}
+export async function borraMensaje(id) { const c = await cliente(), { error } = await c.from(TB).delete().eq('id', id); if (error) throw error; copia(mensajes().filter(m => m.id !== id)); }
 
 // Borra la cuenta y todo lo guardado en la nube. Lo de este dispositivo se queda
 export async function borraCuenta() { const c = await cliente(), { error } = await c.rpc('lp_borrar_cuenta'); if (error) throw error; await cierra(); }
@@ -130,7 +132,7 @@ export function borrado(id) { const e = estado(); if (!e.j[id]) return; e.borrar
 const LUEGO = Symbol('luego'); let enCurso = null;
 const sucio = e => usados().some(id => !e.j[id] || !e.j[id].v || !igual(foto(id), lee(baseKey(e.j[id].uid)))) || e.borrar.length > 0;
 // Sube y baja lo que haya cambiado. puede(): si ahora se puede escribir el progreso (no en mitad de un juego).
-// Devuelve { cambia: si ha cambiado algo aquí, sobran: jugadores de la nube que no caben }
+// Devuelve { cambia: si ha cambiado algo aquí, sobran: jugadores de la nube que no caben, buzon: si hay cambios en los mensajes }
 export function sincroniza(puede = () => true) { return enCurso = enCurso || hazlo(puede).finally(() => { enCurso = null; }); }
 async function hazlo(puede) {
   const s = sesion(); let e = estado(); if (!e.si || !s) return { cambia: false, sobran: 0 };
@@ -172,8 +174,8 @@ async function hazlo(puede) {
       break;
     }
     e = estado(); e.ultima = Date.now(); delete e.error; guarda(e);
-    await mandaInforme().catch(() => {}); // el correo es un extra: si falla, el progreso ya está guardado
-    return { cambia, sobran };
+    const buzon = await traeMensajes().catch(() => false); // es un extra: si falla, el progreso ya está guardado
+    return { cambia, sobran, buzon };
   } catch (x) {
     if (x === LUEGO) return { cambia: false, sobran: 0 };
     const y = estado(); if (y.si) { y.error = String(x && x.message || x).slice(0, 200); guarda(y); }

@@ -18,7 +18,7 @@ const ART = {
   hero: 'person-superhero', gold: '1st-place-medal', silver: '2nd-place-medal',
   question: 'question-mark', child: 'child', printer: 'printer', trash: 'wastebasket',
   share: 'outbox-tray', export: 'outbox-tray', import: 'inbox-tray', repeat: 'repeat-button',
-  flag: 'chequered-flag', fuel: 'fuel-pump',
+  flag: 'chequered-flag', buzon: 'open-mailbox-with-raised-flag', fuel: 'fuel-pump',
   // Pestañas, materias (lugares del valle) y talleres, dibujos propios (v4.2)
   hoy: 'own:hoy', aprender: 'own:aprender', jugar: 'own:jugar', yo: 'own:yo',
   ingles: 'own:ingles', mates: 'own:mates', lengua: 'own:lengua', natura: 'own:natura', sociales: 'own:sociales',

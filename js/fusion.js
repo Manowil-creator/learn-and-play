@@ -23,6 +23,7 @@ const ENTERO = [
   [/^p\.mastery\.[^.]+$/, mayor(x => num(x.ok) + num(x.ko), x => num(x.due))],
   [/^p\.learn\.dom\.[^.]+\.[^.]+$/, mayor(x => num(x.n), x => x.p ? 0 : 1, x => x.n ? x.dia || '' : '', x => num(x.v))],
   [/^p\.prueba\.[^.]+$/, mayor(x => x.dia || '')],
+  [/^p\.buzon\.s\.[^.]+$/, mayor(x => String(x.d).split('1').length, x => num(x.l))], // el informe de una semana: el que sabe más
   [/^p\.pistas$/, mayor(x => x.dia || '', x => num(x.g))],
   [/^p\.tienda$/, mayor(x => num(x.est), x => num(x.e && x.e.dia))],
   [/^p\.liga$/, mayor(x => (x.oros || []).reduce?.((s, n) => s + num(n), 0) || 0, x => num(x.div), x => num(x.j))],

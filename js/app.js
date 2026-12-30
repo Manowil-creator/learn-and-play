@@ -27,9 +27,10 @@ import { familiaHtml, familiaActiva, alEntrar, enCuenta, recuerdaJugador, devuel
 import { pausas } from './pausa.js';
 import { MINUTOS, segundosHoy } from './sesion.js';
 import * as nube from './nube.js';
+import { apuntaTodos, punto } from './buzon.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.52.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, traffic, bridgeRace } from './fun.js?v=4.53.0';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
 import { robotGame } from './robot-juego.js';
@@ -38,7 +39,7 @@ import { enigmasGame } from './enigmas-juego.js';
 import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 
-const APP_VERSION = '4.52.0';
+const APP_VERSION = '4.53.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -167,6 +168,7 @@ const diplomasNuevos = p => { const D = learnState(p).dom; return Object.keys(D)
 
 async function home() {
   if (view !== 'family') { devuelveJugador(); curso = cursoActual(); age = ageOf(curso); if (aQuien || !perfiles().some(x => x.usado)) return empieza(aQuien); }
+  apuntaTodos();
   const themes = temas = temas || await Promise.all(Object.keys(DIBUJO).map(loadTheme));
   const p = load(), jugadores = perfiles(), yo = jugadores.find(x => x.id === perfilActual()), nombre = yo.nombre, personaje = personajeDe(p);
   if (diplomasNuevos(p)) save(p);
@@ -174,7 +176,7 @@ async function home() {
   const luces = view === 'home' || (view === 'learn' && !materia) ? lucesNuevas(p) : {};
   encendido = fraseLuces(luces);
   app.innerHTML = `
-    ${view === 'family' ? '' : `<div class="topbar"><button id="jugador" aria-label="${nombre}. Cambiar de jugador">${characterArt(personaje, 'mini')}<b>${nombre}</b><i>▼</i></button><span title="Estrellas">${icon('star','art-icon','Estrellas')} ${p.stars}</span><span class="t-medallas" title="Medallas">${icon('medal','art-icon','Medallas')} ${ganadas}</span><span title="Minutos de premio">${icon('stopwatch','art-icon','Minutos de premio')} ${guardados(p)}</span><button id="familia" aria-label="Familia, para los mayores">${icon('family')}<small>Familia</small></button></div>`}
+    ${view === 'family' ? '' : `<div class="topbar"><button id="jugador" aria-label="${nombre}. Cambiar de jugador">${characterArt(personaje, 'mini')}<b>${nombre}</b><i>▼</i></button><span title="Estrellas">${icon('star','art-icon','Estrellas')} ${p.stars}</span><span class="t-medallas" title="Medallas">${icon('medal','art-icon','Medallas')} ${ganadas}</span><span title="Minutos de premio">${icon('stopwatch','art-icon','Minutos de premio')} ${guardados(p)}</span><button id="familia" aria-label="Familia, para los mayores">${icon('family')}<small>Familia</small>${punto()}</button></div>`}
     ${PARTES[view]({ p, themes, jugadores, yo, nombre, personaje, paso, nuevas, luces })}
     ${view === 'family' ? '' : `<nav class="bottom-nav" aria-label="Navegación principal">${NAV.map(([id,ic,label])=>`<button data-nav="${id}" class="${view===id?'active':''}" ${view===id?'aria-current="page"':''}><span>${icon(ic)}</span>${label}${id==='yo'&&nuevas?`<i class="punto" aria-label="${nuevas} por recoger">${nuevas}</i>`:''}</button>`).join('')}</nav>`}`;
   if (view !== 'family') ponVoz(app);
@@ -240,7 +242,7 @@ async function home() {
     en('#phonics', () => { phonicsGame(app, home); window.scrollTo({ top: 0 }); });
     app.querySelectorAll('[data-mas]').forEach(d => { d.ontoggle = () => { d.open ? abiertos.add(d.dataset.mas) : abiertos.delete(d.dataset.mas); }; });
   }
-  if (view !== 'family') nube.alLlegar(enMenu).then(r => { if (r && r.cambia && enMenu()) cambia(); });
+  if (view !== 'family') nube.alLlegar(enMenu).then(r => { if (r && (r.cambia || r.buzon) && enMenu()) cambia(); });
   if (view === 'family') familiaActiva(app, { themes, jugadores, yo, nombre, vuelve, aplica: pintaAjustes, prueba: s => prueba(s, true), pinta: repinta,
     cambia: foco => { curso = cursoActual(); age = ageOf(curso); return repinta(foco); }, sinNadie: () => { view = 'home'; vuelve(); } });
 }
