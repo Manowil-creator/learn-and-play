@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://ilzyfcnqlfgqkhywfegb.supabase.co wss://ilzyfcnqlfgqkhywfegb.supabase.co; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Friends Stars</title>
 <meta name="theme-color" content="#3b2a8f">
@@ -3032,7 +3033,7 @@ async function joinSession(code,isHost){
     inbox[id]=bus(`fs-${code}-i-${id}`,(ev,m)=>{if(ev==='in'&&m&&m.id===id&&Array.isArray(m.a)&&states[id]){states[id].in=m.a;seen[id]=seenIn[id]=Date.now();}},()=>{});
     inbox[id].ready.catch(()=>{});};
   const main=bus('fs-'+code,(ev,m)=>{
-    if(!m||typeof m.id!=='string'||m.id===me||m.id.length>16)return;
+    if(!m||typeof m.id!=='string'||m.id===me||m.id.length>16||m.id==='__proto__'||m.id==='constructor'||m.id==='prototype')return;
     if(ev==='st'&&m.p&&typeof m.p==='object'){states[m.id]=Object.assign(states[m.id]||{},m.p);seen[m.id]=Date.now();watch(m.id);cb();}
     else if(ev==='hi'){seen[m.id]=Date.now();if(Date.now()-lastFull>300)fullSend();}
     else if(ev==='bye'){drop(m.id);cb();}
