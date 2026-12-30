@@ -1,12 +1,12 @@
 // Carreras de coches (v4.62), la pantalla: portada, carrera, escuela, resultado, garaje y mapa.
 // Conducción en coches.js, rivales en coches-rivales.js, dibujo en coches-escena.js. Sustituye a «Esquiva el tráfico».
 import { shell, text, fxMake, addStars, copaHook, enExperto, letrero, drawStarShape } from './fun.js?v=4.62.0';
-import { sfx, haptic, motor, musica, preparaMoto, revoluciones, isMuted, CARRERA } from './audio.js';
+import { sfx, haptic, motor, musica, preparaMoto, isMuted, CARRERA } from './audio.js';
 import { icon, artPath } from './art.js';
 import { rivalSVG } from './rivales.js';
 import { retos } from './retos.js';
 import { avisa, JUSTO } from './voz.js';
-import { TOTAL, KMH, CIRCUITOS, mundoDe, pista, mundo, nivelCarga } from './coches.js';
+import { TOTAL, KMH, CIRCUITOS, mundoDe, pista, mundo, nivelCarga, NIVEL_CARGA, marcha } from './coches.js';
 import { CORREDORES, nuevaCarrera, pasoCarrera, conduce, puesto, clasificacion, medallas, tiempoMedalla } from './coches-rivales.js';
 import * as PRENDAS from './coches-prendas.js';
 import { escena3d, retrato, cierraRetratos } from './coches-escena.js';
@@ -35,12 +35,12 @@ export function carreras(app, back) {
   const { cv, ctx, hud, start } = shell(app, TITULO, icon('car'), back), box = cv.parentElement, d = () => devicePixelRatio, fx = fxMake(), R = retos(box);
   const lienzo = document.createElement('canvas'); lienzo.className = 'coches-3d'; lienzo.setAttribute('aria-hidden', 'true'); box.insertBefore(lienzo, cv); cv.style.position = 'relative'; box.classList.add('con-coches');
   const E3 = escena3d(lienzo); if (!E3) { hud.textContent = 'Este dispositivo no puede dibujar las carreras en 3D.'; start.style.display = 'none'; return; }
-  let nivel = copa ? Math.min(g.max, copaHook.coches || 3) : g.max, fallos = 0, piel = aspecto(g.puesto), C, pieles, modo = 'portada', cuenta = 0, aviso = '', avisoT = 0, ultimo = 0, res = null, last = performance.now(), chirrido = 0, escala = 1, lento = 0, medidos = 0, salidaT = -9, vueltaT = 0, E = null, espera = false, luz = '';
+  let final = false, nivel = copa ? Math.min(g.max, copaHook.coches || 3) : g.max, fallos = 0, piel = aspecto(g.puesto), C, pieles, modo = 'portada', cuenta = 0, aviso = '', avisoT = 0, ultimo = 0, res = null, last = performance.now(), chirrido = 0, escala = 1, lento = 0, medidos = 0, salidaT = -9, vueltaT = 0, E = null, espera = false, luz = '';
   const son = musica(156, CARRERA), ruge = motor('dos'), I = { izquierda: false, derecha: false, derrapa: false, turbo: false, truco: false }, DEMO = { linea: 0, fallo: 0, visto: -1, pinta: 1 };
   const di = (t, s = 1.4) => { aviso = t; avisoT = s; }, quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const novato = () => !copa && !g.esc && g.max === 1 && !g.med[1];
 
-  function nueva(o = {}) { C = nuevaCarrera(nivel, { facil: copa, fallos, ...o }); pieles = [piel, ...C.rivales.map(r => aspecto(r))]; ultimo = puesto(C); vueltaT = 0; arco = null; prox = 7; E3.reset(); }
+  function nueva(o = {}) { C = nuevaCarrera(nivel, { facil: copa, fallos, ...o }); pieles = [piel, ...C.rivales.map(r => aspecto(r))]; ultimo = puesto(C); vueltaT = 0; arco = null; prox = 7; final = false; gotas = []; E3.reset(); }
   // ---- Nivel experto: un arco con tres respuestas a lo ancho de la pista ----
   let arco = null, prox = 7;
   function reto(dt) {
@@ -66,33 +66,55 @@ export function carreras(app, back) {
     ctx.save(); ctx.translate(...P(0, 0)); ctx.scale(k, k); ctx.lineJoin = 'round'; ctx.lineWidth = 9 * d() / k; ctx.strokeStyle = 'rgba(29,20,64,.8)'; ctx.stroke(T.camino); ctx.lineWidth = 4.5 * d() / k; ctx.strokeStyle = '#fff'; ctx.stroke(T.camino); ctx.restore();
     [...C.rivales.map(r => [r.c, aspecto(r).c, 4.6]), [C.yo, piel.c, 7]].forEach(([q, col, r]) => { const m = mundo(T, q.s, q.d), [u, v] = P(m.x, m.z); ctx.beginPath(); ctx.arc(u, v, r * d(), 0, 7); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = (r > 6 ? 3 : 1.8) * d(); ctx.strokeStyle = r > 6 ? '#fff' : '#1d1440'; ctx.stroke(); });
   }
+  // Velocímetro: aguja, marcha y km/h
+  let aguja = 0; function reloj(x, y, z, now) {
+    const v = C.yo.v, D = d(), [m] = marcha(v, C.T.vel), k = Math.min(1, v / (C.T.vel * 1.36)), A0 = Math.PI * .8, A1 = Math.PI * 1.4, arco = (de, a, l, c) => { ctx.strokeStyle = c; ctx.lineWidth = l; ctx.beginPath(); ctx.arc(x, y, z - 8 * D, A0 + A1 * de, A0 + A1 * a); ctx.stroke(); }; aguja += (k - aguja) * .2; ctx.lineCap = 'butt';
+    ctx.fillStyle = 'rgba(29,20,64,.82)'; ctx.beginPath(); ctx.arc(x, y, z, 0, 7); ctx.fill(); ctx.lineWidth = 3 * D; ctx.strokeStyle = '#fff'; ctx.stroke(); arco(0, 1, 7 * D, 'rgba(255,255,255,.22)'); if (aguja > .01) arco(0, aguja, 7 * D, aguja > .76 ? '#ff5964' : aguja > .5 ? '#ff9f1c' : '#4ee06b');
+    const a = A0 + A1 * aguja + (aguja > .76 && !quieto ? Math.sin(now / 24) * .03 : 0); ctx.lineCap = 'round'; ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 4 * D; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * z * .42, y + Math.sin(a) * z * .42); ctx.lineTo(x + Math.cos(a) * z * .76, y + Math.sin(a) * z * .76); ctx.stroke();
+    text(ctx, String(Math.round(v * KMH)), x, y - 1 * D, 23 * D); text(ctx, 'km/h', x, y + 16 * D, 11 * D, '#9fe8ff'); text(ctx, m + '.ª', x, y + 33 * D, 14 * D, '#ffd23f');
+  }
+  // Salpicaduras en el cristal: caen y se secan
+  let gotas = []; const moja = n => { if (!quieto) for (let i = 0; i < n; i++) gotas.push({ x: Math.random(), y: Math.random() * .8, r: 5 + Math.random() * 15, t: 0, v: .7 + Math.random() * .7 }); if (gotas.length > 40) gotas = gotas.slice(-40); };
+  function pintaGotas(dt) { gotas = gotas.filter(q => (q.t += dt) < q.v); for (const q of gotas) { const k = 1 - q.t / q.v, x = q.x * cv.width, y = (q.y + q.t * q.t * .12) * cv.height, z = q.r * d(); ctx.globalAlpha = k * .55; ctx.fillStyle = '#bfe9ff'; ctx.beginPath(); ctx.ellipse(x, y, z * .8, z * (1 + q.t * .5), 0, 0, 7); ctx.fill(); ctx.globalAlpha = k * .8; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x - z * .25, y - z * .35, z * .22, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
+  // Los botones se llenan como un vaso: TURBO con el depósito y DERRAPE con la carga
+  let nivelT = -1, nivelD = ''; const vaso = (b, p, c, f) => { b.style.background = `conic-gradient(${c} ${p}%, ${f} ${p}%)`; };
+  function botones() {
+    const p = Math.round(C.yo.turbo / 2) * 2; if (p !== nivelT) { nivelT = p; vaso(BOT.turbo, p, 'rgba(255,159,28,.97)', 'rgba(255,236,205,.72)'); BOT.turbo.classList.toggle('turbo-lleno', p >= 100); }
+    if (truco) { nivelD = ''; return; } const n = C.yo.der ? nivelCarga(C.yo) : 0, q = C.yo.der ? Math.round(Math.min(1, C.yo.carga / NIVEL_CARGA[2]) * 25) * 4 : 0, k = n + ':' + q; if (k !== nivelD) { nivelD = k; vaso(BOT.derrapa, q, n ? COL_CARGA[n] : '#fff', 'rgba(255,209,102,.94)'); }
+  }
   function marcadores(now) {
     const w = cv.width, h = cv.height, D = d(), alto = h > w, yo = C.yo;
-    // Rayas de velocidad con el turbo
+    // Con el turbo, los bordes se estiran hacia fuera
+    if (E3.prisa > .3 && !quieto && escala > .6) for (const z of [1.035, 1.075]) { ctx.globalAlpha = Math.min(.26, .28 * E3.prisa); ctx.drawImage(lienzo, w / 2 - w * z / 2, h * .47 - h * .47 * z, w * z, h * z); } ctx.globalAlpha = 1;
     if (E3.prisa > .25 && !quieto) { ctx.strokeStyle = `rgba(255,255,255,${.5 * E3.prisa})`; ctx.lineWidth = 2.5 * D; ctx.beginPath(); for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283 + (i * 7.3 + Math.floor(now / 45) * 1.7) % 1 * .28, r = Math.hypot(w, h) / 2, k = .72 + (i * 13.7 + Math.floor(now / 45) * 3.1) % 1 * .2; ctx.moveTo(w / 2 + Math.cos(a) * r * k, h / 2 + Math.sin(a) * r * k); ctx.lineTo(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r); } ctx.stroke(); }
     letreros();
     for (const r of C.rivales) { const e = r.c.s - yo.s; if (r.c.agua || e < 3 || e > 60) continue; const p = E3.donde(C, r.c, 2.7); if (p) text(ctx, nombres[r.id], p[0], p[1], Math.max(11, 19 - e * .13) * D); }
-    if (E) return;
+    botones(); if (E) return;
     const p = puesto(C), conReto = box.classList.contains('con-reto'); text(ctx, p + '.º', (alto ? 48 : conReto ? 196 : 118) * D, (alto ? 116 : conReto ? 92 : 56) * D, 42 * D, COL_PUESTO[p - 1]); const v = Math.min(C.T.vueltas, Math.max(1, Math.floor(yo.s / C.T.L) + 1));
     text(ctx, v === C.T.vueltas ? '¡Última vuelta!' : `Vuelta ${v} de ${C.T.vueltas}`, w / 2, 76 * D, 16 * D, v === C.T.vueltas ? '#ffd23f' : '#fff');
     plano((alto ? 56 : 64) * D, (alto ? 178 : 128) * D, 84 * D);
-    const bw = Math.min(w * .3, 210 * D), bx = w / 2 - bw / 2, by = 84 * D; ctx.fillStyle = 'rgba(29,20,64,.75)'; ctx.beginPath(); ctx.roundRect(bx, by, bw, 14 * D, 7 * D); ctx.fill(); ctx.fillStyle = yo.turbo >= 100 && Math.floor(now / 160) % 2 ? '#ffe28a' : '#ff9f1c'; if (yo.turbo > 3) { ctx.beginPath(); ctx.roundRect(bx + 3 * D, by + 3 * D, (bw - 6 * D) * yo.turbo / 100, 8 * D, 4 * D); ctx.fill(); }
-    // Mientras se derrapa, un arco que se llena sobre el coche y cambia de color
-    if (yo.der) { const q = E3.donde(C, yo, 2.5); if (q) { const n = nivelCarga(yo), k = Math.min(1, yo.carga / 2.1); ctx.lineCap = 'round'; for (const [c, l, f] of [['#1d1440', 12, 1], ['rgba(255,255,255,.35)', 7, 1], [COL_CARGA[n], 7, k]]) { ctx.strokeStyle = c; ctx.lineWidth = l * D; ctx.beginPath(); ctx.arc(q[0], q[1] + 12 * D, 34 * D, Math.PI * 1.2, Math.PI * (1.2 + .6 * f)); ctx.stroke(); } } }
+    // Depósito del turbo, con su nombre: lleno, parpadea
+    const lleno = yo.turbo >= 100, bw = Math.min(w * (alto ? .42 : .3), 230 * D), bx = w / 2 - bw / 2, by = 86 * D, bh = 22 * D; ctx.fillStyle = 'rgba(29,20,64,.82)'; ctx.strokeStyle = lleno ? '#ffe28a' : '#fff'; ctx.lineWidth = 2.5 * D; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, bh / 2); ctx.fill(); ctx.stroke();
+    if (yo.turbo > 4) { const y = ctx.createLinearGradient(bx, 0, bx + bw, 0); y.addColorStop(0, '#ff5964'); y.addColorStop(.6, '#ff9f1c'); y.addColorStop(1, '#ffe066'); ctx.fillStyle = lleno && Math.floor(now / 140) % 2 ? '#fff3b0' : y; ctx.beginPath(); ctx.roundRect(bx + 4 * D, by + 4 * D, Math.max(bh - 8 * D, (bw - 8 * D) * yo.turbo / 100), bh - 8 * D, bh / 2 - 4 * D); ctx.fill(); }
+    text(ctx, lleno ? '¡TURBO LLENO!' : `TURBO ${Math.round(yo.turbo)} %`, w / 2, by + bh / 2 + 5 * D, 14 * D);
+    reloj(w - (alto ? 58 : 66) * D, (alto ? 178 : 132) * D, 46 * D, now);
+    // Mientras se derrapa, tres casillas sobre el coche: cada una llena da un turbo más largo
+    if (yo.der) { const q = E3.donde(C, yo, 2.7); if (q) { const n = nivelCarga(yo), a = 38 * D, x0 = q[0] - a * 1.5 - 4 * D, y = q[1] - 6 * D; for (let k = 0; k < 3; k++) { const de = k ? NIVEL_CARGA[k - 1] : 0, f = Math.max(0, Math.min(1, (yo.carga - de) / (NIVEL_CARGA[k] - de))), x = x0 + k * (a + 4 * D); ctx.fillStyle = 'rgba(29,20,64,.85)'; ctx.beginPath(); ctx.roundRect(x, y, a, 15 * D, 6 * D); ctx.fill(); if (f > .08) { ctx.fillStyle = f === 1 ? COL_CARGA[k + 1] : '#fff'; ctx.beginPath(); ctx.roundRect(x + 3 * D, y + 3 * D, (a - 6 * D) * f, 9 * D, 4 * D); ctx.fill(); } }
+      if (n) text(ctx, n === 3 ? '¡SUELTA!' : `Turbo x${n}`, q[0], y - 13 * D, (n === 3 && Math.floor(now / 120) % 2 ? 23 : 18) * D, COL_CARGA[n]); } }
     if (cuenta > 0) { const n = Math.ceil(cuenta / .8), k = 1 + .35 * (cuenta / .8 % 1); text(ctx, String(n), w / 2, h * .42, 88 * D * k, ['#4ee06b', '#ffd23f', '#ff4d5e'][n - 1]); text(ctx, 'Pulsa TURBO justo en ¡YA!', w / 2, h * .42 + 44 * D, 19 * D); }
-    else if (C.t < .8) text(ctx, '¡YA!', w / 2, h * .42, 88 * D, '#4ee06b'); else if (avisoT > 0) text(ctx, aviso, w / 2, h * .33, 29 * D, '#9fe8ff');
+    else if (C.t < .8) text(ctx, '¡YA!', w / 2, h * .52, 80 * D, '#4ee06b'); else if (avisoT > 0) text(ctx, aviso, w / 2, h * .34, 27 * D, '#9fe8ff');
     if (yo.agua > 0 || yo.trompo > .3) text(ctx, yo.agua > 0 ? C.T.mundo.foso === 'canon' ? '¡Al fondo del cañón!' : '¡Al agua!' : '¡Trompo!', w / 2, h * .44, 40 * D, '#ffd23f'); else if (yo.fuera && yo.v < C.T.vel * .7 && avisoT <= 0) text(ctx, '¡Vuelve a la pista!', w / 2, h * .33, 26 * D, '#ff9f1c');
   }
   // ---- Lo que pasa en la carrera ----
   function suceso({ c, r, e }) {
     if (!r || Math.abs(c.s - C.yo.s) < 90) E3.suceso(e, C.T, c); if (r) { if (e === 'foso' && Math.abs(c.s - C.yo.s) < 80) di(`¡${r.corto} al ${C.T.mundo.foso === 'canon' ? 'cañón' : 'agua'}!`); return; }
-    const q = E3.donde(C, c) || [cv.width / 2, cv.height / 2], [x, y] = [q[0], Math.max(cv.height * .26, q[1] - 10 * d())], pop = (t, col) => fx.pop(x, y, t, col);
-    if (e === 'moneda') { sfx('coin'); fx.burst(x, y + 60 * d(), '#ffd23f', 5, 220); } else if (e === 'derrapa') haptic(12); else if (e.startsWith('chispa-')) { sfx('pop'); haptic(15); }
+    const q = E3.donde(C, c) || [cv.width / 2, cv.height / 2], [x, y] = [q[0], Math.max(cv.height * .42, q[1] - 10 * d())], pop = (t, col) => fx.pop(x, y, t, col);
+    if (e === 'moneda') { sfx('coin'); fx.burst(x, y + 60 * d(), '#ffd23f', 5, 220); } else if (e === 'derrapa') haptic(12); else if (e === 'bache') { sfx('land'); haptic(45); if (avisoT <= 0) pop('¡Bache!', '#ffb27a'); } else if (e === 'charco') { sfx('splash'); haptic(25); moja(9); } else if (e === 'baden') { sfx('pop'); haptic(20); } else if (e === 'pelos') { sfx('coin'); haptic(12); pop('¡Por los pelos!', '#9fe8ff'); } else if (e.startsWith('chispa-')) { sfx('pop'); haptic(15); }
     else if (e.startsWith('mini-')) { const n = +e.slice(5); sfx('turbo'); haptic(25); pop(['¡Derrape!', '¡Gran derrape!', '¡Súper derrape!'][n - 1], COL_CARGA[n]); }
     else if (e === 'acelera') { sfx('turbo'); haptic(20); } else if (e === 'rebufo') { sfx('turbo'); pop('¡Rebufo!', '#9fe8ff'); } else if (e === 'salta') { sfx('publico'); haptic(20); }
     else if (e === 'truco') sfx('whoosh'); else if (e === 'truco-hecho') { sfx('pop'); haptic(15); } else if (e === 'toma') { sfx('land'); haptic(20); }
     else if (e.startsWith('trucos-')) { const n = +e.slice(7); sfx('ovacion'); haptic(35); pop((n > 1 ? `¡${n} trucos!` : '¡Truco!') + ` +${n * POR_TRUCO} monedas`, '#ff8fc7'); }
-    else if (e === 'mal') { sfx('bad'); pop('¡Truco sin acabar!', '#ff9f1c'); } else if (e === 'foso') { sfx('splash'); sfx('uy'); haptic(80); E3.sacude(.3); } else if (e === 'vuelve') pop('¡Arriba, tú puedes!', '#4ee06b');
+    else if (e === 'mal') { sfx('bad'); pop('¡Truco sin acabar!', '#ff9f1c'); } else if (e === 'foso') { sfx('splash'); sfx('uy'); haptic(80); E3.sacude(.3); moja(C.T.mundo.foso === 'canon' ? 0 : 24); } else if (e === 'vuelve') pop('¡Arriba, tú puedes!', '#4ee06b');
     else if (e.startsWith('choque-')) { sfx('crash'); haptic(80); E3.sacude(.5); } else if (e.startsWith('roce-')) { sfx('pop'); haptic(20); } else if (e === 'valla') { sfx('crash'); haptic(40); E3.sacude(.3); } else if (e === 'toque') { sfx('land'); haptic(20); }
   }
   function corre(dt) {
@@ -102,7 +124,7 @@ export function carreras(app, back) {
     if (E) { const ev = []; espera = guia(E, C.T, yo, I, dt, ev); if (ev.length) decir(DICE[E.paso][1]); ilumina(); if (E.fin) { acabaEscuela(true); return; } if (espera) return; }
     for (const q of pasoCarrera(C, I, dt)) suceso(q); reto(dt); avisoT = Math.max(0, avisoT - dt);
     if (yo.der && !yo.aire && (chirrido -= dt) <= 0) { chirrido = .24; sfx('goma'); }
-    if (E) return; const p = puesto(C); if (p !== ultimo && C.t > 2.5 && !yo.llega) { const o = clasificacion(C)[p < ultimo ? p : p - 2]; if (o && o.id !== 'yo') di(p < ultimo ? `¡Adelantas a ${o.n}!` : `¡Te pasa ${o.n}!`); } ultimo = p;
+    if (E) return; const p = puesto(C); if (p !== ultimo && C.t > 2.5 && !yo.llega) { const o = clasificacion(C)[p < ultimo ? p : p - 2]; if (o && o.id !== 'yo') di(p < ultimo ? `¡Adelantas a ${o.n}!` : `¡Te pasa ${o.n}!`); } ultimo = p; if (!final && yo.s > C.total - C.T.L) { final = true; son.ritmo(1.13); sfx('semaforo'); di('¡Última vuelta!', 2); }
     if (yo.llega) { if (!vueltaT) { sfx('win'); sfx('ovacion'); haptic(60); fx.fiesta(cv.width); R.quita(); arco = null; } vueltaT += dt; if (vueltaT > 2.2) fin(); }
   }
   function fin() {
@@ -150,9 +172,9 @@ export function carreras(app, back) {
   const flechas = new Map(), gira = () => { const l = [...flechas.values()]; I.izquierda = l.includes('izquierda'); I.derecha = l.includes('derecha'); for (const k of ['izquierda', 'derecha']) BOT[k].style.transform = I[k] ? 'scale(.93)' : ''; };
   const lado = e => { const a = BOT.izquierda.getBoundingClientRect(), b = BOT.derecha.getBoundingClientRect(); return e.clientX < (a.right + b.left) / 2 ? 'izquierda' : 'derecha'; };
   for (const k of ['izquierda', 'derecha']) { const b = BOT[k]; b.onpointerdown = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} flechas.set(e.pointerId, k); gira(); }; b.onpointermove = e => { if (flechas.has(e.pointerId)) { flechas.set(e.pointerId, lado(e)); gira(); } }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = e => { flechas.delete(e.pointerId); gira(); }; }
-  const enAire = () => modo === 'carrera' && C.yo.aire && !C.yo.agua, pisa = () => { if (enAire()) I.truco = true; else I.derrapa = true; }, suelta = () => { I.derrapa = I.truco = false; }, turbo = () => { if (!I.turbo) salidaT = performance.now(); I.turbo = true; };
+  const enAire = () => modo === 'carrera' && C.yo.aire && !C.yo.saltito && !C.yo.agua, pisa = () => { if (enAire()) I.truco = true; else I.derrapa = true; }, suelta = () => { I.derrapa = I.truco = false; }, turbo = () => { if (!I.turbo) salidaT = performance.now(); I.turbo = true; };
   const pulsa = (k, on, off) => { const b = BOT[k]; b.onpointerdown = e => { e.preventDefault(); on(); b.style.transform = 'scale(.93)'; }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => { off(); b.style.transform = ''; }; }; pulsa('derrapa', pisa, suelta); pulsa('turbo', turbo, () => { I.turbo = false; });
-  let truco = false; const ponTruco = v => { if (v === truco) return; truco = v; BOT.derrapa.innerHTML = dib(v ? 'truco' : 'derrapa', v ? 'TRUCO' : 'DERRAPE'); BOT.derrapa.style.background = v ? 'rgba(255,143,199,.96)' : 'rgba(255,209,102,.94)'; };
+  let truco = false; const ponTruco = v => { if (v === truco) return; truco = v; BOT.derrapa.innerHTML = dib(v ? 'truco' : 'derrapa', v ? 'TRUCO' : 'DERRAPE'); BOT.derrapa.style.background = v ? 'rgba(255,143,199,.96)' : 'rgba(255,209,102,.94)'; nivelD = ''; };
   const TEC = { ArrowLeft: 'izquierda', a: 'izquierda', ArrowRight: 'derecha', d: 'derecha', ' ': 'derrapa', ArrowDown: 'derrapa', ArrowUp: 'turbo', w: 'turbo', Shift: 'turbo' };
   const kd = e => { const k = TEC[e.key]; if (!k || modo !== 'carrera') return; e.preventDefault(); if (e.repeat) return; if (k === 'derrapa') pisa(); else if (k === 'turbo') turbo(); else I[k] = true; }, ku = e => { const k = TEC[e.key]; if (k === 'derrapa') suelta(); else if (k) I[k] = false; };
   addEventListener('keydown', kd); addEventListener('keyup', ku);
@@ -183,11 +205,11 @@ export function carreras(app, back) {
     const k = Math.min(1, 2 / d()) * escala, w = Math.round(cv.width * k), h = Math.round(cv.height * k); if (w && h && (lienzo.width !== w || lienzo.height !== h)) { lienzo.width = w; lienzo.height = h; }
     if (box.querySelector('.garaje,.mapa-moto')) return; // el garaje y el mapa tapan la pista
     let paso = dt; if (modo === 'carrera') { corre(dt); if (cuenta > 0 || espera) paso = 0; } else if (modo === 'portada') { if (!quieto) { pasoCarrera(C, conduce(C, C.yo, DEMO), dt); if (C.yo.llega) aPortada(); } else paso = 0; } else pasoCarrera(C, {}, dt);
-    ponTruco(enAire()); E3.draw(C, pieles, paso, { modo: modo === 'carrera' ? 'carrera' : modo === 'portada' ? 'portada' : 'meta' });
+    ponTruco(enAire()); E3.draw(C, pieles, paso, { modo: modo === 'carrera' ? 'carrera' : modo === 'portada' ? 'portada' : 'meta', calma: quieto });
     // enPantalla da puntos del lienzo 3D: el de encima puede tener más
     ctx.clearRect(0, 0, cv.width, cv.height);
-    if (modo === 'carrera') { marcadores(now); son.sigue(); hud.textContent = E ? '' : `${seg(C.yo.llega || C.t)} · ${Math.round(C.yo.v * KMH)} km/h`; const gas = !C.yo.agua && !C.yo.llega; ruge.pon(revoluciones(cuenta > 0 ? I.turbo ? 24 : 8 : C.yo.v, 48, true, C.yo.aire), gas, isMuted() ? 0 : .7); } else if (modo === 'portada') portada(); else resultado();
-    fx.draw(ctx, dt);
+    if (modo === 'carrera') { marcadores(now); son.sigue(); hud.textContent = E ? '' : seg(C.yo.llega || C.t); const gas = !C.yo.agua && !C.yo.llega; ruge.pon(cuenta > 0 ? I.turbo ? .8 : .12 : C.yo.aire ? 1 : Math.min(1, marcha(C.yo.v, C.T.vel)[1] + (C.yo.empuje > 0 || C.yo.turboOn ? .12 : 0)), gas, isMuted() ? 0 : .7); } else if (modo === 'portada') portada(); else resultado();
+    if (modo === 'carrera') pintaGotas(dt); fx.draw(ctx, dt);
   }
   const { donde, punto } = E3, pasa = p => p && [p[0] * cv.width / lienzo.width, p[1] * cv.height / lienzo.height]; E3.donde = (...a) => pasa(donde(...a)); E3.punto = (...a) => pasa(punto(...a));
   pista(nivel); aPortada(); requestAnimationFrame(loop);

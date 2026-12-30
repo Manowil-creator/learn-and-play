@@ -83,7 +83,7 @@ export function setMusica(on) { try { localStorage.setItem(MKEY, on ? '0' : '1')
 // Se programa un poco por delante desde el bucle del juego.
 export { CARRERA };
 export function musica(bpm = 132, { ACORDES: AC, MELODIA: ME, bajo8 } = { ACORDES, MELODIA }) {
-  let sig = 0, paso = 0, bus = null; const c = 30 / bpm;
+  let sig = 0, paso = 0, bus = null, c = 30 / bpm;
   const nota = (a, n, t, d, vol, tipo, brillo = 0) => { const g = a.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d); g.connect(bus);
     for (const [k, v] of brillo ? [[1, 1], [4, brillo]] : [[1, 1]]) { const o = a.createOscillator(), q = a.createGain(); o.type = tipo; o.frequency.value = hz(n) * k; q.gain.setValueAtTime(v, t); if (k > 1) q.gain.exponentialRampToValueAtTime(.001, t + .07); o.connect(q); q.connect(g); o.start(t); o.stop(t + d + .02); } };
   return { sigue() {
@@ -97,5 +97,5 @@ export function musica(bpm = 132, { ACORDES: AC, MELODIA: ME, bajo8 } = { ACORDE
       if (m) nota(a, m, sig, .42, .062, 'sine', .22);
       if (i % 4 === 0) suena('bombo', .16, sig, 1); if (i % 4 === 2) suena('caja', .055, sig, 1); if (i % 2) suena('plato', .02, sig, 1);
     }
-  }, reset() { sig = 0; paso = 0; } };
+  }, ritmo(k = 1) { c = 30 / bpm / k; }, reset() { sig = 0; paso = 0; c = 30 / bpm; } };
 }

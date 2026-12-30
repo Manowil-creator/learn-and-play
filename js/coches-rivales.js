@@ -1,6 +1,6 @@
 // Rivales de las carreras de coches (v4.62), sin DOM: cuatro pilotos de los campeonatos con la misma física que el jugador.
 // No hacen trampas: también derrapan, saltan, chocan y se caen al agua. Lo que cambia es el ritmo y lo que se equivocan.
-import { W, OBST, GIRO, DERRAPA, T_TRUCO, G, pista, curva, nuevoCoche, pasoCoche, obstaculos, monedas, empujones, rebufo, nivelCarga, wrapPi } from './coches.js';
+import { W, OBST, dObst, GIRO, DERRAPA, T_TRUCO, G, pista, curva, nuevoCoche, pasoCoche, obstaculos, monedas, empujones, rebufo, nivelCarga, wrapPi } from './coches.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mod = (a, n) => ((a % n) + n) % n;
 
 // Los cuatro están en js/rivales.js. linea: por dónde prefiere ir; fallo: probabilidad de no ver un obstáculo; aspecto: claves de coches-prendas.js
@@ -22,13 +22,14 @@ export function nuevaCarrera(n, { azar = Math.random, facil = false, fallos = 0,
 export function conduce(C, c, r) {
   const { T } = C, I = { volante: 0 }, k = T.vel / 32;
   if (c.agua || c.trompo) return I;
-  if (c.aire) { const caida = (c.vy + Math.sqrt(Math.max(0, c.vy * c.vy + 2 * G * c.y))) / G; I.truco = !!r.pinta && !c.truco && !c.pulsado && c.hechos < r.pinta && caida > T_TRUCO + .12; return I; }
-  let lejos = 0; for (let j = 1; j <= 6; j++) lejos += curva(T, c.s + j * 6) / 6;
+  if (c.aire && !c.saltito) { const caida = (c.vy + Math.sqrt(Math.max(0, c.vy * c.vy + 2 * G * c.y))) / G; I.truco = !!r.pinta && !c.truco && !c.pulsado && c.hechos < r.pinta && caida > T_TRUCO + .12; return I; }
+  let lejos = 0; for (let j = 1; j <= 6; j++) lejos += curva(T, c.s + j * 6 * k) / 6;
   let dT = clamp(lejos * 170, -5.2, 5.2) + (Math.abs(lejos) < .01 ? r.linea : 0);
   const x = mod(c.s, T.L);
-  for (const o of T.obst) { const e = mod(o.s - x, T.L); if (e > 42 || e < 0 || C.caidos[o.id] > C.t) continue; const m = o.r + 2.2;
+  for (const o of T.obst) { const e = mod(o.s - x, T.L); if (e > 48 || e < 0 || C.caidos[o.id] > C.t) continue; const m = o.r + 2, od = dObst(o, C.t + e / Math.max(12, c.v));
     if (r.visto !== o.id) { r.visto = o.id; r.malo = C.azar() < r.fallo; } if (r.malo) continue;
-    if (Math.abs(dT - o.d) < m) { const a = o.d - m - .4, b = o.d + m + .4; dT = b > W - 1 ? a : a < 1 - W ? b : Math.abs(c.d - a) < Math.abs(c.d - b) ? a : b; } }
+    if (Math.abs(dT - od) < m) { const a = od - m - .4, b = od + m + .4; dT = b > W - 1 ? a : a < 1 - W ? b : Math.abs(c.d - a) < Math.abs(c.d - b) ? a : b; } }
+  for (const [i, q] of T.baches.entries()) { if (q.tipo !== 'bache') continue; const e = mod(q.s - x, T.L); if (e > 30 || r.fallo && (i * 7 + C.n) % 5 < 2) continue; if (Math.abs(dT - q.d) < 2) dT = q.d > 0 ? q.d - 2.3 : q.d + 2.3; }
   for (const f of T.rampas) { const e = mod(f.a - x, T.L); if (e < 45 && f.tipo === 'media') dT = r.linea >= 0 ? (f.d0 + f.d1) / 2 : -Math.sign(f.d0 + f.d1) * 4; if (e < 60 && f.tipo === 'foso') dT = clamp(dT, -4, 4); }
   const kap = curva(T, c.s + c.v * .12), psiT = clamp((dT - c.d) * .055, -.34, .34), w = kap * c.v + (psiT - c.psi) * 3.2;
   const cerca = T.fosos.some(f => { const e = mod(f.a - x, T.L); return e < 34; });
@@ -58,5 +59,5 @@ const antes = (a, b) => a.llega && b.llega ? a.llega < b.llega : a.llega ? true 
 export const puesto = C => 1 + C.rivales.filter(r => antes(r.c, C.yo)).length;
 export const clasificacion = C => [{ id: 'yo', n: 'Tú', c: C.yo }, ...C.rivales.map(r => ({ id: r.id, n: r.corto, c: r.c }))].sort((a, b) => antes(a.c, b.c) ? -1 : 1);
 // Tres medallas: podio, ganar y buen tiempo
-export const tiempoMedalla = T => Math.round(T.L * T.vueltas / (T.vel * 1.03) + 1);
+export const tiempoMedalla = T => Math.round(T.L * T.vueltas / T.vel + 3);
 export const medallas = C => C.yo.llega ? [puesto(C) <= 3, puesto(C) === 1, C.yo.llega <= tiempoMedalla(C.T)] : [false, false, false];
