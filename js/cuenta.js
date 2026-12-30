@@ -25,7 +25,7 @@ const describe = x => `${x.nombre || x.alias ? esc(x.nombre || x.alias) + ', ' :
 export const cuentaHtml = () => `<details id="cuenta"><summary>${icon('mobile')} Cuenta de familia <span class="cta-est">${N.activada() ? 'Activada' : 'Sin activar'}</span></summary><div id="cuenta-c"></div></details>`;
 // cambia(): se llama si ha llegado progreso de otro dispositivo; adulto(motivo): pide otra vez el código
 export function cuentaActiva(app, { cambia, adulto, recien = false }) {
-  const c = app.querySelector('#cuenta-c'), $ = s => c.querySelector(s); let correo = false;
+  const c = app.querySelector('#cuenta-c'), $ = s => c.querySelector(s);
   const msg = (t, ok) => { const m = $('#cta-msg'); if (m) { m.textContent = t || ''; m.classList.toggle('ok', !!ok); } };
   const pon = h => { c.innerHTML = `${h}<p id="cta-msg" role="status" aria-live="polite"></p>`; };
   const acc = (s, f) => { const b = $(s); if (b) b.onclick = async () => { b.disabled = true; msg('Un momento…', true); try { await f(b); } catch (e) { msg(errorTexto(e)); } b.disabled = false; }; };
@@ -38,17 +38,8 @@ export function cuentaActiva(app, { cambia, adulto, recien = false }) {
     if (!s) {
       pon(`<p>Guarda el progreso en internet para usar la app en varios dispositivos y no perderlo si cambias de móvil. La cuenta es de la madre, el padre o quien cuide de los niños: ellos no se registran, y vale también para Friends Stars. Es opcional.</p>
         <p class="nota">Se guardan tu correo, el nombre o apodo de cada jugador, para reconocerlo en todos los dispositivos, y los datos de uso: curso, temas, estrellas, medallas, días de práctica y la partida de Friends Stars. El alias se guarda si se lo ponéis para jugar en línea. Los textos que escriben se quedan en cada dispositivo. <a href="privacidad.html">Privacidad</a></p>
-        <div class="row"><button id="cta-g">Entrar con Google</button><button id="cta-c" class="ghost" aria-expanded="${correo}">Entrar con correo</button></div>
-        ${correo ? `<form id="cta-f"><label for="cta-e">Correo de una persona adulta</label><input id="cta-e" class="spell-input" type="email" autocomplete="email" maxlength="120"><label for="cta-p">Contraseña</label><input id="cta-p" class="spell-input" type="password" autocomplete="current-password" maxlength="72"><div class="row"><button id="cta-in">Entrar</button><button id="cta-new" type="button">Crear cuenta</button><button id="cta-olv" type="button" class="ghost">He olvidado la contraseña</button></div></form>` : ''}`);
+        <div class="row"><button id="cta-g">Entrar con Google</button></div>`);
       acc('#cta-g', N.conGoogle);
-      $('#cta-c').onclick = () => { correo = !correo; pinta(); if (correo) $('#cta-e').focus(); };
-      if (!correo) return;
-      const e = () => { const v = $('#cta-e').value.trim(); if (!/^\S+@\S+\.\S+$/.test(v)) { msg('Escribe un correo válido.'); return ''; } return v; };
-      const clave = () => { const v = $('#cta-p').value; if (v.length < 8) { msg('La contraseña tiene que tener al menos 8 letras o números.'); return ''; } return v; };
-      $('#cta-f').onsubmit = ev => ev.preventDefault();
-      acc('#cta-in', async () => { const m = e(); if (!m) return; await N.conCorreo(m, $('#cta-p').value); await quienes(); });
-      acc('#cta-new', async () => { const m = e(), p = m && clave(); if (!p) return; if (await N.creaCuenta(m, p)) await quienes(); else msg('Te hemos enviado un correo. Toca su enlace para confirmarlo y después entra aquí.', true); });
-      acc('#cta-olv', async () => { const m = e(); if (!m) return; await N.olvidada(m); msg('Te hemos enviado un correo para cambiar la contraseña. Ábrelo en este dispositivo.', true); });
       return;
     }
     if (!N.activada()) {
