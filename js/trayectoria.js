@@ -46,8 +46,7 @@ export const REPOSO = .3; // altura de las manos cuando espera
 export const vuelo = pot => .82 - .32 * pot;
 export const lejos = (a, b) => Math.hypot((a.X - b.X) * 1.5, a.Y - b.Y); // en alturas de portería (una de verdad mide 3 x 1)
 export const VEL = 1.9; // rapidez de las manos, en alturas de portería por segundo
-// Lo que cubre el portero alrededor de las manos. Con dos jugadores es más: elige sitio sin ver el tiro y se le enseña al marcar
-export const ALCANCE = .2, ALCANCE_DOS = .4;
+export const ALCANCE = .2; // lo que cubre el portero automático alrededor de las manos
 // Cuánto del salto lleva hecho a los t segundos de saltar
 export const salto = (t, dist, vel = VEL) => { const q = tope(t * vel / Math.max(.25, dist), 0, 1); return 1 - Math.pow(1 - q, 1.4); };
 export const manos = (x0, obj, e) => ({ X: x0 + (obj.X - x0) * e, Y: REPOSO + (obj.Y - REPOSO) * e });
@@ -57,6 +56,13 @@ export function parada(balon, m, pot = 0, alcance = ALCANCE) {
 }
 // Zona de la portería: 0-2 abajo, 3-5 arriba (izquierda, centro, derecha)
 export const zonaDe = b => tope(Math.floor((b.X + 1) * 1.5), 0, 2) + (b.Y > .5 ? 3 : 0);
+// Dos jugadores: la portería en cinco trozos. El portero elige uno y para todo lo que entre por él.
+// El centro va del césped al larguero; X, Y = adónde se lanza
+export const CINCO = [
+  { n: 'arriba a la izquierda', X: -.68, Y: .75, x0: -1, x1: -1 / 3, y0: .5, y1: 1 }, { n: 'arriba a la derecha', X: .68, Y: .75, x0: 1 / 3, x1: 1, y0: .5, y1: 1 },
+  { n: 'abajo a la izquierda', X: -.68, Y: .22, x0: -1, x1: -1 / 3, y0: 0, y1: .5 }, { n: 'abajo a la derecha', X: .68, Y: .22, x0: 1 / 3, x1: 1, y0: 0, y1: .5 },
+  { n: 'al centro', X: 0, Y: .78, x0: -1 / 3, x1: 1 / 3, y0: 0, y1: 1 }];
+export const cincoDe = b => Math.abs(b.X) <= 1 / 3 ? 4 : (b.Y > .5 ? 0 : 2) + (b.X > 0 ? 1 : 0);
 // Decide el salto del portero automático. previas = zonas de los tiros anteriores: si repites sitio, se lo aprende.
 // reto: true = respuesta correcta (se tira a otro lado), false = incorrecta (casi siempre adivina), null = sin retos
 export function planPortero(b, { tiros = 0, previas = [], reto = null, rnd = Math.random } = {}) {

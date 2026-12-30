@@ -58,8 +58,10 @@ test('dos jugadores: turnos, victoria, muerte súbita y empate', () => {
   assert.equal(M([si(6), si(5)]).fin, false); assert.equal(M([si(6), [...si(5), false]]).gana, 0);
   assert.deepEqual([M([si(10), si(10)]).fin, M([si(10), si(10)]).gana], [true, null]);
 });
-test('dos jugadores: es parada si el tiro va a donde marcó el portero, y gol si va a otro lado', () => {
-  for (const X of [-.7, 0, .7]) for (const Y of [.2, .75]) {
-    assert.ok(P.parada({ X: X + .1, Y: Y + .1 }, { X, Y }, 1, P.ALCANCE_DOS)); assert.equal(P.parada({ X: X > 0 ? X - 1 : X + 1, Y }, { X, Y }, 0, P.ALCANCE_DOS), null);
+test('dos jugadores: cinco zonas que cubren toda la portería sin pisarse', () => {
+  P.CINCO.forEach((c, i) => assert.equal(P.cincoDe(c), i, c.n));
+  for (let X = -.985; X < 1; X += .07) for (let Y = .015; Y < 1; Y += .07) {
+    const en = P.CINCO.flatMap((c, i) => X > c.x0 && X < c.x1 && Y > c.y0 && Y < c.y1 ? [i] : []); assert.deepEqual(en, [P.cincoDe({ X, Y })]);
   }
+  assert.equal(P.cincoDe({ X: -.9, Y: 0 }), 2, 'raso y pegado al palo'); assert.equal(P.cincoDe({ X: 0, Y: .95 }), 4, 'el centro llega arriba');
 });
