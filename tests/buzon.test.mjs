@@ -1,4 +1,4 @@
-// v4.53.0 «Buzón de la familia»: el informe de cada semana y los mensajes de la cuenta
+// v4.54.0 «Buzón de la familia»: el informe de cada semana y los mensajes de la cuenta
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

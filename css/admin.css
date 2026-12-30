@@ -1,0 +1,41 @@
+/* Panel de administración (admin.html): letra normal y más cosas a la vista que en la app de los niños */
+body.admin{padding:0 0 2rem;font-size:16px;font-weight:500}
+#admin{max-width:920px;margin:auto;padding:1rem;text-align:left;outline:0}
+#admin h1{font:400 1.7rem var(--titulo);color:var(--tinta);margin:0;text-shadow:none;text-align:left}
+#admin h2{font:400 1.3rem var(--titulo);color:var(--tinta);margin:1.6rem 0 .5rem;text-align:left}
+#admin h3{font:800 1rem var(--letra);color:var(--tinta);margin:1rem 0 .3rem;text-align:left}
+#admin p{margin:.4rem 0}#admin small,#admin .gris{color:var(--tinta2);font-size:.88rem}
+#admin button{min-height:44px;font-size:1rem;padding:.45rem 1rem;width:auto}
+#admin button.si{background:var(--azul);color:#fff}#admin button.peligro{background:var(--rojoc);color:var(--tinta)}
+#admin .fila{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:flex-start}
+#admin .cab{justify-content:space-between;margin-bottom:1rem}
+#admin label{font-weight:800;display:block;margin:.6rem 0 .2rem}
+#admin input:not([type=checkbox]),#admin select,#admin textarea{font:600 1rem var(--letra);color:var(--tinta);background:#fff;border:2px solid var(--tinta);border-radius:.75rem;padding:.5rem .7rem;min-height:44px;width:100%;box-sizing:border-box;text-align:left}
+#admin textarea{min-height:110px;resize:vertical}
+#admin :is(input,select,textarea,button,a,summary):focus-visible{outline:4px solid var(--azul);outline-offset:2px}
+#admin .cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem}
+#admin .cifras div,#admin .caja{background:#fff;border:2px solid var(--gris2);border-radius:1rem;padding:.8rem 1rem}
+#admin .cifras b{display:block;font:800 1.7rem/1.1 var(--letra)}
+#admin .caja{margin:.8rem 0}
+#admin .cols{display:flex;align-items:flex-end;gap:2px;height:130px;border-bottom:1px solid var(--gris2);margin-top:.6rem}
+#admin .col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;border-radius:4px}
+#admin .col i{display:block;width:100%;max-width:24px;background:var(--azul);border-radius:4px 4px 0 0}
+#admin .col b{font-size:.85rem;font-weight:700}
+#admin .col span{display:none;position:absolute;bottom:100%;z-index:2;background:var(--tinta);color:#fff;font-size:.82rem;padding:.25rem .5rem;border-radius:.4rem;white-space:nowrap}
+#admin .col:hover,#admin .col:focus{background:var(--gris);outline:0}#admin .col:hover span,#admin .col:focus span{display:block}
+#admin .col:first-child span{left:0}#admin .col:nth-last-child(-n+3) span{right:0}
+#admin .eje{display:flex;gap:2px}#admin .eje small{flex:1;text-align:center;font-size:.75rem}
+#admin table{border-collapse:collapse;font-size:.92rem}#admin td,#admin th{text-align:left;padding:.25rem 1rem .25rem 0;border-bottom:1px solid var(--gris)}
+#admin summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800}
+#admin summary::before{content:'▸';margin-right:.5rem}#admin details[open]>summary::before{content:'▾'}
+#admin .filtros{display:grid;grid-template-columns:2fr 1fr 1fr;gap:.6rem;margin-bottom:.6rem}#admin .filtros label{margin-top:0}
+#admin .familias{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+#admin .familias button{width:100%;display:flex;flex-wrap:wrap;gap:.2rem 1rem;justify-content:space-between;align-items:center;text-align:left;box-shadow:none;border:2px solid var(--gris2);font:500 1rem var(--letra);background:#fff}
+#admin .familias button:hover{border-color:var(--tinta)}
+#admin .familias button b{font-family:var(--letra);font-weight:800;overflow-wrap:anywhere}#admin .familias button>span:first-child{flex:1 1 230px;min-width:0}
+#admin .marca{display:inline-block;background:var(--amarc);color:var(--amar2);border-radius:99px;padding:.1rem .6rem;font-size:.85rem;font-weight:800;margin:.1rem .2rem .1rem 0}
+#admin .dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 1rem}
+#admin .dias{display:flex;gap:4px;margin:.4rem 0}#admin .dias i{font:700 .8rem var(--letra);width:28px;height:28px;border-radius:.5rem;display:grid;place-items:center;background:var(--gris);color:var(--tinta2)}#admin .dias i.si{background:var(--verde);color:var(--tinta)}
+#admin [role=status]{min-height:1.4em;font-weight:800}#admin ul.simple{margin:.2rem 0;padding-left:1.2rem}
+#admin .check{display:flex;gap:.6rem;align-items:center;font-weight:600}#admin .check input{width:22px;height:22px}
+@media(max-width:560px){#admin .filtros{grid-template-columns:1fr 1fr}#admin .filtros>div:first-child{grid-column:1/-1}}
