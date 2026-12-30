@@ -1,4 +1,4 @@
-// Versión nueva (v4.61): al abrir la app, al volver a ella y cada media hora pregunta a la web si hay una más nueva (version.json).
+// Versión nueva (v4.61): al abrir la app, al volver a ella y al entrar en un menú pregunta a la web si hay una más nueva (version.json).
 // Si se está en un menú, se pone sola. Si se está jugando o en Familia, no corta nada: sale un aviso con un botón al volver al menú.
 const ESPERA = 600000, CLAVE = 'lp-puesta'; // diez minutos entre intentos: la web tarda un poco en repartir los archivos nuevos
 const partes = v => /^\d+\.\d+\.\d+$/.test(v) ? v.split('.').map(Number) : null;
@@ -25,12 +25,13 @@ export const avisoActivo = caja => { const b = caja.querySelector('#v-pon'); if 
 export function vigila(mia, libre, pinta) {
   let ultima = 0;
   const mira = async sola => {
-    if (document.hidden || Date.now() - ultima < 30000) return; ultima = Date.now();
+    if (document.hidden || Date.now() - ultima < (sola ? 30000 : 300000)) return; // en los menús, como mucho cada cinco minutos
+    ultima = Date.now();
     if (!await busca(mia) || probada() || document.hidden) return;
     if (sola && libre()) pon(); else pinta();
   };
   document.addEventListener('visibilitychange', () => mira(true));
   addEventListener('online', () => mira(true));
-  setInterval(() => mira(false), 1800000);
-  return mira(true);
+  mira(true);
+  return () => mira(false);
 }

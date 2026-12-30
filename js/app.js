@@ -188,7 +188,7 @@ async function home() {
     ${PARTES[view]({ p, themes, jugadores, yo, nombre, personaje, paso, nuevas, luces })}
     ${view === 'family' ? '' : `<nav class="bottom-nav" aria-label="Navegación principal">${NAV.map(([id,ic,label])=>`<button data-nav="${id}" class="${view===id?'active':''}" ${view===id?'aria-current="page"':''}><span>${icon(ic)}</span>${label}${id==='yo'&&nuevas?`<i class="punto" aria-label="${nuevas} por recoger">${nuevas}</i>`:''}</button>`).join('')}</nav>`}`;
   if (view !== 'family') ponVoz(app);
-  avisoActivo(app);
+  avisoActivo(app); miraVersion();
   if (encendido) { sfx('win'); avisa([encendido, view === 'home' && paso.t], JUSTO); }
   const en = (s, f) => app.querySelectorAll(s).forEach(b => { b.onclick = e => { e.preventDefault(); f(b); }; });
   const cambia = () => { curso = cursoActual(); age = ageOf(curso); home(); };
@@ -278,6 +278,7 @@ function empieza(pregunta) {
   else if (n > 1 && pregunta) quienJuega(app, arranca, null, () => familia(true));
   else arranca();
 }
+let miraVersion = () => {}; // al entrar en un menú, por si hay versión nueva
 const enMenu = () => !!app.querySelector('.bottom-nav');
 // Si el móvil se queda un rato con Familia abierta, al volver se cierra
 let desde = 0;
@@ -298,4 +299,4 @@ addEventListener('online', () => { if (enMenu() && view !== 'family') home(); })
 if (view === 'family') home(); else empieza(sessionStorage.getItem('lp-quien') !== '1');
 // Versión nueva: se pone sola en los menús, y nunca encima de una ventana abierta o de algo a medio escribir
 const nadaAbierto = () => enMenu() && !document.querySelector('[role=dialog],dialog[open],input:focus,textarea:focus');
-vigila(APP_VERSION, nadaAbierto, () => { if (nadaAbierto()) home(); });
+miraVersion = vigila(APP_VERSION, nadaAbierto, () => { if (nadaAbierto()) home(); });
