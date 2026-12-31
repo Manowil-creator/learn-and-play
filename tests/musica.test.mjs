@@ -42,6 +42,6 @@ test('cuenta dos notas iguales seguidas si se dice «tu», y avisa si chilla', (
   assert.deepEqual(escucha([h, n('sol', 2)]), ['sol']); assert.deepEqual(escucha([h, onda(M.NOTAS.sol.hz * 2, .6)]), ['sol!']);
 });
 test('estrellas, tiempo y medalla: una por superar, otra sin fallos y cinco por la zona', () => {
-  mem.clear(); const l = M.ZONAS[0].niveles; assert.deepEqual(J.apunta(l[0], false), { estrellas: 1, zona: false, min: 3 }); assert.equal(J.apunta(l[0], true).estrellas, 1); assert.equal(J.apunta(l[0], true).estrellas, 0);
+  mem.clear(); const l = M.ZONAS[0].niveles; assert.deepEqual(J.apunta(l[0], false), { estrellas: 1, zona: false, min: 1 }); assert.equal(J.apunta(l[0], true).estrellas, 1); assert.equal(J.apunta(l[0], true).estrellas, 0);
   assert.equal(l.slice(1).map(v => J.apunta(v, true)).at(-1).estrellas, 7); const p = P.load(); assert.equal(P.diario(p)[P.localDay()].musica, 6); assert.equal(P.planHoy(p).leccion, false); assert.equal(medallas(p).find(m => m.id === 'musica').valor, 6); assert.equal(medallas(p).find(m => m.id === 'partidas').valor, 0);
 });

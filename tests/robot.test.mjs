@@ -65,7 +65,7 @@ test('estrellas: una por superarlo, otra por el programa corto, cinco por el mun
   assert.equal(J.datos(P.load()).n.p1, 2);
   assert.equal(da(NIVELES[1], true, true), 0); assert.equal(da(NIVELES[1], true), 1); // con la solución a la vista no hay estrellas
   for (const n of NIVELES.slice(2, 7)) da(n, false);
-  assert.deepEqual(J.apuntaNivel(NIVELES[7], false, false), { estrellas: 6, mundo: true, pista: false, min: 3 }); assert.equal(da(NIVELES[7], false), 0);
+  assert.deepEqual(J.apuntaNivel(NIVELES[7], false, false), { estrellas: 6, mundo: true, pista: false, min: 1 }); assert.equal(da(NIVELES[7], false), 0);
   const p = P.load(); assert.equal(p.stars, 14); assert.equal(p.played.programar, 8); assert.equal(P.diario(p)[P.localDay()].programar, 8); assert.equal(P.planHoy(p).leccion, false);
   assert.equal(medallas(p).find(m => m.id === 'programar').rango, 1); assert.equal(medallas(p).find(m => m.id === 'partidas').valor, 0);
 });

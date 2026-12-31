@@ -1,5 +1,6 @@
 // Preguntas entre partidas (inglés, mates o lengua). Con el plan de hoy hecho no sale ninguna en todo el día.
 // Si no, dos preguntas cada cinco partidas, con la invitación a acabar el plan. Nunca bloquea: lo fallado se explica y se repite.
+import { cobra } from './practica.js';
 import { load, save, anota, recordAnswer, sumarCreditos, cursoActual, localDay, planHoy, textoPlan, sumaAciertos } from './progress.js';
 import { learnState, startLevel, anotaRepaso, anotaVistas, preguntaNueva, preguntaVista, porEnsenar, subeNivel, clave, huella, entrada, enunciado, paraDecir, sinPunto } from './subjects.js';
 import { anotaRespuesta } from './dominio.js';
@@ -84,12 +85,12 @@ async function palabras(curso) {
   return (await res.json()).words.filter(w => !AMBIGUAS.has(w.en));
 }
 
-// Guarda el premio (igual que en las lecciones: 1 acierto a la primera = 1 estrella, 2 créditos y 1 minuto)
+// Guarda el premio (igual que en las lecciones: 1 acierto a la primera = 1 estrella y 2 créditos; de tiempo, lo que ha tardado)
 // respuestas: { q, ala } de las preguntas del temario, para el dominio de cada tema (ala: a la primera y sin pista)
 export function guardarEjercicio(materia, nivel, aciertos, fallos, falladas = [], vistas = [], respuestas = []) {
   const p = load(), e = siguienteMateria(estado(p));
   p.stars += aciertos; sumaAciertos(p, aciertos);
-  p.playMinutes = (p.playMinutes || 0) + aciertos;
+  p.playMinutes = (p.playMinutes || 0) + Math.min(aciertos, cobra());
   p.played[materia] = (p.played[materia] || 0) + 1;
   anota(p, 'entre');
   p.entre = { ...e, n: 0, cola: e.cola.filter(m => m !== materia), ultima: materia };

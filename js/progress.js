@@ -1,3 +1,4 @@
+import { cobra, minutosDe } from './practica.js';
 const KEY = () => 'learn-and-play-progress' + (localStorage.getItem('learn-and-play-profile') ? '-' + localStorage.getItem('learn-and-play-profile') : '');
 export const SCHEMA = 1; // sube este número y añade una migración en sanitize() si cambia la forma de los datos
 const defaults = () => ({ v: SCHEMA, stars: 0, played: {}, sessions: 0, badges: [], bestSession: 0, lastSessionDay: '', lastLearnDay: '', streak: 0, bestStreak: 0, fsGames: 0, lastFsDay: '', comboDays: 0, lastComboDay: '', mastery: {}, minutesToday: 0, playDay: '', playMinutes: 5, creditsEarned: 0 });
@@ -183,13 +184,13 @@ export const diaLibre = p => p.libre === localDay();
 export const primero = p => p.primero === true;
 // Por qué no puede jugar ahora: 'sesion' (falta la de hoy), 'tope' (ya ha jugado lo de hoy), 'tiempo' (no le quedan minutos) o '' si puede
 export function noPuede(p) { if (primero(p) && !diaLibre(p) && !planHoy(p).hecho) return 'sesion'; const t = tiempoFs(p); return t.hoy > 0 ? '' : t.tope ? 'tope' : 'tiempo'; }
-// Lo que se gana en los talleres: algo nuevo, tres minutos; repetir algo ya superado, uno, una vez al día cada cosa y cinco como mucho
+// Lo que se gana en los talleres: algo nuevo, lo que haya tardado, de uno a tres minutos; repetir algo ya superado, uno, una vez al día cada cosa y cinco como mucho
 export const MIN_NUEVO = 3, MIN_REPITE = 1, REPITE_DIA = 5;
 // que: nombre único de lo que ha hecho. Cambia p; quien llama lo guarda. Dice los minutos que da
 export function ganaTiempo(p, que, nuevo) {
   const x = p.extra && p.extra.dia === localDay() ? p.extra : {}, l = Array.isArray(x.l) ? x.l.filter(y => typeof y === 'string') : [], r = Math.floor(num(x.r));
   if (!nuevo && (l.includes(que) || r >= REPITE_DIA)) return 0;
-  const n = nuevo ? MIN_NUEVO : MIN_REPITE;
+  const m = Math.round(cobra()), n = nuevo ? Math.max(1, Math.min(MIN_NUEVO, m)) : MIN_REPITE;
   p.extra = { dia: localDay(), l: [...l, que].slice(-60), r: r + (nuevo ? 0 : 1) }; p.playMinutes = num(p.playMinutes) + n; return n;
 }
 // Un jugador nuevo se crea sin código de adultos: empieza con el límite más corto de los demás, para que no sirva para saltárselo
@@ -240,7 +241,7 @@ export function completeSession(score, total) {
   p.bestSession = Math.max(p.bestSession, score);
   p.stars += score;
   // Objetivo fusionado: las estrellas de inglés se convierten en monedas de Friends Stars (1 estrella = 2 monedas)
-  const coins = sumarCreditos(score * 2), minutes = Math.min(12, score); p.playMinutes = (p.playMinutes || 0) + minutes;
+  const coins = sumarCreditos(score * 2), minutes = minutosDe(score, 12); p.playMinutes = (p.playMinutes || 0) + minutes;
   const plan = cierraPlan(p);
   save(p);
   p.creditsEarned = (p.creditsEarned || 0) + coins; save(p); return { progress: p, coins, minutes, plan };

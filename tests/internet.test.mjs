@@ -25,7 +25,7 @@ test('la caja fuerte: la buena aguanta y cada fallo dice por qué', () => {
 });
 test('estrellas: una por superar, otra sin caer, cinco por la zona y nunca dos veces', () => {
   mem.clear(); const l = I.ZONAS[0].niveles; assert.equal(J.apunta(l[0], false).estrellas, 1); assert.equal(J.apunta(l[0], true).estrellas, 1); assert.equal(J.apunta(l[0], true).estrellas, 0);
-  assert.deepEqual(l.slice(1).map(v => J.apunta(v, true)).at(-1), { estrellas: 7, zona: true, min: 3 }); assert.equal(J.apunta(l[5], true).zona, false);
+  assert.deepEqual(l.slice(1).map(v => J.apunta(v, true)).at(-1), { estrellas: 7, zona: true, min: 1 }); assert.equal(J.apunta(l[5], true).zona, false);
   const p = P.load(); assert.equal(p.stars, 17); assert.equal(P.diario(p)[P.localDay()].internet, 6); assert.equal(P.planHoy(p).leccion, false); assert.equal(medallas(p).find(m => m.id === 'internet').valor, 6); assert.equal(medallas(p).find(m => m.id === 'partidas').valor, 0);
 });
 test('datos importados raros no rompen nada, y se propone siempre un nivel abierto', () => {

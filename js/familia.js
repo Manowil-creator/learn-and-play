@@ -107,7 +107,7 @@ export function limiteHtml(p, nombre, otros = 0) {
   return `<details id="limite" class="age-picker">${filaAjuste('stopwatch', 'Tiempo de juego al día', t.limite ? min(t.limite) : 'Sin límite')}
     <p>Hoy ha jugado ${min(hoy)}. Tiene ${min(g)} ${g === 1 ? 'ganado' : 'ganados'} por aprender${t.regalo ? ` y ${min(Math.ceil(t.regalo))} de regalo, que no cuentan para el límite` : ''}.</p>
     <div class="row limites" role="group" aria-label="Límite diario de juego">${LIMITES.map(n => `<button class="age ${n === t.limite ? 'selected' : ''}" data-limite="${n}" aria-pressed="${n === t.limite}"><strong>${n || 'Sin límite'}</strong>${n ? '<span>min</span>' : ''}</button>`).join('')}</div>
-    ${otros ? '<p class="row"><button id="limite-todos" class="ghost">Poner el mismo a todos</button></p><p id="limite-msg" role="status" aria-live="polite"></p>' : ''}<p class="nota">Vale para todos los juegos, también Friends Stars. El tiempo se gana con la sesión, las lecciones y los talleres, que no lo gastan. Lo que no usa se guarda para otro día. Al acabarse, puede terminar la partida, con tres minutos como mucho.</p></details>`;
+    ${otros ? '<p class="row"><button id="limite-todos" class="ghost">Poner el mismo a todos</button></p><p id="limite-msg" role="status" aria-live="polite"></p>' : ''}<p class="nota">Vale para todos los juegos, también Friends Stars. El tiempo se gana con la sesión, las lecciones y los talleres: más o menos, un minuto de juego por cada minuto de práctica con aciertos. Lo que no usa se guarda para otro día. Al acabarse, puede terminar la partida, con tres minutos como mucho.</p></details>`;
 }
 // Jugar antes de la sesión del día: lo decide la familia para cada jugador
 export function primeroHtml(p, nombre, otros = 0) {

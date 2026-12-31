@@ -26,7 +26,7 @@ export function ganaHtml(p, talleres) {
   const por = noPuede(p), { hecho } = planHoy(p), t = tiempoFs(p), g = Math.ceil(t.guardados);
   return `<section class="gana"><div class="mat-cab"><button data-ir="games" class="ghost">◀ La feria</button><h2>${icon('stopwatch')} Gana tiempo</h2></div>
     <div class="f-tiempo grande"><p><b>${textoTiempo(p)}</b><small>${por === 'tope' && g ? `Guardas ${min(g)} para otro día. ` : ''}${fraseGana(p)}</small></p>${por ? '' : '<button data-ir="games" class="play-big">▶ Jugar</button>'}</div>
-    ${hecho ? '' : `<button class="fila-b gana-s" data-ir="home">${icon('hoy')}<span><b>La sesión de hoy</b><small>Un minuto por cada acierto</small></span><em>▶</em></button>`}
-    <h3>Los talleres</h3><div class="puestos">${porTocar(p, talleres).map(([id, , ic, n, que]) => `<button class="puesto" data-ir="${id}">${icon(ic)}<b>${n}</b><small>${que}</small><span class="gana-m">+${MIN_NUEVO} ${icon('stopwatch', 'art-icon', 'minutos de juego')}</span></button>`).join('')}</div>
-    <p class="hint">Cada nivel nuevo da ${MIN_NUEVO} minutos.</p></section>`;
+    ${hecho ? '' : `<button class="fila-b gana-s" data-ir="home">${icon('hoy')}<span><b>La sesión de hoy</b><small>Unos 15 minutos</small></span><em>▶</em></button>`}
+    <h3>Los talleres</h3><div class="puestos">${porTocar(p, talleres).map(([id, , ic, n, que]) => `<button class="puesto" data-ir="${id}">${icon(ic)}<b>${n}</b><small>${que}</small><span class="gana-m">1 a ${MIN_NUEVO} ${icon('stopwatch', 'art-icon', 'minutos de juego')}</span></button>`).join('')}</div>
+    <p class="hint">Cada nivel nuevo da de 1 a ${MIN_NUEVO} minutos.</p></section>`;
 }
