@@ -1,5 +1,6 @@
 // Zona de familias (v3.26): la semana de cada niño en un vistazo y el tiempo de juego. Todo local: no sale nada del dispositivo.
 import { localDay, diario, diasDe, tiempoFs, limiteFs, LIMITES, primero, EN_LINEA, enLinea, limpiaNombre } from './progress.js';
+import { conCodigo, LARGO } from './cerrojo.js';
 import { learnState, temaDe } from './subjects.js';
 import { sesiones } from './sesion.js';
 import { resumenLectura } from './lectura.js';
@@ -113,6 +114,15 @@ export function primeroHtml(p, nombre, otros = 0) {
   return `<details id="primero" class="age-picker">${filaAjuste('hoy', 'Jugar antes de la sesión', si ? 'No, primero la sesión' : 'Sí, puede jugar')}
     <div class="linea-o" role="group" aria-label="¿Puede jugar ${nombre} antes de hacer su sesión?">${op.map(([v, t, q]) => `<button data-primero="${v}" aria-pressed="${!!v === si}"><b>${t}</b><small>${q}</small></button>`).join('')}</div>
     ${otros ? '<p class="row"><button id="primero-todos" class="ghost">Poner lo mismo a todos</button></p><p id="primero-msg" role="status" aria-live="polite"></p>' : ''}<p class="nota">La sesión son unos 15 minutos: inglés y, después, Mates o Lectura. Las lecciones y los talleres están siempre abiertos.</p></details>`;
+}
+// Código para entrar en este jugador: es opcional
+export function codigoHtml(p, nombre) {
+  const si = conCodigo(p);
+  return `<details id="codigo-j" class="age-picker">${filaAjuste('lock', 'Código para entrar', si ? 'Con código' : 'Sin código')}
+    <p>${si ? `Al elegir a ${nombre} en «¿Quién juega?» hay que poner su código. Si no os acordáis, escribid otro aquí.` : `Si queréis que nadie más entre en el sitio de ${nombre}, ponedle un código de ${LARGO} números.`}</p>
+    <label for="codigo-n">${si ? 'Código nuevo' : 'Código'} de ${nombre}</label><div class="row alias-f"><input id="codigo-n" class="spell-input" type="text" inputmode="numeric" maxlength="${LARGO}" autocomplete="off"><button id="codigo-ok" class="ghost">${si ? 'Cambiar código' : 'Poner código'}</button></div>
+    <p id="codigo-j-msg" role="status" aria-live="polite"></p>${si ? '<p class="row"><button id="codigo-no" class="ghost">Quitar el código</button></p>' : ''}
+    <p class="nota">Que sea distinto del código de adultos, que también sirve para abrirlo. Se pide al cambiar de jugador, al abrir la app y tras un cuarto de hora sin usarla. Evita líos entre hermanos, pero no es una contraseña segura: no uséis la del móvil ni la del banco.</p></details>`;
 }
 export function ponPrimero(p, si) { if (si) p.primero = true; else delete p.primero; return primero(p); }
 // Partidas en línea: quién las permite es un adulto, y los demás jugadores solo ven el alias

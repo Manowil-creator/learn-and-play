@@ -775,6 +775,7 @@ return playerState;}
 const FS_KEY=(()=>{try{const p=localStorage.getItem('learn-and-play-profile');return 'fs_save'+(p?'-'+p:'');}catch(e){return 'fs_save';}})();
 // El niño juega con su perfil de Learn and Play: el alias y el permiso para jugar en línea los pone un adulto en Familia (enLinea() de js/progress.js)
 const LP=(()=>{try{const id=localStorage.getItem('learn-and-play-profile'),p=JSON.parse(localStorage.getItem('learn-and-play-progress'+(id?'-'+id:''))||'{}')||{},t=v=>typeof v==='string'?v.replace(/[<>&"'`\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim().slice(0,14):'';
+  if(p.codigo&&sessionStorage.getItem('lp-dentro')!=='j'+(id||''))location.replace('../'); // jugador con código (js/cerrojo.js): se entra por Learn and Play
   const alias=t(p.alias);return{alias,nombre:alias||t(p.nombre),online:alias&&['sala','todas'].includes(p.online)?p.online:'no'};}catch(e){return{alias:'',nombre:'',online:'no'};}})();
 let playerState=(()=>{try{return sanitizeSave(JSON.parse(localStorage.getItem(FS_KEY)||'null'));}catch(e){return sanitizeSave(null);}})();
 // Créditos ganados en Learn and Play antes de abrir el juego por primera vez (los apunta sumarCreditos() de js/progress.js)

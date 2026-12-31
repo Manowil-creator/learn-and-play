@@ -60,5 +60,5 @@
     });
     return abierta;
   }
-  window.LPPadres = { pedir, cambiar: () => pedir('Para cambiarlo, di primero el código de ahora.', true), hayCodigo: () => !!leer().h };
+  window.LPPadres = { pedir, cambiar: () => pedir('Para cambiarlo, di primero el código de ahora.', true), hayCodigo: () => !!leer().h, es: s => huella(s) === leer().h };
 })();

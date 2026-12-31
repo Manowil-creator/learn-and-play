@@ -1,4 +1,5 @@
 // La pestaña Yo por dentro (vitrina, lo que sabe, sus cosas y su héroe; el cuarto está en casa.js), elección de jugador y ficha con apodo y curso. No envía nada.
+import { cerrado, conCodigo, entra, pideCodigo } from './cerrojo.js';
 import { load, save, perfiles, perfilActual, elegirPerfil, limpiaNombre, guardarCurso, cursoActual, sumarCreditos, limiteHeredado, primeroHeredado } from './progress.js';
 import { medallas, siguientes, recoger, RANGOS } from './logros.js';
 import { trofeos, COPAS, avance } from './campeonatos.js';
@@ -108,10 +109,13 @@ export const botonFamilia = '<p class="quien-fam"><button id="quien-f" class="gh
 export function quienJuega(app, sigue, volver, familia) {
   ponTema(); // aquí aún no juega nadie: los colores de siempre
   const l = perfiles(), actual = perfilActual(), libre = l.find(x => !x.usado && x.id !== actual);
-  app.innerHTML = `<section class="quien">${familia ? botonFamilia : ''}<h1>¿Quién juega?</h1><div class="quien-l">${l.filter(x => x.usado || x.id === actual).map(x => `<button data-p="${x.id}" class="${x.id === actual ? 'yo' : ''}">${characterArt(personajeDe(x.p, x.id ? 'captain' : undefined))}<b>${x.nombre}</b><small>${icon('star')} ${miles(x.p.stars)}</small></button>`).join('')}${libre ? `<button data-nuevo="${libre.id}" class="mas"><span>+</span><b>Otro jugador</b><small>Con su propio progreso</small></button>` : ''}</div>
+  app.innerHTML = `<section class="quien">${familia ? botonFamilia : ''}<h1>¿Quién juega?</h1><div class="quien-l">${l.filter(x => x.usado || x.id === actual).map(x => `<button data-p="${x.id}" class="${x.id === actual ? 'yo' : ''}">${characterArt(personajeDe(x.p, x.id ? 'captain' : undefined))}<b>${x.nombre}</b><small>${icon('star')} ${miles(x.p.stars)}</small>${conCodigo(x.p) ? `<i class="candado">${icon('lock', 'art-icon', 'Con código')}</i>` : ''}</button>`).join('')}${libre ? `<button data-nuevo="${libre.id}" class="mas"><span>+</span><b>Otro jugador</b><small>Con su propio progreso</small></button>` : ''}</div>
     ${volver ? '<button id="quien-x" class="ghost">Volver</button>' : ''}</section>`;
   ponVoz(app); const f = app.querySelector('#quien-f'); if (f) f.onclick = familia;
-  app.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { elegirPerfil(b.dataset.p); sigue(); }; });
+  app.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => {
+    const x = perfiles().find(q => q.id === b.dataset.p), va = () => { elegirPerfil(x.id); entra(x.id); sigue(); };
+    if (cerrado(x.id, x.p)) pideCodigo(app, x, personajeDe(x.p, x.id ? 'captain' : undefined), va, () => quienJuega(app, sigue, volver, familia)); else va();
+  }; });
   const n = app.querySelector('[data-nuevo]'); if (n) n.onclick = async () => (!window.LPPadres || !window.LPPadres.hayCodigo() || await window.LPPadres.pedir('Para añadir un jugador.')) && ficha(app, n.dataset.nuevo, sigue, () => quienJuega(app, sigue, volver, familia));
   const x = app.querySelector('#quien-x'); if (x) x.onclick = volver;
   window.scrollTo({ top: 0 });

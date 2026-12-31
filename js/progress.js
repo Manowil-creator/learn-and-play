@@ -35,6 +35,7 @@ export function sanitize(raw) {
   }
   if (!limiteFs(raw)) delete p.limiteFs;
   if (raw.primero !== true) delete p.primero;
+  if (typeof raw.codigo !== 'string' || !/^[a-z0-9]{1,8}$/.test(raw.codigo)) delete p.codigo; // la huella del código para entrar (js/cerrojo.js)
   p.alias = limpiaNombre(raw.alias); if (!p.alias) delete p.alias;
   if (!EN_LINEA.includes(raw.online)) delete p.online;
   p.mastery = {};

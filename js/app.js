@@ -31,9 +31,10 @@ import * as nube from './nube.js';
 import { modoElegido, eligeModo } from './modo.js';
 import { errorTexto } from './cuenta.js';
 import { apuntaTodos, punto } from './buzon.js';
+import { cerrado, entra, sal } from './cerrojo.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, bridgeRace } from './fun.js?v=4.63.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, bridgeRace } from './fun.js?v=4.64.0';
 import { carreras } from './coches-juego.js';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
@@ -46,7 +47,7 @@ import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 import { vigila, avisoHtml, avisoActivo } from './version.js';
 
-const APP_VERSION = '4.63.0';
+const APP_VERSION = '4.64.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -173,7 +174,7 @@ let temas = null, encendido = ''; // lo que se acaba de encender en el valle, pa
 const diplomasNuevos = p => { const D = learnState(p).dom; return Object.keys(D).flatMap(m => anotaDiplomas(p, D, m)).length; };
 
 async function home() {
-  if (view !== 'family') { devuelveJugador(); curso = cursoActual(); age = ageOf(curso); if (aQuien || !perfiles().some(x => x.usado)) return empieza(aQuien); }
+  if (view !== 'family') { devuelveJugador(); curso = cursoActual(); age = ageOf(curso); if (aQuien || !perfiles().some(x => x.usado)) return empieza(aQuien); if (cerrado()) return empieza(true); entra(); }
   apuntaTodos();
   const themes = temas = temas || await Promise.all(Object.keys(DIBUJO).map(loadTheme));
   const p = load(), jugadores = perfiles(), yo = jugadores.find(x => x.id === perfilActual()), nombre = yo.nombre, personaje = personajeDe(p);
@@ -277,7 +278,7 @@ function empieza(pregunta) {
   aQuien = false; view = 'home'; materia = ''; pestana = 'casa'; const n = perfiles().filter(x => x.usado).length;
   if (!modoElegido()) return eligeModo(app, { local: () => empieza(pregunta), cuenta: conCuenta, error: errorTexto });
   if (!n) ficha(app, perfilActual(), arranca, null, { bienvenida: true, familia: () => familia(true) });
-  else if (n > 1 && pregunta) quienJuega(app, arranca, null, () => familia(true));
+  else if ((n > 1 && pregunta) || cerrado()) quienJuega(app, arranca, null, () => familia(true));
   else arranca();
 }
 let miraVersion = () => {}; // al entrar en un menú, por si hay versión nueva
@@ -286,6 +287,8 @@ const enMenu = () => !!app.querySelector('.bottom-nav');
 let desde = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { desde = Date.now(); return; }
+  // Un jugador con código, tras un rato en segundo plano, vuelve a pedirlo: al momento en los menús y, si está a mitad de algo, al acabar
+  if (desde && Date.now() - desde > 900000) { sal(); if (view !== 'family' && enMenu() && cerrado()) return empieza(true); }
   if (desde && view === 'family' && Date.now() - desde > 300000) { view = 'home'; if (app.querySelector('.parents')) home(); }
 });
 
