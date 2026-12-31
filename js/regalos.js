@@ -1,4 +1,4 @@
-// Los premios de la familia (v4.66): tiempo extra, el reto de la semana y el día libre. Las cuentas están en progress.js; aquí, lo que se ve.
+// Los premios de la familia (v4.67): tiempo extra, el reto de la semana y el día libre. Las cuentas están en progress.js; aquí, lo que se ve.
 // La familia los pone en Familia > Jugadores; el niño los encuentra en Hoy y en Jugar, y los abre él.
 import { load, save, perfiles, saveDe, tiempoFs, localDay, primero, planHoy, diaLibre, MIN_REGALO, regalos, regala, quitaRegalo, sinAbrir, abreRegalos, RETO_N, RETO_M, retoDe, estadoReto } from './progress.js';
 import { filaAjuste } from './familia.js';

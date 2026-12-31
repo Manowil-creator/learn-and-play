@@ -10,6 +10,7 @@ import { pide, pantallaFinal } from './final.js';
 import { figura } from './temario/figuras.js';
 import { materialDe, conDibujo } from './material.js';
 import { shuffle } from './temario/util.js';
+import { botonMesa, mesaActiva } from './mesa.js';
 
 const NOMBRE = { maths: ['mates', 'Mates'], ingles: ['ingles', 'Inglés'] };
 const igual = (a, b) => String(a).replace(/[\s\u00a0]/g, '').replace('.', ',') === String(b).replace(/[\s\u00a0]/g, '');
@@ -33,11 +34,12 @@ function preguntas(el, m, curso, { leccion, back }) {
     // Sin los dibujos de ayuda de las lecciones: contando bolitas se acierta una tabla que aún no se sabe
     const oir = q.decir ? !q.alFinal : conVoz();
     el.innerHTML = `<section class="game-screen lesson prueba${+curso <= 2 ? ' big' : ''}"><div class="hud"><button id="pr-x" class="ghost">Salir</button><span>${icon(ic)} ${n}</span><span>Pregunta ${e.hechas + 1}</span></div>
-      <div class="cuerpo"><div class="enun">${q.lee ? `<p class="lee">${q.lee}</p>` : ''}${pide(`<h2>${enunciado(q)}</h2>${oir ? `<button id="say" class="say" aria-label="Escuchar">${icon('speaker')} <span>Escuchar</span></button>` : ''}`)}${figura(q.fig)}</div>
+      <div class="cuerpo"><div class="enun">${q.lee ? `<p class="lee">${q.lee}</p>` : ''}${pide(`<h2>${enunciado(q)}</h2>${oir ? `<button id="say" class="say" aria-label="Escuchar">${icon('speaker')} <span>Escuchar</span></button>` : ''}`)}${figura(q.fig)}${m === 'maths' ? botonMesa.replace('Mesa de cuentas', 'Apuntar') : ''}</div>
       <div class="resp">${escribe ? `<div class="teclado"><input id="num" inputmode="none" autocomplete="off" aria-label="Escribe el resultado" placeholder="Escribe el resultado"><div>${[...'1234567890,'].map(t => `<button data-t="${t}">${t}</button>`).join('')}<button data-t="x" aria-label="Borrar">⌫</button></div><button id="ok">Listo</button></div>` : `<div class="answers${largas(opts)}${mat.opciones ? ' con-dib' : ''}">${opts.map((o, k) => `<button class="answer" data-i="${k}">${conDibujo(dib[o], o)}</button>`).join('')}</div>`}<button id="pr-ns" class="ghost">Aún no lo sé</button></div></div></section>`;
     const $ = s => el.querySelector(s), di = () => speak(paraDecir(q), q.idioma || 'es-ES'); let ya = false;
     const da = (bien, b) => { if (ya) return; ya = true; calla(); if (b) { b.classList.add('elegida'); sfx('click'); } responde(e, bien); el.querySelectorAll('.resp button').forEach(x => { x.disabled = true; }); setTimeout(() => { if ($('.prueba')) otra(); }, 350); };
     el.querySelectorAll('.answer').forEach(b => { b.onclick = () => da(String(opts[+b.dataset.i]) === String(q.correct), b); });
+    if (m === 'maths') mesaActiva(el, q, { curso: +curso, texto: enunciado(q), soloHoja: true }); // como en papel: apuntar sí, bolsas no
     $('#pr-ns').onclick = () => da(false, $('#pr-ns')); $('#pr-x').onclick = () => { calla(); back(); };
     if ($('#say')) $('#say').onclick = di;
     if (!isMuted() && (q.oir || ($('#say') && nivelVoz() >= TODO))) di();

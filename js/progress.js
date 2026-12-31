@@ -151,7 +151,7 @@ export function gastaFs(p, min) {
   if (r) { p.regalo = num(p.regalo) - r; anota(p, 'rg', r); }
   p.playMinutes = Math.max(0, num(p.playMinutes) - (min - r)); anota(p, 'fs', min);
 }
-// ---- Premios de la familia (v4.66) ----
+// ---- Premios de la familia (v4.67) ----
 // p.regalo: minutos de regalo que le quedan. p.regalos: { id: { m: minutos, q: motivo, d: día, v: 1 si el niño ya lo ha abierto } }. Los minutos valen aunque no lo haya abierto
 export const MIN_REGALO = [5, 10, 15, 30, 60], MOTIVOS = ['bien', 'animo', 'ayuda', 'finde', 'fiesta', 'si', 'reto'];
 const TOPE_REGALO = 600, GUARDA_REGALOS = 12;
