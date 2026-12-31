@@ -4,9 +4,19 @@ import { MOTORES, ondaMotor, ondaPublico, ondaTambor, ACORDES, MELODIA, hz } fro
 let ctx = null;
 const KEY = 'learn-and-play-mute';
 export const isMuted = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
-export function setMuted(m) { try { localStorage.setItem(KEY, m ? '1' : '0'); } catch {} }
+export function setMuted(m) { try { localStorage.setItem(KEY, m ? '1' : '0'); if (!m) localStorage.removeItem(ATASCO); } catch {} }
+// En algunos aparatos con Windows, si el sonido del sistema no contesta, abrir el audio deja la página parada (v4.65.1). Se apunta antes de abrirlo y se borra al acabar:
+// si tardó mucho, o hubo que cerrar la app, se sigue sin sonido una semana en vez de volver a pararse. Volver a poner el sonido desde un juego lo intenta otra vez.
+const ATASCO = 'lp-audio-atasco', LENTO = 1500, SEMANA = 604800000;
+export const audioAtascado = () => { try { return Date.now() - (+localStorage.getItem(ATASCO) || 0) < SEMANA; } catch { return false; } };
+function abreAudio() {
+  if (audioAtascado()) return null;
+  const t = Date.now(); try { localStorage.setItem(ATASCO, String(t)); } catch {}
+  try { const a = new (window.AudioContext || window.webkitAudioContext)(); if (a.state === 'suspended') a.resume(); return a; }
+  finally { if (Date.now() - t < LENTO) try { localStorage.removeItem(ATASCO); } catch {} }
+}
 // Crea/reanuda el contexto; debe llamarse dentro de un gesto del usuario (clic) la primera vez, sobre todo en iOS
-export function unlock() { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; } catch { return null; } }
+export function unlock() { try { ctx = ctx || abreAudio(); if (ctx && ctx.state === 'suspended') ctx.resume(); return ctx; } catch { return null; } }
 function tone(f, t0, dur, type = 'sine', vol = .12, slide = 0) {
   const a = unlock(); if (!a) return;
   const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;

@@ -1117,7 +1117,7 @@ export function bridgeRace(app,back){
   function beep(freq,dur=.09,vol=.07){
     if(isMuted())return;
     try{
-      audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+      audio=audio||unlock();if(!audio)return;
       if(audio.state==='suspended')audio.resume();
       const o=audio.createOscillator(),g=audio.createGain();
       o.frequency.value=freq;o.type='sine';o.connect(g);g.connect(audio.destination);

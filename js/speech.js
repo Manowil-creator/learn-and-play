@@ -134,7 +134,8 @@ async function di(l, voz, ctx, mio) {
 }
 export const speak = (texto, lang = 'en-GB', voz) => decir([[texto, lang]], voz);
 if (typeof document !== 'undefined' && document.addEventListener) {
-  document.addEventListener('pointerdown', () => unlock(), { once: true, capture: true }); // lo que se lea solo después ya puede sonar
+  // En iPhone, iPad y Safari el audio hay que abrirlo dentro de un toque, para que después suene lo que se lee solo. En los demás basta con haber tocado: se abre al hacer falta, y el primer toque nunca espera
+  if (/^Apple/.test(navigator.vendor || '')) document.addEventListener('pointerdown', () => unlock(), { once: true, capture: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) calla(); });
 }
 // Texto de pantalla → texto para leer en voz alta: sin etiquetas y con los signos dichos con palabras
