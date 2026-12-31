@@ -1,6 +1,7 @@
 // «Taller de moda» en pantalla: encargos en inglés de tres en tres, con desfile al final, y diseño libre con su álbum. Las reglas y los dibujos están en moda.js.
 // Todo se hace tocando. Un encargo que no está bien no se pierde: se ve qué falta y se cambia.
 import { load, save, localDay, cursoActual } from './progress.js';
+import { cuentaTiempo } from './premio.js';
 import * as M from './moda.js';
 import { icon } from './art.js';
 import { sfx, haptic } from './audio.js';
@@ -120,5 +121,8 @@ export function modaGame(app, back, curso = cursoActual()) {
     toca('#mo-ya', menu); toca('#mo-cambia', () => libre({ m: l.m, p: { ...l.p } }));
     $('#mo-borra').onclick = e => { if (!e.target.dataset.si) { e.target.dataset.si = 1; e.target.textContent = '¿Seguro?'; return; } guarda(d => { d.looks = d.looks.filter(x => x !== t); }); menu(); };
   }
+  // Gasta tiempo de juego. No hay partidas que acabar: si se termina, solo espera a quien está con un encargo o un diseño
+  if (!cuentaTiempo({ caja: () => document.body, vivo: () => !!$('.mo, .mo-menu'), libre: () => !!$('.mo-menu'), alAcabar: x => { viva++; decir([]); avisa([x.titulo, x.texto], JUSTO); },
+    acaba: ir => { back(); if (ir) dispatchEvent(new CustomEvent('lp-ve', { detail: ir })); } }).deja()) return;
   menu();
 }

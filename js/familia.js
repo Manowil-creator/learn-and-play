@@ -1,5 +1,5 @@
-// Zona de familias (v3.26): la semana de cada niño en un vistazo y el límite diario de Friends Stars. Todo local: no sale nada del dispositivo.
-import { localDay, diario, diasDe, tiempoFs, limiteFs, LIMITES, EN_LINEA, enLinea, limpiaNombre } from './progress.js';
+// Zona de familias (v3.26): la semana de cada niño en un vistazo y el tiempo de juego. Todo local: no sale nada del dispositivo.
+import { localDay, diario, diasDe, tiempoFs, limiteFs, LIMITES, primero, EN_LINEA, enLinea, limpiaNombre } from './progress.js';
 import { learnState, temaDe } from './subjects.js';
 import { sesiones } from './sesion.js';
 import { resumenLectura } from './lectura.js';
@@ -79,7 +79,7 @@ export function semanaHtml(p, nombre, consejo) {
   const fila = (ic, t, cuerpo) => `<div class="sem-fila">${icon(ic)}<div><h4>${t}</h4>${cuerpo}</div></div>`;
   const nada = `<p>Aún no ha terminado de aprender un tema nuevo.${s.casi ? ` El que tiene más cerca: <b>${s.casi.que}</b>.` : ''}</p>`;
   return `<section class="semana-fam" aria-labelledby="sem-t"><h3 id="sem-t">La semana de ${nombre}</h3><p class="hint">Del ${fecha(s.desde)} al ${fecha(localDay())}</p>
-    <div class="fam-grid"><div><b>${s.dias}</b><small>${s.dias === 1 ? 'día' : 'días'} de 7</small></div><div><b>${n}</b><small>${n === 1 ? 'lección o misión' : 'lecciones y misiones'}</small></div><div><b>${s.fs}</b><small>min de Friends Stars</small></div></div>
+    <div class="fam-grid"><div><b>${s.dias}</b><small>${s.dias === 1 ? 'día' : 'días'} de 7</small></div><div><b>${n}</b><small>${n === 1 ? 'lección o misión' : 'lecciones y misiones'}</small></div><div><b>${s.fs}</b><small>min de juego</small></div></div>
     ${s.parcial ? `<p class="hint">Los minutos y las misiones se cuentan desde el ${fecha(s.parcial)}.</p>` : ''}
     ${s.dias || s.aprendidos.length ? fila('check', 'Ha aprendido', s.aprendidos.length ? lista(s.aprendidos.slice(0, VISTOS)) + (s.aprendidos.length > VISTOS ? `<p class="hint">Y ${s.aprendidos.length - VISTOS} más.</p>` : '') : nada) : ''}
     ${s.cuesta.length ? fila('target', 'Le cuesta', lista(s.cuesta.slice(0, VISTOS))) : s.dias ? fila('target', 'Le cuesta', '<p>Por ahora, nada en especial.</p>') : ''}
@@ -102,11 +102,19 @@ export const filaAjuste = (ic, que, ahora) => `<summary class="aj">${icon(ic)}<s
 // otros: cuántos jugadores más hay, para poder ponerles el mismo
 export function limiteHtml(p, nombre, otros = 0) {
   const t = tiempoFs(p), hoy = Math.round(t.jugados), g = Math.ceil(t.guardados);
-  return `<details id="limite" class="age-picker">${filaAjuste('stopwatch', 'Friends Stars al día', t.limite ? min(t.limite) : 'Sin límite')}
+  return `<details id="limite" class="age-picker">${filaAjuste('stopwatch', 'Tiempo de juego al día', t.limite ? min(t.limite) : 'Sin límite')}
     <p>Hoy ha jugado ${min(hoy)}. Tiene ${min(g)} ${g === 1 ? 'ganado' : 'ganados'} por aprender.</p>
-    <div class="row limites" role="group" aria-label="Límite diario de Friends Stars">${LIMITES.map(n => `<button class="age ${n === t.limite ? 'selected' : ''}" data-limite="${n}" aria-pressed="${n === t.limite}"><strong>${n || 'Sin límite'}</strong>${n ? '<span>min</span>' : ''}</button>`).join('')}</div>
-    ${otros ? '<p class="row"><button id="limite-todos" class="ghost">Poner el mismo a todos</button></p><p id="limite-msg" role="status" aria-live="polite"></p>' : ''}<p class="nota">Es el límite de ${nombre}: cada jugador tiene el suyo. Los minutos que no gasta se guardan para otro día, y un minuto antes de parar el juego avisa. Los demás juegos no tienen límite.</p></details>`;
+    <div class="row limites" role="group" aria-label="Límite diario de juego">${LIMITES.map(n => `<button class="age ${n === t.limite ? 'selected' : ''}" data-limite="${n}" aria-pressed="${n === t.limite}"><strong>${n || 'Sin límite'}</strong>${n ? '<span>min</span>' : ''}</button>`).join('')}</div>
+    ${otros ? '<p class="row"><button id="limite-todos" class="ghost">Poner el mismo a todos</button></p><p id="limite-msg" role="status" aria-live="polite"></p>' : ''}<p class="nota">Vale para todos los juegos, también Friends Stars. El tiempo se gana con la sesión, las lecciones y los talleres, que no lo gastan. Lo que no usa se guarda para otro día. Al acabarse, puede terminar la partida, con tres minutos como mucho.</p></details>`;
 }
+// Jugar antes de la sesión del día: lo decide la familia para cada jugador
+export function primeroHtml(p, nombre, otros = 0) {
+  const si = primero(p), op = [[0, 'Sí, puede jugar', 'Con el tiempo que tenga ganado'], [1, 'No, primero la sesión', 'Los juegos se abren al acabar la sesión de hoy']];
+  return `<details id="primero" class="age-picker">${filaAjuste('hoy', 'Jugar antes de la sesión', si ? 'No, primero la sesión' : 'Sí, puede jugar')}
+    <div class="linea-o" role="group" aria-label="¿Puede jugar ${nombre} antes de hacer su sesión?">${op.map(([v, t, q]) => `<button data-primero="${v}" aria-pressed="${!!v === si}"><b>${t}</b><small>${q}</small></button>`).join('')}</div>
+    ${otros ? '<p class="row"><button id="primero-todos" class="ghost">Poner lo mismo a todos</button></p><p id="primero-msg" role="status" aria-live="polite"></p>' : ''}<p class="nota">La sesión son unos 15 minutos: inglés y, después, Mates o Lectura. Las lecciones y los talleres están siempre abiertos.</p></details>`;
+}
+export function ponPrimero(p, si) { if (si) p.primero = true; else delete p.primero; return primero(p); }
 // Partidas en línea: quién las permite es un adulto, y los demás jugadores solo ven el alias
 const LINEA = { no: ['No', 'Juega solo contra la máquina'], sala: ['Con código', 'Solo en salas privadas, con quien tenga el código'], todas: ['Todas', 'También en salas públicas, con gente que no conoce'] };
 export function enLineaHtml(p, nombre) {

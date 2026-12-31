@@ -1,6 +1,7 @@
 // «La mansión de los enigmas» en pantalla: seis salas con ocho enigmas cada una y un enigma nuevo cada día. Las reglas, los niveles y las soluciones están en enigmas.js.
 // No hay tiempo ni se pierde nada por fallar. La pista da el siguiente paso de verdad, contando con lo que ya ha hecho el niño, y hay cinco al día (pistas.js).
-import { load, save, marcarDia, anota, localDay, cursoActual } from './progress.js';
+import { load, save, marcarDia, anota, localDay, cursoActual, ganaTiempo } from './progress.js';
+import { masTiempo } from './gana.js';
 import * as E from './enigmas.js';
 import { icon } from './art.js';
 import { sfx, haptic } from './audio.js';
@@ -31,7 +32,7 @@ export function apunta(v, ayudado) {
   }
   p.enigmas = { ...obj(p.enigmas), ...d }; p.stars += estrellas;
   if (nuevo) { pista = !ayudado && recupera(p, 'e:' + v.id); p.played.enigmas = (p.played.enigmas || 0) + 1; anota(p, 'enigmas'); marcarDia(p); }
-  save(p); return { estrellas, sala, pista };
+  const min = ganaTiempo(p, 'e:' + v.id, nuevo); save(p); return { estrellas, sala, pista, min };
 }
 
 // ---------- Dibujos ----------
@@ -94,7 +95,7 @@ export function enigmasGame(app, back, curso = cursoActual()) {
       luego: (f, ms) => setTimeout(() => { if (viva === yo && !fin) f(); }, ms),
       gana(t = '¡Resuelto!') {
         if (fin) return; fin = true; const r = apunta(v, ayudado), i = s.niveles.indexOf(v), sig = diario ? null : s.niveles[i + 1]; sfx('win'); haptic(30); z.caja.classList.add('en-fin');
-        di(`${t}${r.estrellas ? ` <span class="ti-junto">+${r.estrellas} ${icon('star', 'art-icon', 'estrellas')}</span>` : ''}${r.pista ? ' ' + MAS_PISTA : ''}`, 'bien');
+        di(`${t}${r.estrellas ? ` <span class="ti-junto">+${r.estrellas} ${icon('star', 'art-icon', 'estrellas')}</span>` : ''}${masTiempo(r.min)}${r.pista ? ' ' + MAS_PISTA : ''}`, 'bien');
         const pie = $('.ti-pie');
         const sigue = () => { pie.innerHTML = `${sig ? '<button id="en-sala" class="en-sec ancho">La mansión</button>' : ''}<button id="en-sig" class="rb-ya">${sig ? 'Siguiente ▶' : 'Volver a la mansión'}</button>`; if (sig) $('#en-sala').onclick = () => { sfx('click'); salir(); }; $('#en-sig').onclick = () => { sfx('click'); if (sig) jugar(sig); else salir(); }; };
         if (!r.sala) return sigue();

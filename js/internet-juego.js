@@ -1,6 +1,7 @@
 // «Escudo en la red» en pantalla: seis juegos para aprender a moverse por internet sin caer en las trampas del mapache. Los textos y las reglas están en internet.js.
 // Equivocarse no quita nada: se ve qué habría pasado y se prueba otra vez. No se pide ni se guarda ningún dato del niño.
-import { load, save, marcarDia, anota, cursoActual } from './progress.js';
+import { load, save, marcarDia, anota, cursoActual, ganaTiempo } from './progress.js';
+import { masTiempo } from './gana.js';
 import { ZONAS, NIVELES, raros, ataca, cebo } from './internet.js';
 import { icon } from './art.js';
 import { sfx, haptic } from './audio.js';
@@ -21,7 +22,7 @@ export function apunta(v, limpio) {
   const p = load(), d = datos(p), z = zonaDe(v), antes = d.n[v.id] || 0, llena = hechos(d, z) === z.niveles.length;
   d.n[v.id] = Math.max(antes, limpio ? 2 : 1); const zona = !llena && hechos(d, z) === z.niveles.length, estrellas = d.n[v.id] - antes + (zona ? PREMIO_ZONA : 0);
   p.internet = { ...obj(p.internet), ...d }; p.stars += estrellas; if (!antes) { p.played.internet = (p.played.internet || 0) + 1; anota(p, 'internet'); marcarDia(p); }
-  save(p); return { estrellas, zona };
+  const min = ganaTiempo(p, 'n:' + v.id, !antes); save(p); return { estrellas, zona, min };
 }
 
 // ---------- El escudo ----------
@@ -62,7 +63,7 @@ export function internetGame(app, back, curso = cursoActual()) {
     const serie = (l, hace) => { const va = i => hace(l[i], i, t => { if (i + 1 < l.length) { bien(t); sigue('Siguiente ▶', () => va(i + 1)); } else gana(t); }); va(0); };
     function gana(t) {
       const r = apunta(v, !fallos), sig = z.niveles[z.niveles.indexOf(v) + 1]; sfx('win'); haptic(30);
-      di(`${t}${r.estrellas ? ` <span class="ti-junto">+${r.estrellas} ${icon('star', 'art-icon', 'estrellas')}</span>` : ''}`, 'bien');
+      di(`${t}${r.estrellas ? ` <span class="ti-junto">+${r.estrellas} ${icon('star', 'art-icon', 'estrellas')}</span>` : ''}${masTiempo(r.min)}`, 'bien');
       if (r.zona) return sigue('Recoger la pieza ▶', () => {
         const n = ZONAS.map(x => hechos(datos(load()), x) / 6), todas = n.every(x => x === 1); sfx('win'); caja.className = 'ti-cuerpo';
         caja.innerHTML = `<div class="ti-marco en-llave">${escudoSVG(n)}</div><div class="ti-carta">${icon(todas ? 'trophy' : 'escudo')}<p>${z.oro}</p></div>`; di(todas ? '¡Escudo completo! El mapache se rinde.' : '¡Tienes una pieza nueva del escudo!', 'bien', z.oro); sigue('Volver a las zonas', () => menu(z.id));

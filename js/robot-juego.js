@@ -1,6 +1,7 @@
 // Programar: guiar al robot Tuerca con bloques. Menú de mundos, tablero, editor con el dedo y «Inventa tu nivel». Las reglas están en robot.js y los niveles en robot-niveles.js.
 // Todo se hace tocando (sin arrastrar): se toca una orden y entra donde está el hueco marcado. No hay preguntas entre niveles ni se pierde nada por fallar.
-import { load, save, marcarDia, anota } from './progress.js';
+import { load, save, marcarDia, anota, ganaTiempo } from './progress.js';
+import { masTiempo } from './gana.js';
 import { lee, escribe, ejecuta, mapa, cuenta, ordenes, ramas, camino, python, MAX_REP } from './robot.js';
 import { MUNDOS, NIVELES } from './robot-niveles.js';
 import { icon } from './art.js';
@@ -36,7 +37,7 @@ export function apuntaNivel(nivel, corto, ayudado, limpio = !ayudado) {
   const estrellas = (ayudado ? 0 : (antes ? 0 : 1) + (vale === 2 && antes < 2 ? 1 : 0)) + (mundo ? PREMIO_MUNDO : 0), pista = !antes && limpio && recupera(p, 'r:' + nivel.id);
   p.robot = { ...obj(p.robot), ...d }; p.stars += estrellas;
   if (!antes) { p.played.programar = (p.played.programar || 0) + 1; anota(p, 'programar'); marcarDia(p); }
-  save(p); return { estrellas, mundo, pista };
+  const min = ayudado ? 0 : ganaTiempo(p, 'r:' + nivel.id, !antes); save(p); return { estrellas, mundo, pista, min }; // con la solución a la vista, tampoco da minutos
 }
 const guarda = f => { const p = load(), d = datos(p); f(d); p.robot = { ...obj(p.robot), ...d }; save(p); };
 
@@ -203,7 +204,7 @@ export function robotGame(app, back, curso = '4') {
       tab.t.classList.add('baila'); sfx('win'); haptic(40);
       const h = da.mundo ? `¡Mundo «${mundo.n}» superado!` : '¡Lo has conseguido!';
       const t = propio ? 'Tu nivel se puede superar. ¡Rétale a alguien de casa!' : ayudado ? 'Ahora ya sabes cómo se hace. Bórralo cuando quieras y prueba tú.' : corto ? `Con ${n} ${n === 1 ? 'orden' : 'órdenes'}. ¡Programa corto!` : `Has usado ${n} órdenes. También se puede con ${meta}. ¿Lo intentas?`;
-      const c = document.createElement('div'); c.className = 'rb-fin'; c.innerHTML = `<div role="dialog" aria-label="${h}">${icon(da.mundo ? 'trophy' : 'robot')}<h3>${h}</h3><p>${t}</p>${da.estrellas || da.pista ? `<p class="rb-mas">${da.estrellas ? `+${da.estrellas} ${icon('star', 'art-icon', 'estrellas')}` : ''}${da.pista ? ' ' + MAS_PISTA : ''}</p>` : ''}
+      const c = document.createElement('div'); c.className = 'rb-fin'; c.innerHTML = `<div role="dialog" aria-label="${h}">${icon(da.mundo ? 'trophy' : 'robot')}<h3>${h}</h3><p>${t}</p>${da.estrellas || da.pista || da.min ? `<p class="rb-mas">${da.estrellas ? `+${da.estrellas} ${icon('star', 'art-icon', 'estrellas')}` : ''}${masTiempo(da.min)}${da.pista ? ' ' + MAS_PISTA : ''}</p>` : ''}
         ${+curso >= 3 ? `<details><summary>Así se escribe en Python</summary><pre>${python(prog)}</pre></details>` : ''}<div class="row">${otra ? `<button id="rb-otra">${otra.mundo === mundo ? 'Siguiente' : otra.mundo.n} ▶</button>` : ''}<button id="rb-rep" class="ghost">↻ ${corto ? 'Otra vez' : 'Mejorarlo'}</button><button id="rb-lista" class="ghost">${propio ? 'Volver al mapa' : 'Niveles'}</button></div></div>`;
       setTimeout(() => { if (!enPie()) return; $('.rb').append(c); (c.querySelector('#rb-otra') || c.querySelector('#rb-lista')).focus({ preventScroll: true });
         if (otra) c.querySelector('#rb-otra').onclick = () => { sfx('click'); jugar(otra); };

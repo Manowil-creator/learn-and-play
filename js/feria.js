@@ -1,4 +1,4 @@
-// La feria del valle (v4.5): la pestaña Jugar. La arena de Friends Stars, el estadio de las copas y dos puestos con toldo, uno para ir rápido y otro para ir con calma.
+// La feria del valle (v4.5): la pestaña Jugar. El tiempo que queda, la arena de Friends Stars, el estadio de las copas y dos puestos con toldo, uno para ir rápido y otro para ir con calma.
 // Solo pinta: los toques los lleva app.js con data-ir y data-juego.
 import { icon } from './art.js';
 import { trofeos } from './campeonatos.js';
@@ -13,11 +13,13 @@ export function estadioSVG(ancho = true) {
 }
 const toldo = (clase, titulo, juegos) => `<section class="toldo ${clase}"><h2>${titulo}</h2><div class="juegos">${juegos.map(([id, , ic, n, que]) => `<button class="juego" data-juego="${id}">${icon(ic)}<b>${n}</b><small class="solo-lector">${que}</small></button>`).join('')}</div></section>`;
 
-export function feriaHtml({ p, tiempo, accion, pensar, hecho }) {
+// tiempo: la frase con lo que le queda; por: si ahora no puede jugar, por qué (noPuede en progress.js)
+export function feriaHtml({ p, tiempo, accion, pensar, hecho, por = '' }) {
   const t = trofeos(p);
-  return `<div class="feria"><h1 class="f-titulo">La feria</h1><div class="f-alto"><section class="f-arena">${icon('star')}<div><h2>Friends Stars</h2><p>${tiempo}</p></div><a class="play-big" href="friends-stars/">▶ Jugar</a></section>
+  return `<div class="feria${por ? ' f-cerrada' : ''}"><h1 class="f-titulo">La feria</h1>
+    <div class="f-tiempo">${icon('stopwatch')}<p><b>${tiempo}</b></p>${por === 'sesion' ? '<button data-ir="home">Ir a la sesión</button>' : por === 'tope' ? '<button data-ir="calle">Ir a los talleres</button>' : '<button data-ir="ganar">Ganar más</button>'}</div><div class="f-alto"><section class="f-arena">${icon('star')}<div><h2>Friends Stars</h2><p>Batallas en equipo</p></div>${por ? '<button class="play-big" data-ir="ganar">▶ Jugar</button>' : '<a class="play-big" href="friends-stars/">▶ Jugar</a>'}</section>
     <button data-ir="copa" class="copa-banner f-estadio">${estadioSVG(false)}<b>El estadio</b><em>${icon('trophy', 'art-icon', 'Trofeos')} ${t.filter(x => x.ganado).length}/${t.length}</em></button></div>
     ${toldo('rapido', 'Juegos de acción', accion)}${toldo('calma', 'Pensar y crear', pensar)}
     <button class="fila-b" data-ir="calle">${icon('robot')}<span><b>Calle de los talleres</b></span><em>▶</em></button>
-    <p class="hint">${hecho ? 'Sesión de hoy hecha: hoy juegas sin preguntas.' : 'Acaba la sesión de hoy y juega sin preguntas.'}</p></div>`;
+    <p class="hint">${hecho ? 'Sesión de hoy hecha: hoy juegas sin preguntas.' : por === 'sesion' ? 'Los juegos se abren al acabar la sesión de hoy.' : 'Acaba la sesión de hoy y juega sin preguntas.'}</p></div>`;
 }

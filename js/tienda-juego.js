@@ -1,6 +1,7 @@
 // «Mi tienda» en pantalla: por la mañana se compra y se pone precio, después se atiende, y por la noche se cuenta lo ganado, se ahorra y a veces hay que decidir algo.
 // Las reglas están en tienda.js. La partida se guarda al acabar cada día: si se sale a medias, ese día empieza otra vez.
-import { load, save, marcarDia, anota, localDay, cursoActual } from './progress.js';
+import { load, save, marcarDia, anota, localDay, cursoActual, ganaTiempo } from './progress.js';
+import { masTiempo } from './gana.js';
 import * as T from './tienda.js';
 import { icon } from './art.js';
 import { sfx, haptic } from './audio.js';
@@ -15,9 +16,10 @@ export const nivelDe = curso => +curso <= 2 ? 1 : +curso <= 4 ? 2 : 3;
 
 // Guarda la partida. Lo que haya ganado en estrellas no se repite: tres días de tienda por día de verdad y cada mejora una vez en la vida (est)
 export const partidaDe = p => T.valida(obj(p.tienda).e);
-export function guardaDia(e) {
+// vendio: si no ha vendido nada, el día no da minutos de juego
+export function guardaDia(e, vendio = true) {
   const p = load(), t = obj(p.tienda), hoy = localDay(), n = t.dia === hoy ? nat(t.n) : 0, da = n < DIAS_CON_ESTRELLA ? 1 : 0;
-  p.tienda = { ...t, e, dia: hoy, n: n + 1, est: nat(t.est) }; p.stars += da; p.played.dinero = (p.played.dinero || 0) + 1; anota(p, 'dinero'); marcarDia(p); save(p); return da;
+  p.tienda = { ...t, e, dia: hoy, n: n + 1, est: nat(t.est) }; p.stars += da; p.played.dinero = (p.played.dinero || 0) + 1; anota(p, 'dinero'); marcarDia(p); const min = vendio ? ganaTiempo(p, 't:' + n, n < DIAS_CON_ESTRELLA) : 0; save(p); return { da, min };
 }
 export function guarda(e) {
   const p = load(), t = obj(p.tienda), antes = Math.min(T.MEJORAS.length, nat(t.est)), ahora = Math.max(antes, e.mej.length), da = (ahora - antes) * PREMIO_MEJORA;
@@ -157,11 +159,11 @@ export function tiendaGame(app, back, curso = cursoActual()) {
 
   // ---------- Por la noche ----------
   function noche(d) {
-    viva++; const antes = e.dia, r = T.cierra(e), neto = d.cobrado + d.propinas - d.gasto, da = guardaDia(e), tirados = Object.entries(r.tirado), faltan = Object.entries(d.faltan).sort((a, b) => b[1] - a[1])[0], queda = T.PRODUCTOS.filter(p => e.stock[p.id]);
+    viva++; const antes = e.dia, r = T.cierra(e), neto = d.cobrado + d.propinas - d.gasto, { da, min } = guardaDia(e, d.vendidos > 0), tirados = Object.entries(r.tirado), faltan = Object.entries(d.faltan).sort((a, b) => b[1] - a[1])[0], queda = T.PRODUCTOS.filter(p => e.stock[p.id]);
     // Un solo consejo, el que más ayuda hoy
     const consejo = tirados.length && tirados[0][1] > 2 ? `Se han estropeado ${uno(...tirados[0])}. Mañana, compra menos.` : d.caros > 1 ? `${d.caros} clientes se fueron porque era caro. Prueba a bajar un poco el precio.` : faltan ? `Te faltaron ${producto(faltan[0]).nn}. Fíjate en el tiempo que hace antes de comprar.` : tirados.length ? `Se ha estropeado algo: ${tirados.map(t => uno(...t)).join(' y ')}. Es normal, pero cuanto menos, mejor.` : !d.caros ? 'Nadie se fue sin comprar. ¿Y si mañana subes un poco algún precio?' : 'Buen día: has comprado lo justo.';
     const alto = Math.max(d.cobrado + d.propinas, d.gasto, 1), barra = (t, n, c) => `<div class="ti-bar"><span>${t}</span><i><u style="width:${Math.round(100 * n / alto)}%;background:${c}"></u></i><b>${euros(n)}</b></div>`;
-    marco('Hacemos cuentas', `Día ${antes}`, `<div class="ti-cuentas">${barra('Has cobrado', d.cobrado, '#0b7a53')}${d.propinas ? barra('Propinas', d.propinas, '#e67700') : ''}${barra('Has gastado', d.gasto, '#c2255c')}<p class="ti-neto ${neto < 0 ? 'mal' : ''}">${neto > 0 ? `Hoy has ganado <b>${euros(neto)}</b>` : neto ? `Hoy has perdido <b>${euros(-neto)}</b>` : 'Hoy te has quedado igual'}</p>${queda.length ? `<p class="hint">Te quedan para mañana: ${queda.map(p => uno(p.id, e.stock[p.id])).join(', ')}.</p>` : ''}${r.debe ? `<p class="hint">Has pagado los ${euros(r.debe)} que debías.</p>` : ''}</div><p class="ti-consejo">${icon('bulb')} <span>${consejo}</span></p>`, `${da ? `<span class="ti-est">+${da} ${icon('star', 'art-icon', 'estrella')}</span>` : ''}<button id="ti-sig" class="rb-ya">Mi hucha ▶</button>`);
+    marco('Hacemos cuentas', `Día ${antes}`, `<div class="ti-cuentas">${barra('Has cobrado', d.cobrado, '#0b7a53')}${d.propinas ? barra('Propinas', d.propinas, '#e67700') : ''}${barra('Has gastado', d.gasto, '#c2255c')}<p class="ti-neto ${neto < 0 ? 'mal' : ''}">${neto > 0 ? `Hoy has ganado <b>${euros(neto)}</b>` : neto ? `Hoy has perdido <b>${euros(-neto)}</b>` : 'Hoy te has quedado igual'}</p>${queda.length ? `<p class="hint">Te quedan para mañana: ${queda.map(p => uno(p.id, e.stock[p.id])).join(', ')}.</p>` : ''}${r.debe ? `<p class="hint">Has pagado los ${euros(r.debe)} que debías.</p>` : ''}</div><p class="ti-consejo">${icon('bulb')} <span>${consejo}</span></p>`, `${da ? `<span class="ti-est">+${da} ${icon('star', 'art-icon', 'estrella')}</span>` : ''}${masTiempo(min, 'ti-est')}<button id="ti-sig" class="rb-ya">Mi hucha ▶</button>`);
     di(neto > 0 ? `¡Buen trabajo! Ganar es lo que cobras menos lo que gastas.` : neto < 0 && T.valor(e) >= -neto ? 'Has gastado más de lo que has cobrado, pero te queda mucho para vender mañana.' : 'Hoy no has ganado dinero. Mira el consejo y mañana prueba otra vez.', neto > 0 ? 'bien' : 'pista'); if (neto > 0) sfx('win'); toca('#ti-sig', hucha);
   }
   function hucha(nueva = null, est = 0) {

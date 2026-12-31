@@ -17,7 +17,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'
 const fechaDe = d => { const [a, m, x] = d.split('-').map(Number); return new Date(a, m - 1, x); }, mas = (d, n) => localDay(n, fechaDe(d));
 export const lunesDe = (d = localDay()) => mas(d, -((fechaDe(d).getDay() + 6) % 7));
 
-// Lo guardado, limpio: también puede venir de una copia. d: los siete días · l lecciones y misiones · f minutos de Friends Stars · t minutos de sesión · b a la primera, de n · a aprendido · x le cuesta
+// Lo guardado, limpio: también puede venir de una copia. d: los siete días · l lecciones y misiones · f minutos de juego · t minutos de sesión · b a la primera, de n · a aprendido · x le cuesta
 export function informes(p) {
   const s = obj(obj(p.buzon).s), v = obj(obj(p.buzon).v), temas = (l, n) => (Array.isArray(l) ? l : []).filter(k => typeof k === 'string' && casaDe(...k.split(':'))).slice(0, n);
   return Object.fromEntries(Object.keys(s).filter(d => DIA.test(d) && lunesDe(d) === d && /^[01]{7}$/.test(obj(s[d]).d)).sort().slice(-GUARDA).map(d => {
@@ -66,7 +66,7 @@ function jugador({ nombre, r, antes }) {
   if (!r) return `<section class="bz-uno"><h4>${esc(nombre)}</h4><p>No practicó esta semana. Con un rato corto basta para volver a coger el ritmo.</p></section>`;
   const d = dias(r), dif = antes ? d - dias(antes) : 0, a = r.a.map(tema), x = r.x.map(tema), ayuda = x[0] || a[0];
   return `<section class="bz-uno"><h4>${esc(nombre)}</h4><p class="bz-dias" role="img" aria-label="Practicó ${n(d, 'día', 'días')} de 7">${[...'LMXJVSD'].map((l, i) => `<span class="${r.d[i] === '1' ? 'si' : ''}">${l}</span>`).join('')}</p>
-    <p>Practicó <b>${n(d, 'día', 'días')}</b>${r.l ? `, con ${n(r.l, 'lección o misión', 'lecciones y misiones')}` : ''}.${dif ? ` La semana anterior, ${n(d - dif, 'día', 'días')}.` : ''}${r.n >= 10 ? ` En los ejercicios de su sesión acertó a la primera el <b>${Math.round(100 * r.b / r.n)} %</b>.` : ''}${r.f ? ` Jugó ${n(r.f, 'minuto', 'minutos')} a Friends Stars.` : ''}</p>
+    <p>Practicó <b>${n(d, 'día', 'días')}</b>${r.l ? `, con ${n(r.l, 'lección o misión', 'lecciones y misiones')}` : ''}.${dif ? ` La semana anterior, ${n(d - dif, 'día', 'días')}.` : ''}${r.n >= 10 ? ` En los ejercicios de su sesión acertó a la primera el <b>${Math.round(100 * r.b / r.n)} %</b>.` : ''}${r.f ? ` Jugó ${n(r.f, 'minuto', 'minutos')}.` : ''}</p>
     ${a.length ? `<h5>Aprendió</h5>${lista(a.slice(0, VISTOS))}${a.length > VISTOS ? `<p class="hint">Y ${a.length - VISTOS} más.</p>` : ''}` : ''}${x.length ? `<h5>Le costó</h5>${lista(x)}` : ''}${ayuda ? `<h5>En casa</h5><p>${ayuda.idea}</p>` : ''}</section>`;
 }
 const nuevo = '<em class="bz-nuevo">Nuevo</em>';

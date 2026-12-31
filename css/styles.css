@@ -823,3 +823,8 @@ html:has(body.big-text) .fam-tabs{grid-template-columns:1fr 1fr}@media(max-width
 .con-coches .turbo-lleno{animation:turbo-lleno .5s ease-in-out infinite alternate}@keyframes turbo-lleno{to{box-shadow:0 5px 0 rgba(29,20,64,.55),0 0 0 8px rgba(255,224,102,.75)}}
 @media(prefers-reduced-motion:reduce){.con-coches .turbo-lleno{animation:none}}
 @media(orientation:portrait){.con-coches .m-turbo{right:calc(18px + env(safe-area-inset-right))!important;bottom:calc(min(124px,30vw) + env(safe-area-inset-bottom))!important}}
+/* Tiempo de juego (v4.63): lo que queda, arriba en la feria, y la pantalla para ganar más */
+.f-tiempo{display:flex;align-items:center;gap:.7rem;padding:.6rem .8rem;background:var(--blanco);border:var(--borde);border-radius:var(--r2)}.f-tiempo>.art-icon{flex:none;width:2.2rem;height:2.2rem}.f-tiempo p{flex:1;min-width:0;margin:0;font-size:var(--t3);line-height:1.25}.f-tiempo button{flex:none;min-height:52px;margin:0;background:var(--amar);color:var(--tinta)}
+.f-tiempo.grande p b,.f-tiempo.grande p small{display:block}.f-tiempo.grande p b{font:400 var(--t4)/1.2 var(--titulo)}.f-tiempo.grande p small{font-size:var(--t2);font-weight:600}.f-tiempo.grande button{background:var(--verde)}
+.f-cerrada .juego .art-icon,.f-cerrada .f-estadio svg,.f-cerrada .f-arena>.art-icon{filter:grayscale(1);opacity:.55}.f-cerrada .f-arena .play-big{background:var(--gris);color:var(--tinta)}
+.gana{display:grid;gap:1rem;text-align:left}.gana h3{margin:.2rem 0 0}.gana .fila-b,.gana .hint{margin:0}.gana-s{background:var(--amarc)!important}.gana-m{display:inline-flex;align-items:center;gap:.25rem;font:400 var(--t3) var(--titulo)}.gana-m .art-icon{width:1.4rem;height:1.4rem}

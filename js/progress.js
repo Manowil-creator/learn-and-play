@@ -34,6 +34,7 @@ export function sanitize(raw) {
     for (const [k, v] of Object.entries(raw.played)) if (!BAD_KEYS.has(k) && k.length <= 40) p.played[k] = num(v);
   }
   if (!limiteFs(raw)) delete p.limiteFs;
+  if (raw.primero !== true) delete p.primero;
   p.alias = limpiaNombre(raw.alias); if (!p.alias) delete p.alias;
   if (!EN_LINEA.includes(raw.online)) delete p.online;
   p.mastery = {};
@@ -107,7 +108,7 @@ export function semana(p) {
   return [...'LMXJVSD'].map((l, i) => { const d = localDay(lunes + i); return [l, dias.includes(d), d === hoy]; });
 }
 // ---- Diario: qué ha hecho cada día, para el resumen de la familia (v3.26) ----
-// { 'AAAA-MM-DD': { mision, repaso, entre, taller, programar, dinero, enigmas, internet, inventos, <materia>: veces, fs: minutos jugados a Friends Stars } }. Se guardan 14 días y p.desde dice cuándo empezó
+// { 'AAAA-MM-DD': { mision, repaso, entre, taller, programar, dinero, enigmas, internet, inventos, <materia>: veces, fs: minutos de juego (hasta la v4.62, solo los de Friends Stars) } }. Se guardan 14 días y p.desde dice cuándo empezó
 const CLAVES = ['mision', 'repaso', 'entre', 'taller', 'programar', 'dinero', 'enigmas', 'internet', 'inventos', 'ingles', 'maths', 'lengua', 'natura', 'sociales', 'fs'], DIAS_DIARIO = 14;
 export function diario(p) {
   const o = p.diario && typeof p.diario === 'object' ? p.diario : {}, r = {};
@@ -124,7 +125,7 @@ export function anota(p, clave, n = 1) {
 // Preguntas acertadas en lecciones, repasos, misiones y entre partidas (las de los juegos van en p.juegos). Para la medalla «Cerebro rápido»
 export function sumaAciertos(p, n) { p.aciertos = Math.floor(num(p.aciertos)) + n; }
 
-// ---- Tiempo de Friends Stars: los minutos ganados y el límite diario que haya puesto la familia (0: sin límite) ----
+// ---- Tiempo de juego (v4.63: vale para todo lo de la pestaña Jugar; antes, solo Friends Stars): los minutos ganados y el límite diario que haya puesto la familia (0: sin límite) ----
 export const LIMITES = [0, 10, 15, 20, 30, 45, 60];
 // Partidas en línea de Friends Stars, por jugador. Las permite un adulto en Familia: 'no' (de serie), 'sala' (solo con el código de una sala) o 'todas'.
 // p.alias es el nombre que ven los demás. friends-stars/index.html lee los dos.
@@ -139,8 +140,22 @@ export function tiempoFs(p) {
 }
 // Gasta minutos jugando. Cambia p; quien llama lo guarda
 export function gastaFs(p, min) { p.playMinutes = Math.max(0, num(p.playMinutes) - min); anota(p, 'fs', min); }
+// p.primero: la familia ha decidido que no se juega hasta acabar la sesión del día
+export const primero = p => p.primero === true;
+// Por qué no puede jugar ahora: 'sesion' (falta la de hoy), 'tope' (ya ha jugado lo de hoy), 'tiempo' (no le quedan minutos) o '' si puede
+export function noPuede(p) { if (primero(p) && !planHoy(p).hecho) return 'sesion'; const t = tiempoFs(p); return t.hoy > 0 ? '' : t.tope ? 'tope' : 'tiempo'; }
+// Lo que se gana en los talleres: algo nuevo, tres minutos; repetir algo ya superado, uno, una vez al día cada cosa y cinco como mucho
+export const MIN_NUEVO = 3, MIN_REPITE = 1, REPITE_DIA = 5;
+// que: nombre único de lo que ha hecho. Cambia p; quien llama lo guarda. Dice los minutos que da
+export function ganaTiempo(p, que, nuevo) {
+  const x = p.extra && p.extra.dia === localDay() ? p.extra : {}, l = Array.isArray(x.l) ? x.l.filter(y => typeof y === 'string') : [], r = Math.floor(num(x.r));
+  if (!nuevo && (l.includes(que) || r >= REPITE_DIA)) return 0;
+  const n = nuevo ? MIN_NUEVO : MIN_REPITE;
+  p.extra = { dia: localDay(), l: [...l, que].slice(-60), r: r + (nuevo ? 0 : 1) }; p.playMinutes = num(p.playMinutes) + n; return n;
+}
 // Un jugador nuevo se crea sin código de adultos: empieza con el límite más corto de los demás, para que no sirva para saltárselo
 export function limiteHeredado() { const l = perfiles().map(x => limiteFs(x.p)).filter(Boolean); return l.length ? Math.min(...l) : 0; }
+export const primeroHeredado = () => perfiles().some(x => primero(x.p));
 
 // Créditos de Friends Stars. Si aún no se ha abierto el juego no hay cartera: quedan apuntados y el juego los suma al arrancar.
 export const pendientesKey = () => fsSaveKey().replace('fs_save', 'fs_pendiente');

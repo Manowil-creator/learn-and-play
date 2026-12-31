@@ -21,6 +21,7 @@ import { FRUTAS, TALLA, REGALO, GIGANTE, HUECO, PUNTOS_ESTRELLA, oleada, premioC
 import { creaDuelo } from './fruta-duelo.js';
 import { hayEjercicio, dejarEjercicio, ejercicio } from './entre.js';
 import { avisa, JUSTO } from './voz.js';
+import { cuentaTiempo } from './premio.js';
 import { ENTRADAS, entradaHtml, tocaEntrada, apuntaEntrada } from './entradas.js';
 import { abierto, encendido, apuntaPartida, cambia } from './experto.js';
 import { retos, cargarPalabras, guardarRetos, apuntar, reglaMates, reglaPalabras, familias, parejasMates, parejasPalabras, misionFicha, trozos, deletreable, palabrasDe } from './retos.js';
@@ -78,7 +79,10 @@ export function shell(app,title,icon,back){
     if(!force&&seen[clave]>=1)return;
     const d=document.createElement('div');d.className='lp-tut con-dibujo';d.innerHTML=`${entradaHtml(title)}<p class="largo">${tt}</p><button>¡Entendido!</button>`;box.appendChild(d);hold(true);
     d.querySelector('button').onclick=()=>{d.remove();hold(false);seen[clave]=1;try{localStorage.setItem('learn-and-play-tut',JSON.stringify(seen))}catch{}}}
-  tutorial(false);
+  // El tiempo de juego (premio.js): se gasta con el juego abierto y sin pausa. Al acabarse se termina la partida y, al ir a empezar otra, sale la pantalla de parar
+  const tiempo=cuentaTiempo({caja:()=>box,vivo:()=>box.isConnected,corre:()=>!paused&&!box.querySelector('.entre'),alAcabar:x=>{hold(true);avisa([x.titulo,x.texto],JUSTO)},
+    acaba:ir=>{hold(false);goBack();if(ir)dispatchEvent(new CustomEvent('lp-ve',{detail:ir}))}});
+  if(tiempo.deja())tutorial(false);
   if(!document.getElementById('lp-fs-css')){const s=document.createElement('style');s.id='lp-fs-css';
     s.textContent='#hud:empty{display:none}@media(max-width:420px){.lp-fs #hud{font-size:1.1rem!important;padding:.4rem .8rem!important;border-radius:1.4rem!important}}.lp-fs{position:fixed!important;inset:0;width:100vw!important;height:100vh!important;height:100dvh!important;border-radius:0!important;box-shadow:none!important;z-index:99990}.lp-fs #exit-fs{display:flex!important;align-items:center;justify-content:center;top:calc(12px + env(safe-area-inset-top))!important;left:calc(12px + env(safe-area-inset-left))!important}.lp-fs #hud{top:calc(12px + env(safe-area-inset-top))!important}';document.head.append(s)}
   const goBack=()=>{guardarRetos();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});back()};
@@ -91,7 +95,7 @@ export function shell(app,title,icon,back){
   be.onclick=e=>{e.stopPropagation();const p=load();_exp=cambia(p,title);save(p);sfx('click');_boton();if(_exp){cargarPalabras();tutorial(false)}};
   // Preguntas entre partidas (entre.js dice cuándo tocan): se intercepta el botón de empezar antes de que llegue al juego
   const alPlan=()=>{goBack();dispatchEvent(new Event('lp-plan'))};box._plan=alPlan;
-  box.addEventListener('click',e=>{if(!startBtn.contains(e.target)||SIN_PREGUNTAS.has(title)||!hayEjercicio())return;e.stopPropagation();unlock();ejercicio(box,()=>startBtn.click(),goBack,alPlan)},true);
+  box.addEventListener('click',e=>{if(!startBtn.contains(e.target))return;if(!tiempo.deja()){e.stopPropagation();return}if(SIN_PREGUNTAS.has(title)||!hayEjercicio())return;e.stopPropagation();unlock();ejercicio(box,()=>startBtn.click(),goBack,alPlan)},true);
   startBtn.addEventListener('click',()=>{
     const box=app.querySelector('#cv').parentElement; if(box.requestFullscreen)box.requestFullscreen().catch(()=>{});
     if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});

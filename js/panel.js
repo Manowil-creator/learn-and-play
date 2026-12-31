@@ -1,5 +1,5 @@
 // La pestaña Yo por dentro (vitrina, lo que sabe, sus cosas y su héroe; el cuarto está en casa.js), elección de jugador y ficha con apodo y curso. No envía nada.
-import { load, save, perfiles, perfilActual, elegirPerfil, limpiaNombre, guardarCurso, cursoActual, sumarCreditos, limiteHeredado } from './progress.js';
+import { load, save, perfiles, perfilActual, elegirPerfil, limpiaNombre, guardarCurso, cursoActual, sumarCreditos, limiteHeredado, primeroHeredado } from './progress.js';
 import { medallas, siguientes, recoger, RANGOS } from './logros.js';
 import { trofeos, COPAS, avance } from './campeonatos.js';
 import { learnState, startLevel, superados, TEMARIO } from './subjects.js';
@@ -134,7 +134,7 @@ export function ficha(app, id, sigue, volver, { bienvenida = false, conCurso = t
   app.querySelector('#ficha-ok').onclick = () => {
     if (!curso) { app.querySelector('#ficha-msg').textContent = 'Toca tu curso para empezar.'; return; }
     elegirPerfil(id); if (conCurso) guardarCurso(curso);
-    const p = load(), n = limpiaNombre(app.querySelector('#apodo').value); p.listo = true; if (nuevo && limiteHeredado()) p.limiteFs = limiteHeredado(); if (n) p.nombre = n; else delete p.nombre; if (quien) p.personaje = quien; if (nuevo) p.tema = tema;
+    const p = load(), n = limpiaNombre(app.querySelector('#apodo').value); p.listo = true; if (nuevo && limiteHeredado()) p.limiteFs = limiteHeredado(); if (nuevo && primeroHeredado()) p.primero = true; if (n) p.nombre = n; else delete p.nombre; if (quien) p.personaje = quien; if (nuevo) p.tema = tema;
     save(p); sigue();
   };
   app.querySelector('#ficha-oir').onclick = () => decir(['¿Cómo te llamas? Escribe tu nombre.', conCurso && '¿En qué curso estás? Toca tu curso.', nuevo && '¿Con quién quieres jugar?', nuevo && 'Elige tus colores.', `Después, toca el botón verde.`]);

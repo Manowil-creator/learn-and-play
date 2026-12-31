@@ -1,6 +1,7 @@
 // «El taller de inventos» en pantalla: ocho bancos de máquinas que se montan y se prueban, y uno libre para inventar. Cada máquina tiene una meta (subir el cubo, abrir el telón) y se ve cómo la cumple: las escenas están en inventos-escenas.js. Las reglas, los niveles y las soluciones están en inventos.js.
 // No hay tiempo ni se pierde nada por fallar: se cambia una pieza y se prueba otra vez. La pista parte de lo que ya ha montado el niño, y hay cinco al día (pistas.js).
-import { load, save, marcarDia, anota, cursoActual } from './progress.js';
+import { load, save, marcarDia, anota, cursoActual, ganaTiempo } from './progress.js';
+import { masTiempo } from './gana.js';
 import * as I from './inventos.js';
 import { escena, hayEscena, metaDe } from './inventos-escenas.js';
 import { icon, artPath } from './art.js';
@@ -24,7 +25,7 @@ export function apunta(v, limpio) {
   const p = load(), d = datos(p), b = bancoDe(v), antes = d.n[v.id] || 0, lleno = hechos(d, b) === b.niveles.length;
   d.n[v.id] = Math.max(antes, limpio ? 2 : 1); const pieza = !lleno && hechos(d, b) === b.niveles.length, estrellas = d.n[v.id] - antes + (pieza ? PREMIO_BANCO : 0), pista = !antes && limpio && recupera(p, 'i:' + v.id);
   p.inventos = { ...obj(p.inventos), ...d }; p.stars += estrellas; if (!antes) { p.played.inventos = (p.played.inventos || 0) + 1; anota(p, 'inventos'); marcarDia(p); }
-  save(p); return { estrellas, pieza, pista };
+  const min = ganaTiempo(p, 'i:' + v.id, !antes); save(p); return { estrellas, pieza, pista, min };
 }
 
 // ---------- Dibujos ----------
@@ -91,7 +92,7 @@ export function inventosGame(app, back, curso = cursoActual()) {
       mal: t => { sfx('bad'); haptic(20); di(t, 'pista'); }, luego: (f, ms) => setTimeout(() => { if (viva === yo && !fin) f(); }, ms),
       gana(t) {
         if (fin) return; fin = true; const r = apunta(v, !ayudado), pie = $('.ti-pie'); sfx('win'); haptic(30); z.caja.classList.add('iv-fin'); $('.iv-esc')?.classList.add('hecho');
-        di(`${t}${r.estrellas ? ` <span class="ti-junto">+${r.estrellas} ${icon('star', 'art-icon', 'estrellas')}</span>` : ''}${r.pista ? ' ' + MAS_PISTA : ''}`, 'bien');
+        di(`${t}${r.estrellas ? ` <span class="ti-junto">+${r.estrellas} ${icon('star', 'art-icon', 'estrellas')}</span>` : ''}${masTiempo(r.min)}${r.pista ? ' ' + MAS_PISTA : ''}`, 'bien');
         if (!r.pieza) { pie.innerHTML = `${sig ? '<button id="iv-taller" class="en-sec ancho">El taller</button>' : ''}<button id="iv-sig" class="rb-ya">${sig ? 'Siguiente ▶' : 'Volver al taller'}</button>`; if (sig) toca('#iv-taller', sale); return toca('#iv-sig', () => sig ? jugar(sig) : sale()); }
         pie.innerHTML = '<button id="iv-sig" class="rb-ya">Recoger la pieza ▶</button>';
         $('#iv-sig').onclick = () => {

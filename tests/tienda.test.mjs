@@ -64,7 +64,7 @@ const mem = new Map();
 globalThis.localStorage = { getItem: k => mem.has(k) ? mem.get(k) : null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) };
 const J = await import('../js/tienda-juego.js'), P = await import('../js/progress.js'), { medallas } = await import('../js/logros.js');
 test('estrellas: hasta tres días de tienda por día y cada mejora una vez, aunque se empiece otra tienda', () => {
-  mem.clear(); const e = T.nueva(1, 8); assert.equal([1, 2, 3, 4, 5].reduce(s => s + J.guardaDia(e), 0), 3);
+  mem.clear(); const e = T.nueva(1, 8); assert.equal([1, 2, 3, 4, 5].reduce(s => s + J.guardaDia(e).da, 0), 3);
   e.mej = ['cartel', 'globos']; assert.equal(J.guarda(e), 6); assert.equal(J.guarda(e), 0); assert.equal(J.guarda(T.nueva(1, 9)), 0); assert.equal(J.guarda({ ...T.nueva(1, 9), mej: ['cartel'] }), 0);
   const p = P.load(); assert.equal(p.stars, 9); assert.deepEqual(J.partidaDe(p).mej, ['cartel']); assert.equal(P.diario(p)[P.localDay()].dinero, 5); assert.equal(P.planHoy(p).leccion, false);
   assert.equal(medallas(p).find(m => m.id === 'dinero').valor, 2); assert.equal(medallas(p).find(m => m.id === 'partidas').valor, 0);

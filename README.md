@@ -1,6 +1,6 @@
 # Learn and Play ★
 
-Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años: inglés, Matemáticas, Lengua castellana, Ciencias de la Naturaleza y Ciencias Sociales. Aprender da créditos y tiempo para **Friends Stars**, el juego de recompensa.
+Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años: inglés, Matemáticas, Lengua castellana, Ciencias de la Naturaleza y Ciencias Sociales. Aprender da tiempo de juego para todo lo de la pestaña Jugar, y créditos para **Friends Stars**.
 
 - El inglés es el área principal: es el primer paso del plan de cada día, el centro del valle y lo primero de Familia
 - El viaje del inglés (`js/temario/viajes.js`, `js/viaje.js`, `js/viaje-juego.js`): un cuento seguido en el faro, con seis capítulos por curso. En cada uno se escucha un diálogo, se aprenden sus palabras en las misiones y se habla en la escena; así se gana un sello del pasaporte. Las palabras de cada curso están repartidas entre sus capítulos: al añadir una palabra a `data/` hay que ponerla en uno (`tests/viaje.test.mjs` lo comprueba). Se guarda en `p.viaje`
@@ -25,7 +25,7 @@ Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años
 - Sociales, al menos 40 preguntas por tema de 1.º a 6.º (`js/temario/sociales-mas.js`, que junta `sociales-mas1.js`, 1.º y 2.º, `sociales-mas2.js`, 3.º, `sociales-mas3.js`, 4.º, `sociales-mas4.js`, 5.º, y `sociales-mas5.js`, 6.º): mismo formato que Lengua. Lo comprueba `tests/sociales-mas.test.mjs`
 - Matemáticas, al menos 40 preguntas distintas por tema (`js/temario/mates-mas.js`): los temas que se quedaban cortos suman `TEXTOS`, con el formato de Lengua, y `CUENTAS`, listas que salen de recorrer números. Cada una lleva su pista y, en 1.º y 2.º, su dibujo (`js/temario/mates-ayudas.js`). Los demás temas ya daban más de 40 con sus generadores. Lo comprueba `tests/mates-mas.test.mjs`.
 - Taller «Escribir y hablar» de Lengua e Inglés (`js/taller.js`, tareas en `js/temario/taller.js`): dictados, textos y hablar en voz alta. Es voluntario, no corrige la ortografía y el micrófono solo aparece si un adulto lo activa
-- Tres premios: estrellas (abren personajes), medallas y trofeos, y minutos de Friends Stars. Sin corazones ni rachas que se rompan
+- Tres premios: estrellas (abren personajes), medallas y trofeos, y minutos de juego. Sin corazones ni rachas que se rompan
 - 12 historias cortas con lectura palabra a palabra y pregunta de comprensión
 - Sesiones guiadas, personajes que se abren con estrellas, arcade y phonics
 - Los 11 juegos de acción van limpios, sin números ni preguntas. Los retos (`js/retos.js`) solo salen en el nivel experto de cada juego (`js/experto.js`), que se abre tras varias partidas muy buenas, se enciende y apaga a gusto y nunca pide nada por encima del curso. En los campeonatos no hay retos
@@ -47,7 +47,7 @@ Plataforma web de aprendizaje gratuita para familias para niños de 5 a 12 años
 - Instalable y sin conexión (PWA), panel familiar con ficha imprimible
 - Exportar/importar progreso y borrado de datos desde Familia
 - La semana de cada niño en Familia (`js/familia.js`): qué ha aprendido, qué le cuesta y una idea para casa. Cada tema tiene la suya en `js/guias/casa.js`; al añadir un tema hay que escribirla (`tests/familia.test.mjs` lo comprueba). Sale de `learn.dom` y de `p.diario`, que guarda 14 días
-- Límite diario de Friends Stars por jugador (`p.limiteFs`, sin límite mientras no se elija). Lo aplica `js/premio.js`, que se carga dentro de Friends Stars y comparte `js/progress.js`
+- Tiempo de juego (`js/premio.js`, `js/gana.js`): los minutos se gastan en todos los juegos de Jugar y en Friends Stars, y se ganan con la sesión, las lecciones y los talleres (`ganaTiempo`, 3 minutos por cada nivel nuevo). La familia pone por jugador un límite diario (`p.limiteFs`) y si se puede jugar antes de la sesión (`p.primero`). `noPuede(p)` dice por qué no se puede jugar. Un juego nuevo que no use `shell()` tiene que llamar a `cuentaTiempo`
 - Solo cuenta como aprendido lo comprobado: una palabra necesita aciertos en dos días distintos, y los temas y palabras de versiones anteriores salen «por confirmar» en Familia hasta que los acierta
 - Partidas en línea por jugador: `p.alias` y `p.online` (`no` de serie, `sala` o `todas`). Los pone un adulto en Familia y los lee `friends-stars/index.html`, que ya no tiene cuenta propia
 - Cuenta de familia, opcional (`js/nube.js`, `js/cuenta.js`): usa el mismo Supabase y la misma sesión (`fs_auth`) que Friends Stars. Hay que ejecutar una vez `supabase/cuenta-familia.sql`. Cada jugador es una fila de `lp_jugadores`, con su nombre (desde la 4.39) y sin los textos del taller. `js/fusion.js` une el progreso de dos dispositivos comparándolo con el de la última vez: un dato nuevo del progreso que sea un contador hay que apuntarlo en `SUMA`

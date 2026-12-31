@@ -17,8 +17,8 @@ test('solo cuenta una versión mayor y bien escrita', () => {
 });
 test('sin conexión no pasa nada; con versión nueva sale el aviso, salvo si se acaba de intentar', async () => {
   globalThis.fetch = async () => { throw new Error('sin red'); }; assert.equal(await busca('4.61.0'), ''); assert.equal(avisoHtml(), '');
-  globalThis.fetch = async () => ({ ok: true, json: async () => ({ version: '4.62.0' }) }); assert.equal(await busca('4.61.0'), '4.62.0'); assert.match(avisoHtml(), /Actualizar/);
-  mem.set('lp-puesta', `4.62.0|${Date.now()}`); assert.equal(avisoHtml(), '');
-  mem.set('lp-puesta', `4.62.0|${Date.now() - 700000}`); assert.match(avisoHtml(), /Actualizar/);
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ version: '4.63.0' }) }); assert.equal(await busca('4.61.0'), '4.63.0'); assert.match(avisoHtml(), /Actualizar/);
+  mem.set('lp-puesta', `4.63.0|${Date.now()}`); assert.equal(avisoHtml(), '');
+  mem.set('lp-puesta', `4.63.0|${Date.now() - 700000}`); assert.match(avisoHtml(), /Actualizar/);
 });
 test('la versión no se guarda para usarla sin conexión', () => { assert.doesNotMatch(lee('sw.js'), /"\.\/version\.json"/); assert.match(lee('sw.js'), /endsWith\("\/version\.json"\)\) return/); });
