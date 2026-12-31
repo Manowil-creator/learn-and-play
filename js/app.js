@@ -35,7 +35,7 @@ import { apuntaTodos, punto } from './buzon.js';
 import { cerrado, entra, sal } from './cerrojo.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, bridgeRace } from './fun.js?v=4.71.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, bridgeRace } from './fun.js?v=4.71.1';
 import { carreras } from './coches-juego.js';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
@@ -50,7 +50,7 @@ import { musicaGame } from './musica-juego.js';
 import { vigila, avisoHtml, avisoActivo } from './version.js';
 import './encaja.js';
 
-const APP_VERSION = '4.71.0';
+const APP_VERSION = '4.71.1';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -260,7 +260,13 @@ async function home() {
     toca('#phonics', () => { phonicsGame(app, home); window.scrollTo({ top: 0 }); });
     app.querySelectorAll('[data-mas]').forEach(d => { d.ontoggle = () => { d.open ? abiertos.add(d.dataset.mas) : abiertos.delete(d.dataset.mas); }; });
   }
-  if (view !== 'family') nube.alLlegar(enMenu).then(r => { if (r && (r.cambia || r.buzon) && enMenu()) cambia(); });
+  // La cuenta: sube lo de aquí y trae lo de los demás dispositivos. En Familia no se vuelve a pintar encima de lo que se está escribiendo o acaba de decir
+  miraNube = () => nube.alLlegar(() => enMenu() || enFamilia()).then(r => {
+    if (!r || !(r.cambia || r.buzon)) return;
+    if (enMenu()) { curso = cursoActual(); age = ageOf(curso); return repinta(); }
+    if (enFamilia() && !app.querySelector('input:focus,textarea:focus') && ![...app.querySelectorAll('.parents [role=status]')].some(x => x.textContent)) repinta();
+  }).catch(() => {});
+  miraNube();
   if (view === 'family') familiaActiva(app, { themes, jugadores, yo, nombre, vuelve, aplica: pintaAjustes, prueba: s => prueba(s, true), pinta: repinta,
     cambia: foco => { curso = cursoActual(); age = ageOf(curso); return repinta(foco); }, sinNadie: () => { view = 'home'; vuelve(); } });
 }
@@ -288,7 +294,12 @@ function empieza(pregunta) {
   else arranca();
 }
 let miraVersion = () => {}; // al entrar en un menú, por si hay versión nueva
-const enMenu = () => !!app.querySelector('.bottom-nav');
+const enMenu = () => !!app.querySelector('.bottom-nav'), enFamilia = () => !!app.querySelector('.parents');
+let miraNube = () => {};
+// Con un menú a la vista se mira cada medio minuto, y al volver a la app: así llega lo que se ha hecho en otro dispositivo, como un regalo de la familia
+const miraSiToca = () => { if (!document.hidden && (enMenu() || enFamilia())) miraNube(); };
+setInterval(miraSiToca, 30000);
+document.addEventListener('visibilitychange', miraSiToca);
 // Si el móvil se queda un rato con Familia abierta, al volver se cierra
 let desde = 0;
 document.addEventListener('visibilitychange', () => {

@@ -5,6 +5,7 @@ import { filaAjuste } from './familia.js';
 import { avisa } from './voz.js';
 import { sfx } from './audio.js';
 import { icon } from './art.js';
+import * as nube from './nube.js';
 
 const min = n => `${n} ${n === 1 ? 'minuto' : 'minutos'}`;
 // Por qué: lo que elige la familia y lo que se le dice al niño
@@ -35,10 +36,17 @@ export function premiosHtml(p, nombre, otros = 0) {
 }
 // en, di, guarda, pinta: las ayudas de familia-panel.js
 export function premiosActivos({ en, di, guarda, pinta, nombre, yo }) {
+  // Si va a otro dispositivo, decir la verdad: si ha salido, si falta internet o si aquí no hay cuenta
+  const envia = async t => {
+    if (!nube.activada()) return di('#regalo-msg', `${t} Vale solo en este dispositivo. Para que llegue a otro, entrad en los dos con la misma cuenta, en Familia > Ajustes.`);
+    di('#regalo-msg', `${t} Enviando a la cuenta…`);
+    await nube.alLlegar(() => !!document.querySelector('.parents')).catch(() => {});
+    di('#regalo-msg', nube.sinEnviar() ? `${t} Aún no ha salido de este dispositivo: comprueba que hay internet. Se enviará solo al abrir la app.` : `${t} Enviado: en otro dispositivo le saldrá en Hoy, en menos de un minuto.`);
+  };
   en('[data-regalo-m]', b => { elige.m = +b.dataset.regaloM; pinta(`[data-regalo-m="${elige.m}"]`); });
   en('[data-regalo-q]', b => { elige.q = b.dataset.regaloQ; pinta(`[data-regalo-q="${elige.q}"]`); });
-  en('#regalo-ok', () => guarda(p => regala(p, elige.m, elige.q), '#regalo-ok', '#regalo-msg', `Hecho: ${min(elige.m)} para ${nombre}. Lo verá al entrar.`));
-  en('#regalo-todos', () => { const l = perfiles().filter(x => x.usado); l.forEach(x => { regala(x.p, elige.m, elige.q); saveDe(x.id, x.p); }); pinta('#regalo-todos').then(() => di('#regalo-msg', `Hecho: ${min(elige.m)} para cada uno de los ${l.length} jugadores.`)); });
+  en('#regalo-ok', () => guarda(p => regala(p, elige.m, elige.q), '#regalo-ok').then(() => envia(`Hecho: ${min(elige.m)} para ${nombre}.`)));
+  en('#regalo-todos', () => { const l = perfiles().filter(x => x.usado); l.forEach(x => { regala(x.p, elige.m, elige.q); saveDe(x.id, x.p); }); pinta('#regalo-todos').then(() => envia(`Hecho: ${min(elige.m)} para cada uno de los ${l.length} jugadores.`)); });
   en('[data-regalo-no]', b => { let si; guarda(p => { si = quitaRegalo(p, b.dataset.regaloNo); }, '#regalo-ok').then(() => di('#regalo-msg', si ? 'Regalo quitado.' : 'Ya lo ha abierto.')); });
   const pon = (x, foco) => guarda(p => { p.reto = { n: 5, m: 30, ...retoDe(p), ...x }; }, foco);
   en('[data-reto-n]', b => pon({ n: +b.dataset.retoN }, `[data-reto-n="${b.dataset.retoN}"]`));

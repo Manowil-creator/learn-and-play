@@ -145,3 +145,13 @@ test('nombres: cambiarlo en un dispositivo lo cambia en los demás, y una app si
   await N.sincroniza(); const x = de('tableta', 'perfil-2'); assert.equal(x.nombre, 'Leonardo'); assert.equal(x.stars, 43); assert.equal(f.datos.p.nombre, 'Leonardo');
   assert.equal((await N.porJuntar()).nube.find(y => y.stars === 43).nombre, 'Leonardo');
 });
+
+test('regalo: sale del móvil sin cerrar Familia, aunque hubiera otra sincronización en marcha, y la tableta lo ve al mirar', async () => {
+  await listos(); dev('movil'); const R = await import('../js/progress.js'), en = () => true; await N.sincroniza();
+  let pilla; antesDeGuardar = () => { pilla(); }; P.elegirPerfil('perfil-2'); juega(x => { x.stars++; });
+  let segunda; const dado = new Promise(si => { pilla = () => { juega(x => { R.regala(x, 15, 'bien'); }); segunda = N.alLlegar(en); si(); }; });
+  const primera = N.alLlegar(en); await dado; await primera; await segunda; assert.equal(N.sinEnviar(), false);
+  assert.ok(filas.some(x => x.datos.p.regalo === 15));
+  dev('tableta'); const e = JSON.parse(mem.get('lp-nube')); e.ultima = Date.now() - 26000; mem.set('lp-nube', JSON.stringify(e)); // hace medio minuto que no mira
+  assert.equal((await N.alLlegar(en)).cambia, true); const ana = de('tableta', ''); assert.equal(ana.regalo, 15); assert.equal(R.sinAbrir(ana).length, 1);
+});

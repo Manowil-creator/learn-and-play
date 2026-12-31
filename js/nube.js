@@ -6,7 +6,7 @@ import { fusion, igual } from './fusion.js';
 
 import { SUPA } from './nube-datos.js';
 export { SUPA };
-const TABLA = 'lp_jugadores', CLAVE = 'lp-nube', SESION = 'fs_auth', IDA = 'lp-nube-ida', MAX = 450000, CADA = 180000;
+const TABLA = 'lp_jugadores', CLAVE = 'lp-nube', SESION = 'fs_auth', IDA = 'lp-nube-ida', MAX = 450000, CADA = 25000;
 const suf = id => id ? '-' + id : '', lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : null;
 // { si: activada, u: usuario, j: { perfil: { uid, v, ep } }, borrar: [uid], ultima }. ep: sube al cambiar el progreso por una copia, y entonces no se une: manda el mayor
 const estado = () => { const e = obj(lee(CLAVE)) || {}; return { ...e, j: obj(e.j) || {}, borrar: Array.isArray(e.borrar) ? e.borrar : [] }; };
@@ -188,9 +188,13 @@ async function hazlo(puede) {
     return { cambia: false, sobran: 0, error: x };
   }
 }
-// Al llegar a un menú: solo si hay algo que subir o hace un rato que no se mira
+// Lo de aquí que aún no está en la cuenta
+export const sinEnviar = () => activada() && sucio(estado());
+// Al llegar a un menú, cada poco mientras está en él y tras cada cambio en Familia: solo si hay algo que subir o hace un rato que no se mira.
+// Si ya hay otra en marcha, puede haber pasado de largo lo que se acaba de cambiar: se espera y se vuelve a mirar
 export async function alLlegar(puede) {
   if (!activada() || (typeof navigator !== 'undefined' && navigator.onLine === false)) return null;
-  const e = estado(); if (!sucio(e) && Date.now() - (e.ultima || 0) < CADA) return null;
-  return sincroniza(puede);
+  const antes = enCurso ? await enCurso : null; if (enCurso) return sincroniza(puede);
+  const e = estado(); if (!sucio(e) && Date.now() - (e.ultima || 0) < CADA) return antes;
+  const r = await sincroniza(puede); return antes && antes.cambia ? { ...r, cambia: true } : r;
 }
