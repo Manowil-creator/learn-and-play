@@ -56,6 +56,8 @@ TEMARIO.maths.slice(0, 4).forEach((n, i) => n.temas.forEach(t => { for (let k = 
 for (const c of ['decenas', 'centenas', 'millares']) pon('maths-2', `Te falta escribir la que te llevabas. Va delante, en ${c === 'millares' ? 'los' : 'las'} ${c}.`);
 // La mesa de cuentas: qué se puede hacer ahora
 for (const x of Object.values((await m('mesa.js')).TEXTOS)) pon('comun', x);
+// «Aún no lo he dado»
+for (const x of (await m('aplaza-panel.js')).FRASES) pon('comun', x);
 // La prueba de nivel
 for (const x of ['Prueba de nivel', 'Unas diez preguntas para buscar tu sitio', '¿Buscamos tu sitio?', 'Son unas diez preguntas.', 'Si no sabes una, toca «Aún no lo sé».', 'Ya sabes mucho. Te salto lo que ya dominas.', 'Empezamos por lo de antes, paso a paso.', 'Estás justo donde toca.', '¡Ya tengo tu sitio!']) pon('comun', paraVoz(x));
 // El mapa de destrezas y los diplomas

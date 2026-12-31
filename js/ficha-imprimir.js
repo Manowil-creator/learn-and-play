@@ -1,6 +1,7 @@
 // Ficha en papel a medida de cada niño: primero lo que falló o le toca repasar y, si falta, algo nuevo de su nivel.
 import { load, cursoActual, localDay, perfiles, perfilActual } from './progress.js';
 import { learnState, startLevel, preguntaNueva, clave, huella, largas } from './subjects.js';
+import { sinDar } from './aplaza.js';
 import { elegirPalabras, cursoPalabra } from './temario/ingles.js';
 import { figura } from './temario/figuras.js';
 import { shuffle } from './temario/util.js';
@@ -20,7 +21,7 @@ export function fichaDe(p, curso, words) {
   const deMateria = (s, total, completa) => {
     const l = (L.rep[s] || []).filter(enPapel).slice(-total).map(q => ({ q, repaso: true })), claves = new Set(l.map(x => clave(x.q)));
     for (let i = 0; completa && l.length < total && i < 80; i++) {
-      const q = preguntaNueva(s, L.lvl[s] || startLevel(s, curso), [...(L.vis[s] || []), ...l.map(x => huella(x.q))], l.length ? l[l.length - 1].q.tema : '');
+      const q = preguntaNueva(s, L.lvl[s] || startLevel(s, curso), [...(L.vis[s] || []), ...l.map(x => huella(x.q))], l.length ? l[l.length - 1].q.tema : '', false, sinDar(L, s));
       if (enPapel(q) && !claves.has(clave(q))) { claves.add(clave(q)); l.push({ q, repaso: false }); }
     }
     return l;

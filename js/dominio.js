@@ -3,6 +3,7 @@ import { localDay } from './progress.js';
 import { TEMARIO } from './temario/index.js';
 import { deTema } from './temario/util.js';
 import { dominioDeAntes } from './migra.js';
+import { sinDar } from './aplaza.js';
 
 const VENTANA = 10, BIEN = 8, DIRECTO = 5; // aprendido: las 5 primeras seguidas u 8 de las 10 últimas, a la primera y sin pista
 const ATASCO = 20;                         // un solo tema con 20 respuestas o más y aún sin aprender no cierra el paso al nivel siguiente
@@ -87,8 +88,10 @@ export function objetivos(D, curso) {
   for (const m of Object.keys(TEMARIO)) for (const x of new Map([curso * 2 - 1, curso * 2].flatMap(k => temasDeNivel(m, k)).map(x => [x.clave, x])).values()) if (x.t[3]) { n[x.t[3]][1]++; if (ganado(estadoTema(D, m, x))) n[x.t[3]][0]++; }
   return n.min[1] ? n : null;
 }
-export function nivelHecho(D, m, nivel) {
-  const faltan = temasDeNivel(m, nivel).filter(x => !aprendido(D, m, x) && !(x.t[3] === 'ext' && estadoTema(D, m, x).v > 0));
+// no: los temas que aún no ha dado (js/aplaza.js). Tampoco frenan, salvo que lo sean todos
+export function nivelHecho(D, m, nivel, no = new Set()) {
+  const temas = temasDeNivel(m, nivel).filter(x => !no.has(x.id)); if (!temas.length) return false;
+  const faltan = temas.filter(x => !aprendido(D, m, x) && !(x.t[3] === 'ext' && estadoTema(D, m, x).v > 0));
   return !faltan.length || (faltan.length === 1 && estadoTema(D, m, faltan[0]).v >= ATASCO);
 }
 // Temas ya aprendidos, del último que se empezó al primero, sin repetir nombre
@@ -109,8 +112,8 @@ export const cuantosSeguros = (D, m) => Object.values(D[m]).filter(e => e.n >= S
 // ---- Lo que toca repasar hoy ----
 // De una materia: preguntas falladas y temas aprendidos cuya fecha ha llegado, primero lo más atrasado
 export function pendientes(L, m, hoy = localDay()) {
-  const fallos = (L.rep[m] || []).filter(q => (q.dia || '') <= hoy).map(q => ({ tipo: 'repaso', mat: m, q, dia: q.dia || '' }));
-  const temas = Object.entries(L.dom[m]).filter(([, e]) => e.n && e.dia <= hoy).map(([k, e]) => { const x = temaPorClave(m, k); return { tipo: 'sabido', mat: m, id: x.id, nivel: x.nivel, dia: e.dia }; });
+  const no = sinDar(L, m), fallos = (L.rep[m] || []).filter(q => (q.dia || '') <= hoy && !no.has(q.guia)).map(q => ({ tipo: 'repaso', mat: m, q, dia: q.dia || '' }));
+  const temas = Object.entries(L.dom[m]).filter(([k, e]) => e.n && e.dia <= hoy && !no.has(k.split(':')[1])).map(([k, e]) => { const x = temaPorClave(m, k); return { tipo: 'sabido', mat: m, id: x.id, nivel: x.nivel, dia: e.dia }; });
   return [...fallos, ...temas].sort((a, b) => a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : 0);
 }
 // Todas las materias por turnos, hasta cinco preguntas

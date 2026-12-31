@@ -22,6 +22,7 @@ const mayor = (...f) => (a, b) => { for (const g of f) { const x = g(a), y = g(b
 const ENTERO = [
   [/^p\.mastery\.[^.]+$/, mayor(x => num(x.ok) + num(x.ko), x => num(x.due))],
   [/^p\.learn\.dom\.[^.]+\.[^.]+$/, mayor(x => num(x.n), x => x.p ? 0 : 1, x => x.n ? x.dia || '' : '', x => num(x.v))],
+  [/^p\.learn\.apl\.[^.]+\.[^.]+$/, mayor(x => x.d || '')], // un tema aplazado en los dos sitios: el que más espera
   [/^p\.prueba\.[^.]+$/, mayor(x => x.dia || '')],
   [/^p\.buzon\.s\.[^.]+$/, mayor(x => String(x.d).split('1').length, x => num(x.l))], // el informe de una semana: el que sabe más
   [/^p\.extra$/, mayor(x => x.dia || '', x => (x.l || []).length)],
