@@ -37,7 +37,7 @@ export function semanaDe(p) {
   const casi = SUBJ.flatMap(([mat]) => enMarcha(L.dom, mat).filter(t => t.avance >= 50 && !cuesta.some(c => c.mat === mat && c.id === t.id)).map(t => ({ mat, ...t, ...casaDe(mat, t.id) }))).sort((a, b) => b.avance - a.avance)[0] || null;
   const misiones = Math.max(suma(suyos, x => x.mision || 0), p.lastSessionDay >= dias[0] ? 1 : 0);
   return {
-    desde: dias[0], dias: diasDe(p).filter(d => d >= dias[0]).length, lecciones: suma(dias, d => L.hist[d] || 0), misiones, fs: Math.round(suma(suyos, x => x.fs || 0)), robot: suma(suyos, x => x.programar || 0), tienda: suma(suyos, x => x.dinero || 0), enigmas: suma(suyos, x => x.enigmas || 0), internet: suma(suyos, x => x.internet || 0), inventos: suma(suyos, x => x.inventos || 0),
+    desde: dias[0], dias: diasDe(p).filter(d => d >= dias[0]).length, lecciones: suma(dias, d => L.hist[d] || 0), misiones, fs: Math.round(suma(suyos, x => x.fs || 0)), robot: suma(suyos, x => x.programar || 0), tienda: suma(suyos, x => x.dinero || 0), enigmas: suma(suyos, x => x.enigmas || 0), internet: suma(suyos, x => x.internet || 0), inventos: suma(suyos, x => x.inventos || 0), musica: suma(suyos, x => x.musica || 0),
     materias: Object.fromEntries(SUBJ.map(([m]) => [m, suma(suyos, x => x[m] || 0)])), aprendidos, cuesta, casi,
     parcial: p.desde > dias[0] && diasDe(p).some(d => d < p.desde) ? p.desde : '', // actualizó hace menos de una semana: faltan los minutos de antes
   };
@@ -94,7 +94,8 @@ export function semanaHtml(p, nombre, consejo) {
     ${s.tienda ? fila('tienda', 'Con el dinero', `<p>Ha llevado su tienda ${s.tienda} ${s.tienda === 1 ? 'día' : 'días'} de juego. En casa, dejad que pague algo pequeño y cuente el cambio, o que compare dos precios en el supermercado.</p>`) : ''}
     ${s.enigmas ? fila('enigmas', 'Con los enigmas', `<p>Ha resuelto ${s.enigmas} ${s.enigmas === 1 ? 'enigma' : 'enigmas'}. En casa, pedidle que os cuente cómo lo ha pensado, o jugad a adivinar un objeto con preguntas de sí o no.</p>`) : ''}
     ${s.internet ? fila('escudo', 'Con la seguridad en internet', `<p>Ha superado ${s.internet} ${s.internet === 1 ? 'nivel' : 'niveles'}. En casa, acordad una palabra secreta de la familia para comprobar que sois vosotros, y que sepa que puede contaros cualquier cosa sin que le riñáis. Si tenéis un problema, el 017 de INCIBE es gratuito y confidencial.</p>`) : ''}
-    ${s.inventos ? fila('toolbox', 'En el taller de inventos', `<p>Ha hecho funcionar ${s.inventos} ${s.inventos === 1 ? 'máquina' : 'máquinas'}. En casa, montad una con cajas, libros y una canica, y dejad que falle: cada fallo le dice qué cambiar. Con los enchufes, nunca.</p>`) : ''}</details>` : ''}</section>`;
+    ${s.inventos ? fila('toolbox', 'En el taller de inventos', `<p>Ha hecho funcionar ${s.inventos} ${s.inventos === 1 ? 'máquina' : 'máquinas'}. En casa, montad una con cajas, libros y una canica, y dejad que falle: cada fallo le dice qué cambiar. Con los enchufes, nunca.</p>`) : ''}
+    ${s.musica ? fila('musica', 'Con la música', `<p>Ha superado ${s.musica} ${s.musica === 1 ? 'nivel o canción' : 'niveles o canciones'} de música. En casa, pedidle un concierto de una sola canción. Cinco minutos de flauta al día valen más que una hora el domingo, y si chilla, casi siempre es que sopla fuerte o que un dedo no tapa del todo.</p>`) : ''}</details>` : ''}</section>`;
 }
 
 // Un ajuste en una fila: qué es, cómo está ahora y «Cambiar»

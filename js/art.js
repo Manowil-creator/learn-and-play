@@ -33,6 +33,8 @@ const ART = {
   chico: 'boy', chica: 'girl', abuelo: 'old-man', farmer: 'farmer', pilot: 'pilot', singer: 'singer', firefighter: 'firefighter', cook: 'cook', rock: 'rock', pine: 'evergreen-tree', snowman: 'snowman', bulb: 'light-bulb',
   bridge: 'bridge-at-night', watermelon: 'watermelon', music: 'musical-note', candy: 'candy',
   tube: 'test-tube', moto: 'motorcycle', car: 'automobile', bubbles: 'bubbles', bomb: 'bomb',
+  // Música y flauta (v4.65)
+  musica: 'own:musica', flauta: 'flute', tambor: 'drum', oreja: 'ear', notas: 'musical-notes', palmas: 'clapping-hands', soplo: 'wind-face', trumpet: 'trumpet', violin: 'violin',
   // Historias y phonics
   fox: 'fox', cat: 'cat-face', dog: 'dog-face', rain: 'cloud-with-rain', doctor: 'health-worker',
   moon: 'crescent-moon', turtle: 'turtle', cheese: 'cheese-wedge', closedBook: 'closed-book',

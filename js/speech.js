@@ -3,7 +3,7 @@
 import { partir, huellaVoz, dosIdiomas } from './habla.js';
 import { unlock } from './audio.js';
 
-// Quién lee cada cosa. Vera: lecciones, menús y Escudo en la red; Hugo: Tuerca, la tienda, los inventos y los enigmas; Emma: todo el inglés
+// Quién lee cada cosa. Vera: lecciones, menús, Escudo en la red y Música; Hugo: Tuerca, la tienda, los inventos y los enigmas; Emma: todo el inglés
 export const VOCES = { vera: 'es', hugo: 'es', emma: 'en' };
 
 // ---- Grabaciones: cada archivo de voces/ lleva muchas seguidas y el índice dice dónde empieza cada una ----

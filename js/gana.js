@@ -1,5 +1,5 @@
 // Ganar tiempo de juego (v4.63): la pantalla a la que se llega cuando no se puede jugar, o desde la feria. Aquí solo se pinta: los toques los lleva app.js con data-ir.
-// Los minutos los dan la sesión de hoy y, después, los talleres: enigmas, robot, internet, tienda e inventos, que no son de las asignaturas.
+// Los minutos los dan la sesión de hoy y, después, los talleres: enigmas, robot, internet, tienda, inventos y música, que no son de las asignaturas.
 import { MIN_NUEVO, noPuede, planHoy, tiempoFs, diario } from './progress.js';
 import { icon } from './art.js';
 

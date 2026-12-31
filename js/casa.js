@@ -27,6 +27,7 @@ export const COSAS = [
   { id: 'llave', d: 'key', n: 'Llave secreta', en: [367, 63, 32], medalla: 'enigmas', ir: 'enigmas', que: 'La mansión' },
   { id: 'escudo', d: 'own:escudo', n: 'Escudo', en: [280, 52, 44], medalla: 'internet', ir: 'internet', que: 'Escudo en la red' },
   { id: 'globo', d: 'own:globo', n: 'Globo volador', en: [46, 28, 44], medalla: 'inventos', ir: 'inventos', que: 'El taller de inventos' },
+  { id: 'flauta', d: 'flute', n: 'Flauta', en: [232, 290, 42], medalla: 'musica', ir: 'musica', que: 'Música y flauta' },
 ];
 export const cosasDe = p => {
   const D = learnState(p).dom, M = Object.fromEntries(medallas(p).map(m => [m.id, m.rango])), fuera = new Set(Array.isArray(p.casa) ? p.casa : []);

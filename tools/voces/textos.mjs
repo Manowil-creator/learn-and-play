@@ -106,7 +106,7 @@ LECCIONES.forEach(l => pon('cuentos', l.en, 'emma')); ['Check!', 'Checkmate!'].f
 const parece = x => /[a-záéíóúñ]{2,}[ ,.!?]/i.test(x + ' ') && / |[.!?]$/.test(x) && !/=>|[{}]|\/>|^\.|^#|px|var\(|stroke|[a-z]-[a-z]+ |rgb|^[a-z]+(-[a-z]+)+$|^[MLHVQ]\d|^h1,|^Lilita|\.\p{L}/u.test(x) && /^[\p{L}¿¡«\d]/u.test(x);
 const hojas = (v, f, h = 0) => { if (typeof v === 'string') f(v); else if (v && typeof v === 'object' && h < 9) for (const x of Object.values(v)) hojas(x, f, h + 1); };
 const literales = t => [...t.matchAll(/'((?:[^'\\\n]|\\.)*)'|`([^`$\\]*)`/g)].map(x => (x[1] ?? x[2]).replace(/\\'/g, "'"));
-for (const [juego, voz] of [['robot', 'hugo'], ['tienda', 'hugo'], ['inventos', 'hugo'], ['enigmas', 'hugo'], ['internet', 'vera']]) {
+for (const [juego, voz] of [['robot', 'hugo'], ['tienda', 'hugo'], ['inventos', 'hugo'], ['enigmas', 'hugo'], ['internet', 'vera'], ['musica', 'vera']]) {
   const l = new Set();
   for (const a of juego === 'robot' ? ['robot', 'robot-niveles'] : [juego]) hojas({ ...await m(a + '.js') }, x => l.add(x));
   literales(leer(`js/${juego}-juego.js`)).forEach(x => l.add(x));
@@ -142,6 +142,14 @@ for (const { zona, x } of N.NIVELES) {
   if (zona === 'clave') { dilo(`Crea una clave para Nico con ${x.n} fichas o más${x.signo ? ', y con algún número o signo' : ''}. El mapache intentará adivinarla.`); if (x.sabe) dilo(`El mapache sabe esto: ${x.sabe}`); if (x.preguntas) dilo(`¿A quién le puede decir Nico su clave? ${x.preguntas.map(q => q[0]).join('. ')}`); }
 }
 N.ZONAS.forEach(z => dilo(z.oro, z.regla));
+// Música: cómo se toca cada nota, dónde va, qué dedo falta y lo que dice cada pregunta. Va con las de internet, que también lee Vera
+const U = await m('musica.js'), canta = (...l) => l.forEach(x => pon('musica', paraVoz(x), 'vera')), notas = Object.entries(U.NOTAS);
+for (const [k, n] of notas) { canta(`${n.n} va ${n.donde}.`, `Mira bien: está ${n.donde}.`, `Así se toca ${n.n}.`, `Pon los dedos para tocar ${n.n}.`, `¡Eso es ${n.n}!`, `¿Cuál es ${n.n}?`, `Ahora toca ${n.n}.`, `Busca ${n.n}.`, `${n.n}.`); for (const a of [false, true]) { const d = U.dedos(k, a); d.forEach((_, i) => canta(U.pistaDedos(d.slice(0, i), k, a))); for (let i = 0; i < 8; i++) canta(U.pistaDedos([...d, i], k, a)); } }
+for (const x of U.CANCIONES) { const ks = U.notasDe(x); canta(`Escúchala primero. Usa ${ks.length} notas: ${ks.map(k => U.NOTAS[k].n).join(', ')}.`); }
+const T = globalThis.structuredClone(U.NIVELES.filter(v => v.zona !== 'canciones').map(v => ({ zona: v.zona, x: v.x })));
+for (let i = 0; i < 60; i++) for (const { zona, x } of T) for (const q of zona === 'pentagrama' ? U.preguntasPentagrama(x) : zona === 'oido' ? U.preguntasOido(x) : []) canta(q.t, q.por, q.pista || '', ...q.ops.map(o => o.t ? `${o.t}.` : ''));
+for (const x of U.ZONAS) { canta(x.oro, `${x.n}, completo.`); for (const v of x.niveles) (v.x.pre || []).forEach(q => canta(q.p, q.por, ...[q.bien, ...q.mal].map(t => `${t}.`))); }
+canta('¡Las canciones, completas!', '¡Canciones, completas!', '¡La flauta, completa!', '¡El pentagrama, completo!', '¡El ritmo, completo!', '¡El oído, completo!', 'Sopla más flojito: ha sonado muy aguda.');
 // Inventos y Tuerca: las pistas que se forman jugando
 const I = await m('inventos.js'), monta = (...l) => l.forEach(x => pon('inventos', paraVoz(x), 'hugo'));
 for (const [n, , , d] of Object.values(I.COSAS)) monta(`${n}: ${d}. Va en el hueco marcado.`, `${n}, ${d}.`, `${n}: se inventó antes. Prueba más atrás.`, `${n}: se inventó después. Prueba más adelante.`);
@@ -153,7 +161,7 @@ for (const n of ['pequeña', 'mediana', 'grande']) monta(`Pongo una rueda ${n} e
 for (let k = 1; k <= 8; k++) pon('robot', `¡Mapa ${k} superado! Ahora, el mapa ${k + 1}…`, 'hugo');
 for (const x of (await m('robot-niveles.js')).MUNDOS) pon('robot', `¡Mundo «${x.n}» superado!`, 'hugo');
 // Las tarjetas de los menús de esos juegos las lee Vera
-for (const x of [...(await m('robot-niveles.js')).MUNDOS, ...E.SALAS, ...N.ZONAS, ...I.BANCOS]) { for (const t of Object.values(x)) if (typeof t === 'string' && parece(t)) pon('comun', paraVoz(t)); for (const v of x.niveles) if (v.t) { pon('comun', paraVoz(v.t)); pon('comun', paraVoz(`${x.n}: ${v.t}`)); } if (x.lema) pon('comun', paraVoz(`${x.n}: ${x.lema}`)); }
+for (const x of [...(await m('robot-niveles.js')).MUNDOS, ...E.SALAS, ...N.ZONAS, ...I.BANCOS, ...U.ZONAS]) { for (const t of Object.values(x)) if (typeof t === 'string' && parece(t)) pon('comun', paraVoz(t)); for (const v of x.niveles) if (v.t) { pon('comun', paraVoz(v.t)); pon('comun', paraVoz(`${x.n}: ${v.t}`)); } if (x.lema) pon('comun', paraVoz(`${x.n}: ${x.lema}`)); }
 // La tienda, producto a producto, y sus cuentas
 const { PRODUCTOS, euros } = await m('tienda.js'), tr = { trozos: true };
 for (const x of PRODUCTOS) {

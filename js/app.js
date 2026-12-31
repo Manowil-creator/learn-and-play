@@ -34,7 +34,7 @@ import { apuntaTodos, punto } from './buzon.js';
 import { cerrado, entra, sal } from './cerrojo.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, bridgeRace } from './fun.js?v=4.64.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, bridgeRace } from './fun.js?v=4.65.0';
 import { carreras } from './coches-juego.js';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
@@ -45,9 +45,10 @@ import { tiendaGame } from './tienda-juego.js';
 import { enigmasGame } from './enigmas-juego.js';
 import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
+import { musicaGame } from './musica-juego.js';
 import { vigila, avisoHtml, avisoActivo } from './version.js';
 
-const APP_VERSION = '4.64.0';
+const APP_VERSION = '4.65.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -82,13 +83,14 @@ const JUEGAS = {
   natura: ['Naturaleza', naturaGame, 'natura', 'Ciencias de la Naturaleza', 'natura'], sociales: ['Sociales', socialesGame, 'sociales', 'Ciencias Sociales', 'sociales'],
 };
 // [clave, juego, dibujo, nombre, qué se hace, color]
-// Los cinco talleres viven en su calle del valle (Aprender); desde Jugar solo hay una señal que lleva allí
+// Los seis talleres viven en su calle del valle (Aprender); desde Jugar solo hay una señal que lleva allí
 const TALLERES = [
   ['programar', (el, back) => robotGame(el, back, curso), 'robot', 'El robot Tuerca', 'Programa su camino', 'teal'],
   ['dinero', (el, back) => tiendaGame(el, back, curso), 'tienda', 'Mi tienda', 'Compra, vende y ahorra', 'orange'],
   ['enigmas', (el, back) => enigmasGame(el, back, curso), 'mansion', 'La mansión de los enigmas', 'Pistas, luces y misterios', 'purple'],
   ['internet', (el, back) => internetGame(el, back, curso), 'escudo', 'Escudo en la red', 'Que no te líe el mapache', 'blue'],
   ['inventos', (el, back) => inventosGame(el, back, curso), 'taller', 'Taller de inventos', 'Monta máquinas y pruébalas', 'orange'],
+  ['musica', (el, back) => musicaGame(el, back, curso), 'musica', 'Música y flauta', 'Lee notas y toca canciones', 'purple'],
 ];
 const PENSAR = [
   ['moda', (el, back) => modaGame(el, back, curso), 'moda', 'Taller de moda', 'Diseña ropa y lee en inglés', 'purple'],
@@ -234,6 +236,7 @@ async function home() {
     if (a === 'enigmas') return enigmasGame(app, vuelve, curso);
     if (a === 'internet') return internetGame(app, vuelve, curso);
     if (a === 'inventos') return inventosGame(app, vuelve, curso);
+    if (a === 'musica') return musicaGame(app, vuelve, curso);
     if (a === 'damas') return juega(() => damas(app, vuelve));
     if (a === 'logros') { pestana = 'medallas'; return ve('yo'); }
     ve(a);

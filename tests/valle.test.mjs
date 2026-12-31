@@ -45,7 +45,7 @@ test('el sendero pone todos los temas, sin dos en la misma casilla', () => {
 
 test('cada taller tiene un nombre y un sitio: la calle', () => {
   const trozo = n => app.slice(app.indexOf(`const ${n} = [`), app.indexOf('\n];', app.indexOf(`const ${n} = [`)));
-  for (const id of ['programar', 'dinero', 'enigmas', 'internet', 'inventos']) { assert.ok(trozo('TALLERES').includes(`['${id}'`)); assert.ok(!trozo('PENSAR').includes(`['${id}'`)); }
+  for (const id of ['programar', 'dinero', 'enigmas', 'internet', 'inventos', 'musica']) { assert.ok(trozo('TALLERES').includes(`['${id}'`)); assert.ok(!trozo('PENSAR').includes(`['${id}'`)); }
   assert.ok(leer('sw.js').includes('"./js/valle.js"'));
 });
 
