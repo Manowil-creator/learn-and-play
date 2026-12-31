@@ -60,7 +60,7 @@ export function explica(caja, m, id, { conCuento = true, conEjemplo = false, des
       hechas.add(i); reacciona(caja, 'bien'); calla(); avisa([paraVoz(h.si)], JUSTO);
       caja.querySelectorAll('[data-o]').forEach(o => { o.disabled = true; if (o === bt) o.classList.add('ok'); else o.remove(); });
       if (h.e2) $('.ex-dib').innerHTML = h.e2();
-      fb.className = 'fb good'; fb.textContent = h.si; sig.disabled = false; sig.focus({ preventScroll: true }); $('.ex-pie').scrollIntoView({ block: 'nearest' });
+      fb.className = 'fb good'; fb.textContent = h.si; sig.disabled = false; sig.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest' });
     }; });
     const capa = caja.closest('.ex-capa'); (capa || window).scrollTo({ top: 0 });
     if (x.tipo === 'ej' && x.n > 1) ($('.sol') || $('.ahora')).scrollIntoView({ block: 'nearest' });

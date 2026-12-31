@@ -35,7 +35,7 @@ import { apuntaTodos, punto } from './buzon.js';
 import { cerrado, entra, sal } from './cerrojo.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, bridgeRace } from './fun.js?v=4.67.0';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, bridgeRace } from './fun.js?v=4.68.0';
 import { carreras } from './coches-juego.js';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
@@ -48,8 +48,9 @@ import { internetGame } from './internet-juego.js';
 import { inventosGame } from './inventos-juego.js';
 import { musicaGame } from './musica-juego.js';
 import { vigila, avisoHtml, avisoActivo } from './version.js';
+import './encaja.js';
 
-const APP_VERSION = '4.67.0';
+const APP_VERSION = '4.68.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
