@@ -1,6 +1,6 @@
 // Rivales del motocross (v4.40): tres pilotos que corren con la misma física que el jugador (moto.js), sin DOM.
 // No hacen trampas: aceleran, saltan, se equivocan y se caen igual. Lo único que cambia es el ritmo que llevan.
-import { newMoto, stepMoto, tramoEn, anguloCaida, wrapPi, faltaCaer, SUELTA, MAX_CAIDAS } from './moto.js';
+import { nivelDe, newMoto, stepMoto, tramoEn, anguloCaida, wrapPi, faltaCaer, SUELTA, MAX_CAIDAS } from './moto.js';
 
 // Los tres motoristas de los campeonatos (js/rivales.js). ritmo: parte de la velocidad punta; fallo: probabilidad de caerse en un salto.
 // aspecto: colores y casco, con las mismas claves que las prendas del garaje.
@@ -13,9 +13,10 @@ const SALIDA = [-40, -80, -118];                        // parrilla: el jugador 
 
 // facil: ritmo algo más bajo (en los campeonatos lo que cuenta es el objetivo de la ronda, no el puesto).
 export function nuevosRivales(n, { azar = Math.random, facil = false } = {}) {
+  const k = nivelDe(n);
   return CORREDORES.map((c, i) => {
     const s = newMoto(n); s.x = SALIDA[i]; s.sig += i + 1;
-    return { ...c, s, ritmo: Math.min(.97, c.ritmo + Math.min(.12, .015 * (n - 1)) - (facil ? .06 : 0)), fallo: c.fallo * Math.max(.4, 1 - .06 * (n - 1)), azar, salto: -1, malo: false, pinta: -1, caidas: 0, llega: 0 };
+    return { ...c, s, ritmo: Math.min(.97, c.ritmo + Math.min(.12, .015 * (k - 1)) - (facil ? .06 : 0)), fallo: c.fallo * Math.max(.4, 1 - .06 * (k - 1)), azar, salto: -1, malo: false, pinta: -1, caidas: 0, llega: 0 };
   });
 }
 

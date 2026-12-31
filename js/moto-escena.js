@@ -1,7 +1,7 @@
 // Dibujo del motocross: paisaje, circuito, moto con piloto y caídas. Todo es arte propio en canvas.
 // La escena usa una sola escala (Z) en horizontal y vertical y el mismo groundH(x) que la física:
 // lo que se pinta en el suelo está exactamente a la altura de las ruedas.
-import { HB, PIT, KMH, hash, groundH, arcen, ruedas, slopeAngle, tramoEn, tramosEntre, anguloCaida, margenes, OBSTACULOS, ZONAS, MUNDOS } from './moto.js';
+import { HB, PIT, KMH, hash, groundH, arcen, ruedas, slopeAngle, tramoEn, tramosEntre, anguloCaida, margenes, OBSTACULOS, ZONAS, MUNDOS, RAMPAS, perfil } from './moto.js';
 import { TEMAS, FOSOS, CARTEL, RESTOS as RESTOS_M, piezas } from './moto-mundos.js';
 import { aspecto } from './moto-prendas.js';
 
@@ -508,4 +508,20 @@ export function makeScene() {
       c.restore();
     },
   };
+}
+
+// Dibujo pequeño de una pieza para el constructor de pistas (moto-constructor.js). que: 0 rampa, 1 obstáculo, 2 camino, 3 el salto entero
+export function pintaPieza(c, w, h, que, id, obst = '') {
+  c.clearRect(0, 0, w, h); const y0 = h * .86, tierra = pts => { c.beginPath(); c.moveTo(0, h); pts.forEach(p => c.lineTo(...p)); c.lineTo(w, h); c.closePath(); c.fillStyle = '#c98a52'; c.fill(); line(c, INK, Math.max(1.5, h * .035), ...pts); };
+  const foso = (F, a, b) => { c.fillStyle = F.pared; c.fillRect(a, y0, b - a, h - y0); c.fillStyle = F.c; c.fillRect(a, y0 + h * .03, b - a, h - y0); line(c, F.l, h * .04, [a, y0 + h * .03], [b, y0 + h * .03]); };
+  const cosa = (x, z) => { const D = OBST[obst || id]; c.save(); c.translate(x, y0); c.scale(z, z); D.d(c, 0); c.restore(); };
+  if (que === 2) { // el perfil del camino, y lo que se pisa
+    const n = 60, f = { '': () => 0, cuesta: u => .62 * Math.sin(Math.PI * u) ** 2, baches: u => .16 * (1 - Math.cos(u * TAU * 5)) / 2, barro: () => 0, hielo: () => 0, dunas: u => .4 * (1 - Math.cos(u * TAU * 3)) / 2 }[id], pts = Array.from({ length: n + 1 }, (_, i) => [w * i / n, y0 - h * .1 - h * f(i / n)]);
+    tierra(pts); if (id === 'barro' || id === 'hielo') { box(c, w * .14, y0 - h * .12, w * .72, h * .14, h * .06, id === 'barro' ? '#5b3a22' : '#8fd4f7', INK, h * .03); for (const q of [.3, .5, .7]) line(c, id === 'barro' ? '#a9784c' : '#ffffff', h * .03, [w * q - h * .05, y0 - h * .05], [w * q + h * .05, y0 - h * .08]); } return;
+  }
+  if (que === 1) { tierra([[0, y0], [w, y0]]); if (OBSTACULOS[id].foso) foso(FOSOS[id], w * .18, w * .82); else cosa(w / 2, Math.min(w * .8 / OBSTACULOS[id].w, h * .68 / OBSTACULOS[id].h)); return; }
+  const R = RAMPAS[id], largo = R.L + R.top, z = Math.min(w * (que ? .5 : id === 'doble' ? .55 : .8) / largo, h * .7 / R.H), x0 = que || id === 'doble' ? w * .04 : (w - largo * z) / 2, x1 = x0 + largo * z, S = { tipo: id }, pts = Array.from({ length: 31 }, (_, i) => { const u = i / 30 * largo; return [x0 + u * z, y0 - R.H * z * (u < R.L ? perfil(S, u / R.L) : 1)]; });
+  tierra([[0, y0], [w, y0]]); poly(c, [[x0, y0], ...pts, [x1, y0]], { gigante: '#e63946', pared: '#8b45d6', muelle: '#ff8fc7', tierra: '#d99a5c', doble: '#d99a5c' }[id] || '#e2ab6c', INK, h * .035); line(c, '#fff3b0', h * .035, ...pts.map(p => [p[0], p[1] + h * .035]));
+  if (!que && id === 'doble') poly(c, [[x1 + w * .06, y0], [x1 + w * .06, y0 - h * .34], [w, y0]], '#d99a5c', INK, h * .035); // el montículo donde se cae
+  if (que) { if (OBSTACULOS[obst].foso) foso(FOSOS[obst], x1 + w * .04, w * .95); else cosa(x1 + (w - x1) * .52, Math.min((w - x1) * .86 / OBSTACULOS[obst].w, h * .5 / OBSTACULOS[obst].h)); }
 }
