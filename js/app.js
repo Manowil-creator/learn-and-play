@@ -1,4 +1,4 @@
-import { load, save, cursoActual, localDay, semana, perfiles, perfilActual, elegirPerfil, planHoy, parteHoy, faltoParte, PREMIO_PLAN, tiempoFs, noPuede } from './progress.js';
+import { load, save, cursoActual, localDay, semana, perfiles, perfilActual, elegirPerfil, planHoy, parteHoy, faltoParte, PREMIO_PLAN, tiempoFs, noPuede, revisaReto } from './progress.js';
 import { sessionGame } from './session.js';
 import { characterArt } from './characters.js';
 import { PESTANAS, panelHtml, panelActivo, quienJuega, ficha, personajeDe } from './panel.js';
@@ -22,6 +22,7 @@ import { LUGARES, valleHoy, valleMapa, calleHtml, lucesNuevas, fraseLuces, mater
 import { cosasNuevas } from './casa.js';
 import { feriaHtml } from './feria.js';
 import { ganaHtml, textoTiempo, fraseGana } from './gana.js';
+import { avisoRegalo, abreRegalo, retoHtml } from './regalos.js';
 import { ponSiguiente } from './final.js';
 import { caminoHtml, caminoActivo } from './camino.js';
 import { familiaHtml, familiaActiva, alEntrar, enCuenta, recuerdaJugador, devuelveJugador } from './familia-panel.js';
@@ -34,7 +35,7 @@ import { apuntaTodos, punto } from './buzon.js';
 import { cerrado, entra, sal } from './cerrojo.js';
 import { icon } from './art.js';
 import { sfx } from './audio.js';
-import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, bridgeRace } from './fun.js?v=4.65.2';
+import { fruitSlice, bubbles, emojiMemory, simon, cutRope, ballSort, game2048, penalties, hillMoto, bridgeRace } from './fun.js?v=4.66.0';
 import { carreras } from './coches-juego.js';
 import { damas } from './damas-juego.js';
 import { ajedrez } from './ajedrez-juego.js';
@@ -48,7 +49,7 @@ import { inventosGame } from './inventos-juego.js';
 import { musicaGame } from './musica-juego.js';
 import { vigila, avisoHtml, avisoActivo } from './version.js';
 
-const APP_VERSION = '4.65.2';
+const APP_VERSION = '4.66.0';
 const app = document.getElementById('app');
 const DIBUJO = { // tema de palabras: su icono
   animals: 'lion', food: 'pizza', heroes: 'hero', family: 'family', school: 'school', colors: 'rainbow', body: 'muscle',
@@ -113,7 +114,7 @@ const ACCION = [
 // Los juegos que usan los campeonatos
 const LAUNCH = { fruit: fruitSlice, bubbles, memory: emojiMemory, simon, rope: cutRope, sort: ballSort, g2048: game2048, penalties, moto: hillMoto, traffic: carreras, bridge: bridgeRace, damas };
 // Minutos de juego que puede gastar hoy (con el límite de la familia, si lo hay) y los que tiene en total
-const minutos = p => Math.ceil(tiempoFs(p).hoy), guardados = p => Math.ceil(tiempoFs(p).guardados), min = n => `${n} ${n === 1 ? 'minuto' : 'minutos'}`;
+const minutos = p => Math.ceil(tiempoFs(p).hoy), guardados = p => { const t = tiempoFs(p); return Math.ceil(t.guardados + t.regalo); }, min = n => `${n} ${n === 1 ? 'minuto' : 'minutos'}`;
 
 // Una lección a medias, por su nombre: 'mision', 'sesion', 'repaso', 'maths' o 'maths:3'
 const nombrePausa = id => id === 'mision' ? 'la misión de inglés' : id === 'sesion' ? 'la parte de Mates' : id === 'lectura' ? 'la Lectura' : id === 'repaso' ? 'el repaso' : `la lección de ${JUEGAS[id.split(':')[0]][0]}`;
@@ -148,8 +149,8 @@ function hoyHtml({ p, yo, nombre, personaje, paso, nuevas, luces }) {
   const media = plan.hecho && pausas()[0]; // con el plan hecho no manda, pero se puede seguir
   const dias = semana(p), hechos = dias.filter(d => d[1]).length;
   return `<div class="hoy-p">${valleHoy({ p, curso, paradas, titulo: yo.conNombre ? `¡Hola, ${nombre}!` : '¡Hola!', heroe: characterArt(personaje, 'hero-art'), nuevas: luces })}
-    <div class="hoy-lado"><section class="paso-ahora"><p class="paso">${paso.t} <button id="oir-paso" aria-label="Escuchar">${icon('speaker')}</button></p>${paso.cap ? `<p class="paso-cap">Capítulo ${paso.cap.n}: <b lang="en">${paso.cap.en}</b></p>` : ''}<button class="play-big" data-ir="${paso.ir}">${paso.b}</button>${paso.dura ? `<p class="paso-cap">${icon('stopwatch')} Unos ${quedan()} minutos</p>` : ''}</section>
-    <section class="semana"><b>${plan.hecho ? '¡Sesión de hoy hecha!' : `Sesión de hoy: +${PREMIO_PLAN} ${icon('star', 'art-icon', 'estrellas')}`}</b><ol role="img" aria-label="Esta semana: ${hechos} ${hechos === 1 ? 'día' : 'días'}">${dias.map(([l, si, hoy]) => `<li class="${si ? 'si' : ''}${hoy ? ' hoy' : ''}">${si ? icon('check') : ''}<small>${l}</small></li>`).join('')}</ol></section>
+    <div class="hoy-lado">${avisoRegalo(p)}<section class="paso-ahora"><p class="paso">${paso.t} <button id="oir-paso" aria-label="Escuchar">${icon('speaker')}</button></p>${paso.cap ? `<p class="paso-cap">Capítulo ${paso.cap.n}: <b lang="en">${paso.cap.en}</b></p>` : ''}<button class="play-big" data-ir="${paso.ir}">${paso.b}</button>${paso.dura ? `<p class="paso-cap">${icon('stopwatch')} Unos ${quedan()} minutos</p>` : ''}</section>
+    <section class="semana"><b>${plan.hecho ? '¡Sesión de hoy hecha!' : `Sesión de hoy: +${PREMIO_PLAN} ${icon('star', 'art-icon', 'estrellas')}`}</b><ol role="img" aria-label="Esta semana: ${hechos} ${hechos === 1 ? 'día' : 'días'}">${dias.map(([l, si, hoy]) => `<li class="${si ? 'si' : ''}${hoy ? ' hoy' : ''}">${si ? icon('check') : ''}<small>${l}</small></li>`).join('')}</ol>${retoHtml(p)}</section>
     ${media ? `<button data-ir="sigue:${media.id}" class="aviso-logros">${icon('book')}<span><b>Dejaste a medias ${nombrePausa(media.id)}</b><small>Toca para seguir</small></span><em>▶</em></button>` : ''}
     ${nuevas ? `<button data-ir="logros" class="aviso-logros hay">${icon('gift')}<span><b>${nuevas === 1 ? '¡Tienes una medalla nueva!' : `¡Tienes ${nuevas} medallas nuevas!`}</b><small>Toca para recoger tu premio</small></span><em>▶</em></button>` : ''}</div></div>`;
 }
@@ -180,7 +181,7 @@ async function home() {
   apuntaTodos();
   const themes = temas = temas || await Promise.all(Object.keys(DIBUJO).map(loadTheme));
   const p = load(), jugadores = perfiles(), yo = jugadores.find(x => x.id === perfilActual()), nombre = yo.nombre, personaje = personajeDe(p);
-  if (diplomasNuevos(p)) save(p);
+  if (diplomasNuevos(p) | (view !== 'family' && revisaReto(p))) save(p);
   ponTema(view === 'family' ? 'valle' : temaDe(p)); // los colores del jugador
   const paso = siguientePaso(p), nuevas = medallas(p).filter(m => m.nueva).length + cosasNuevas(p).length, ganadas = medallas(p).reduce((s, m) => s + m.rango, 0);
   const luces = view === 'home' || (view === 'learn' && !materia) ? lucesNuevas(p) : {};
@@ -189,7 +190,7 @@ async function home() {
   app.innerHTML = `
     ${view === 'family' ? '' : `<div class="topbar"><button id="jugador" aria-label="${nombre}. Cambiar de jugador">${characterArt(personaje, 'mini')}<b>${nombre}</b><i>▼</i></button><span title="Estrellas">${icon('star','art-icon','Estrellas')} ${p.stars}</span><span class="t-medallas" title="Medallas">${icon('medal','art-icon','Medallas')} ${ganadas}</span><span title="Minutos de juego">${icon('stopwatch','art-icon','Minutos de juego')} ${guardados(p)}</span><button id="familia" aria-label="Familia, para los mayores">${icon('family')}<small>Familia</small>${punto()}</button></div>`}
     ${avisoHtml()}
-    ${PARTES[view]({ p, themes, jugadores, yo, nombre, personaje, paso, nuevas, luces })}
+    ${['games', 'ganar'].includes(view) ? avisoRegalo(p) : ''}${PARTES[view]({ p, themes, jugadores, yo, nombre, personaje, paso, nuevas, luces })}
     ${view === 'family' ? '' : `<nav class="bottom-nav" aria-label="Navegación principal">${NAV.map(([id,ic,label])=>`<button data-nav="${id}" class="${en===id?'active':''}" ${en===id?'aria-current="page"':''}><span>${icon(ic)}</span>${label}${id==='yo'&&nuevas?`<i class="punto" aria-label="${nuevas} por recoger">${nuevas}</i>`:''}</button>`).join('')}</nav>`}`;
   if (view !== 'family') ponVoz(app);
   avisoActivo(app); miraVersion();
@@ -225,6 +226,7 @@ async function home() {
     if (a === 'repaso') { repasoGame(app, vuelve, curso); return window.scrollTo({ top: 0 }); }
     if (a === 'materia') return leccion(b);
     if (a === 'prueba') return prueba(b, true);
+    if (a === 'regalo') return abreRegalo(vuelve);
     if (a === 'calle') return ve('learn', CALLE);
     if (a === 'taller') return tallerGame(app, vuelve, b, curso);
     if (a === 'camino') { zona = b === 'ingles' ? 'viaje' : 'camino'; return ve('learn', b); }

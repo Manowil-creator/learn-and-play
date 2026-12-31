@@ -176,6 +176,9 @@ for (const t of ['¡Lección terminada!', '¡Repaso terminado!', '¡Misión term
 // El tiempo de juego (js/gana.js, js/premio.js y siguientePaso en js/app.js)
 for (const n of [2, 5, 10]) for (const t of [`Tienes ${n} minutos para jugar.`, `Te quedan ${n} minutos.`, `Te quedan ${n} minutos hoy.`, `Te quedan ${n} minutos para otro día.`, `Guardas ${n} minutos para otro día.`]) pon('comun', t, 'vera', { trozos: true });
 for (const t of ['Tienes 1 minuto para jugar.', 'Te queda 1 minuto.', 'Te queda 1 minuto hoy.', 'Te queda 1 minuto para otro día.', 'Guardas 1 minuto para otro día.', '¡Sesión de hoy hecha! Y ya has jugado el tiempo de hoy. ¿Vamos a los talleres?', '¡Sesión de hoy hecha! ¿Ganamos tiempo para jugar?', 'La sesión de hoy', 'Un minuto por cada acierto', 'Gana tiempo']) pon('comun', t);
+// Los regalos de la familia y el reto de la semana (js/regalos.js)
+for (const n of [5, 10, 15, 30, 60, 90]) pon('comun', `Tienes ${n} minutos más para jugar.`, 'vera', { trozos: true });
+for (const t of ['Coge las fichas azules y haz tu puente.', '¡Tienes un regalo!', 'Toca para abrirlo', '¡Un regalo de tu familia!', '¡Premio conseguido!', ...Object.values((await m('regalos.js')).POR).map(x => x[1])]) pon('comun', t);
 { const { alParar } = await m('premio.js'); for (const x of [{ sesion: true }, {}, { tope: true }]) { const { titulo, texto } = alParar(x); pon('comun', titulo); pon('comun', texto); } }
 for (const x of ['Primero, la sesión de hoy.', 'No te queda tiempo.', 'Por hoy ya está.', 'Cuando la acabes, ¡a jugar!', 'Lo que ganes ahora se guarda para otro día.', 'La sesión de hoy es lo que más tiempo da.', 'Elige un taller y gana tiempo para jugar.', 'Los talleres', 'Cada nivel nuevo da 3 minutos.', 'Batallas en equipo', 'La feria', 'El estadio', 'Primero, al faro.', 'Elige uno.', 'Elige un juego.']) pon('comun', x);
 // Las tarjetas de los juegos y los talleres: [clave, juego, dibujo, nombre, qué se hace, color]

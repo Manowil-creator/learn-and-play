@@ -25,7 +25,7 @@ test('en casa: cada tema del temario tiene su nombre y su idea, y no sobra ningu
 test('límite: quien no toca nada sigue sin límite, y solo valen los de la lista', () => {
   mem.clear();
   const p = P.sanitize({ playMinutes: 41, stars: 9 });
-  assert.deepEqual(P.tiempoFs(p), { guardados: 41, limite: 0, jugados: 0, hoy: 41, tope: false });
+  assert.deepEqual(P.tiempoFs(p), { guardados: 41, limite: 0, jugados: 0, regalo: 0, hoy: 41, tope: false });
   P.gastaFs(p, 41); assert.equal(P.tiempoFs(p).hoy, 0); assert.equal(P.tiempoFs(p).tope, false);
   for (const x of [7, -20, '20', NaN, 1e9, {}]) assert.equal(P.limiteFs(P.sanitize({ limiteFs: x })), 0);
   assert.equal(P.sanitize({ limiteFs: 20 }).limiteFs, 20);

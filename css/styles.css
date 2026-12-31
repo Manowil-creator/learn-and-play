@@ -852,3 +852,9 @@ html:has(body.big-text) .fam-tabs{grid-template-columns:1fr 1fr}@media(max-width
 @media(min-width:760px) and (min-height:481px){.mu>*{max-width:980px}.mu-menu .rb-niveles{grid-template-columns:repeat(6,1fr)}.mu .mu-cancion.dos{flex-direction:row}.mu-atril{flex:1.6;align-self:stretch}.mu-abajo{flex:1}.mu-abajo .mu-flauta{height:min(60vh,480px)}}
 @media(max-width:360px){.mu-menu .mat-cab{gap:.3rem}.mu-menu .mat-cab h2{font-size:var(--t3);min-width:0}.mu-tipos{padding:.7rem}.mu-tipos p{font-size:var(--t2)}.mu .ti-pie{gap:.35rem}.mu .ti-pie button{padding:.2rem}}
 @media(orientation:landscape) and (max-height:480px){.mu:has(.mu-cancion) .rb-top h2{font-size:var(--t2)}.mu:has(.mu-cancion) .rb-top small{display:none}.mu .ti-cuerpo.dos{gap:.5rem}.mu-abajo .mu-info{gap:.35rem}.mu-abajo .mu-info>button{min-height:44px;padding:.2rem}.mu-ops.dibujos .mu-pen{max-height:26vh}.mu-ops.dibujos button{padding:.1rem}}
+/* Premios de la familia (v4.66) */
+.rg-l{list-style:none;margin:.6rem 0;padding:0}.rg-l li{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:52px;padding:.3rem 0;border-top:2px solid var(--gris)}.rg-l small{display:block;color:var(--tinta2)}.rg-l button{flex:none}
+.age-picker .limites .age[data-regalo-m]{grid-column:auto;min-height:60px}.age-picker .reto-o{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}.age-picker .reto-o .age{min-width:0;min-height:60px;padding:.4rem .2rem}
+.hoy-p .semana .reto-n{display:flex;align-items:center;gap:.5rem;flex:1 1 100%;margin:0;font-size:var(--t1);font-weight:600}.reto-n .art-icon{flex:none;width:1.5rem;height:1.5rem;vertical-align:-.35rem}
+.rg-caja>.art-icon{width:6rem;height:6rem}.rg-caja .rg-mas{font:400 var(--t5) var(--titulo);margin:.2rem 0}.rg-mas .art-icon{width:2.4rem;height:2.4rem;vertical-align:-.4rem}
+.rg-q{grid-template-columns:1fr 1fr;gap:.5rem}.linea-o.rg-q button{min-height:48px;padding:.4rem .6rem}

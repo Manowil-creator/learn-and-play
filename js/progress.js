@@ -35,6 +35,11 @@ export function sanitize(raw) {
   }
   if (!limiteFs(raw)) delete p.limiteFs;
   if (raw.primero !== true) delete p.primero;
+  if (!day(raw.libre)) delete p.libre;
+  if ('regalo' in raw) p.regalo = num(raw.regalo, 0, TOPE_REGALO);
+  if ('regalos' in raw) p.regalos = regalos(raw);
+  if (!retoDe(raw)) delete p.reto;
+  if (!day(raw.retoDia)) delete p.retoDia;
   if (typeof raw.codigo !== 'string' || !/^[a-z0-9]{1,8}$/.test(raw.codigo)) delete p.codigo; // la huella del código para entrar (js/cerrojo.js)
   p.alias = limpiaNombre(raw.alias); if (!p.alias) delete p.alias;
   if (!EN_LINEA.includes(raw.online)) delete p.online;
@@ -109,8 +114,8 @@ export function semana(p) {
   return [...'LMXJVSD'].map((l, i) => { const d = localDay(lunes + i); return [l, dias.includes(d), d === hoy]; });
 }
 // ---- Diario: qué ha hecho cada día, para el resumen de la familia (v3.26) ----
-// { 'AAAA-MM-DD': { mision, repaso, entre, taller, programar, dinero, enigmas, internet, inventos, musica, <materia>: veces, fs: minutos de juego (hasta la v4.62, solo los de Friends Stars) } }. Se guardan 14 días y p.desde dice cuándo empezó
-const CLAVES = ['mision', 'repaso', 'entre', 'taller', 'programar', 'dinero', 'enigmas', 'internet', 'inventos', 'musica', 'ingles', 'maths', 'lengua', 'natura', 'sociales', 'fs'], DIAS_DIARIO = 14;
+// { 'AAAA-MM-DD': { mision, repaso, entre, taller, programar, dinero, enigmas, internet, inventos, musica, <materia>: veces, fs: minutos de juego (hasta la v4.62, solo los de Friends Stars), rg: cuántos de ellos eran de regalo, plan: sesión acabada } }. Se guardan 14 días y p.desde dice cuándo empezó
+const CLAVES = ['mision', 'repaso', 'entre', 'taller', 'programar', 'dinero', 'enigmas', 'internet', 'inventos', 'musica', 'ingles', 'maths', 'lengua', 'natura', 'sociales', 'fs', 'rg', 'plan'], DIAS_DIARIO = 14;
 export function diario(p) {
   const o = p.diario && typeof p.diario === 'object' ? p.diario : {}, r = {};
   for (const d of Object.keys(o).filter(day).sort().slice(-DIAS_DIARIO)) if (o[d] && typeof o[d] === 'object') { r[d] = {}; for (const k of CLAVES) { const v = num(o[d][k], 0, 1440); if (v) r[d][k] = v; } }
@@ -133,18 +138,51 @@ export const LIMITES = [0, 10, 15, 20, 30, 45, 60];
 export const EN_LINEA = ['no', 'sala', 'todas'];
 export const enLinea = p => p.alias && EN_LINEA.includes(p.online) ? p.online : 'no';
 export const limiteFs = p => LIMITES.includes(p.limiteFs) ? p.limiteFs : 0;
-// guardados: todos los que tiene; hoy: los que puede gastar hoy; tope: si lo que le para es el límite y no la falta de minutos
+// guardados: los que ha ganado; regalo: los que le ha dado la familia, que se gastan después y no cuentan para el límite;
+// hoy: los que puede gastar hoy, con los de regalo; tope: si lo que le para es el límite y no la falta de minutos
 export function tiempoFs(p) {
-  const limpio = n => n < .01 ? 0 : n, guardados = limpio(num(p.playMinutes)), limite = limiteFs(p), jugados = (diario(p)[localDay()] || {}).fs || 0;
-  const cabe = limite ? limpio(limite - jugados) : Infinity;
-  return { guardados, limite, jugados, hoy: Math.min(guardados, cabe), tope: cabe === 0 };
+  const limpio = n => n < .01 ? 0 : n, guardados = limpio(num(p.playMinutes)), limite = limiteFs(p), hoy = diario(p)[localDay()] || {}, jugados = hoy.fs || 0, regalo = limpio(num(p.regalo));
+  const cabe = limite ? limpio(limite - (jugados - (hoy.rg || 0))) : Infinity;
+  return { guardados, limite, jugados, regalo, hoy: Math.min(guardados, cabe) + regalo, tope: cabe === 0 && !regalo };
 }
-// Gasta minutos jugando. Cambia p; quien llama lo guarda
-export function gastaFs(p, min) { p.playMinutes = Math.max(0, num(p.playMinutes) - min); anota(p, 'fs', min); }
+// Gasta minutos jugando: primero los ganados que quepan en el límite y después los de regalo. Cambia p; quien llama lo guarda
+export function gastaFs(p, min) {
+  const t = tiempoFs(p), r = Math.min(t.regalo, Math.max(0, min - (t.hoy - t.regalo)));
+  if (r) { p.regalo = num(p.regalo) - r; anota(p, 'rg', r); }
+  p.playMinutes = Math.max(0, num(p.playMinutes) - (min - r)); anota(p, 'fs', min);
+}
+// ---- Premios de la familia (v4.66) ----
+// p.regalo: minutos de regalo que le quedan. p.regalos: { id: { m: minutos, q: motivo, d: día, v: 1 si el niño ya lo ha abierto } }. Los minutos valen aunque no lo haya abierto
+export const MIN_REGALO = [5, 10, 15, 30, 60], MOTIVOS = ['bien', 'animo', 'ayuda', 'finde', 'fiesta', 'si', 'reto'];
+const TOPE_REGALO = 600, GUARDA_REGALOS = 12;
+export function regalos(p) {
+  const o = p.regalos && typeof p.regalos === 'object' && !Array.isArray(p.regalos) ? p.regalos : {};
+  return Object.fromEntries(Object.entries(o).filter(([k, x]) => /^[\w-]{1,30}$/.test(k) && !BAD_KEYS.has(k) && x && typeof x === 'object' && num(x.m, 0, 60) && day(x.d) && MOTIVOS.includes(x.q))
+    .sort((a, b) => a[1].d < b[1].d ? -1 : a[1].d > b[1].d ? 1 : a[0] < b[0] ? -1 : 1).slice(-GUARDA_REGALOS).map(([k, x]) => [k, { m: num(x.m, 0, 60), q: x.q, d: x.d, ...(x.v ? { v: 1 } : {}) }]));
+}
+export function regala(p, m, q, id = `r${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`) {
+  p.regalo = Math.min(TOPE_REGALO, num(p.regalo) + m); p.regalos = regalos({ regalos: { ...regalos(p), [id]: { m, q, d: localDay() } } });
+}
+// Solo se quita el que aún no ha abierto, y nunca más minutos de los que le quedan
+export function quitaRegalo(p, id) { const l = regalos(p), x = l[id]; if (!x || x.v) return false; delete l[id]; p.regalos = l; p.regalo = Math.max(0, num(p.regalo) - x.m); return true; }
+export const sinAbrir = p => Object.values(regalos(p)).filter(x => !x.v);
+export function abreRegalos(p) { const l = regalos(p); for (const x of Object.values(l)) x.v = 1; p.regalos = l; }
+// Reto de la semana: { n: sesiones acabadas de lunes a domingo, m: minutos de premio }. Se repite cada semana; p.retoDia es el lunes de la última que ganó
+export const RETO_N = [3, 4, 5, 7], RETO_M = [15, 30, 60];
+export const retoDe = p => p.reto && RETO_N.includes(p.reto.n) && RETO_M.includes(p.reto.m) ? { n: p.reto.n, m: p.reto.m } : null;
+export function estadoReto(p) {
+  const r = retoDe(p), D = diario(p); if (!r) return null;
+  const lunes = localDay(-((new Date().getDay() + 6) % 7)), l = new Set(Object.keys(D).filter(d => d >= lunes && D[d].plan)); if (p.lastComboDay >= lunes) l.add(p.lastComboDay);
+  return { ...r, lunes, van: Math.min(r.n, l.size), ganado: p.retoDia === lunes };
+}
+// Da el premio si ya lo ha conseguido, una vez por semana. Cambia p; quien llama lo guarda
+export function revisaReto(p) { const r = estadoReto(p); if (!r || r.ganado || r.van < r.n) return false; p.retoDia = r.lunes; regala(p, r.m, 'reto', 'reto-' + r.lunes); return true; }
+// p.libre: el día en que la familia le deja jugar sin hacer antes la sesión
+export const diaLibre = p => p.libre === localDay();
 // p.primero: la familia ha decidido que no se juega hasta acabar la sesión del día
 export const primero = p => p.primero === true;
 // Por qué no puede jugar ahora: 'sesion' (falta la de hoy), 'tope' (ya ha jugado lo de hoy), 'tiempo' (no le quedan minutos) o '' si puede
-export function noPuede(p) { if (primero(p) && !planHoy(p).hecho) return 'sesion'; const t = tiempoFs(p); return t.hoy > 0 ? '' : t.tope ? 'tope' : 'tiempo'; }
+export function noPuede(p) { if (primero(p) && !diaLibre(p) && !planHoy(p).hecho) return 'sesion'; const t = tiempoFs(p); return t.hoy > 0 ? '' : t.tope ? 'tope' : 'tiempo'; }
 // Lo que se gana en los talleres: algo nuevo, tres minutos; repetir algo ya superado, uno, una vez al día cada cosa y cinco como mucho
 export const MIN_NUEVO = 3, MIN_REPITE = 1, REPITE_DIA = 5;
 // que: nombre único de lo que ha hecho. Cambia p; quien llama lo guarda. Dice los minutos que da
@@ -187,7 +225,7 @@ export const PREMIO_PLAN = 10;
 // Da el premio del plan una vez al día. Cambia p; quien llama lo guarda. Dice si se acaba de completar.
 export function cierraPlan(p) {
   if (!planHoy(p).hecho || p.lastComboDay === localDay()) return false;
-  p.comboDays = (p.comboDays || 0) + 1; p.lastComboDay = localDay(); p.stars += PREMIO_PLAN;
+  p.comboDays = (p.comboDays || 0) + 1; p.lastComboDay = localDay(); p.stars += PREMIO_PLAN; anota(p, 'plan'); revisaReto(p);
   return true;
 }
 export const textoPlan = p => { const { mision, sesion, hecho } = planHoy(p); return hecho ? '¡Sesión de hoy hecha!' : `Para acabar la sesión de hoy, haz ${[!mision && 'la misión de inglés', !sesion && `la parte de ${parteHoy(p) === 'lectura' ? 'Lectura' : 'Mates'}`].filter(Boolean).join(' y ')}.`; };

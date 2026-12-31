@@ -99,13 +99,13 @@ export function semanaHtml(p, nombre, consejo) {
 }
 
 // Un ajuste en una fila: qué es, cómo está ahora y «Cambiar»
-export const filaAjuste = (ic, que, ahora) => `<summary class="aj">${icon(ic)}<span class="aj-t"><small>${que}</small><b>${ahora}</b></span><span class="aj-c">Cambiar</span></summary>`;
+export const filaAjuste = (ic, que, ahora, boton = 'Cambiar') => `<summary class="aj">${icon(ic)}<span class="aj-t"><small>${que}</small><b>${ahora}</b></span><span class="aj-c">${boton}</span></summary>`;
 // Límite diario: lo que hay puesto, lo que ha jugado hoy y los botones para cambiarlo
 // otros: cuántos jugadores más hay, para poder ponerles el mismo
 export function limiteHtml(p, nombre, otros = 0) {
   const t = tiempoFs(p), hoy = Math.round(t.jugados), g = Math.ceil(t.guardados);
   return `<details id="limite" class="age-picker">${filaAjuste('stopwatch', 'Tiempo de juego al día', t.limite ? min(t.limite) : 'Sin límite')}
-    <p>Hoy ha jugado ${min(hoy)}. Tiene ${min(g)} ${g === 1 ? 'ganado' : 'ganados'} por aprender.</p>
+    <p>Hoy ha jugado ${min(hoy)}. Tiene ${min(g)} ${g === 1 ? 'ganado' : 'ganados'} por aprender${t.regalo ? ` y ${min(Math.ceil(t.regalo))} de regalo, que no cuentan para el límite` : ''}.</p>
     <div class="row limites" role="group" aria-label="Límite diario de juego">${LIMITES.map(n => `<button class="age ${n === t.limite ? 'selected' : ''}" data-limite="${n}" aria-pressed="${n === t.limite}"><strong>${n || 'Sin límite'}</strong>${n ? '<span>min</span>' : ''}</button>`).join('')}</div>
     ${otros ? '<p class="row"><button id="limite-todos" class="ghost">Poner el mismo a todos</button></p><p id="limite-msg" role="status" aria-live="polite"></p>' : ''}<p class="nota">Vale para todos los juegos, también Friends Stars. El tiempo se gana con la sesión, las lecciones y los talleres, que no lo gastan. Lo que no usa se guarda para otro día. Al acabarse, puede terminar la partida, con tres minutos como mucho.</p></details>`;
 }

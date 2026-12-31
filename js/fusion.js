@@ -13,7 +13,7 @@ export function igual(a, b) { // sin mirar el orden de las claves: la base de da
 }
 const DIA = /^\d{4}-\d{2}-\d{2}/;
 // Contadores: lo de cada dispositivo se suma. Los demás números (niveles, rangos, récords) se quedan con el mayor
-const SUMA = /^p\.(stars|sessions|fsGames|comboDays|creditsEarned|aciertos|playMinutes|played\.[^.]+|diario\.[^.]+\.[^.]+|learn\.hist\.[^.]+|juegos\.[^.]+\.(ok|n))$|^pend$|^moto\.(gan|tru)$|^coches\.gan$/;
+const SUMA = /^p\.(stars|sessions|fsGames|comboDays|creditsEarned|aciertos|playMinutes|regalo|played\.[^.]+|diario\.[^.]+\.[^.]+|learn\.hist\.[^.]+|juegos\.[^.]+\.(ok|n))$|^pend$|^moto\.(gan|tru)$|^coches\.gan$/;
 const LISTA = /^p\.(dias|badges|casa|ajedrez\.lec|moda\.looks|learn\.(guias|cuentos|vis|miss|rep)\.[^.]+)$|^(moto|coches)\.tiene$/;   // conjuntos: se juntan
 const PUESTOS = /^p\.(copa\.[wf]|copas\.[^.]+\.[wf]|(ajedrez|damas)\.w)$/;            // una casilla por rival: la mejor de cada una
 const nid = x => obj(x) ? `${x.prompt}|${x.correct}` : typeof x + x;
@@ -28,7 +28,7 @@ const ENTERO = [
   [/^p\.pistas$/, mayor(x => x.dia || '', x => num(x.g))],
   [/^p\.tienda$/, mayor(x => num(x.est), x => num(x.e && x.e.dia))],
   [/^p\.liga$/, mayor(x => (x.oros || []).reduce?.((s, n) => s + num(n), 0) || 0, x => num(x.div), x => num(x.j))],
-  [/^p\.(entre|robot\.mios|inventos\.mias|ritmo\.[^.]+)$/, a => a],
+  [/^p\.(reto|entre|robot\.mios|inventos\.mias|ritmo\.[^.]+)$/, a => a],
   // La cartera de Friends Stars, con la misma regla que su nube: la partida con más recorrido
   [/^fs$/, mayor(x => num(x.trophies) + 30 * (x.chars || []).length + 2 * num(x.games) + 5 * num(x.capsules) + 3 * num(x.gifts), x => num(x.updated))],
 ];
@@ -71,6 +71,8 @@ export function fusion(base, a, b) {
     const dias = l => Array.isArray(l) ? l : [];
     if (A.diasTotal || B.diasTotal) p.diasTotal = Math.max(num(A.diasTotal), num(B.diasTotal) + dias(A.dias).filter(d => !dias(B.dias).includes(d) && !dias(B0.dias).includes(d)).length);
     if (A.lastComboDay && A.lastComboDay === B.lastComboDay && A.lastComboDay !== B0.lastComboDay) p.comboDays = Math.max(0, num(p.comboDays) - 1);
+    // El reto de la semana, ganado en los dos sitios, da su premio una vez
+    const reto = A.retoDia && A.retoDia === B.retoDia && A.retoDia !== B0.retoDia && A.regalos && A.regalos['reto-' + A.retoDia]; if (reto) p.regalo = Math.max(0, num(p.regalo) - num(reto.m));
   }
   // Si se cambió el permiso de jugar en línea en los dos sitios, vale el más prudente
   if (A.online && B.online && A.online !== B.online && !(B0 && (A.online === B0.online || B.online === B0.online))) p.online = ['no', 'sala', 'todas'].find(x => x === A.online || x === B.online);

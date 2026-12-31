@@ -9,6 +9,7 @@ import { inglesFamiliaHtml } from './viaje-juego.js';
 import { mapaHtml } from './mapa.js';
 import { familyReport, consejo } from './camino.js';
 import { semanaHtml, limiteHtml, ponLimite, primeroHtml, ponPrimero, codigoHtml, enLineaHtml, ponEnLinea, filaAjuste } from './familia.js';
+import { premiosHtml, premiosActivos } from './regalos.js';
 import { pausas, borraPausas } from './pausa.js';
 import { probarMicro } from './pronuncia.js';
 import { fichaImprimir } from './ficha-imprimir.js';
@@ -63,6 +64,7 @@ const CUERPO = {
   jugadores: ({ p, nombre, curso, jugadores, yo }) => {
     const otros = jugadores.filter(x => x.usado && x.id !== yo.id).length, sitio = jugadores.some(x => !x.usado);
     return `<section class="fam-uno" aria-labelledby="uno-t"><h3 id="uno-t">${nombre}</h3>
+      <h4>Premios</h4>${premiosHtml(p, nombre, otros)}
       <h4>Sus datos</h4>
       <label for="su-nombre">Nombre o apodo</label><div class="row alias-f"><input id="su-nombre" class="spell-input" maxlength="14" autocomplete="off" value="${limpiaNombre(p.nombre)}"><button id="nombre-ok" class="ghost">Guardar</button></div><p id="fam-msg" role="status" aria-live="polite"></p>
       <details class="age-picker" data-d="curso">${filaAjuste('school', 'Curso', curso + '.º')}<div class="row">${CURSOS.map(([c, e]) => `<button class="age ${curso === c ? 'selected' : ''}" data-curso="${c}" aria-pressed="${curso === c}"><strong>${c}.º</strong><span>${e}</span></button>`).join('')}</div><p class="nota">Cada curso guarda su nivel: si vuelve a este, sigue donde estaba. Las estrellas y las medallas no cambian. Si tiene algo a medias, empezará de nuevo en el curso que elijas.</p></details>
@@ -111,6 +113,7 @@ export function familiaActiva(app, { themes, jugadores, yo, nombre, pinta, cambi
     en('[data-curso]', b => { guardarCurso(b.dataset.curso); cambia(`[data-curso="${b.dataset.curso}"]`); });
     en('[data-limite]', b => guarda(p => ponLimite(p, +b.dataset.limite), `[data-limite="${b.dataset.limite}"]`));
     en('#limite-todos', () => { const n = load().limiteFs || 0, l = perfiles().filter(x => x.usado); for (const x of l) { elegirPerfil(x.id); const p = load(); ponLimite(p, n); save(p); } elegirPerfil(yo.id); pinta('#limite-todos').then(() => di('#limite-msg', `Puesto a los ${l.length} jugadores.`)); });
+    premiosActivos({ en, di, guarda, pinta, nombre, yo });
     en('[data-primero]', b => guarda(p => ponPrimero(p, b.dataset.primero === '1'), `[data-primero="${b.dataset.primero}"]`));
     en('#primero-todos', () => { const si = load().primero, l = perfiles().filter(x => x.usado); l.forEach(x => { ponPrimero(x.p, si); saveDe(x.id, x.p); }); pinta('#primero-todos').then(() => di('#primero-msg', `Puesto a los ${l.length} jugadores.`)); });
     const cierraCon = () => {
@@ -127,7 +130,7 @@ export function familiaActiva(app, { themes, jugadores, yo, nombre, pinta, cambi
     $('#export-progress').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...load(), codigo: undefined })], { type: 'application/json' })); a.download = 'learn-and-play-progreso.json'; a.click(); };
     $('#import-progress').onchange = e => {
       const f = e.target.files[0]; if (!f) return;
-      f.text().then(async t => { const copia = parseProgress(t), p = load(); if (await adulto(`Vas a cambiar el progreso de ${nombre} por el de la copia.`)) { if (!('limiteFs' in copia) && p.limiteFs) copia.limiteFs = p.limiteFs; if (p.primero) copia.primero = true; if (p.codigo) copia.codigo = p.codigo; else delete copia.codigo; if (!('online' in copia) && p.online) Object.assign(copia, { online: p.online, alias: p.alias }); save(copia); nube.reemplazado(yo.id); borraPausas(); cierra(); cambia(); } }).catch(() => alert('Archivo no válido'));
+      f.text().then(async t => { const copia = parseProgress(t), p = load(); if (await adulto(`Vas a cambiar el progreso de ${nombre} por el de la copia.`)) { if (!('limiteFs' in copia) && p.limiteFs) copia.limiteFs = p.limiteFs; if (p.primero) copia.primero = true; if (p.reto) copia.reto = p.reto; else delete copia.reto; if (p.codigo) copia.codigo = p.codigo; else delete copia.codigo; if (!('online' in copia) && p.online) Object.assign(copia, { online: p.online, alias: p.alias }); save(copia); nube.reemplazado(yo.id); borraPausas(); cierra(); cambia(); } }).catch(() => alert('Archivo no válido'));
       e.target.value = '';
     };
     const nubeTambien = nube.activada() ? ' También en la cuenta y en los demás dispositivos.' : '';
@@ -171,4 +174,4 @@ export function familiaActiva(app, { themes, jugadores, yo, nombre, pinta, cambi
   }
 }
 // El mismo jugador sin nada aprendido: se quedan su nombre y lo que ha decidido la familia
-export function deCero(p) { const n = sanitize(null); n.listo = true; for (const k of ['nombre', 'alias', 'online', 'limiteFs', 'primero', 'codigo', 'tema']) if (k in p) n[k] = p[k]; return n; }
+export function deCero(p) { const n = sanitize(null); n.listo = true; for (const k of ['nombre', 'alias', 'online', 'limiteFs', 'primero', 'reto', 'retoDia', 'codigo', 'tema']) if (k in p) n[k] = p[k]; return n; }
