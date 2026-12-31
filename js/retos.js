@@ -2,6 +2,7 @@
 // (la burbuja con la respuesta, el carril correcto, el lado de la portería…). Fallar nunca quita vidas ni corta el juego:
 // se enseña la solución y se sigue. Lo fallado vuelve a salir en las lecciones y cuenta para el informe de la familia.
 import { load, save, cursoActual, recordAnswer } from './progress.js';
+import { sinDar } from './aplaza.js';
 import { learnState, startLevel, preguntaNueva, huella, anotaVistas, anotaRepaso, entrada, paraDecir } from './subjects.js';
 import { cursoPalabra, rellena } from './temario/ingles.js';
 import { rnd, pick, shuffle, es } from './temario/util.js';
@@ -18,10 +19,10 @@ const PROMPT = 36, OPCION = 9;
 export const esCorta = q => !q.fig && !q.lee && !q.oir && !/[<>]|lleva tilde/.test(q.prompt) && q.prompt.length <= PROMPT && q.options.length === 4 && q.options.every(o => String(o).length <= OPCION);
 // n opciones (con la correcta). rapido: en los juegos con prisa se practica lo del curso anterior, para responder sin pararse a calcular
 export function preguntaCorta(materia, nivel, { n = 3, rapido = false, vistas = [] } = {}) {
-  let l = rapido && materia === 'maths' ? Math.max(1, nivel - 2) : nivel, q = null;
+  let l = rapido && materia === 'maths' ? Math.max(1, nivel - 2) : nivel, q = null; const no = sinDar(learnState(load()), materia);
   for (let i = 0; i < 200; i++) {
     if (i && i % 40 === 0 && l > 1) l--; // hay niveles casi sin preguntas cortas (lecturas, problemas): se baja uno
-    const c = preguntaNueva(materia, l, materia !== 'maths' || i < 160 ? vistas : [], '', true);
+    const c = preguntaNueva(materia, l, materia !== 'maths' || i < 160 ? vistas : [], '', true, no);
     if (esCorta(c)) { q = c; break; }
   }
   if (!q) return materia === 'maths' ? null : preguntaCorta('maths', nivel, { n, rapido, vistas });
@@ -100,9 +101,9 @@ export const familias = (nivel, ingles) => ingles ? FAM_EN() : FAM[Math.max(0, M
 
 // ---- Cartas de Memoria: cada pareja son dos cartas distintas que significan lo mismo ----
 export function parejasMates(nivel, n = 6) {
-  const m = new Map();
+  const m = new Map(), no = sinDar(learnState(load()), 'maths');
   for (let i = 0; m.size < n && i < 4000; i++) {
-    const q = preguntaNueva('maths', Math.max(1, nivel - (i > 1000 ? 4 : i > 300 ? 2 : 0)), [], '', true), x = /^(.{3,9}) = \?$/.exec(q.prompt);
+    const q = preguntaNueva('maths', Math.max(1, nivel - (i > 1000 ? 4 : i > 300 ? 2 : 0)), [], '', true, no), x = /^(.{3,9}) = \?$/.exec(q.prompt);
     if (x && !/[a-z]/i.test(q.prompt) && !m.has(q.correct) && ![...m.values()].includes(x[1])) m.set(q.correct, x[1]);
   }
   while (m.size < n) { const a = rnd(2, 9), b = rnd(2, 9); if (!m.has(String(a + b))) m.set(String(a + b), `${a} + ${b}`); }

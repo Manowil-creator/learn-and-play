@@ -3,6 +3,7 @@
 import { load, save, anota, recordAnswer, sumarCreditos, cursoActual, localDay, planHoy, textoPlan, sumaAciertos } from './progress.js';
 import { learnState, startLevel, anotaRepaso, anotaVistas, preguntaNueva, preguntaVista, porEnsenar, subeNivel, clave, huella, entrada, enunciado, paraDecir, sinPunto } from './subjects.js';
 import { anotaRespuesta } from './dominio.js';
+import { sinDar } from './aplaza.js';
 import { pistaDe, conMarca, sobra, guiasDeNivel } from './guias/index.js';
 import { figura } from './temario/figuras.js';
 import { cursoPalabra } from './temario/ingles.js';
@@ -64,13 +65,13 @@ export function preguntaIngles(words, curso, evitar = []) {
 
 // En inglés se mezclan palabras y frases: en los cursos altos, más frases
 // Las preguntas del temario son de lo que ya se ha explicado en las lecciones; si de este nivel aún no hay nada, de cualquiera
-function preguntasDe(materia, curso, nivel, words, vistas, guias) {
+function preguntasDe(materia, curso, nivel, words, vistas, guias, no) {
   const out = [], sabe = porEnsenar({ guias: { [materia]: guias } }, materia, nivel).length < guiasDeNivel(materia, nivel).length;
   for (let i = 0; out.length < PREGUNTAS && i < 60; i++) {
     let q;
     if (materia === 'ingles' && out.length !== 1 && !(curso >= 4 && out.length === 2)) q = preguntaIngles(words, curso, out.filter(x => x.word).map(x => x.word.en));
     else {
-      const ya = [...vistas, ...out.filter(x => !x.word).map(x => x.huella)], antes = out.length ? out[out.length - 1].tema : '', g = sabe ? preguntaVista(materia, nivel, guias, ya, antes) : preguntaNueva(materia, nivel, ya, antes);
+      const ya = [...vistas, ...out.filter(x => !x.word).map(x => x.huella)], antes = out.length ? out[out.length - 1].tema : '', g = sabe ? preguntaVista(materia, nivel, guias, ya, antes, false, no) : preguntaNueva(materia, nivel, ya, antes, false, no);
       q = { ...g, correct: String(g.correct), options: g.options.map(o => ({ v: String(o), html: String(o) })), decir: paraDecir(g), idioma: g.idioma || 'es-ES', huella: huella(g) };
     }
     if (!out.some(x => x.prompt === q.prompt)) out.push(q);
@@ -118,7 +119,7 @@ export async function ejercicio(box, seguir, salir, alPlan) {
   if (materia === 'ingles') { try { words = await palabras(curso); } catch { materia = 'maths'; } } // sin conexión ni caché: mates
   if (!d.isConnected) return;
   const M = MATERIAS[materia], nivel = learnState(p).lvl[materia] || startLevel(materia, String(curso));
-  const cola = preguntasDe(materia, curso, nivel, words, learnState(p).vis[materia] || [], learnState(p).guias[materia] || []), total = cola.length, vistas = cola.filter(q => !q.word);
+  const cola = preguntasDe(materia, curso, nivel, words, learnState(p).vis[materia] || [], learnState(p).guias[materia] || [], sinDar(learnState(p), materia)), total = cola.length, vistas = cola.filter(q => !q.word);
   let hechas = 0, aciertos = 0; const fallos = [], falladas = [], respuestas = [];
   const cab = () => `<div class="entre-cab"><button class="entre-x" aria-label="Salir del juego">✕</button><strong>${icon(M.icono)} ${M.nombre}</strong><span class="entre-pasos" role="img" aria-label="${hechas} de ${total}">${Array.from({ length: total }, (_, i) => `<i class="${i < hechas ? 'si' : ''}"></i>`).join('')}</span></div>`;
   const pinta = html => { d.innerHTML = `<div class="entre-caja">${cab()}${html}</div>`; d.scrollTop = 0; d.querySelector('.entre-x').onclick = salir; };

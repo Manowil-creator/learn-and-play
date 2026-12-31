@@ -2,6 +2,7 @@
 // Solo pinta: los toques los lleva app.js con data-ir. Las posiciones van en tantos por ciento, así que el mapa se adapta a cualquier pantalla.
 import { diario, localDay, perfilActual } from './progress.js';
 import { learnState, startLevel, superados } from './subjects.js';
+import { sinDar } from './aplaza.js';
 import { temasDeNivel, estadoTema, avanceTema, cuantosGanados } from './dominio.js';
 import { MATERIAS } from './logros.js';
 import { icon } from './art.js';
@@ -19,7 +20,7 @@ const deNoche = curso => +curso >= 5, conCifras = curso => +curso >= 3;
 
 // Luces de una materia: una por tema del nivel en el que está
 export function lucesDe(p, m, curso) {
-  const L = learnState(p), temas = temasDeNivel(m, L.lvl[m] || startLevel(m, curso)).map(x => estadoTema(L.dom, m, x));
+  const L = learnState(p), no = sinDar(L, m), temas = temasDeNivel(m, L.lvl[m] || startLevel(m, curso)).filter(x => !no.has(x.id)).map(x => estadoTema(L.dom, m, x));
   return { temas, si: temas.filter(e => e.n).length, de: temas.length, niveles: superados(L, m).length };
 }
 // Temas aprendidos desde la última vez que se vio el mapa: { materia: cuántos }. Se apunta en este dispositivo; no forma parte del progreso

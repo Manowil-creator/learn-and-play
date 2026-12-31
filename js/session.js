@@ -4,6 +4,7 @@ import { conVoz, avisa, nivelVoz, JUSTO, TODO } from './voz.js';
 import { icon, wordArt } from './art.js';
 import { elegirPalabras, cursoPalabra } from './temario/ingles.js';
 import { figura } from './temario/figuras.js';
+import { sinDar } from './aplaza.js';
 import { learnState, startLevel, subeNivel, preguntaVista, porEnsenar, anotaGuias, anotaVistas, anotaRepaso, huella, clave, entrada, enunciado, enunciadoVoz, paraDecir, largas } from './subjects.js';
 import { anotaRespuesta } from './dominio.js';
 import { guia, nombreGuia, medioDe, pistaDe, conMarca, sobra, pasosHtml } from './guias/index.js';
@@ -34,7 +35,7 @@ function preparaMision(all, n, curso, total) {
   const deCada = tiposDePalabras(elegidas.map(w => (p.mastery || {})[w.en]?.level), tipos), palabras = elegidas.map((word, i) => ({ word, type: deCada[i] }));
   // Las frases son de lo que ya se ha explicado y, si queda algo nuevo en su nivel, un tema: antes se enseña su ejemplo
   const frases = [], sabe = L.guias.ingles || [], porVer = porEnsenar(L, 'ingles', nivel), nueva = cap && porVer.includes(cap.guia) ? cap.guia : porVer[0], conNueva = nueva ? [...sabe, nueva] : sabe;
-  for (let i = 0; i < FRASES[n]; i++) { const medio = !i && nueva && medioDe('ingles', nueva, nombreGuia('ingles', nueva)); if (medio) { frases.push({ type: 'frase', q: medio, ensena: nueva }); continue; } const vistas = [...(L.vis.ingles || []), ...frases.map(x => huella(x.q))]; frases.push({ type: 'frase', q: preguntaVista('ingles', nivel, conNueva, vistas, frases.length ? frases[i - 1].q.tema : '') }); }
+  for (let i = 0; i < FRASES[n]; i++) { const medio = !i && nueva && medioDe('ingles', nueva, nombreGuia('ingles', nueva)); if (medio) { frases.push({ type: 'frase', q: medio, ensena: nueva }); continue; } const vistas = [...(L.vis.ingles || []), ...frases.map(x => huella(x.q))]; frases.push({ type: 'frase', q: preguntaVista('ingles', nivel, conNueva, vistas, frases.length ? frases[i - 1].q.tema : '', false, sinDar(L, 'ingles')) }); }
   // Una frase cada dos o tres palabras, para que la misión vaya variando
   const exercises = [], cada = Math.ceil(palabras.length / frases.length);
   palabras.forEach((x, i) => { exercises.push(x); if (i % cada === cada - 1 && frases.length) exercises.push(frases.shift()); });

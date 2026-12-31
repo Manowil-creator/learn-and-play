@@ -12,6 +12,7 @@ import { shuffle, may } from './temario/util.js';
 import { guia, nombreGuia } from './guias/index.js';
 import { cuento, cuentoVisto, anotaCuento, enLimpio } from './cuentos/index.js';
 import { learnState } from './subjects.js';
+import { botonAplaza } from './aplaza-panel.js';
 
 const marca = s => s.replace(/\*([^*]+)\*/g, '<mark>$1</mark>');
 // Las pantallas de una explicación. conCuento: empieza por el cuento, si lo hay; conEjemplo: acaba con el ejemplo paso a paso (sin cuento, siempre)
@@ -32,8 +33,8 @@ const ejHtml = (m, id, g, n) => {
   return `<div class="ejemplo ex-ej"><small>Ejemplo, paso a paso</small><h3>${ej.p}</h3><div class="ex-lados">${dib ? `<div class="ex-fig">${dib}</div>` : ''}<div><ol class="pasos">${ej.pasos.slice(0, n).map((x, i) => `<li${i === n - 1 ? ' class="ahora"' : ''}>${x}</li>`).join('')}</ol>${fin ? `<p class="sol">${icon('check')} <b>${ej.r}</b>${ej.es ? ` <span>${ej.es}</span>` : ''}</p>` : ''}</div></div></div>`;
 };
 
-// Pinta la explicación en caja. desde: por qué pantalla va; alPaso(i): al llegar a cada una; fin: al acabar; b: el texto del último botón
-export function explica(caja, m, id, { conCuento = true, conEjemplo = false, desde = 0, alPaso = () => {}, fin, b = 'Ahora tú' } = {}) {
+// Pinta la explicación en caja. desde: por qué pantalla va; alPaso(i): al llegar a cada una; aplaza: si dice que aún no lo ha dado; fin: al acabar; b: el texto del último botón
+export function explica(caja, m, id, { conCuento = true, conEjemplo = false, desde = 0, alPaso = () => {}, fin, b = 'Ahora tú', aplaza = null } = {}) {
   const g = guia(m, id), l = pantallas(m, id, { conCuento, conEjemplo }), c = conCuento && cuento(m, id), hechas = new Set(), ultima = l.length - 1;
   const historia = l.filter(x => x.tipo === 'v').length;
   let i = Math.max(0, Math.min(ultima, Number.isInteger(desde) ? desde : 0));
@@ -48,9 +49,10 @@ export function explica(caja, m, id, { conCuento = true, conEjemplo = false, des
       : x.tipo === 'idea' ? `<div class="ex-idea">${pide(`<p>${g.idea.replace(/ -(?=[a-z])/g, ' \u2011')}</p>`)}</div>` : ejHtml(m, id, g, x.n);
     caja.innerHTML = `<div class="explica"><div class="ex-cab"><p class="nuevo">${titulo}</p>${x.tipo === 'v' ? '<button class="ghost ex-salta">Saltar</button>' : ''}</div>
       <div class="ex-puntos" role="img" aria-label="Paso ${i + 1} de ${l.length}">${l.map((_, k) => `<i${k <= i ? ' class="si"' : ''}></i>`).join('')}</div>${cuerpo}
-      <div class="ex-pie"><button class="ghost ex-atras" aria-label="Atrás"${i ? '' : ' disabled'}>◀</button><button class="say ex-oir" aria-label="Escuchar">${icon('speaker')}</button><button class="play-big ex-sig"${falta ? ' disabled' : ''}>${i === ultima ? b : v && v.b || 'Siguiente'}</button></div></div>`;
+      <div class="ex-pie"><button class="ghost ex-atras" aria-label="Atrás"${i ? '' : ' disabled'}>◀</button><button class="say ex-oir" aria-label="Escuchar">${icon('speaker')}</button><button class="play-big ex-sig"${falta ? ' disabled' : ''}>${i === ultima ? b : v && v.b || 'Siguiente'}</button></div>${aplaza ? botonAplaza : ''}</div>`;
     const $ = s => caja.querySelector(s), sig = $('.ex-sig');
     sig.onclick = () => { if (i === ultima) { calla(); fin(); } else va(i + 1); };
+    if (aplaza) $('#aplaza').onclick = aplaza;
     $('.ex-atras').onclick = () => va(i - 1);
     $('.ex-oir').onclick = () => decir([...vozDe(m, id, x, true), h && hechas.has(i) && paraVoz(h.si)].filter(Boolean));
     if ($('.ex-salta')) $('.ex-salta').onclick = () => va(historia); // siempre se pasa por el truco

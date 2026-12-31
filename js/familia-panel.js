@@ -14,6 +14,7 @@ import { pausas, borraPausas } from './pausa.js';
 import { probarMicro } from './pronuncia.js';
 import { fichaImprimir } from './ficha-imprimir.js';
 import { juntosHtml, juntosGame } from './juntos.js';
+import { aplazadosHtml, aplazadosActivos } from './aplaza-panel.js';
 import * as nube from './nube.js';
 import { buzonHtml, leida, punto } from './buzon.js';
 import { cuentaHtml, cuentaActiva } from './cuenta.js';
@@ -58,6 +59,7 @@ const CUERPO = {
       <section class="fam-gr" aria-labelledby="gr-mas"><h3 id="gr-mas">Más sobre ${nombre}</h3>
       <details data-d="materias"><summary>${icon('books')} Materia a materia</summary><p><b>Mapa de destrezas de ${curso}.º</b></p><p class="hint">Cada porcentaje son los temas del curso que ya ha demostrado saber, sin contar los extra. Toca una materia para ver sus destrezas y qué le falta. Al completar una gana un diploma, que está en su vitrina.</p>${mapaHtml(p, { familia: true })}${familyReport(p)}
       <p>Palabras de inglés: <strong>${m.mastered}</strong> ${m.mastered === 1 ? 'aprendida' : 'aprendidas'} de ${m.seen} vistas${m.porConfirmar ? ` · <strong>${m.porConfirmar}</strong> por confirmar` : ''} · <strong>${m.due}</strong> para repasar hoy</p>${flojas.length ? `<p>Palabras a reforzar: <strong lang="en">${flojas.join(', ')}</strong></p>` : ''}</details>
+      ${aplazadosHtml(p, nombre)}
       ${pruebaFamiliaHtml(p, nombre, curso)}
       <details data-d="ficha"><summary>${icon('printer')} Ficha para imprimir</summary><p>Lleva lo que ${nombre} falló o le toca repasar, con soluciones.</p><div class="row"><button id="print-sheet">${icon('printer')} Ver la ficha</button></div></details></section>`;
   },
@@ -104,6 +106,7 @@ export function familiaActiva(app, { themes, jugadores, yo, nombre, pinta, cambi
 
   if (parte === 'progreso') {
     en('[data-prueba]', b => prueba(b.dataset.prueba));
+    aplazadosActivos({ en, di, guarda, $ });
     en('#juntos', () => juntosGame(app, vuelve, themes.flatMap(t => t.words)));
     $('#print-sheet').onclick = () => fichaImprimir(app, themes.flatMap(t => t.words), vuelve);
   }
