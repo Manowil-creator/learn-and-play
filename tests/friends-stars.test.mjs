@@ -157,3 +157,21 @@ test('los superpoderes se ven en los dos móviles y se borran al empezar otra pa
   for (const k of ['ventisca', 'agujero', 'tiempo', 'renacer']) assert.match(html, new RegExp(`z\\.k==='${k}'\\)\\{[^}]*ctx|z\\.k==='${k}'\\)\\{if`), k);
   assert.match(html, /case 'zona':zonasV\.push/); assert.match(html, /function updateBeams\(dt\)\{supBan\.t-=dt;for\(const z of zonasV\)/);
 });
+
+test('los sobres del cofre son gratis, salen en orden y sin azar, y se guardan antes de abrirlos', () => {
+  const src = html.slice(html.indexOf('const SOBRES='), html.indexOf('const COFRES='));
+  assert.doesNotMatch(src, /Math\.random|pick\(|rnd\(/);
+  const st = { coins: 0, trophies: 0, sobres: 0, it: { emp: 0, sob: 0, iman: 0 }, sh: { s: 0, b: 0 }, sel: { it: '', sh: '' } }, rw = {};
+  const box = { playerState: st, rw, earn: n => { st.coins += n; }, SPITEMS: {}, SHIELDS: {} };
+  const L = vm.runInNewContext(src + ';[darSobres(3,rw),darSobres(7,rw)].flat()', box);
+  assert.equal(L.length, 10); assert.equal(L[9].oro, 1); assert.equal(L.filter(p => p.oro).length, 1); // el décimo es el dorado
+  assert.equal(st.sobres, 10); assert.equal(st.coins, 105); assert.equal(st.trophies, 8);
+  assert.deepEqual({ ...st.it }, { emp: 1, sob: 1, iman: 1 }); assert.equal(st.sh.s, 1); assert.equal(st.sel.it, 'iman'); // el primero queda puesto
+  assert.match(html, /rw\.sob=darSobres\(res===0\?3:2,rw\);persist\(\)/);
+  assert.match(html, /st\.sobres=Math\.max\(0,o\.sobres\|0\)/);
+});
+
+test('el cofre se cierra solo si empieza otra partida o se cambia de pantalla', () => {
+  assert.equal(html.match(/dataset\.scr='play';cofreFuera\(\);/g).length, 2); assert.match(html, /function show\(name\)\{cofreFuera\(\);/);
+  assert.match(html, /\|\|CF\.on\)return;achBusy=true/); // los avisos de logros esperan
+});
