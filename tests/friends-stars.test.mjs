@@ -118,3 +118,13 @@ test('el invitado se mueve al momento y solo corrige el error de verdad, no el r
   c.tx = -400; box.foto(1, 300); assert.ok(c.x < 0); // y si está muy lejos, de golpe
   box.c.air = 1; assert.equal(box.mueve(.02), false); assert.equal(box.P.on, false); // en un salto manda el creador
 });
+
+test('la pantalla queda despejada: botones pequeños y transparentes, y los golpes no llenan de letras', () => {
+  const lay = html.match(/function layout\(\)\{[\s\S]*?\n\}/)[0], BTN = {}, joy = {};
+  vm.runInNewContext(lay + ';layout()', { W: 844, H: 390, SAFE: { l: 0, r: 0, t: 0, b: 0 }, BTN, joy, clamp: (v, a, b) => Math.max(a, Math.min(b, v)) });
+  const toca = +html.match(/TOCA=([\d.]+)/)[1];
+  assert.ok(BTN.shoot.r < 50); for (const k of ['shoot', 'sup', 'thr', 'itm', 'sw']) { assert.ok(BTN[k].r * toca * 2 >= 44, k); assert.ok(BTN[k].x + BTN[k].r <= 844 && BTN[k].y + BTN[k].r <= 390 && BTN[k].y - BTN[k].r >= 0, k); }
+  for (const a of ['shoot', 'sup', 'thr', 'itm', 'sw']) for (const b of ['shoot', 'sup', 'thr', 'itm', 'sw']) if (a < b) assert.ok(Math.hypot(BTN[a].x - BTN[b].x, BTN[a].y - BTN[b].y) > BTN[a].r + BTN[b].r, a + ' pisa ' + b);
+  assert.doesNotMatch(html, /¡KABOOM!|¡PLAF!|¡POF!|¡CATACROC!/);
+  assert.match(html, /vi===player\.i\|\|si===player\.i\)\)dmgNum/); // solo los golpes de quien juega sacan número
+});
