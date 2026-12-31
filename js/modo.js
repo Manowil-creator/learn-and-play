@@ -23,7 +23,7 @@ const MODOS = {
   ] },
 };
 // boton: lo que va al pie de la tarjeta
-export const tarjeta = (id, boton = '') => { const m = MODOS[id]; return `<section class="modo" aria-labelledby="modo-${id}"><h3 id="modo-${id}">${icon(m.ic)} ${m.t}</h3><dl>${m.l.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>${boton}</section>`; };
+export const tarjeta = (id, boton = '') => { const m = MODOS[id]; return `<section class="modo" aria-labelledby="modo-t-${id}"><h3 id="modo-t-${id}">${icon(m.ic)} ${m.t}</h3><dl>${m.l.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>${boton}</section>`; };
 
 // La primera pantalla. local(): seguir sin cuenta; cuenta(): entrar con Google, que puede fallar y entonces lo cuenta error(e)
 export function eligeModo(app, { local, cuenta, error }) {

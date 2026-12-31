@@ -44,3 +44,7 @@ test('si el navegador no deja guardar, «Usar sin cuenta» lo dice y no sigue; a
   el['#modo-local'].onclick(); assert.equal(sigue, 0); assert.equal(el['#modo-msg'].textContent, M.SIN_GUARDAR);
   delete mem.set; el['#modo-local'].onclick(); assert.equal(sigue, 1); assert.equal(M.modoElegido(), true);
 });
+test('ningún id repetido en la primera pantalla: con el título y el botón iguales, el botón no hacía nada (v4.65.2)', () => {
+  const app = { innerHTML: '', querySelector: () => ({}) }; globalThis.window = { scrollTo() {} }; M.eligeModo(app, { local() {}, cuenta() {}, error: String });
+  const ids = [...app.innerHTML.matchAll(/ id="([^"]+)"/g)].map(m => m[1]); assert.deepEqual(ids, [...new Set(ids)]); assert.match(app.innerHTML, /<button id="modo-local">/); assert.match(app.innerHTML, /<button id="modo-cuenta">/);
+});
