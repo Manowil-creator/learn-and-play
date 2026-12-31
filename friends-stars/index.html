@@ -308,7 +308,42 @@ body:not([data-scr=menu]) #sndBtn{display:none}
 #wc3{font-size:20px}
 .tile.r_super{background:#e3f0ff}.tile.r_mega{background:#f3e6ff}.tile.r_legend{background:#fff3c4}.prepc .rar{font-size:12px;vertical-align:middle}
 #emis{margin:3px 0 0;font-size:14px;line-height:1.15;color:#1b5fd1}
+#rsob{font-size:14px;line-height:1.15;color:#8a3ad0}
 #rbon{font-size:14px;color:#1f8a3a;margin-top:2px;min-height:0}
+/* ===== cofre y sobres al acabar la partida ===== */
+#cofre{position:fixed;inset:0;z-index:34;overflow:hidden;background:radial-gradient(circle at 50% 45%,#6a3fd6 0,#35208a 48%,#1d1440 100%);touch-action:manipulation;--ec:#ffd23f}
+#cofre:not(.hidden)~#lp-back{display:none!important}
+#cofre:not(.hidden)~.conf{z-index:36}
+#cfT{position:absolute;z-index:2;pointer-events:none;left:0;right:0;top:max(8px,env(safe-area-inset-top));text-align:center;font-size:clamp(24px,8vh,44px);line-height:1.1;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink);padding:0 150px}
+#cfW{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#cfW .chip svg{width:26px;height:26px}#cfW .chip.pum{animation:cfpum .18s}@keyframes cfpum{50%{transform:scale(1.18)}}
+#cfBox{position:absolute;left:50%;top:52%;width:clamp(150px,48vh,260px);aspect-ratio:1.15;transform:translate(-50%,-50%);background:none;border:0;padding:0;transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .35s}
+#cfBox svg{width:100%;height:100%;overflow:visible;display:block;animation:cfin .6s cubic-bezier(.2,1.5,.4,1)}
+@keyframes cfin{from{transform:translateY(-90vh)}}
+#cfBox.espera svg{animation:cfin .6s cubic-bezier(.2,1.5,.4,1),cfbot 1.1s ease-in-out .8s infinite}
+@keyframes cfbot{0%,60%,100%{transform:none}70%{transform:scale(1.07,.92)}80%{transform:translateY(-7%) rotate(-3deg)}90%{transform:translateY(-3%) rotate(3deg)}}
+#cfBox.tiembla svg{animation:gsh3 .09s linear infinite}
+#cfBox .tapa{transform-origin:20px 78px;transition:transform .28s cubic-bezier(.2,1.8,.4,1)}#cfBox .luz{opacity:0;transition:opacity .15s}
+#cfBox.abre .tapa{transform:translateY(-34px) rotate(-16deg)}#cfBox.abre .luz{opacity:1}
+#cfBox.fuera{transform:translate(-50%,60vh) scale(.6);opacity:0;pointer-events:none}
+#cfH{position:absolute;left:0;right:0;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 8px);text-align:center;font-size:clamp(18px,5.5vh,28px);color:#ffd23f;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;pointer-events:none}
+#cfB{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));margin:0;min-height:48px;background:#e9e3ff}
+#cfB.ya{background:#4ee06b;right:50%;transform:translateX(50%);min-width:190px;font-size:clamp(22px,6.5vh,32px);animation:giftPulse 1.2s ease-in-out infinite;animation-name:cfya}
+@keyframes cfya{0%,100%{transform:translateX(50%) scale(1)}50%{transform:translateX(50%) scale(1.06)}}
+.cfm{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;will-change:transform}.cfm svg{width:100%;height:100%;display:block}
+#cfS{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,34px);padding-top:3vh;pointer-events:none}
+.sob{position:relative;width:clamp(104px,34vh,170px);aspect-ratio:.78;background:none;border:0;padding:0;pointer-events:auto;color:#fff;animation:cfsob .55s cubic-bezier(.2,1.5,.4,1) backwards}
+@keyframes cfsob{from{transform:translateY(60vh) rotate(-40deg) scale(.3)}}
+.sob .pap{position:absolute;inset:0;border:5px solid var(--ink);border-radius:16px;background:linear-gradient(115deg,transparent 0 42%,rgba(255,255,255,.45) 42% 50%,transparent 50% 56%,rgba(255,255,255,.3) 56% 59%,transparent 59%),var(--sc);box-shadow:0 8px 0 var(--ink);display:flex;align-items:center;justify-content:center;font-size:clamp(44px,15vh,76px);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;animation:cfmece 1.6s ease-in-out infinite}
+.sob:nth-child(2) .pap{animation-delay:.25s}.sob:nth-child(3) .pap{animation-delay:.5s}.sob:nth-child(4) .pap{animation-delay:.75s}
+@keyframes cfmece{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg) translateY(-5px)}}
+.sob .pap::before{content:'';position:absolute;left:0;right:0;top:0;height:15%;background:rgba(29,20,64,.28);border-bottom:4px dashed var(--ink)}
+.sob.oro .pap{box-shadow:0 8px 0 var(--ink),0 0 34px #ffd23f}
+.sob .pre{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:5px solid var(--ink);border-radius:16px;background:radial-gradient(circle at 50% 38%,#fff 0,#fff6cf 45%,var(--sc) 130%);color:var(--ink);box-shadow:0 8px 0 var(--ink);padding:4px;font-size:clamp(14px,4.6vh,21px);line-height:1.05}
+.sob .pre svg,.sob .pre canvas{width:clamp(52px,17vh,88px);height:clamp(52px,17vh,88px)}.sob .pre canvas{transform:scale(1.3)}
+.sob.rasga .pap{animation:gsh3 .08s linear infinite}
+.sob.ya{pointer-events:none}.sob.ya .pap{display:none}.sob.ya .pre{display:flex;animation:pop .45s cubic-bezier(.2,1.7,.4,1)}
+@media (prefers-reduced-motion:reduce){#cofre *{animation:none!important;transition:none!important}}
 /* ===== regalo diario ===== */
 .mid.gift{background:#c9c2e6;position:relative;min-width:7.2em}
 .mid.gift.ready{background:linear-gradient(180deg,#ff5a8a,#ff8a3d);animation:giftPulse 1.2s ease-in-out infinite}
@@ -672,11 +707,20 @@ body:not([data-scr=menu]) #goalBar{display:none}
   </div>
 </div>
 
+<div id="cofre" class="hidden" role="dialog" aria-label="Premios de la partida">
+  <div class="caprays on" id="cfRays"></div>
+  <div id="cfT"></div>
+  <button id="cfBox" aria-label="Abrir el cofre"></button>
+  <div id="cfS"></div>
+  <div id="cfW"><span class="chip" id="cfC"><i data-ico="coin"></i><b></b></span><span class="chip" id="cfR"><i data-ico="trophy"></i><b></b></span></div>
+  <div id="cfH"></div>
+  <button id="cfB" class="small">Saltar</button>
+</div>
 <div id="end" class="screen hidden">
   <div class="card">
     <h2 id="result">¡VICTORIA!</h2>
     <p id="sub"></p>
-    <div class="rew"><span class="chip"><i data-ico="coin"></i><b id="rc">+0</b></span><span class="chip"><i data-ico="trophy"></i><b id="rt">+0</b></span></div><div id="rbon"></div>
+    <div class="rew"><span class="chip"><i data-ico="coin"></i><b id="rc">+0</b></span><span class="chip"><i data-ico="trophy"></i><b id="rt">+0</b></span></div><div id="rbon"></div><div id="rsob"></div>
     <div class="teams" id="teamsWrap"><div class="tb" id="sb0"></div><div class="tr" id="sb1"></div></div>
     <div class="lg hidden" id="league"></div>
     <p id="mvp"></p><p id="emis" class="hidden"></p>
@@ -730,7 +774,7 @@ const canjeDe=o=>[...new Set(Array.isArray(o.wp)?o.wp:[])].reduce((a,k)=>a+(ARMA
 const SPITEMS={emp:{n:'Bomba EMP',d:'Onda que limpia la pantalla',price:90},sob:{n:'Sobrecarga de escudo',d:'Escudo doble 8 s',price:70},iman:{n:'Imán de monedas',d:'Atrae premios 15 s y +10 monedas por rival',price:50}};
 const ITKEYS=Object.keys(SPITEMS);
 const SHIELDS={s:{n:'Escudo',val:40,price:40,icon:'escudo'},b:{n:'Súper escudo',val:90,price:90,icon:'escudo2'}};
-const DEF={coins:100,trophies:0,chars:['bolita'],pity:0,capsules:0,av:['bolita'],wp:['granada'],sh:{s:0,b:0},it:{emp:0,sob:0,iman:0},sel:{ch:'bolita',av:'bolita',sc:'granada',sh:'',it:''},cfg:{n:3,dur:2,mode:1,gm:'batalla'},games:0,wins:0,name:'',rec:{kills:0,tk:0,row:0,best:0,ce:0,lvl:0},ach:{},at:{},apunta:0,pcap:[],meta:'',mis:null,upv:2,up:{dmg:1,rate:1,spd:1,cap:1,reg:1,inv:1},gifts:0,giftLast:0,boost:null,tut:0,updated:0,v:2};
+const DEF={coins:100,trophies:0,chars:['bolita'],pity:0,capsules:0,av:['bolita'],wp:['granada'],sh:{s:0,b:0},it:{emp:0,sob:0,iman:0},sel:{ch:'bolita',av:'bolita',sc:'granada',sh:'',it:''},cfg:{n:3,dur:2,mode:1,gm:'batalla'},games:0,wins:0,name:'',rec:{kills:0,tk:0,row:0,best:0,ce:0,lvl:0},ach:{},at:{},apunta:0,pcap:[],meta:'',mis:null,upv:2,up:{dmg:1,rate:1,spd:1,cap:1,reg:1,inv:1},gifts:0,giftLast:0,sobres:0,boost:null,tut:0,updated:0,v:2};
 // taller de antes (129 compras casi invisibles) → taller de 30: cada mejora sube al nivel nuevo que iguala o supera la fuerza que tenía, y se devuelve lo pagado de más
 const UPKEYS=['dmg','rate','spd','cap','reg','inv'],UPPRECIO=[100,200,350,550,800];
 function tallerDe(u){const o={up:{},n:0,antes:false};
@@ -755,7 +799,7 @@ try{if(o&&typeof o==='object'){
 try{o=o&&typeof o==='object'?o:{};const st=playerState,ok=id=>window.FS_CHARS.LIST.some(c=>c.id===id);
   st.chars=Array.isArray(o.chars)?['bolita',...o.chars.filter(k=>ok(k)&&k!=='bolita')]:[...st.av];st.chars=[...new Set(st.chars)];
   st.pity=Math.max(0,o.pity|0);st.capsules=Math.max(0,o.capsules|0);
-  st.giftLast=Number.isFinite(o.giftLast)?o.giftLast:0;st.gifts=o.gifts|0;st.timeOff=Number.isFinite(o.timeOff)?o.timeOff:0;
+  st.giftLast=Number.isFinite(o.giftLast)?o.giftLast:0;st.gifts=o.gifts|0;st.sobres=Math.max(0,o.sobres|0);st.timeOff=Number.isFinite(o.timeOff)?o.timeOff:0;
   st.boost=o.boost&&o.boost.games>0?{mult:Math.min(3,Math.max(1,o.boost.mult|0)),games:Math.min(30,o.boost.games|0)}:null;
   const q=o.sel||{};st.sel.ch=st.chars.includes(q.ch)?q.ch:st.chars.includes(st.sel.av)?st.sel.av:'bolita';}catch(e){}
   try{const r=o.rec||{},n=v=>Math.max(0,Math.min(1e7,Number.isFinite(v)?Math.floor(v):0));playerState.rec={kills:n(r.kills),tk:n(r.tk),row:n(r.row),best:Math.max(n(r.best),n(r.row)),ce:Math.max(n(r.ce),n(o.coins)),lvl:Math.min(10,n(r.lvl))};
@@ -2542,7 +2586,7 @@ function updateCam(dt){
   const hw=W/2/cam.s,hh=H/2/cam.s;
   cam.x=MW*TILE>2*hw?clamp(cam.x,hw,MW*TILE-hw):MW*TILE/2;cam.y=MH*TILE>2*hh?clamp(cam.y,hh,MH*TILE-hh):MH*TILE/2;
 }
-let lastWin=-1,lastReward={c:0,t:0},lastAbsWin=-1;
+let lastWin=-1,lastReward={c:0,t:0,sc:0,st:0,sob:[]},lastAbsWin=-1;
 function finish(){
   state='end';timeLeft=0;endT=0;const win=score[0]>score[1]?0:score[1]>score[0]?1:-1;
   if(league){league.res.push(win);if(win>=0)league.pts[win]+=3;else{league.pts[0]++;league.pts[1]++;}league.kills[0]+=score[0];league.kills[1]+=score[1];
@@ -2566,15 +2610,80 @@ function endLocal(win){
   earn(rw.c);playerState.trophies+=rw.t;playerState.games++;playerState.rec.lvl=Math.max(playerState.rec.lvl,Lm);if(res===0)playerState.wins++;
   {const r=playerState.rec,kk=player?player.kills|0:0;r.kills=Math.max(r.kills,kk);r.tk+=kk;r.row=res===0?r.row+1:0;r.best=Math.max(r.best,r.row);}
   {try{const lp=JSON.parse(localStorage.getItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''))||'{}');lp.fsGames=(lp.fsGames||0)+1;const _ld=new Date(),today=_ld.getFullYear()+'-'+String(_ld.getMonth()+1).padStart(2,'0')+'-'+String(_ld.getDate()).padStart(2,'0');lp.lastFsDay=today;localStorage.setItem('learn-and-play-progress'+(localStorage.getItem('learn-and-play-profile')?'-'+localStorage.getItem('learn-and-play-profile'):''),JSON.stringify(lp));}catch(e){}}
-  misFin(res);persist();lastReward=rw;setTimeout(()=>{progressSaved('partida',true);nextAch();},1700);
-  setTimeout(showEnd,1500,win);
+  misFin(res);rw.sob=darSobres(res===0?3:2,rw);persist();lastReward=rw;setTimeout(()=>{progressSaved('partida',true);nextAch();},1700);
+  setTimeout(()=>{if(state==='end')abreCofre(win,res);},1500);
 }
+/* ================= cofre y sobres al acabar cada partida ================= */
+// Gratis y sin azar: los sobres salen siempre en este orden y se repiten; el décimo es el dorado. Todo se guarda ANTES de la animación, así que cerrarla o saltarla no pierde nada.
+const SOBRES=[{k:'coins',n:10},{k:'it',id:'iman'},{k:'troph',n:3},{k:'coins',n:20},{k:'sh',id:'s'},{k:'troph',n:5},{k:'it',id:'sob'},{k:'coins',n:15},{k:'it',id:'emp'},{k:'coins',n:60,oro:1}];
+const SOBCOL={coins:'#ff8a3d',troph:'#2f9bff',it:'#1fc7b6',sh:'#b04dff',oro:'#ffc21f'};
+const sobTxt=p=>p.k==='coins'?`+${p.n} monedas`:p.k==='troph'?`+${p.n} trofeos`:p.k==='it'?SPITEMS[p.id].n:SHIELDS[p.id].n;
+const sobDorado=()=>SOBRES.length-(playerState.sobres%SOBRES.length); // cuántos faltan para el dorado, contándolo
+function darSobres(n,rw){ // da los n sobres siguientes; un objeto queda puesto si no se llevaba ninguno
+  const s=playerState,q=s.sel,L=[];rw.sc=rw.st=0;
+  for(let i=0;i<n;i++){const p=SOBRES[s.sobres++%SOBRES.length];L.push(p);
+    if(p.k==='coins'){earn(p.n);rw.sc+=p.n;}else if(p.k==='troph'){s.trophies+=p.n;rw.st+=p.n;}
+    else if(p.k==='it'){s.it[p.id]=Math.min(99,s.it[p.id]+1);q.it=q.it||p.id;}else{s.sh[p.id]=Math.min(99,s.sh[p.id]+1);q.sh=q.sh||p.id;}}
+  return L;
+}
+const COFRES=[{t:'¡VICTORIA!',a:'#ffc21f',b:'#e08a00',c:'#ff4d5e'},{t:'¡Buen esfuerzo!',a:'#b98cff',b:'#7b46d8',c:'#ffd23f'},{t:'¡Empate!',a:'#5cb8ff',b:'#1f78d6',c:'#ffd23f'}];
+const cofreSVG=c=>`<svg viewBox="0 0 220 190" stroke="#1d1440" stroke-width="7" stroke-linejoin="round"><ellipse cx="110" cy="180" rx="96" ry="9" fill="rgba(29,20,64,.45)" stroke="none"/>
+<g class="luz" stroke="none"><path d="M34 84 0-60H220L186 84z" fill="#fff3b0" opacity=".45"/><ellipse cx="110" cy="84" rx="84" ry="22" fill="#fff"/></g>
+<path d="M22 84H198L188 168Q186 176 176 176H44Q34 176 32 168z" fill="${c.a}"/><path d="M29 140H191L188 168Q186 176 176 176H44Q34 176 32 168z" fill="${c.b}" stroke="none"/><path d="M22 84H198L188 168Q186 176 176 176H44Q34 176 32 168z" fill="none"/><path d="M52 86 58 174M168 86 162 174" stroke-width="13"/><path d="M52 90 58 170M168 90 162 170" stroke="#fff" stroke-width="4"/>
+<g class="tapa"><path d="M16 84Q16 22 72 20H148Q204 22 204 84z" fill="${c.a}"/><path d="M30 60Q36 34 74 32H112" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".7"/><path d="M12 70H208V92H12z" fill="${c.b}"/><path d="M50 24 48 90M170 24 172 90" stroke-width="13"/><path d="M50 28 48 86M170 28 172 86" stroke="#fff" stroke-width="4"/>
+<circle cx="110" cy="84" r="27" fill="${c.c}"/><path d="M110 66l5.6 11.6 12.6 1.7-9.3 8.8 2.3 12.6-11.2-6.2-11.2 6.2 2.3-12.6-9.3-8.8 12.6-1.7z" fill="#fff" stroke-width="4"/></g></svg>`;
+const CF={on:false,fase:0,win:-1,tm:[],c:0,t:0},cfQuieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cfLuego=(f,ms)=>CF.tm.push(setTimeout(f,ms));
+function cfNum(id,v){const e=$(id);e.querySelector('b').textContent=v;e.classList.remove('pum');void e.offsetWidth;e.classList.add('pum');}
+function abreCofre(win,res){
+  cofreFuera();const rw=lastReward,C=COFRES[res===0?0:res===1?1:2],ov=$('cofre');CF.on=true;CF.fase=0;CF.win=win;CF.c=playerState.coins-rw.c-rw.sc;CF.t=playerState.trophies-rw.t-rw.st;
+  paintIcons(ov);$('cfT').textContent=C.t;$('cfH').textContent='¡Toca el cofre!';$('cfS').textContent='';cfNum('cfC',CF.c);cfNum('cfR',CF.t);
+  const b=$('cfBox');b.className='espera';b.innerHTML=cofreSVG(C);const x=$('cfB');x.className='small';x.textContent='Saltar';
+  document.body.dataset.scr='end';ov.classList.remove('hidden');
+}
+function cofreFuera(){CF.on=false;CF.tm.forEach(clearTimeout);CF.tm=[];$('cofre').classList.add('hidden');document.querySelectorAll('.cfm').forEach(e=>e.remove());}
+function cofreFin(){if(!CF.on)return;cofreFuera();showEnd(CF.win);nextAch();} // los avisos de logros esperan a que se cierre
+function cfVuela(ico,n,de,id,cada,dur=950){ // n dibujos saltan desde «de» y vuelan al contador; cada(k) al llegar el k-ésimo
+  if(cfQuieto()||!document.body.animate){for(let k=1;k<=n;k++)cada(k);return 0;}
+  const a=de.getBoundingClientRect(),z=$(id).getBoundingClientRect(),x0=a.left+a.width/2,y0=a.top+a.height*.4,x1=z.left+20,y1=z.top+z.height/2,paso=Math.min(45,900/n);
+  for(let k=0;k<n;k++){const e=document.createElement('div'),g=rnd(-2.7,-.45),d=rnd(.25,.62)*Math.min(innerWidth,innerHeight*1.6),mx=x0+Math.cos(g)*d,my=Math.max(20,y0+Math.sin(g)*d*.8),s=rnd(.9,1.5);
+    e.className='cfm';e.innerHTML=ICO[ico];$('cofre').appendChild(e);const p=(x,y,c,r)=>`translate(${x}px,${y}px) scale(${c}) rotateY(${r}deg)`;
+    e.animate([{transform:p(x0,y0,.3,0),easing:'cubic-bezier(.1,.7,.3,1)'},{transform:p(mx,my,s,360),offset:.45,easing:'ease-in-out'},{transform:p(mx,my+14,s,540),offset:.58,easing:'cubic-bezier(.6,0,.9,.6)'},{transform:p(x1,y1,.7,900)}],{duration:dur,delay:k*paso,fill:'both'});
+    cfLuego(()=>{e.remove();cada(k+1);},dur+k*paso);}
+  return dur+n*paso;
+}
+function cofreToca(){
+  if(CF.fase)return;CF.fase=1;const rw=lastReward,b=$('cfBox');unlockAudio();b.className='tiembla';$('cfH').textContent='';uiSound('tap');
+  for(let k=0;k<6;k++)cfLuego(()=>{triggerHaptic('tap');if(AC&&!muted&&AC.state==='running')try{osc('square',330*Math.pow(2,k/6),330*Math.pow(2,k/6),.06,.07);}catch(e){}},k*95);
+  cfLuego(()=>{
+    b.className='abre';uiSound('buy');triggerHaptic('heavy');celebrate(CF.win===-1?25:40);$('cfT').textContent=`¡+${rw.c} monedas!`;
+    const c0=CF.c,t0=CF.t,n=Math.max(18,Math.min(50,Math.round(rw.c/4))),nt=Math.min(6,rw.t);
+    const ms=cfVuela('coin',n,b,'cfC',k=>{cfNum('cfC',CF.c=c0+Math.round(rw.c*k/n));uiSound('coin');});
+    if(nt)cfVuela('trophy',nt,b,'cfR',k=>cfNum('cfR',CF.t=t0+Math.round(rw.t*k/nt)),1300);
+    cfLuego(cofreSobres,Math.max(ms,700)+350);
+  },620);
+}
+function cofreSobres(){
+  CF.fase=2;const L=lastReward.sob;$('cfBox').className='fuera';$('cfT').textContent=`¡${L.length} sobres para ti!`;$('cfB').textContent='Abrir todos';
+  $('cfS').innerHTML=L.map((p,i)=>`<button class="sob ${p.oro?'oro':''}" data-sob="${i}" style="--sc:${SOBCOL[p.oro?'oro':p.k]};animation-delay:${i*.13}s" aria-label="Abrir el sobre ${i+1}"><span class="pap">★</span><span class="pre">${p.k==='coins'?ICO.coin:p.k==='troph'?ICO.trophy:`<canvas data-icon="${p.k==='it'?p.id:SHIELDS[p.id].icon}"></canvas>`}<b>${sobTxt(p)}</b></span></button>`).join('');
+  L.forEach((p,i)=>cfLuego(()=>uiSound('tap'),i*130));$('cfH').textContent='¡Toca los sobres!';
+}
+function sobreAbre(e){
+  if(!e||e.dataset.ya)return;e.dataset.ya=1;const p=lastReward.sob[e.dataset.sob];e.classList.add('rasga');uiSound('tap');triggerHaptic('light');
+  cfLuego(()=>{e.classList.add('ya');e.setAttribute('aria-label',sobTxt(p));e.querySelectorAll('canvas').forEach(paintCv);uiSound('buy');triggerHaptic(p.oro?'success':'medium');celebrate(p.oro?70:10);
+    if(p.k==='coins'||p.k==='troph'){const m=p.k==='coins',n=m?Math.min(16,p.n>>1):p.n;let y=0;cfVuela(m?'coin':'trophy',n,e,m?'cfC':'cfR',k=>{const v=Math.round(p.n*k/n)-y;y+=v;cfNum(m?'cfC':'cfR',m?CF.c+=v:CF.t+=v);if(m)uiSound('coin');},800);}
+    if(!document.querySelector('#cfS .sob:not(.ya)')){CF.fase=3;const f=sobDorado();$('cfT').textContent='¡Todo tuyo!';$('cfH').textContent='';$('cfB').className='small ya';$('cfB').textContent='¡Seguir!';if(!lastReward.sob.some(q=>q.oro))$('cfT').textContent=f===1?'¡El próximo sobre es dorado!':`Sobre dorado: te faltan ${f}`;}
+  },300);
+}
+$('cfBox').onclick=cofreToca;
+$('cfS').onclick=e=>sobreAbre(e.target.closest('[data-sob]'));
+$('cfB').onclick=()=>{uiSound('tap');if(CF.fase===2)document.querySelectorAll('#cfS .sob:not([data-ya])').forEach((e,i)=>cfLuego(()=>sobreAbre(e),i*260));else cofreFin();};
 const TEAMN=['Azul','Rojo'];
 function showEnd(win){
   const r=$('result'),my=player?player.team:0,res=win===-1?-1:win===my?0:1;
   r.textContent=res===0?'¡VICTORIA!':res===1?'¡Casi!':'¡Empate!';r.style.color=res===0?'#ffd23f':res===1?'#ff4d5e':'#2f9bff';r.className=res===0?'win':'';
   $('sub').textContent=win===-1?'¡Los dos equipos empatan!':`¡Ganó el Equipo ${TEAMN[win]}!`+(res===1?' ¡La próxima es tuya!':'');
-  $('rbon').textContent=lastReward.bon||'';countUp($('rc'),lastReward.c,true);countUp($('rt'),lastReward.t);document.body.dataset.scr='end';refreshWallet(true);if(res===0){celebrate(60);setTimeout(()=>celebrate(40),900);}else celebrate(16);
+  $('rbon').textContent=lastReward.bon||'';$('rsob').textContent='Sobres: '+lastReward.sob.map(sobTxt).join(' · ');countUp($('rc'),lastReward.c);countUp($('rt'),lastReward.t);document.body.dataset.scr='end';refreshWallet(true);if(res===0){celebrate(60);setTimeout(()=>celebrate(40),900);}else celebrate(16);
   for(const t of [0,1]){const el=$('sb'+t);el.textContent='';const h=document.createElement('h3');h.textContent='Equipo '+TEAMN[t]+' · '+score[t];el.appendChild(h);
     chars.filter(c=>c.team===t).forEach(c=>{const p=document.createElement('p');if(c.isPlayer)p.className='me';const a=document.createElement('span');a.textContent=c.name+(c.isPlayer?' (tú)':'');
       const b=document.createElement('span');b.textContent='★ '+c.kills+(GM==='gemas'?' 💎 '+c.ay.g:GM==='futbol'?' ⚽ '+c.ay.b:' 🤝 '+c.ay.a);p.append(a,b);el.appendChild(p);});}
@@ -2642,7 +2751,7 @@ function startGame(next,practica){
     loadout={it,up:Object.assign({},playerState.up),ch:q.ch,av:q.av,sc:playerState.wp.includes(q.sc)?q.sc:'granada',armor};
     league=playerState.cfg.mode>1?{rounds:playerState.cfg.mode,round:1,pts:[0,0],kills:[0,0],res:[],done:false,champ:-1}:null;
   }
-  ['menu','modes','end','pause','prep','shop','setup','joinpad','lobby','rooms','chars'].forEach(s=>$(s).classList.add('hidden'));document.body.dataset.scr='play';
+  ['menu','modes','end','pause','prep','shop','setup','joinpad','lobby','rooms','chars'].forEach(s=>$(s).classList.add('hidden'));document.body.dataset.scr='play';cofreFuera();
   roles.clear();joy.on=aim.on=aim.down=false;input.aq=null;Object.assign(input,{jx:0,jy:0,shoot:false,thr:false,itm:false});newMatch(false);
 }
 function pauseGame(){if(state!=='play')return;if(NET.mode!=='off'){$('pause').classList.remove('hidden');return;}state='pause';$('pause').classList.remove('hidden');document.body.dataset.scr='pause';}
@@ -2685,7 +2794,7 @@ function celebrate(n){
   for(let k=0;k<n;k++){const d=document.createElement('div');d.className='conf';d.style.left=rnd(0,100)+'vw';d.style.background=pick(CONF);
     d.style.animationDuration=rnd(1.3,2.4)+'s';d.style.animationDelay=rnd(0,.4)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3000);}
 }
-function show(name){
+function show(name){cofreFuera();
   ['menu','modes','prep','shop','end','pause','setup','joinpad','lobby','rooms','chars'].forEach(s=>$(s).classList.toggle('hidden',s!==name));document.body.dataset.scr=name;
   if(name!=='rooms'&&name!=='joinpad')closeRooms();
   if(name==='menu')league=null;if(name==='setup')buildSetup();if(name==='modes')buildModes();if(name==='menu')refreshMode();
@@ -3232,7 +3341,7 @@ function buildNetMatch(ros){
   if(!player)player=chars[0];
   predFin();PRED.t.clear();
   cam.x=player.x;cam.y=player.y;state='count';countT=3.99;lastTick=4;NET.inMatch=true;
-  ['menu','modes','end','pause','prep','shop','setup','joinpad','lobby','rooms','chars'].forEach(s=>$(s).classList.add('hidden'));document.body.dataset.scr='play';
+  ['menu','modes','end','pause','prep','shop','setup','joinpad','lobby','rooms','chars'].forEach(s=>$(s).classList.add('hidden'));document.body.dataset.scr='play';cofreFuera();
   roles.clear();joy.on=aim.on=aim.down=false;input.aq=null;Object.assign(input,{jx:0,jy:0,shoot:false,thr:false,itm:false});
 }
 function hostReadInputs(){
@@ -3538,7 +3647,7 @@ function grantPendingCap(){
   show('chars');animCapsule({ch,rar,dup,coins,pity:false,gift:true});
 }
 function nextAch(){
-  if(achBusy||!achQ.length)return;achBusy=true;const a=achQ.shift(),b=$('achBan');
+  if(achBusy||!achQ.length||CF.on)return;achBusy=true;const a=achQ.shift(),b=$('achBan');
   $('achBanI').textContent=a.i;b.querySelector('small').textContent=a.t||'¡LOGRO DESBLOQUEADO!';$('achBanT').textContent=a.n;$('achBanD').textContent=a.d||'';b.classList.add('on');uiSound('buy');triggerHaptic('success');
   setTimeout(()=>{b.classList.remove('on');setTimeout(()=>{achBusy=false;nextAch();if(!achQ.length&&document.body.dataset.scr==='menu')grantPendingCap();},450);},2800);
 }
