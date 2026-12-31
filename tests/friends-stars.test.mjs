@@ -8,10 +8,10 @@ const box = { window: {} }; vm.runInNewContext(fs.readFileSync('friends-stars/ch
 const CH = box.window.FS_CHARS;
 
 test('las cápsulas traen un personaje nuevo y no fabrican monedas', () => {
-  const s = { coins: 5000, chars: ['bolita'], capsules: 0 };
+  const s = { coins: 20000, chars: ['bolita'], capsules: 0 };
   for (let n = 2; n <= CH.LIST.length; n++) {
-    const antes = s.coins, r = CH.openCapsule(s);
-    assert.equal(r.dup, false); assert.equal(s.chars.length, n); assert.equal(s.coins, antes - CH.CAPSULE.price);
+    const antes = s.coins, precio = CH.precioDe(CH.nextOf(s)[0]), r = CH.openCapsule(s);
+    assert.equal(r.dup, false); assert.equal(s.chars.length, n); assert.equal(s.coins, antes - precio);
   }
   const antes = s.coins;
   assert.equal(CH.openCapsule(s), null); assert.equal(s.coins, antes); assert.ok(CH.allOwned(s));
@@ -59,8 +59,8 @@ test('se vuelve pronto a la partida y los empates van a oro', () => {
 
 test('cada personaje tiene su ataque y ninguno se compra', () => {
   const armas = html.match(/const WEAPKEYS=\[(.*?)\]/)[1];
-  for (const c of CH.LIST) { assert.ok(armas.includes(`'${CH.atkOf(c)}'`), c.id); assert.ok(CH.fuerzaOf(c) > .3 && CH.fuerzaOf(c) < 2.5, c.id); }
-  assert.ok(new Set(CH.LIST.filter(c => c.rar === 'comun').map(CH.atkOf)).size === 7); // los siete primeros, todos distintos
+  for (const c of CH.LIST) { assert.ok(armas.includes(`'${CH.atkOf(c)}'`), c.id); assert.ok(CH.fuerzaOf(c) > .2 && CH.fuerzaOf(c) < (CH.atkOf(c) === 'atrapa' ? 5 : 2.5), c.id); }
+  assert.ok(new Set(CH.LIST.slice(0, 7).map(CH.atkOf)).size === 7); // los siete primeros, todos distintos
   assert.doesNotMatch(html.match(/const SHOPW=.*?\n/)[0], /cohete|laser|rayo/);
 });
 
@@ -127,4 +127,33 @@ test('la pantalla queda despejada: botones pequeños y transparentes, y los golp
   for (const a of ['shoot', 'sup', 'thr', 'itm', 'sw']) for (const b of ['shoot', 'sup', 'thr', 'itm', 'sw']) if (a < b) assert.ok(Math.hypot(BTN[a].x - BTN[b].x, BTN[a].y - BTN[b].y) > BTN[a].r + BTN[b].r, a + ' pisa ' + b);
   assert.doesNotMatch(html, /¡KABOOM!|¡PLAF!|¡POF!|¡CATACROC!/);
   assert.match(html, /vi===player\.i\|\|si===player\.i\)\)dmgNum/); // solo los golpes de quien juega sacan número
+});
+
+
+test('cada personaje tiene cuerpo, dibujo y súper, y los ultra y mega legendarios llevan un superpoder único', () => {
+  const claves = n => Object.keys(vm.runInNewContext(`(${html.match(new RegExp(`const ${n}=(\\{[\\s\\S]*?\\});`))[1]})`));
+  const cuerpos = claves('AVATARS'), supers = claves('SUPERS'), nombres = claves('SUPN'), dibujo = html.slice(html.indexOf('function avBack('), html.indexOf('function avFront('));
+  assert.equal(new Set(CH.LIST.map(c => c.id)).size, CH.LIST.length); assert.deepEqual(supers, nombres);
+  assert.deepEqual(supers.slice(0, 7), cuerpos.slice(0, 7)); // el orden viaja por la red: lo nuevo, al final
+  for (const c of CH.LIST) {
+    assert.ok(cuerpos.includes(c.av), c.id); assert.ok(supers.includes(CH.supOf(c)), c.id); assert.ok(CH.RARITY[c.rar], c.id);
+    if (c.av !== 'bolita') assert.ok(dibujo.includes(`case '${c.av}':`), c.id);
+    assert.equal(CH.esTop(c.rar), !!CH.PASSIVES[c.passive], c.id);
+  }
+  const altos = CH.LIST.filter(c => c.rar === 'ultra' || c.rar === 'megaleg');
+  assert.ok(altos.length >= 6); assert.equal(CH.LIST.filter(c => altos.some(a => CH.supOf(a) === CH.supOf(c))).length, altos.length);
+});
+
+test('las rarezas suman 100, van de menos a más y los más raros cuestan más', () => {
+  const R = CH.ORDER.map(k => CH.RARITY[k]); assert.equal(CH.ORDER.length, Object.keys(CH.RARITY).length);
+  assert.ok(Math.abs(R.reduce((a, r) => a + r.p, 0) - 100) < 1e-9); for (let i = 1; i < R.length; i++) assert.ok(R[i].precio >= R[i - 1].precio && R[i].p < R[i - 1].p);
+  for (const k of CH.ORDER) { assert.match(html, new RegExp(`\\.rar\\.${k}\\{`)); assert.match(html, new RegExp(`\\.ctile\\.${k}\\{|comun`)); }
+  const s = { coins: 499, chars: CH.LIST.filter(c => c.rar !== 'megaleg').map(c => c.id), capsules: 0 };
+  assert.equal(CH.openCapsule(s), null); assert.equal(s.coins, 499); s.coins = 500; assert.equal(CH.openCapsule(s).rar, 'megaleg'); assert.equal(s.coins, 0);
+});
+
+test('los superpoderes se ven en los dos móviles y se borran al empezar otra partida', () => {
+  assert.equal(html.match(/zonas=\[\];zonasV=\[\];beams=\[\]/g).length, 2);
+  for (const k of ['ventisca', 'agujero', 'tiempo', 'renacer']) assert.match(html, new RegExp(`z\\.k==='${k}'\\)\\{[^}]*ctx|z\\.k==='${k}'\\)\\{if`), k);
+  assert.match(html, /case 'zona':zonasV\.push/); assert.match(html, /function updateBeams\(dt\)\{supBan\.t-=dt;for\(const z of zonasV\)/);
 });
