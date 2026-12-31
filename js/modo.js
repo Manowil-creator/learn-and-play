@@ -8,6 +8,8 @@ const VISTO = 'lp-modo';
 export const modoElegido = () => activada() || localStorage.getItem(VISTO) === '1';
 export const apuntaModo = () => localStorage.setItem(VISTO, '1');
 
+export const SIN_GUARDAR = 'Este navegador no deja guardar datos, y sin eso la app no puede funcionar. Mirad si hay sitio libre en el dispositivo y si el navegador permite guardar datos de esta web, y volved a probar.';
+
 const MODOS = {
   local: { ic: 'mobile', t: 'Solo en este dispositivo', l: [
     ['Datos', 'No pide registro ni correo. El progreso y los nombres no salen de aquí. Solo se envía el alias durante las partidas en línea, si un adulto las permite.'],
@@ -31,7 +33,7 @@ export function eligeModo(app, { local, cuenta, error }) {
     <p id="modo-msg" role="alert"></p><p class="nota">Podéis cambiar de modo cuando queráis en Familia, Ajustes. <a href="privacidad.html">Privacidad</a></p></section>`;
   const $ = s => app.querySelector(s);
   $('#modo-oir').onclick = () => decir(['Esta pantalla es para un adulto. Pídele ayuda.']);
-  $('#modo-local').onclick = () => { apuntaModo(); local(); };
+  $('#modo-local').onclick = () => { try { apuntaModo(); } catch { const m = $('#modo-msg'); m.textContent = SIN_GUARDAR; m.scrollIntoView({ block: 'center' }); return; } local(); }; // si no se puede guardar, se dice en vez de quedarse quieta
   $('#modo-cuenta').onclick = async e => { const b = e.currentTarget; b.disabled = true; $('#modo-msg').textContent = ''; try { await cuenta(); } catch (x) { const m = $('#modo-msg'); if (m) m.textContent = error(x); } b.disabled = false; };
   window.scrollTo({ top: 0 });
 }

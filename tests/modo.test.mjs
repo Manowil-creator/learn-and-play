@@ -37,3 +37,10 @@ test('las tarjetas dicen lo mismo que la política', () => {
   assert.match(l, /Sí, si se pierde el dispositivo/); assert.match(l, /copia de seguridad/);
   const s = readFileSync(new URL('../js/cuenta.js', import.meta.url), 'utf8'); assert.match(s, /Tu cuenta de Google no se borra/); assert.match(s, /también perderás el panel/);
 });
+test('si el navegador no deja guardar, «Usar sin cuenta» lo dice y no sigue; al poder, sigue', () => {
+  mem.clear(); const el = {}, app = { innerHTML: '', querySelector: s => el[s] = el[s] || { textContent: '', scrollIntoView() {} } }; let sigue = 0;
+  globalThis.window = { scrollTo() {} }; M.eligeModo(app, { local: () => sigue++, cuenta: async () => {}, error: String });
+  Object.defineProperty(mem, 'set', { configurable: true, value: () => { throw new Error('QuotaExceededError'); } });
+  el['#modo-local'].onclick(); assert.equal(sigue, 0); assert.equal(el['#modo-msg'].textContent, M.SIN_GUARDAR);
+  delete mem.set; el['#modo-local'].onclick(); assert.equal(sigue, 1); assert.equal(M.modoElegido(), true);
+});
