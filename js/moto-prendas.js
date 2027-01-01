@@ -3,6 +3,7 @@
 // c: chapa y traje; d: su tono oscuro; a: detalles; p: pantalón; q: su tono oscuro
 import { leePistas } from './moto-pistas.js';
 import { MAX_MEJORA } from './moto.js';
+import { JEFES } from './moto-jefes.js';
 export const COLORES = [
   { id: 'rojo', n: 'Rojo', precio: 0, c: '#e63946', d: '#b52a36', a: '#ffc93c', p: '#2f6fe4', q: '#1f4fa8' },
   { id: 'azul', n: 'Azul', precio: 60, c: '#2f6fe4', d: '#1f4fa8', a: '#ffc93c', p: '#e8edf3', q: '#c3ccd8' },
@@ -21,6 +22,8 @@ export const CASCOS = [
   { id: 'dino', n: 'Dinosaurio', precio: 160 },
   { id: 'unicornio', n: 'Unicornio', precio: 200 },
   { id: 'corona', n: 'Corona', precio: 300 },
+  // Los cascos de los jefes (v4.81) no se venden: se ganan llegando antes que ellos (moto-jefes.js)
+  ...JEFES.map(j => ({ id: j.casco, n: j.corto, precio: 0, de: j.a })),
 ];
 export const MODELOS = [
   { id: 'cross', n: 'Cross', precio: 0 },
@@ -53,10 +56,10 @@ export function lee(g) {
   if (/^\d{1,2}$/.test(pu.dorsal)) o.puesto.dorsal = String(pu.dorsal);
   return o;
 }
-export const esSuya = (g, t, id) => { const x = cosa(clave(t, id)); return !!x && (!x.precio || g.tiene.includes(clave(t, id))); };
+export const esSuya = (g, t, id) => { const x = cosa(clave(t, id)); return !!x && (!x.precio && !x.de || g.tiene.includes(clave(t, id))); };
 export const saldo = g => Math.max(0, g.gan + POR_MEDALLA * Object.values(g.med).reduce((s, n) => s + Math.max(0, Math.min(3, n | 0)), 0) - g.tiene.reduce((s, k) => s + cosa(k).precio, 0));
 export function compra(g, t, id) {
-  const x = cosa(clave(t, id)); if (!x || esSuya(g, t, id) || saldo(g) < x.precio) return false;
+  const x = cosa(clave(t, id)); if (!x || x.de || esSuya(g, t, id) || saldo(g) < x.precio) return false;
   g.tiene.push(clave(t, id)); g.puesto[t] = id; return true;
 }
 export const pon = (g, t, id) => esSuya(g, t, id) && !!(g.puesto[t] = id);
@@ -69,3 +72,5 @@ export const mejoras = g => Object.fromEntries(MEJORAS.map(m => [m.id, nivelMejo
 export const cuestaMejora = (g, id) => CUESTA[nivelMejora(g, id)] || 0;
 export const puedeMejorar = g => MEJORAS.some(m => { const c = cuestaMejora(g, m.id); return c && saldo(g) >= c; });
 export function compraMejora(g, id) { const c = MEJORAS.some(m => m.id === id) && cuestaMejora(g, id); if (!c || saldo(g) < c) return false; g.tiene.push(`mejora:${id}${nivelMejora(g, id) + 1}`); return true; }
+// El casco de un jefe, la primera vez que se le gana: devuelve si es nuevo
+export function ganaCasco(g, jefe) { const k = clave('casco', jefe.casco); if (g.tiene.includes(k)) return false; g.tiene.push(k); return true; }

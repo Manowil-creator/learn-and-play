@@ -35,6 +35,7 @@ export function garaje(box, g, alCambiar, alSalir, K = DE_MOTO) {
   const cambia = () => { alCambiar(); todo(); };
   function boton() {
     const b = q('.g-compra'), t = ficha, x = TIENDAS[t]?.find(i => i.id === prueba[t]); b.hidden = !x || esSuya(g, t, x.id); if (b.hidden) return;
+    if (x.de) { b.disabled = true; b.textContent = `Gana ${x.de} para llevarlo`; return; } // premio de un jefe
     const falta = x.precio - saldo(g); b.disabled = falta > 0; b.innerHTML = falta > 0 ? `Te faltan ${falta} ${MONEDA}` : `Comprar por ${x.precio} ${MONEDA}`;
     b.onclick = () => { if (!compra(g, t, x.id)) return; sfx('win'); haptic(40); cambia(); };
   }
@@ -52,7 +53,7 @@ export function garaje(box, g, alCambiar, alSalir, K = DE_MOTO) {
       return;
     }
     l.innerHTML = TIENDAS[ficha].map(x => { const suya = esSuya(g, ficha, x.id), lleva = g.puesto[ficha] === x.id;
-      return `<button data-id="${x.id}" class="${lleva ? 'lleva' : ''}" aria-pressed="${prueba[ficha] === x.id}"><canvas></canvas><span>${x.n}</span><small>${lleva ? 'La llevas' : suya ? 'Es tuya' : x.precio + ' ' + MONEDA}</small></button>`; }).join('').replaceAll(/La llevas|Es tuya/g, m => K.ellas.includes(ficha) ? m : m === 'La llevas' ? 'Lo llevas' : 'Es tuyo');
+      return `<button data-id="${x.id}" class="${lleva ? 'lleva' : ''}" aria-pressed="${prueba[ficha] === x.id}"><canvas></canvas><span>${x.n}</span><small>${lleva ? 'La llevas' : suya ? 'Es tuya' : x.de ? 'Gánale' : x.precio + ' ' + MONEDA}</small></button>`; }).join('').replaceAll(/La llevas|Es tuya/g, m => K.ellas.includes(ficha) ? m : m === 'La llevas' ? 'Lo llevas' : 'Es tuyo');
     l.querySelectorAll('button').forEach(b => { const id = b.dataset.id; pinta(b.querySelector('canvas'), aspecto({ ...prueba, [ficha]: id }), K.solo(ficha));
       b.onclick = () => { sfx('click'); prueba[ficha] = id; if (pon(g, ficha, id)) alCambiar(); const y = l.scrollTop, x = l.scrollLeft; todo(); l.scrollTop = y; l.scrollLeft = x; }; });
   }

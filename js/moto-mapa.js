@@ -1,5 +1,6 @@
 // El mapa de pantallas de la moto (v4.41): un camino que serpentea, con las medallas de cada pantalla. Se toca una y se corre.
 import { pinta } from './moto-garaje.js';
+import { esJefe } from './moto-jefes.js';
 
 const K = '#1d1440';
 const estrella = si => `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l4 8.6 9.4 1.2-6.9 6.5 1.8 9.3L16 24l-8.3 4.6 1.8-9.3-6.9-6.5L12 11.6z" fill="${si ? '#ffd23f' : '#554d78'}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
@@ -60,7 +61,7 @@ export function sitios(total, ancho, col) {
   const paso = ancho / col; return Array.from({ length: total }, (_, i) => { const f = Math.floor(i / col), c = i % col; return { x: paso * ((f % 2 ? col - 1 - c : c) + .5), y: 96 + f * 150 + (c % 2 ? 22 : -4) }; });
 }
 
-export const mapaMoto = (box, g, nivel, piel, elige) => mapa(box, g, nivel, elige, { yo: c => pinta(c, piel, 'casco') });
+export const mapaMoto = (box, g, nivel, piel, elige) => mapa(box, g, nivel, elige, { yo: c => pinta(c, piel, 'casco'), jefe: esJefe });
 // jefe: en qué pantallas hay un jefe; llevan corona.
 // g: { max: última abierta, med }. total: cuántas hay (sin él, no se acaban); zona: ambiente de cada pantalla; yo: dibuja la marca de dónde está
 export function mapa(box, g, nivel, elige, { yo, total: hay = 0, ambiente = AMBIENTE, zona = i => i % 4, fondo = '#a9dca0', titulo = 'Mapa', jefe = () => false }) {

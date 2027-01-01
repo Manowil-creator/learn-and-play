@@ -28,8 +28,8 @@ export function mandos(r, xJugador) {
     const d = wrapPi(anguloCaida(s) - s.pitch - s.pitchV * .2); return { gas: d > .05, lean: d > .6, fwd: d < -.45, truco: r.pinta >= 0 && s.airT > .1 && faltaCaer(s) > SUELTA + .1 };
   }
   const z = k.zona && s.x > k.zona.a - 150 && s.x < k.zona.b ? k.zona.tipo : '', falta = k.r - s.x, d = s.x - xJugador;
-  // Si se escapa mucho afloja un poco, y si se queda atrás aprieta: la carrera se mantiene viva
-  const v = Math.max(580 * Math.min(1, r.ritmo * (d > 420 ? .84 : d < -600 ? 1.08 : 1)), falta > -240 && falta < 700 ? k.vReq * 1.12 : 0);
+  // Si se escapa mucho afloja un poco, y si se queda atrás aprieta: la carrera se mantiene viva. Un jefe mareado (moto-jefes.js) casi se para
+  const v = Math.max(r.mareo > 0 ? 200 : 580 * Math.min(1, r.ritmo * (d > 420 ? .84 : d < -600 ? 1.08 : 1)), falta > -240 && falta < 700 ? k.vReq * 1.12 : 0);
   const I = { gas: s.v < v };
   if (z === 'hielo') I.gas = s.v < 130; else if (z === 'barro') { I.lean = s.rel < .45; I.gas = s.rel < .8; } else { if (s.rel > .5) I.gas = false; if (z) I.fwd = true; }
   I.turbo = k.turbo && falta < 430 && falta > 0;

@@ -4,6 +4,7 @@
 import { HB, PIT, KMH, hash, groundH, arcen, ruedas, slopeAngle, tramoEn, tramosEntre, anguloCaida, margenes, OBSTACULOS, ZONAS, MUNDOS, RAMPAS, perfil } from './moto.js';
 import { TEMAS, FOSOS, CARTEL, RESTOS as RESTOS_M, piezas } from './moto-mundos.js';
 import { aspecto } from './moto-prendas.js';
+import { dondeTrampa } from './moto-jefes.js';
 
 const INK = '#2b1d3a', TAU = Math.PI * 2;
 const mod = (a, n) => ((a % n) + n) % n;
@@ -91,6 +92,24 @@ const MODELO = {
     c.beginPath(); c.moveTo(4, -68); c.quadraticCurveTo(38, -88, 70, -55); c.quadraticCurveTo(42, -42, 14, -46); c.closePath(); c.fillStyle = '#f4f7fb'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.4; c.stroke();
     c.save(); c.clip(); poly(c, [[50, -90], [80, -90], [80, -30], [46, -30]], P.c); poly(c, [[2, -52], [80, -52], [80, -40], [2, -40]], P.c); c.restore(); circ(c, 31, -64, 7, INK); circ(c, 31, -64, 5, '#5fd0ff'); circ(c, 29.4, -66, 1.6, '#fff');
   },
+  // Las motos de los jefes
+  bruto(c) {                                             // parrilla con colmillos y dos escapes
+    [[-56, -60], [-50, -74]].forEach(([x, y]) => { line(c, INK, 11, [x + 32, y + 14], [x, y]); line(c, '#cdd5df', 7, [x + 32, y + 14], [x, y]); circ(c, x, y, 3.4, INK); });
+    poly(c, [[26, -80], [52, -72], [62, -50], [48, -38], [28, -46]], P.c, INK, 2.4); circ(c, 38, -64, 5, '#fff3b0'); [[44, -44], [54, -50]].forEach(([x, y]) => poly(c, [[x, y], [x + 22, y - 3], [x + 27, y - 19], [x + 15, y - 10], [x + 3, y - 10]], '#fff8e6', INK, 2));
+  },
+  glaciar(c) {                                           // carámbanos y morro de hielo
+    poly(c, [[-12, -62], [-26, -92], [-32, -70], [-46, -98], [-50, -72], [-68, -88], [-58, -62], [-34, -54]], '#d8f3ff', INK, 2.2);
+    poly(c, [[10, -70], [34, -84], [72, -58], [50, -44], [20, -46]], '#9fdcff', INK, 2.4); poly(c, [[16, -69], [34, -79], [52, -66], [26, -62]], '#fff'); [30, 42, 54].forEach(x => poly(c, [[x - 5, -50], [x + 5, -51], [x, -36]], '#fff', INK, 1.6));
+  },
+  escorpion(c) {                                         // cola con aguijón y pinzas
+    [[-46, -66], [-64, -78], [-72, -98], [-64, -118], [-46, -126]].forEach(([x, y], i) => { circ(c, x, y, 11 - i, INK); circ(c, x, y, 8.6 - i, i % 2 ? P.a : '#d98b2b'); }); poly(c, [[-44, -134], [-22, -124], [-42, -118]], '#e63946', INK, 2);
+    poly(c, [[6, -68], [26, -78], [54, -64], [52, -48], [18, -46]], '#d98b2b', INK, 2.4); line(c, P.a, 4, [18, -66], [42, -62]); circ(c, 42, -56, 3.4, INK);
+    poly(c, [[50, -58], [72, -70], [80, -58], [68, -60], [78, -50], [60, -46]], P.a, INK, 2.2);
+  },
+  murcielago(c) {                                        // alas y morro con colmillos
+    poly(c, [[-8, -66], [-34, -112], [-46, -90], [-66, -104], [-66, -82], [-88, -82], [-60, -58], [-30, -54]], '#4a2a7a', INK, 2.4); line(c, INK, 2, [-46, -90], [-28, -60]); line(c, INK, 2, [-66, -82], [-32, -58]);
+    poly(c, [[6, -68], [24, -76], [26, -92], [38, -78], [46, -88], [50, -70], [64, -56], [48, -44], [18, -46]], P.c, INK, 2.4); circ(c, 42, -64, 5, '#ffe066'); circ(c, 43.5, -64, 2.2, INK); [46, 56].forEach(x => poly(c, [[x - 4, -52], [x + 4, -54], [x + 1, -42]], '#fff', INK, 1.5));
+  },
 };
 // Articulación de dos segmentos (codo o rodilla) entre a y b.
 function medio(a, b, l1, l2, lado) {
@@ -121,6 +140,11 @@ const DETRAS = {
   cometa(c) { poly(c, [[-8, -16], [-44, -22], [-28, -11], [-50, -4], [-28, -1], [-38, 11], [-9, 10]], '#ff922b', INK, 2.2); poly(c, [[-8, -11], [-31, -14], [-22, -7], [-34, -2], [-10, 5]], '#ffe066'); },
   cresta(c) { [[-20, 2, 3.5], [-19, -10, 2.9], [-12, -19, 2.3], [-2, -23, 1.7], [8, -21, 1.2]].forEach(([x, y, a]) => { c.save(); c.translate(x * .82, y * .82); c.rotate(-a + Math.PI / 2); poly(c, [[-2, -6.5], [15, 0], [-2, 6.5]], P.a, INK, 2); c.restore(); }); },
   dino(c) { [[-17, 5, 3.3], [-17, -7, 2.8], [-9, -17, 2.1], [2, -20, 1.6]].forEach(([x, y, a]) => { c.save(); c.translate(x * .9, y * .9); c.rotate(-a + Math.PI / 2); poly(c, [[-2, -5.5], [11, 0], [-2, 5.5]], '#ffd23f', INK, 1.9); c.restore(); }); },
+  // Los jefes
+  jabali(c) { [[-20, 3, 3.4], [-19, -9, 2.8], [-11, -19, 2.2], [0, -22, 1.6]].forEach(([x, y, a]) => { c.save(); c.translate(x * .8, y * .8); c.rotate(-a + Math.PI / 2); poly(c, [[-2, -6], [14, 0], [-2, 6]], '#4a2f1d', INK, 1.9); c.restore(); }); poly(c, [[-12, -12], [-20, -29], [-1, -18]], '#8a5a34', INK, 2.2); },
+  yeti(c) { for (let i = 0; i < 9; i++) { const a = 1.5 + i * .46; poly(c, [[Math.cos(a) * 13 - 6, Math.sin(a) * 13], [Math.cos(a + .2) * 27, Math.sin(a + .2) * 26], [Math.cos(a + .5) * 15, Math.sin(a + .5) * 15]], '#eaf7ff', INK, 1.8); } circ(c, -2, 0, 17, '#eaf7ff'); },
+  faraon(c) { poly(c, [[6, -20], [-14, -21], [-27, 2], [-32, 27], [-9, 25], [-6, 6]], '#ffc62e', INK, 2.4); [[-19, -12, -7, -9], [-25, 0, -9, 3], [-29, 12, -9, 14], [-31, 22, -9, 22]].forEach(([x, y, a, b]) => line(c, '#2f6fe4', 4, [x + 2, y], [a, b])); },
+  vampiro(c) { poly(c, [[-8, 10], [-30, 24], [-27, -2], [-12, 0]], '#e63946', INK, 2.2); poly(c, [[-15, -4], [-31, -25], [-4, -17]], '#4a2a7a', INK, 2.2); },
   unicornio(c) { ['#ff6fb5', '#8b45d6', '#38c6e8', '#5cd65c'].forEach((k, i) => { line(c, INK, 9.5, [-8 - i * 2, -15 + i * 6], [-21 - i, -13 + i * 7]); line(c, k, 6.6, [-8 - i * 2, -15 + i * 6], [-21 - i, -13 + i * 7]); }); },
 };
 const DELANTE = {
@@ -128,6 +152,10 @@ const DELANTE = {
   gato(c) { poly(c, [[-3, -16], [4, -31], [11, -14]], P.c, INK, 2.2); poly(c, [[1, -18], [4.4, -25.5], [7.6, -16.5]], '#ffb4c2'); [8, 11.5].forEach(y => line(c, INK, 1.4, [16, y], [27, y - 9 + (y - 8) * 2.4])); },
   estrella(c) { cinco(c, -5, -9.5, 7.6, '#ffd23f'); }, cometa(c) { cinco(c, -4, -10, 6.6, '#ffe066'); }, dino(c) { poly(c, [[5, 6], [8, 12], [11, 6.4], [14, 11.5], [17, 5.4]], '#fff', INK, 1.2); circ(c, -5, -9, 4.4, '#fff'); circ(c, -3.8, -9, 2.2, INK); },
   unicornio(c) { poly(c, [[2, -17], [18, -40], [11, -15]], '#ffe066', INK, 2); line(c, '#d9982c', 1.6, [6, -23], [12, -20]); line(c, '#d9982c', 1.6, [10, -29], [14, -27]); },
+  jabali(c) { poly(c, [[-4, -15], [4, -30], [11, -13]], '#8a5a34', INK, 2.2); poly(c, [[1, -14], [4.5, -24], [8, -13]], '#ffb4c2'); oval(c, 20, 7, 9, 7.6, INK); oval(c, 20, 7, 7.2, 5.8, '#ff9fb0'); [17.5, 22.5].forEach(x => oval(c, x, 6.4, 1.4, 2.4, INK)); poly(c, [[8, 13], [14, 14], [15, 2], [9, 6]], '#fff8e6', INK, 1.8); },
+  yeti(c) { [[-9, -17, -1], [7, -17, 1]].forEach(([x, y, k]) => poly(c, [[x - 4, y + 3], [x + 5 * k, y - 15], [x + 4, y + 3]], '#8a94a8', INK, 2)); poly(c, [[-12, -10], [-8, -20], [-3, -14], [2, -22], [6, -14], [12, -18], [13, -8]], '#eaf7ff', INK, 1.8); poly(c, [[2, 7], [18, 6], [17, 14], [13, 9], [10, 15], [7, 9], [4, 15]], '#fff', INK, 1.5); },
+  faraon(c) { poly(c, [[-13, -13], [14, -14], [16, -7], [-14, -5]], '#ffc62e', INK, 2.2); line(c, INK, 7, [13, -11], [19, -20], [14, -28]); line(c, '#38c26a', 4, [13, -11], [19, -20], [14, -28]); circ(c, 15, -28, 4.4, INK); circ(c, 15, -28, 3, '#38c26a'); line(c, '#e63946', 1.6, [18, -28], [23, -27]); line(c, INK, 2.2, [1, -2], [-6, 3]); poly(c, [[9, 14], [15, 14], [14, 27], [10, 26]], '#2f6fe4', INK, 1.8); },
+  vampiro(c) { poly(c, [[-4, -16], [8, -34], [13, -12]], '#4a2a7a', INK, 2.2); poly(c, [[1, -16], [7.4, -27], [10, -13]], '#ff8fc7'); poly(c, [[-14, -12], [-2, -20], [15, -9], [2, -11]], '#26202f'); [[7, 6.5], [13.5, 6]].forEach(([x, y]) => poly(c, [[x - 2.6, y], [x + 2.6, y], [x, y + 8]], '#fff', INK, 1.3)); },
   corona(c) { poly(c, [[-14, -13], [-19, -32], [-9, -24], [-3, -37], [4, -24], [14, -31], [11, -14]], '#ffc62e', INK, 2.2); circ(c, -3, -21, 2.8, '#ff4d5e'); circ(c, -11, -19.5, 1.9, '#5fd0ff'); circ(c, 6, -19.5, 1.9, '#5fd0ff'); },
 };
 export function casco(c, x, y, rot) {
@@ -426,6 +454,7 @@ export function makeScene() {
       if (!liq) parts.push({ k: 'onda', x: s.x + HB, y: s.y + 40, vx: 0, vy: 0, t: 0, v: .35 });
       trozos(s.x + 30, s.y + 25, liq ? 30 : 22, RESTOS[q] || ['#ccc']); if (liq) parts.slice(-30).forEach(p => { p.k = 'gota'; p.vx *= .6; }); polvo(s.x + 20, s.y + 10, liq ? 0 : 16, 60, C.polvo, 15); }
     else if (e === 'patina') { trozos(s.x - HB, groundH(s.x) + 4, 12, ['#fff', '#d8f3ff'], .5); }
+    else if (e.startsWith('salpica-')) trozos(s.x + HB, groundH(s.x + HB) + 8, 16, { charco: ['#5b3a22', '#80573a'], nieve: ['#fff', '#cfe6f7'], arena: ['#e0a94e', '#f6d28a'], moco: ['#7ee04a', '#d9ffb8'] }[e.slice(8)], .6);
     else if (e === 'bache') polvo(s.x + HB, groundH(s.x + HB), 5, 40, C.polvo, 9);
     else if (e === 'meta') for (let i = 0; i < 5; i++) trozos(s.x - 60 + i * 50, s.y + 190, 12, ['#ff5964', '#ffc93c', '#35a7ff', '#5cd65c', '#fff'], .8);
     else if (e === 'bote-moto' && s.crash) polvo(s.crash.moto.x, s.crash.moto.y - 20, 8, 0, C.polvo, 11);
@@ -449,13 +478,27 @@ export function makeScene() {
     const g = groundH(s.x), alto = Math.max(0, s.y - g), k = Math.max(.35, 1 - alto / 420);
     c.save(); c.translate(X(s.x), Y(g) + 3 * Z); c.rotate(s.air ? 0 : -slopeAngle(s.x)); oval(c, 0, 0, 62 * k * Z, 7 * k * Z, `rgba(43,29,58,${.32 * k})`); c.restore();
     if (s.inv > 0 && Math.floor(s.inv * 9) % 2) c.globalAlpha = .45;
-    c.save(); c.translate(X((w.rx + w.fx) / 2), Y((w.ry + w.fy) / 2)); c.rotate(ang); c.scale(Z, Z);
+    c.save(); c.translate(X((w.rx + w.fx) / 2), Y((w.ry + w.fy) / 2)); c.rotate(ang); c.scale(Z * (q.esc || 1), Z * (q.esc || 1));
     if (s.turboOn && activo) { const f = R(34, 62); [['#ff5964', 1], ['#ff9f1c', .72], ['#fff3b0', .4]].forEach(([col, q]) => { c.save(); c.translate(-44, -54); c.rotate(.32); c.fillStyle = col; c.beginPath(); c.moveTo(0, -8 * q); c.quadraticCurveTo(-f * .5 * q, -9 * q, -f * q, 0); c.quadraticCurveTo(-f * .5 * q, 9 * q, 0, 8 * q); c.fill(); c.restore(); }); }
     if (C.id === 'noche') { const g = c.createLinearGradient(38, 0, 330, 0); g.addColorStop(0, 'rgba(255,240,170,.55)'); g.addColorStop(1, 'rgba(255,240,170,0)'); poly(c, [[36, -66], [330, -128], [330, -2], [36, -58]], g); }
+    if (q.mareo > 0) c.rotate(Math.sin(T * 9) * .05);
     const sus = s.squash + (s.air ? -.35 : 0); drawBike(c, giro, sus); drawRiderOn(c, { de: pose.de, atras: pose.atras, sus, truco: s.air ? s.truco : null }); c.restore(); c.globalAlpha = 1;
+    if (q.mareo > 0) for (let i = 0; i < 5; i++) { const a = T * 5 + i * TAU / 5; estrella(c, X(s.x) + Math.cos(a) * 46 * Z, Y(s.y + 186) + Math.sin(a) * 12 * Z, 11 * Z); } // jefe mareado por un truco
+  }
+  // Trampas de los jefes: vuelan hasta su sitio y se quedan en la pista
+  const TRAMPA = {
+    charco(c, v) { if (v) { circ(c, 0, 0, 17, INK); circ(c, 0, 0, 14, '#80573a'); circ(c, -4, -5, 4, '#a9784c'); return; } oval(c, 0, -1, 52, 12, INK); oval(c, 0, -2, 48, 9.5, '#80573a'); oval(c, -10, -4, 24, 4, '#a9784c'); [[-26, -12, 5], [18, -15, 6], [34, -9, 4]].forEach(([x, y, r]) => { circ(c, x, y, r + 2, INK); circ(c, x, y, r, '#80573a'); }); },
+    nieve(c, v) { if (v) { circ(c, 0, 0, 19, INK); circ(c, 0, 0, 16, '#fff'); circ(c, 4, 5, 9, '#d8ecfa'); return; } c.beginPath(); c.moveTo(-50, 3); c.quadraticCurveTo(-36, -18, -18, -13); c.quadraticCurveTo(2, -30, 20, -13); c.quadraticCurveTo(38, -18, 50, 3); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(); oval(c, 6, -2, 30, 4, '#cfe6f7'); },
+    arena(c, v) { if (v) { circ(c, 0, 0, 18, INK); circ(c, 0, 0, 15, '#e0a94e'); [[-5, -4], [5, 2], [-2, 7]].forEach(q => circ(c, ...q, 2.2, '#a9712a')); return; } poly(c, [[-52, 3], [-26, -13], [-6, -23], [14, -14], [52, 3]], '#e0a94e', INK, 3); [[-20, -5], [0, -12], [16, -5], [30, -2]].forEach(q => circ(c, ...q, 2.4, '#a9712a')); line(c, '#f6d28a', 3, [-22, -11], [-7, -18]); },
+    moco(c, v) { if (v) { circ(c, 0, 0, 18, INK); circ(c, 0, 0, 15, '#7ee04a'); circ(c, -5, -5, 4, '#d9ffb8'); return; } oval(c, 0, -2, 53, 14, INK); oval(c, 0, -3, 49, 11.5, '#7ee04a'); [[-22, 0], [8, .4], [28, .7]].forEach(([x, f]) => { const q = mod(T * .8 + f, 1); circ(c, x, -8 - q * 8, 3 + q * 5, '#b8ff86'); }); oval(c, -12, -7, 16, 3, '#d9ffb8'); },
+  };
+  function trampas(c, r) {
+    for (const p of r.trampas) { const g = groundH(p.x), q = dondeTrampa(p, g), x = X(q.x); if (x < -80 * Z || x > W + 80 * Z) continue;
+      c.save(); c.globalAlpha = p.h === 2 ? .55 : 1; c.translate(x, Y(q.y)); c.scale(Z, Z); if (q.vuela) c.rotate(T * 8); else c.rotate(-slopeAngle(p.x)); TRAMPA[r.tira](c, q.vuela);
+      if (!q.vuela && !p.h) { const b = Math.sin(T * 9) * 5; poly(c, [[-15, -66 + b], [15, -66 + b], [0, -42 + b]], '#ffd23f', INK, 3.4); } c.restore(); }
   }
   function nombre(c, r, i) {                                // etiqueta del rival, encima de su casco
-    const s = r.s, x = X(s.crash ? s.crash.piloto.x : s.x), y = Y((s.crash ? s.crash.piloto.y - 10 : s.y) + (i % 2 ? 196 : 168)); if (x < -60 * Z || x > W + 60 * Z) return;
+    const s = r.s, x = X(s.crash ? s.crash.piloto.x : s.x), y = Y((s.crash ? s.crash.piloto.y - 10 : s.y) + (r.jefe ? 224 : i % 2 ? 196 : 168)); if (x < -60 * Z || x > W + 60 * Z) return;
     c.save(); c.translate(x, y); c.scale(Z, Z); c.font = "19px 'Lilita One',system-ui"; const w = c.measureText(r.corto).width + 20;
     poly(c, [[-7, 5], [7, 5], [0, 14]], r.piel.c, INK, 2.4); box(c, -w / 2, -19, w, 26, 9, r.piel.c, INK, 2.6); letrero(c, r.corto, 0, 1, 19, '#fff', INK); c.restore();
   }
@@ -502,7 +545,7 @@ export function makeScene() {
       const mx = X(s.metaX); for (let i = 0; i < 24; i++) { const k = i % 12, f = i < 12 ? 0 : 1; c.fillStyle = (k + f) % 2 ? '#fff' : INK; c.fillRect(mx + (k - 6) * 15 * Z, Y(groundH(s.metaX)) + f * 9 * Z, 15.5 * Z, 9.5 * Z); }
       for (const q of secs) { zona(c, q); if (q.fin) continue; if (q.pit) foso(c, q, false); rampa(c, q); cartel(c, q);
         for (const o of q.items) { oval(c, X(o.x), Y(q.level) + 2 * Z, o.w * .56 * Z, 6 * Z, 'rgba(43,29,58,.28)'); sprite(c, OBST, o.tipo, X(o.x), Y(q.level), o.tipo === 'piedras' ? o.k % 2 : o.tipo === 'hoguera' ? Math.floor(T * 7 + o.k) % 2 : 0); } }
-      recogibles(c, s, secs); for (let i = rivales.length; i--;) moto(c, rivales[i], activo);
+      recogibles(c, s, secs); for (const r of rivales) if (r.trampas) trampas(c, r); for (let i = rivales.length; i--;) moto(c, rivales[i], activo);
       moto(c, yo, activo); if (activo && !s.crash && !s.meta) indicador(c, s); for (const q of secs) if (q.pit) foso(c, q, true); pintaParts(c, dt); clima(c, x0, x1); rivales.forEach((q, i) => nombre(c, q, i));
       if (s.turboOn && activo) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 3 * Z; c.lineCap = 'round'; for (let i = 0; i < 7; i++) { const y = R(.2, .8) * h, x = R(0, w), l = R(80, 200) * Z; c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y); c.stroke(); } }
       c.restore();
