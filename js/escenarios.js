@@ -15,7 +15,7 @@ export function vert(c, y0, y1, ...cols) { const g = c.createLinearGradient(0, y
 export function disco(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, Math.max(0, r), 0, 7); c.fill(); }
 export function oval(c, x, y, rx, ry, col, rot = 0) { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, 7); c.fill(); }
 function luz(c, x, y, r, col, fin) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, fin); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
-function nube(c, x, y, s, col = 'rgba(255,255,255,.92)') { c.fillStyle = col; c.beginPath(); c.arc(x - s * .9, y, s * .5, 0, 7); c.arc(x - s * .25, y - s * .35, s * .68, 0, 7); c.arc(x + s * .5, y - s * .12, s * .55, 0, 7); c.arc(x + s, y + s * .08, s * .38, 0, 7); c.fill(); c.fillRect(x - s * .9, y, s * 1.9, s * .46); }
+export function nube(c, x, y, s, col = 'rgba(255,255,255,.92)') { c.fillStyle = col; c.beginPath(); c.arc(x - s * .9, y, s * .5, 0, 7); c.arc(x - s * .25, y - s * .35, s * .68, 0, 7); c.arc(x + s * .5, y - s * .12, s * .55, 0, 7); c.arc(x + s, y + s * .08, s * .38, 0, 7); c.fill(); c.fillRect(x - s * .9, y, s * 1.9, s * .46); }
 function colina(c, w, h, y, amp, n, fase, col) { c.fillStyle = col; c.beginPath(); c.moveTo(0, h); for (let i = 0; i <= 48; i++) { const x = w * i / 48; c.lineTo(x, y + Math.sin(i / 48 * Math.PI * n + fase) * amp + Math.sin(i / 48 * Math.PI * n * 2.3 + fase * 2) * amp * .3); } c.lineTo(w, h); c.fill(); }
 
 // ---------- Corta la fruta: puesto de mercado al atardecer ----------
@@ -330,7 +330,7 @@ export function escenaLaboratorio() {
         [['#ff6b9d', 0], ['#ffd23f', 1], ['#7ee081', 2]].forEach(([k, i]) => { const x = sx + (18 + i * 34) * u, y = sy; c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.moveTo(x - 5 * u, y - 38 * u); c.lineTo(x + 5 * u, y - 38 * u); c.lineTo(x + 5 * u, y - 24 * u); c.lineTo(x + 15 * u, y); c.lineTo(x - 15 * u, y); c.lineTo(x - 5 * u, y - 24 * u); c.closePath(); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2 * u; c.stroke(); c.fillStyle = k; c.beginPath(); c.moveTo(x - 9 * u, y - 14 * u); c.lineTo(x + 9 * u, y - 14 * u); c.lineTo(x + 14 * u, y - 1.5 * u); c.lineTo(x - 14 * u, y - 1.5 * u); c.fill(); });
       } else { nube(c, w * .2, h * .16, 26 * u, 'rgba(255,255,255,.5)'); nube(c, w * .8, h * .2, 20 * u, 'rgba(255,255,255,.5)'); }
       c.fillStyle = vert(c, mesa, h, '#f3b06a', '#c9803d'); c.fillRect(0, mesa, w, h - mesa); c.fillStyle = 'rgba(255,240,210,.7)'; c.fillRect(0, mesa, w, 4 * u); c.fillStyle = 'rgba(100,50,15,.35)'; c.fillRect(0, mesa + 16 * u, w, 3 * u);
-    });
+    }, `|${Math.round(mesa)}`);
     if (w > h) for (let i = 0; i < 6; i++) { const k = (t * .4 + i * .17) % 1; disco(ctx, w - (100 - (i % 3) * 34) * u + Math.sin(t * 2 + i) * 4 * u, mesa - 160 * u - k * 60 * u, (2 + k * 4) * u, `rgba(255,255,255,${.6 * (1 - k)})`); }
   } };
 }

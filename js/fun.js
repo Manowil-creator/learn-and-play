@@ -14,13 +14,13 @@ import { paraCorrer, apuntaTiempo } from './moto-pistas.js';
 import { EQUIPOS as MOTEROS, RONDAS, nuevaGrabacion, graba, repite, avanza, nuevoDuelo, quien, pantalla, apunta, sigue, campeon } from './moto-dos.js';
 import { nuevaEscuela, avanzaEscuela, DICE, FIN } from './moto-escuela.js';
 import { guiaHtml, pintaGuia } from './moto-guia.js';
-import { mapa, mapaMoto, MERCADOS, CHARCAS, MARES as MARES_MAPA, ISLAS, PRADOS, totalMedallas, ESTRELLA } from './moto-mapa.js';
+import { mapa, mapaMoto, MERCADOS, CHARCAS, MARES as MARES_MAPA, ISLAS, PRADOS, SALAS, totalMedallas, ESTRELLA } from './moto-mapa.js';
 import { rivalSVG } from './rivales.js';
 import { speak } from './speech.js';
 import { crea, nivel as nivelRana, campo, boca, mueve, cortar, explotar, soplar, cruza, camino, medallas as medallasRana, abiertas as abiertasRana, apuntaMedallas as apuntaMedallasRana, premio as premioRana, mundoDe as mundoRana, MUNDOS as MUNDOS_RANA, TOTAL as TOTAL_RANA, AYUDA as AYUDA_RANA, CON_AYUDA, BURBUJA, SETA, ZARZA, ALCANCE as SOPLA } from './rana.js';
 import { soltar, gorroDe, CUELGA, PORTAL, VIAJES } from './rana.js';
 import { pintaGorro, armario } from './rana-gorros.js';
-import { unidad, fruta, PULPA, burbuja, brillo, bola, porteria, portero, posePortero, levanta, tocaCuerpo, guantes, guantesEn, escenaMercado, escenaMar, escenaBosque, escenaConcierto, escenaCharca, escenaLaboratorio, escenaJuguetes, escenaEstadio } from './escenarios.js';
+import { unidad, fruta, PULPA, burbuja, brillo, bola, porteria, portero, posePortero, levanta, tocaCuerpo, guantes, guantesEn, escenaMercado, escenaMar, escenaBosque, escenaConcierto, escenaCharca, escenaJuguetes, escenaEstadio } from './escenarios.js';
 import { FRUTAS, TALLA, REGALO, GIGANTE, HUECO, PUNTOS_ESTRELLA, oleada, premioCombo, record, apuntaRecord, final, TODAS, MUNDOS, PANTALLAS, mundoDe as mercadoDe, titulo, marcador as marcaMeta, cumplida, oleadaDe, medallas as medallasFruta, abiertas, apuntaMedallas } from './frutas.js';
 import { FILOS, filos, filoDe, ponFilo, suma as medallasDe, JEFES, clave } from './frutas.js';
 import { esJefe, creaJefe, avanzaJefe, cuentaFruta, pega, bombaDe, pintaJefe, pintaVida, RADIO } from './fruta-jefes.js';
@@ -29,6 +29,8 @@ import { armario as abreArmario } from './armario.js';
 import { MUNDOS as MARES, mundoDe as marDe, PANTALLAS as PANTALLAS_BUR, ESPECIALES, AYUDA as AYUDA_BUR, MAS, RAYO, titulo as tituloBur, marcador as marcaBur, crea as creaBur, avanza as avanzaBur, toca as tocaBur, acierto as aciertoBur, premio as premioBur, record as recordBur, medallas as medallasBur, abiertas as abiertasBur, apuntaMedallas as apuntaMedallasBur, apuntaRecord as apuntaRecordBur } from './burbujas.js';
 import { pintaBurbuja, pezDe } from './burbujas-dibujo.js';
 import { MUNDOS as MUNDOS_MEM, PANTALLAS as PANTALLAS_MEM, AYUDA as AYUDA_MEM, mundoDe as mundoMem, titulo as tituloMem, topes as topesMem, medallasCon as medallasConMem, premio as premioMem, crea as creaMem, toca as tocaMem, tapa as tapaMem, acabado as acabadoMem, ayuda as ayudaMem, reparte as reparteMem, medallas as medallasMem, abiertas as abiertasMem, apuntaMedallas as apuntaMedallasMem } from './memoria.js';
+import { MUNDOS as MUNDOS_BOL, PANTALLAS as PANTALLAS_BOL, AYUDA as AYUDA_BOL, PISTA as PISTA_BOL, mundoDe as mundoBol, titulo as tituloBol, crea as creaBol, pasan as pasanBol, mueve as mueveBol, deshaz as deshazBol, tapada as tapadaBol, faltan as faltanBol, cerrado as cerradoBol, acabado as acabadoBol, atascado as atascadoBol, pista as pistaBol, topes as topesBol, medallasCon as medallasConBol, premio as premioBol, medallas as medallasBol, abiertas as abiertasBol, apuntaMedallas as apuntaMedallasBol } from './bolas.js';
+import { pintaBola as bolaMapa, pintaTapada, pintaCandado, pintaFlecha, sitios as sitiosBol, escenaBolas, COLORES as COLORES_BOL } from './bolas-dibujo.js';
 import { creaDuelo, campo as campoDe, cual as cualDe, dentro as dentroDe } from './fruta-duelo.js';
 import { MUNDOS as MUNDOS_PU, PANTALLAS as PANTALLAS_PU, AYUDA as AYUDA_PU, MAX as MAX_PU, mundoDe as mundoPu, titulo as tituloPu, crea as creaPu, avanza as avanzaPu, puestoDe as puestoPu, medallasDe as medallasDePu, estrellasDe as estrellasPu, pistaDuelo, ganaDuelo, medallas as medallasPu, abiertas as abiertasPu, apuntaMedallas as apuntaMedallasPu } from './puentes.js';
 import { escenaPuentes, camara as camaraPu } from './puentes-dibujo.js';
@@ -652,58 +654,79 @@ export function cutRope(app,back){
 
 // Ordena las bolas (estilo Ball Sort)
 export function ballSort(app,back){
-  const{cv,ctx,hud,start}=shell(app,'Ordena las bolas',icon('tube'),back),esc=escenaLaboratorio();
+  const{cv,ctx,hud,start}=shell(app,'Ordena las bolas',icon('tube'),back),esc=escenaBolas(),box=cv.parentElement;
   const cols=['#ff4d5e','#2f9bff','#36cf62','#ffc928'];
   let tubes=[],sel=-1,moves=0,running=false,fin=null,vuelos=[],alza=0,nope={i:-1,t:0};const hist=[],fx=fxMake(),R=retos(cv.parentElement);
+  // En el mapa mandan las reglas de bolas.js: s es su estado. Los campeonatos y el nivel experto siguen con la partida de cuatro colores
+  let s=null,nivel=copaHook.fn?0:abiertasBol(load()),gana=0,guia=null,avisoT=0;const enMapa=()=>nivel>0&&!_exp,CLASICO=[4,4,4,4,4,4];
   // Bolas 0-15: cuatro colores de cuatro. En el nivel experto llevan texto y van juntas las que valen lo mismo; dos familias comparten color: hay que leerlas.
   let conR=_exp,fam=familias(R.nivel('maths')),partida=0,rojo=2;const G=b=>b>>2,col=b=>cols[conR&&G(b)===3?rojo:G(b)],et=b=>fam[G(b)].l[b&3];
   const lleno=t=>t.length===4&&t.every(b=>G(b)===G(t[0]));
   function deal(){
+    guia=null;avisoT=0;sel=-1;hist.length=0;vuelos=[];fx.clear();moves=0;if(enMapa()){conR=false;s=creaBol(nivel);tubes=s.tubos;return}s=null;
     conR=_exp;if(conR)fam=familias(R.nivel('maths'),partida++%2===1);rojo=Math.floor(Math.random()*3);
     do{const balls=[];cols.forEach((c,i)=>{for(let k=0;k<4;k++)balls.push(i*4+k)});
       for(let i=balls.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[balls[i],balls[j]]=[balls[j],balls[i]]}
       tubes=[];for(let t=0;t<4;t++)tubes.push(balls.slice(t*4,t*4+4));}while(tubes.some(lleno));
     tubes.push([]);tubes.push([]);sel=-1;moves=0;hist.length=0;vuelos=[];fx.clear();
   }
-  // b = diámetro de bola: caben cuatro dentro del tubo y una levantada por encima (antes la cuarta se salía)
-  function geom(){const w=cv.width,h=cv.height,u=unidad(w,h),b=Math.min((h-104*u)/5.9,w/9.6,70*u),tw=b*1.2,th=b*4.72,gap=b*.4,y0=Math.min(h-36*u-th,h*.5-th*.35);return{b,tw,th,gap,u,x0:(w-(tw*6+gap*5))/2,y0,cx:i=>(w-(tw*6+gap*5))/2+i*(tw+gap)+tw/2,cy:j=>y0+th-b*.36-(j+.5)*b*1.0}}
-  const pintaBola=(x,y,r,c)=>{bola(ctx,x,y,r,col(c));if(conR)drawOp(ctx,{t:et(c)},x,y,r*.74,r*1.8)};
+  const geom=()=>{const g=sitiosBol(cv.width,cv.height,devicePixelRatio,s?s.cabe:CLASICO,!!s);g.cx=i=>g.T[i].x;g.cy=(i,j)=>g.T[i].base-g.b*.36-(j+.5)*g.b;return g}; // caben cuatro dentro del tubo y una levantada por encima
+  const pintaBola=(x,y,r,c)=>{if(s){tapadaBol(s,c)?pintaTapada(ctx,x,y,r):bolaMapa(ctx,x,y,r,G(c));return}bola(ctx,x,y,r,col(c));if(conR)drawOp(ctx,{t:et(c)},x,y,r*.74,r*1.8)};
   function paso(dt,now){
-    const w=cv.width,h=cv.height,g=geom(),{b,tw,th,u,y0}=g,x0=g.x0;esc.fondo(ctx,w,h,now/1000,y0+th+6*u);
+    const w=cv.width,h=cv.height,g=geom(),{b,tw,u}=g,suelo=g.filas.at(-1).y;esc(ctx,w,h,now/1000,suelo+6*u,s?mundoBol(nivel):0);if(avisoT>0&&(avisoT-=dt)<=0&&running)marca();
     alza+=((sel>=0?1:0)-alza)*Math.min(1,dt*16);nope.t=Math.max(0,nope.t-dt);vuelos=vuelos.filter(v=>{v.t+=dt;if(v.t>=v.dur){sfx('land');return false}return true});
-    const total=tw*6+g.gap*5;ctx.fillStyle='rgba(60,25,5,.28)';ctx.beginPath();ctx.ellipse(w/2,y0+th+12*u,total*.56,10*u,0,0,7);ctx.fill();
-    ctx.fillStyle='#a86632';ctx.beginPath();ctx.roundRect(x0-18*u,y0+th*.2,total+36*u,11*u,5*u);ctx.fill(); // soporte, por detrás
-    tubes.forEach((tube,i)=>{const x=g.cx(i)-tw/2+(nope.i===i?Math.sin(nope.t*45)*5*u*(nope.t>0):0),on=sel===i,ok=lleno(tube)&&!vuelos.some(v=>v.a===i);
+    g.filas.forEach(({x0,x1,y},k)=>{const an=x1-x0;if(y===suelo){ctx.fillStyle='rgba(60,25,5,.28)';ctx.beginPath();ctx.ellipse((x0+x1)/2,y+12*u,an*.56,10*u,0,0,7);ctx.fill()}
+      ctx.fillStyle='#a86632';ctx.beginPath();ctx.roundRect(x0-18*u,y-b*1.5,an+36*u,11*u,5*u);ctx.fill()}); // soporte, por detrás
+    tubes.forEach((tube,i)=>{const{y0,th}=g.T[i],x=g.cx(i)-tw/2+(nope.i===i?Math.sin(nope.t*45)*5*u*(nope.t>0):0),on=sel===i,ok=lleno(tube)&&!vuelos.some(v=>v.a===i);
       const forma=()=>{ctx.beginPath();ctx.moveTo(x,y0);ctx.lineTo(x,y0+th-tw*.42);ctx.quadraticCurveTo(x,y0+th,x+tw/2,y0+th);ctx.quadraticCurveTo(x+tw,y0+th,x+tw,y0+th-tw*.42);ctx.lineTo(x+tw,y0)};
       forma();ctx.fillStyle=ok?'rgba(190,255,205,.6)':on?'rgba(255,243,190,.6)':'rgba(255,255,255,.34)';ctx.fill();
-      tube.forEach((c,j)=>{if(vuelos.some(v=>v.a===i&&v.j===j))return;const arriba=on&&j===tube.length-1;pintaBola(g.cx(i)+(x+tw/2-g.cx(i)),arriba?g.cy(j)+(y0-b*.62-g.cy(j))*alza+Math.sin(now/220)*2*u:g.cy(j),b*.48,c)});
-      ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.roundRect(x+tw*.1,y0+b*.35,tw*.09,th*.62,tw*.05);ctx.fill();
+      tube.forEach((c,j)=>{if(vuelos.some(v=>v.a===i&&v.j===j))return;const arriba=on&&j===tube.length-1;pintaBola(g.cx(i)+(x+tw/2-g.cx(i)),arriba?g.cy(i,j)+(y0-b*.62-g.cy(i,j))*alza+Math.sin(now/220)*2*u:g.cy(i,j),b*.48,c)});
+      ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.roundRect(x+tw*.1,y0+b*.35,tw*.09,th*.62,tw*.05);ctx.fill();if(s&&cerradoBol(s,i)){forma();ctx.fillStyle='rgba(29,20,64,.45)';ctx.fill()}
       forma();ctx.lineWidth=(on?5:3.4)*u;ctx.strokeStyle=on?'#ffb703':ok?'#22a350':'rgba(255,255,255,.95)';ctx.stroke();
       ctx.fillStyle=on?'#ffd23f':'#fff';ctx.beginPath();ctx.roundRect(x-5*u,y0-4*u,tw+10*u,8*u,4*u);ctx.fill();ctx.lineWidth=1.5*u;ctx.strokeStyle='rgba(29,20,64,.4)';ctx.stroke();
-      if(ok){ctx.fillStyle='#c98b4c';ctx.beginPath();ctx.roundRect(x+tw*.1,y0-17*u,tw*.8,22*u,5*u);ctx.fill();ctx.strokeStyle='#7d4f27';ctx.lineWidth=2*u;ctx.stroke();drawStarShape(ctx,x+tw/2,y0-24*u,11*u)}}); // tapón de corcho
-    ctx.fillStyle='#c98247';ctx.beginPath();ctx.roundRect(x0-18*u,y0+th-tw*.24,total+36*u,tw*.24+8*u,7*u);ctx.fill();ctx.strokeStyle='rgba(84,42,15,.6)';ctx.lineWidth=2.5*u;ctx.stroke();ctx.fillStyle='rgba(255,225,180,.45)';ctx.fillRect(x0-13*u,y0+th-tw*.24+3*u,total+26*u,3*u);
-    vuelos.forEach(v=>{if(v.t<0){pintaBola(g.cx(v.de),g.cy(v.dj),b*.48,v.c);return}const k=v.t/v.dur,xa=g.cx(v.de),xb=g.cx(v.a),alto=y0-b*.75;let x,y; // sube, cruza en arco y cae
-      if(k<.2&&v.dj!==undefined){x=xa;y=(v.n?g.cy(v.dj):alto)+(alto-(v.n?g.cy(v.dj):alto))*k/.2}else if(k<.62){const q=(k-.2)/.42;x=xa+(xb-xa)*q;y=alto-Math.sin(q*Math.PI)*b*.35}else{const q=(k-.62)/.38;x=xb;y=alto+(g.cy(v.j)-alto)*q*q}pintaBola(x,y,b*.48,v.c)});
-    fx.draw(ctx,dt);if(!running&&fin!=='espera')cartel(ctx,w,h,fin||'¡Ordena las bolas!',fin?`En ${moves} movimientos`:_exp?'En cada tubo, las que valen lo mismo. ¡Lee las bolas!':'Toca un tubo y luego otro · Junta los colores',now);
-    ub.style.display=running?'':'none';
+      if(ok){ctx.fillStyle='#c98b4c';ctx.beginPath();ctx.roundRect(x+tw*.1,y0-17*u,tw*.8,22*u,5*u);ctx.fill();ctx.strokeStyle='#7d4f27';ctx.lineWidth=2*u;ctx.stroke();if(!gana)drawStarShape(ctx,x+tw/2,y0-24*u,11*u)}
+      if(s&&cerradoBol(s,i))pintaCandado(ctx,x+tw/2,y0+th*.5,b*.72,faltanBol(s))}); // tapón de corcho y candado
+    g.filas.forEach(({x0,x1,y})=>{const an=x1-x0;ctx.fillStyle='#c98247';ctx.beginPath();ctx.roundRect(x0-18*u,y-tw*.24,an+36*u,tw*.24+8*u,7*u);ctx.fill();ctx.strokeStyle='rgba(84,42,15,.6)';ctx.lineWidth=2.5*u;ctx.stroke();ctx.fillStyle='rgba(255,225,180,.45)';ctx.fillRect(x0-13*u,y-tw*.24+3*u,an+26*u,3*u)});
+    if(running&&guia&&!vuelos.length){const q=guia[sel===guia[0]?1:0];pintaFlecha(ctx,g.cx(q),g.T[q].y0-b*.18,b*.72,now)}
+    vuelos.forEach(v=>{const de=g.cy(v.de,v.dj);if(v.t<0){pintaBola(g.cx(v.de),de,b*.48,v.c);return}const k=v.t/v.dur,xa=g.cx(v.de),xb=g.cx(v.a),ha=g.T[v.de].y0-b*.75,hb=g.T[v.a].y0-b*.75;let x,y; // sube, cruza en arco y cae
+      if(k<.2){x=xa;y=(v.n?de:ha)+(ha-(v.n?de:ha))*k/.2}else if(k<.62){const q=(k-.2)/.42;x=xa+(xb-xa)*q;y=ha+(hb-ha)*q-Math.sin(q*Math.PI)*b*.35}else{const q=(k-.62)/.38;x=xb;y=hb+(g.cy(v.a,v.j)-hb)*q*q}pintaBola(x,y,b*.48,v.c)});
+    fx.draw(ctx,dt);if(!running&&fin!=='espera'){const t=s&&topesBol(s);
+      cartel(ctx,w,h,fin||(s?`Nivel ${nivel} · ${MUNDOS_BOL[mundoBol(nivel)].n}`:'¡Ordena las bolas!'),fin?gana&&gana<3?`${moves} movimientos · Para 3 medallas: ${t[0]} o menos`:s?`${moves} movimientos · 3 de 3 medallas`:`En ${moves} movimientos`:s?AYUDA_BOL[nivel]||tituloBol(nivel):_exp?'En cada tubo, las que valen lo mismo. ¡Lee las bolas!':'Toca un tubo y luego otro · Junta los colores',now,w>h&&s?w-300*devicePixelRatio:w*.9);
+      if(gana)for(let i=0;i<3;i++)drawStarShape(ctx,w/2+(i-1)*52*u,h*.5-(i===1?117:112)*u,(i===1?20:17)*u,i<gana?'#ffd23f':'#6b5a7a');pon()}
+    ub.style.display=running?'':'none';pb.style.display=running&&s?'':'none';
   }
   const ub=document.createElement('button');ub.textContent='↶ Deshacer';ub.style.cssText="position:absolute;left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;padding:.6rem .9rem;border-radius:1.2rem;background:#ffd23f;border:3px solid #fff;font-family:'Lilita One',system-ui;color:#1d1440";
-  cv.parentElement.appendChild(ub);
+  const pb=document.createElement('button');pb.textContent='Pista';pb.className='bolas-pista';box.append(ub,pb);
+  const di=(t,seg=2.4)=>{avisoT=seg;hud.textContent=t},marca=()=>{if(avisoT<=0)hud.textContent=s?`${s.mov} ${s.mov===1?'movimiento':'movimientos'}\u00a0· ${medallasConBol(s,s.mov)} de 3 ★`:`${moves} ${moves===1?'movimiento':'movimientos'}`};
   const vuela=(de,a,n,dj0,j0)=>{for(let k=0;k<n;k++)vuelos.push({de,a,j:j0+k,dj:dj0-k,n:k,c:tubes[a][j0+k],t:-k*.09,dur:.42})};
-  ub.onclick=()=>{if(!running||vuelos.length)return;const m=hist.pop();if(!m)return;const j0=tubes[m.f].length,dj=tubes[m.t].length-1;for(let k=0;k<m.n;k++)tubes[m.f].push(tubes[m.t].pop());sel=-1;vuela(m.t,m.f,m.n,dj,j0);sfx('click')};
-  start.onclick=()=>{deal();running=true;fin=null;start.style.display='none';hud.textContent='0 movimientos'};
-  deal();bucle(cv,paso);
-  cv.onpointerdown=e=>{if(!running||vuelos.some(v=>v.t<.2))return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*devicePixelRatio,g=geom();let idx=-1;
-    tubes.forEach((t,i)=>{if(Math.abs(x-g.cx(i))<(g.tw+g.gap)/2)idx=i});
+  ub.onclick=()=>{if(!running||vuelos.length)return;if(s){const m=s.hist.at(-1);if(!m)return;const j0=tubes[m.a].length,dj=tubes[m.b].length-1;deshazBol(s);sel=-1;guia=null;avisoT=0;vuela(m.b,m.a,m.n,dj,j0);sfx('click');marca();return}const m=hist.pop();if(!m)return;const j0=tubes[m.f].length,dj=tubes[m.t].length-1;for(let k=0;k<m.n;k++)tubes[m.f].push(tubes[m.t].pop());sel=-1;vuela(m.t,m.f,m.n,dj,j0);sfx('click')};
+  // La pista vuelve atrás si por ahí ya no se podía y señala el siguiente movimiento. Cuesta 3, pero es gratis si no queda ninguno
+  pb.onclick=()=>{if(!running||!s||vuelos.length||guia)return;const gratis=atascadoBol(s),r=pistaBol(s);if(!r.va)return;for(let i=0;i<r.atras;i++)deshazBol(s);if(!gratis)s.mov+=PISTA_BOL;sel=-1;guia=r.va;sfx('good');di(r.atras?'Por ahí no salía: he vuelto atrás':gratis?'Sigue la flecha':`Sigue la flecha · +${PISTA_BOL} movimientos`)};
+  const celebra=(i,ball)=>setTimeout(()=>{if(!cv.isConnected||!tubes[i])return;const q=geom(),{y0,th}=q.T[i];fx.burst(q.cx(i),y0+th/2,s?COLORES_BOL[G(ball)]:col(ball),18,420);fx.aro(q.cx(i),y0,q.tw*.6,'#ffd23f');fx.pop(q.cx(i),y0-20*q.u,conR?`¡${fam[G(ball)].n}!`:'¡Tubo!','#4ee06b');if(conR)apuntar({materia:partida%2?'maths':'ingles'},true)},600);
+  function pasa(a,b){ // un movimiento en el mapa
+    const dj=tubes[a].length-1,j0=tubes[b].length,ball=tubes[a][dj],cerca=faltanBol(s),n=mueveBol(s,a,b);moves=s.mov;vuela(a,b,n,dj,j0);sel=-1;guia=null;avisoT=0;marca();if(lleno(tubes[b]))celebra(b,ball);
+    if(cerca&&!faltanBol(s)){const S=s;setTimeout(()=>{if(!cv.isConnected||s!==S||!running)return;const q=geom(),i=s.cierre.i;fx.burst(q.cx(i),q.T[i].y0+q.T[i].th/2,'#ffc928',22,460);sfx('coin');di('¡Candado abierto! Otro tubo para ti')},700)}
+    if(acabadoBol(s)){running=false;fin='espera';setTimeout(()=>{if(!cv.isConnected)return;moves=s.mov;gana=medallasConBol(s,moves);const p=load();apuntaMedallasBol(p,nivel,gana);save(p);fin='¡Todo ordenado!';fx.fiesta(cv.width);const stars=premioBol(s,moves);addStars(stars);hud.textContent=`+${stars} estrellas`;start.textContent=nivel<PANTALLAS_BOL.length?'▶ Siguiente':'▶ Otra vez';start.style.display='block'},1200)}
+    else if(atascadoBol(s))di('Sin salida: deshaz o pide una pista',6)}
+  start.onclick=()=>{if(enMapa()&&gana&&nivel<PANTALLAS_BOL.length)nivel++;gana=0;deal();running=true;fin=null;start.style.display='none';marca();pon()};
+  const menu=document.createElement('div');menu.className='moto-menu';menu.innerHTML=`<button><span>Mapa</span><b></b>${ESTRELLA}</button>`;menu.onclick=e=>e.stopPropagation();if(!copaHook.fn)box.appendChild(menu);
+  let medido='';function pon(){menu.style.display=running||!enMapa()?'none':'';const k=`${enMapa()}|${gana}|${nivel}|${running}`;if(k===medido)return;medido=k;menu.querySelector('b').textContent=totalMedallas({med:medallasBol(load())});if(!running&&!fin&&!!s!==enMapa())deal()}
+  function irA(n){nivel=n;fin=null;gana=0;hud.textContent='';start.textContent='▶ Empezar';deal();pon()}
+  menu.firstChild.onclick=()=>{sfx('click');const p=load();mapa(box,{max:abiertasBol(p),med:medallasBol(p)},nivel,irA,{total:PANTALLAS_BOL.length,ambiente:SALAS,zona:i=>mundoBol(i+1),fondo:'#9bdde8',yo:c=>{c.width=c.height=104;bolaMapa(c.getContext('2d'),52,50,40,3)}})};
+  deal();pon();bucle(cv,paso);
+  cv.onpointerdown=e=>{if(!running||vuelos.some(v=>v.t<.2))return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*devicePixelRatio,y=(e.clientY-r.top)*devicePixelRatio,g=geom();let idx=-1;
+    tubes.forEach((t,i)=>{const dy=g.T[i].base-g.b*2.6-y;if(Math.abs(x-g.cx(i))<(g.tw+g.gap)/2&&(!s||Math.abs(dy)<g.paso/2))idx=i});
     if(idx<0)return;haptic(8);
+    if(s&&cerradoBol(s,idx)){const k=faltanBol(s);di(k===1?'Completa un tubo para abrirlo':`Completa ${k} tubos para abrirlo`);nope={i:idx,t:.3};sfx('bad');return}
     if(sel<0){if(tubes[idx].length&&!lleno(tubes[idx])){sel=idx;alza=0;sfx('click')}else nope={i:idx,t:.3};return}
     if(sel===idx){sel=-1;return}
+    if(s){if(pasanBol(s,sel,idx))pasa(sel,idx);else if(tubes[idx].length&&!lleno(tubes[idx])){nope={i:idx,t:.25};sel=idx;alza=0;sfx('click')}else nope={i:idx,t:.3};return}
     const from=tubes[sel],to=tubes[idx],ball=from[from.length-1];
     if(to.length<4&&(!to.length||G(to[to.length-1])===G(ball))){
       // Mover todas las iguales de arriba que quepan
       const dj=from.length-1,j0=to.length;let n=0;while(from.length&&G(from[from.length-1])===G(ball)&&to.length<4){to.push(from.pop());n++}
       moves++;hud.textContent=moves+(moves===1?' movimiento':' movimientos');hist.push({f:sel,t:idx,n});vuela(sel,idx,n,dj,j0);sel=-1;
-      if(lleno(to))setTimeout(()=>{if(!cv.isConnected)return;const q=geom();fx.burst(q.cx(idx),q.y0+q.th/2,col(ball),18,420);fx.aro(q.cx(idx),q.y0,q.tw*.6,'#ffd23f');fx.pop(q.cx(idx),q.y0-20*q.u,conR?`¡${fam[G(ball)].n}!`:'¡Tubo!','#4ee06b');if(conR)apuntar({materia:partida%2?'maths':'ingles'},true)},600);
+      if(lleno(to))celebra(idx,ball);
       if(tubes.every(t=>!t.length||lleno(t))){running=false;fin='espera';const stars=moves<=14?6:moves<=20?5:4; // vale completarlos en cualquier tubo
         setTimeout(()=>{if(!cv.isConnected)return;fin='¡Todo ordenado!';fx.fiesta(cv.width);addStars(stars);hud.textContent=`★ ¡Ordenado en ${moves}! +${stars} estrellas`;start.textContent='▶ Otra vez';start.style.display='block'},1200)}
     }else if(to.length&&to.length<4&&col(to[to.length-1])===col(ball)){ // mismo color, otra familia: se explica

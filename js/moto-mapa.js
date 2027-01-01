@@ -37,6 +37,11 @@ export const ISLAS = [['#8fdc86', '', `<path d="M0 0v-16" stroke="${K}" stroke-w
   ['#eef9ff', '', `<path d="M0 4v-10" stroke="${K}" stroke-width="9"/><path d="M-22-4h44L0-52z" fill="#3d8f7a" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M-10-30h20L0-50z" fill="#fff"/>`],
   ['#b98b80', '', `<path d="M-32 2q16-14 20-40h24q4 26 20 40z" fill="#5a3a3d" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M-11-37h22l-4 20-5-7-5 13-4-14z" fill="#ff7a2b"/><circle cx="2" cy="-48" r="6" fill="#ddd"/>`]];
 export const PRADOS = [['#cfe98a', '', `<path d="M-24 4v-26l10-16h28l10 16V4z" fill="#d9483b" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M-9 4v-18H9V4" fill="#fff3dc" stroke="${K}" stroke-width="3"/>`], ['#6cc47a', '', ISLAS[0][2]], MARES[0], ['#f0b065', '', ISLAS[1][2]]];
+// Los mundos de Ordena las bolas
+export const SALAS = [['#8fdde6', '', `<path d="M-6-46v18L-22 2q-2 6 4 6h36q6 0 4-6L6-28v-18z" fill="#fff" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M-14-10h28l6 13q0 2-2 2h-36q-2 0-2-2z" fill="#ff6b9d"/><path d="M-10-47h20" stroke="${K}" stroke-width="6" stroke-linecap="round"/>`],
+  ['#8a6fd0', '', `<circle cx="0" cy="-22" r="24" fill="#8b87a6" stroke="${K}" stroke-width="3"/><path d="M-8-28q0-9 8-9t8 8q0 6-8 9v4" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-8" r="3.5" fill="#fff"/>`],
+  ['#a9aec4', '', `<path d="M-26 4v-44h10v8h10v-8H6v8h10v-8h10V4z" fill="#d9deea" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M-8 4v-12a8 8 0 0 1 16 0V4z" fill="#8a5a34" stroke="${K}" stroke-width="3"/>`],
+  ['#ffc9e6', '', `<g fill="none" stroke-width="7"><path d="M-26 0a26 26 0 0 1 52 0" stroke="#ff5b6e"/><path d="M-19 0a19 19 0 0 1 38 0" stroke="#ffd23f"/><path d="M-12 0a12 12 0 0 1 24 0" stroke="#3f8cff"/></g><g fill="#fff" stroke="${K}" stroke-width="2"><ellipse cx="-20" cy="0" rx="13" ry="8"/><ellipse cx="20" cy="0" rx="13" ry="8"/></g>`]];
 const medallasDe = (g, n) => Math.max(0, Math.min(3, g.med[n] | 0));
 export const totalMedallas = g => Object.keys(g.med).reduce((s, n) => s + medallasDe(g, n), 0);
 // Se enseñan las abiertas y, detrás, unas cuantas cerradas hasta completar la fila

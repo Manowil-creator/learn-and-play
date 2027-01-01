@@ -948,3 +948,6 @@ body:has(.lesson,.session-screen,.viaje):not(:has(.bottom-nav)){padding-bottom:c
 .mm-jefe{position:absolute;left:50%;top:-20px;width:34px;height:24px;transform:translateX(-50%)}
 /* 4.76 Carrera de puentes a dos: al acabar, el menú va arriba para no tapar quién ha ganado */
 @media(orientation:landscape){.fruta-fin.puentes .moto-menu{flex-direction:row;left:calc(84px + env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top))}}
+/* Ordena las bolas (v4.78): la pista, encima de Deshacer en tumbado y a la derecha de pie */
+.bolas-pista{position:absolute;z-index:6;left:calc(14px + env(safe-area-inset-left));bottom:calc(74px + env(safe-area-inset-bottom));min-height:48px;margin:0;padding:.6rem 1.2rem;border-radius:var(--r2);background:var(--verde);border:3px solid var(--papel);color:var(--tinta);font-family:var(--titulo);font-size:var(--t2)}
+@media(orientation:portrait){.bolas-pista{left:auto;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom))}}
