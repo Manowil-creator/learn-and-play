@@ -126,3 +126,15 @@ export const ganados = p => { const t = suma(p); return GORROS.filter(g => g.m <
 export function gorroDe(p) { const l = ganados(p), g = p.rana && p.rana.g; return g === '' ? '' : (l.find(x => x.id === g) || l.at(-1) || { id: '' }).id; }
 export function ponGorro(p, id) { if (id && !ganados(p).some(g => g.id === id)) return false; p.rana = { ...(p.rana || {}), med: medallas(p), g: id }; return true; }
 
+
+// ---- El duelo de dos (v4.82): cada niño tiene su charca y los dos llevan las mismas pantallas, de fácil a difícil. Gana la ronda quien junta más puntos ----
+// come: puntos por dar el caramelo, y uno más por estrella. Con las tres estrellas se salpica de barro la charca del otro un momento
+export const DUELO = { seg: 45, come: 2, barro: 2.6, fallos: 2, pasa: 4, hueco: .75 };
+const BOMBOS = [[1, 10], [4, 20], [8, 30]], TANDA = 12; // pantallas que pueden salir en cada ronda
+export function tanda(ronda, azar = Math.random) {
+  const [a, b] = BOMBOS[Math.min(BOMBOS.length, Math.max(1, ronda)) - 1], l = Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l.slice(0, TANDA).sort((x, y) => x - y);
+}
+export const puntosDuelo = estrellas => DUELO.come + nat(estrellas);
+// El campo de cada lado va siempre tumbado, así los dos juegan a lo mismo; arriba queda sitio para el marcador
+export function campoDuelo(w, h, arriba) { const k = Math.min(w / 160, (h - arriba) / 100); return { vertical: false, k, x: (w - 160 * k) / 2, y: h - 100 * k }; }

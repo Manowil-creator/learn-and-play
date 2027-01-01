@@ -18,8 +18,10 @@ import { guiaHtml, pintaGuia } from './moto-guia.js';
 import { mapa, mapaMoto, MERCADOS, CHARCAS, MARES as MARES_MAPA, ISLAS, PRADOS, SALAS, ESCENARIOS, CUARTOS, totalMedallas, ESTRELLA } from './moto-mapa.js';
 import { rivalSVG } from './rivales.js';
 import { speak } from './speech.js';
-import { crea, nivel as nivelRana, campo, boca, mueve, cortar, explotar, soplar, cruza, camino, medallas as medallasRana, abiertas as abiertasRana, apuntaMedallas as apuntaMedallasRana, premio as premioRana, mundoDe as mundoRana, MUNDOS as MUNDOS_RANA, TOTAL as TOTAL_RANA, AYUDA as AYUDA_RANA, CON_AYUDA, BURBUJA, SETA, ZARZA, ALCANCE as SOPLA } from './rana.js';
-import { soltar, gorroDe, CUELGA, PORTAL, VIAJES } from './rana.js';
+import { nivel as nivelRana, campo, boca, camino, medallas as medallasRana, abiertas as abiertasRana, apuntaMedallas as apuntaMedallasRana, premio as premioRana, mundoDe as mundoRana, MUNDOS as MUNDOS_RANA, TOTAL as TOTAL_RANA, AYUDA as AYUDA_RANA, CON_AYUDA } from './rana.js';
+import { gorroDe } from './rana.js';
+import { creaMesa } from './rana-mesa.js';
+import { creaDueloRana } from './rana-duelo.js';
 import { pintaGorro, armario } from './rana-gorros.js';
 import { unidad, fruta, PULPA, burbuja, brillo, bola, porteria, portero, posePortero, levanta, tocaCuerpo, guantes, guantesEn, escenaMercado, escenaMar, escenaBosque, escenaConcierto, escenaCharca, escenaJuguetes, escenaEstadio } from './escenarios.js';
 import { FRUTAS, TALLA, REGALO, GIGANTE, HUECO, PUNTOS_ESTRELLA, oleada, premioCombo, record, apuntaRecord, final, TODAS, MUNDOS, PANTALLAS, mundoDe as mercadoDe, titulo, marcador as marcaMeta, cumplida, oleadaDe, medallas as medallasFruta, abiertas, apuntaMedallas } from './frutas.js';
@@ -246,7 +248,7 @@ export function bucle(cv,paso){let u=performance.now();const tick=now=>{if(!cv.i
 // Cartel de inicio y de fin, encima del botón de empezar (que está al 62 % de la altura)
 function cartel(ctx,w,h,titulo,sub,now,ancho=w*.9){const u=unidad(w,h),y=h*.5-62*u;ctx.fillStyle='rgba(29,20,64,.38)';ctx.fillRect(0,0,w,h);let s=50*u;ctx.font=`${s}px 'Lilita One',system-ui`;s*=Math.min(1,ancho/ctx.measureText(titulo).width);
   ctx.save();ctx.translate(w/2,y);ctx.scale(1+Math.sin(now/420)*.025,1+Math.sin(now/420)*.025);text(ctx,titulo,0,0,s,'#ffd23f');ctx.restore();
-  let z=21*u;ctx.font=`${z}px 'Lilita One',system-ui`;z*=Math.min(1,w*.94/ctx.measureText(sub).width);text(ctx,sub,w/2,y+34*u,z)}
+  let z=21*u;ctx.font=`${z}px 'Lilita One',system-ui`;z*=Math.min(1,ancho*1.044/ctx.measureText(sub).width);text(ctx,sub,w/2,y+34*u,z)}
 export const nota=(f,dur=.22,vol=.12)=>{if(isMuted())return;try{const a=unlock();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(vol,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.start();o.stop(a.currentTime+dur)}catch(e){}};
 
 function solFruta(ctx,it,r,now,u,col){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=col;ctx.lineWidth=5*u;for(let i=0;i<8;i++){const a=now/500+i*.785;ctx.beginPath();ctx.moveTo(it.x+Math.cos(a)*r*1.1,it.y+Math.sin(a)*r*1.1);ctx.lineTo(it.x+Math.cos(a)*r*1.5,it.y+Math.sin(a)*r*1.5);ctx.stroke()}ctx.restore()}
@@ -579,40 +581,27 @@ export function simon(app,back){
 
 // Alimenta a la rana: cortar cuerdas, explotar burbujas, soplar y soltar del imán. La física, el mapa y las medallas están en rana.js; las pantallas, en rana-niveles.js
 export function cutRope(app,back){
-  const{cv,ctx,hud,start}=shell(app,'Alimenta a la rana',icon('candy'),back),esc=escenaCharca();
-  let n=copaHook.fn?copaHook.rana:abiertasRana(load()),N,s,G,running=false,won=false,fin=null,gana=0,got=0,fallos=0,pasadas=0,toco=false,eatT=0,hearts=[],espera=0,sig=null,salto=0,giro=0,pal=null,palNivel=0,guia=null,gorro=gorroDe(load()),nuevo=null;
-  const fx=fxMake(),cabos=[],soplos=[],dedos=new Map(),box=cv.parentElement,R=retos(box); // cada dedo lleva su propio trazo: { x, y, trail }
-  const mundo=()=>mundoRana(n),X=x=>G.x+x*G.k,Y=y=>G.y+y*G.k;
+  const{cv,ctx,hud,start}=shell(app,'Alimenta a la rana',icon('candy'),back),esc=escenaCharca(),box=cv.parentElement,fx=fxMake();
+  const DIBUJOS={rana:drawFrogShape,estrella:drawStarShape,caramelo:drawCandyShape,text,nota,fxMake,pintaFilo},M=creaMesa(ctx,esc,fx,DIBUJOS); // la charca: física, dibujo y gestos (rana-mesa.js)
+  let n=copaHook.fn?copaHook.rana:abiertasRana(load()),N,s,G,running=false,won=false,fin=null,gana=0,got=0,fallos=0,pasadas=0,toco=false,hearts=[],espera=0,sig=null,pal=null,palNivel=0,guia=null,gorro=gorroDe(load()),nuevo=null,dos=false,duelo=null;
+  const dedos=new Map(),R=retos(box); // cada dedo lleva su propio trazo: { x, y, trail }
+  const mundo=()=>mundoRana(n),{X,Y}=M;
   // En el nivel experto, las tres estrellas llevan los trozos de una palabra en inglés; la misma hasta pasar de pantalla
   function palabra(){if(!_exp||!R.palabras.length)return;if(!pal||palNivel!==n){const l=palabrasDe(R.palabras,R.curso,w=>deletreable(w)&&(R.curso>2||w.en.length<=5)&&(!pal||w.en!==pal.w.en));const w=l[Math.floor(Math.random()*l.length)];pal={w,t:trozos(w.en)};palNivel=n}pinta()}
   const pinta=()=>{if(running&&pal)R.html(`<img src="${artPath(pal.w.art)}" alt=""><span class="trozos">${pal.t.map((x,i)=>`<i class="${s.estrellas[i]&&s.estrellas[i].got?'si':''}">${s.estrellas[i]&&s.estrellas[i].got?x:'_'.repeat(x.length)}</i>`).join('')}</span>`)};
   // La ayuda va en el marcador, donde no tapa nada, hasta que el niño hace algo
   const marca=()=>{hud.textContent=!running?'':!toco&&AYUDA_RANA[n]?AYUDA_RANA[n]:`Pantalla ${n} · ★ ${got} de 3`};
-  function setup(){G=campo(cv.width,cv.height,54*devicePixelRatio);N=nivelRana(n,G.vertical);s=crea(N,G.vertical);s.w=cv.width;s.h=cv.height;won=false;got=0;eatT=0;toco=false;cabos.length=soplos.length=0;giro=0;espera=0;sig=null;guia=fallos>=CON_AYUDA?camino(N,G.vertical):null}
+  function setup(){G=campo(cv.width,cv.height,54*devicePixelRatio);N=nivelRana(n,G.vertical);s=M.pon(N,G);s.w=cv.width;s.h=cv.height;won=false;got=0;toco=false;espera=0;sig=null;guia=fallos>=CON_AYUDA?camino(N,G.vertical):null}
   const luego=(seg,f)=>{espera=seg;sig=f};
-  function cuerda(ax,ay,bx,by,L,u){const sag=Math.sqrt(Math.max(0,L*L-(bx-ax)**2-(by-ay)**2))*.45,mx=(ax+bx)/2,my=(ay+by)/2+sag;
-    ctx.lineCap='round';[['#6e4420',8],['#d9a05b',5]].forEach(([c,g])=>{ctx.strokeStyle=c;ctx.lineWidth=g*u;ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo(mx,my,bx,by);ctx.stroke()});
-    ctx.strokeStyle='rgba(110,68,32,.8)';ctx.lineWidth=1.8*u;const n=Math.max(3,Math.floor(L/(9*u)));for(let i=1;i<n;i++){const t=i/n,q=1-t,x=q*q*ax+2*q*t*mx+t*t*bx,y=q*q*ay+2*q*t*my+t*t*by;ctx.beginPath();ctx.moveTo(x-2.4*u,y-2.4*u);ctx.lineTo(x+2.4*u,y+2.4*u);ctx.stroke()}}
-  function come(u){won=true;eatT=1.2;salto=1;haptic(40);const b=boca(s),rx=X(s.rana.x),ry=Y(s.rana.y);fx.burst(X(b.x),Y(b.y),'#ff8fab',18,420);fallos=0;pasadas++;
+  function come(u){won=true;M.eatT=1.2;M.salto=1;haptic(40);const b=boca(s),rx=X(s.rana.x),ry=Y(s.rana.y);fx.burst(X(b.x),Y(b.y),'#ff8fab',18,420);fallos=0;pasadas++;
     for(let k=0;k<8;k++)hearts.push({x:rx+(Math.random()-.5)*150*u,y:ry-30*u,life:1+Math.random()});
     if(!copaHook.fn){const p=load();nuevo=apuntaMedallasRana(p,n,got);save(p)}
     const pts=got+2;addStars(pts,'',pasadas%3===0); // tres pantallas cuentan como una partida
     if(got===3)fx.fiesta(cv.width,60);if(pal){if(got===3)apuntar({materia:'ingles'},true);R.aviso(`${pal.w.en} = ${pal.w.es}`,true,1.5);if(!isMuted())speak(pal.w.en)}
     hud.textContent=`¡Ñam! ${got} de 3 estrellas · +${pts}`;
-    luego(1.5,()=>{running=false;gana=premioRana(got);if(nuevo){gorro=nuevo.id;salto=1;sfx('win');fx.fiesta(cv.width,60)}fin=nuevo?'¡Gorro nuevo!':n===TOTAL_RANA?'¡Has pasado el mapa!':got===3?'¡Perfecto!':'¡Ñam, qué rico!';start.textContent=n<TOTAL_RANA&&!copaHook.fn?'▶ Siguiente':'▶ Otra vez';start.style.display='block';hud.textContent='';dedos.clear();R.quita();pon()})}
+    luego(1.5,()=>{running=false;gana=premioRana(got);if(nuevo){gorro=nuevo.id;M.salto=1;sfx('win');fx.fiesta(cv.width,60)}fin=nuevo?'¡Gorro nuevo!':n===TOTAL_RANA?'¡Has pasado el mapa!':got===3?'¡Perfecto!':'¡Ñam, qué rico!';start.textContent=n<TOTAL_RANA&&!copaHook.fn?'▶ Siguiente':'▶ Otra vez';start.style.display='block';hud.textContent='';dedos.clear();R.quita();pon()})}
   function falla(r,u){fallos++;const x=X(s.c.x),y=Y(s.c.y);if(r==='pincha'){sfx('crash');haptic(40);fx.burst(x,y,'#ff4d6d',22,420)}else if(r==='cae'&&s.c.y>s.H*.9){sfx('splash');fx.burst(x,cv.height*.95,'#bdf0ff',20,480)}else sfx('bad');
     hud.textContent=r==='pincha'?'¡Ay, pincha! Prueba otra vez':r==='sube'?'¡Se fue volando! Prueba otra vez':s.c.y>s.H*.9?'¡Al agua! Prueba otra vez':'¡Se escapó! Prueba otra vez';luego(.9,()=>{setup();pinta();marca()})}
-  function piezas(u,t){
-    const H=cv.height,palo=(x,y)=>{if(y<H*.9)esc.poste(ctx,x,y,H,u)};
-    s.ventiladores.forEach(v=>palo(X(v.x)-v.d*19*u,Y(v.y)+14*u));s.setas.forEach(e=>palo(X(e.x),Y(e.y)+SETA*G.k*1.2));
-    if(s.rana.y<s.H*.78){[-1,1].forEach(k=>palo(X(s.rana.x)+k*62*u,Y(s.rana.y)+54*u));esc.tronco(ctx,X(s.rana.x),Y(s.rana.y)+44*u,u)}
-    s.setas.forEach(e=>esc.seta(ctx,X(e.x),Y(e.y),SETA*G.k,Math.max(0,1-(s.t-e.t)*4)));
-    s.zarzas.forEach(e=>esc.zarza(ctx,X(e.x),Y(e.y),ZARZA*G.k));
-    s.imanes.forEach(m=>esc.iman(ctx,X(m.x),Y(m.y),8*G.k,t,s.sujeto===m,m.cansado));
-    s.burbujas.forEach(b=>{if(b.usada)return;const y=Y(b.y)+Math.sin(t*2+b.x)*2*u;burbuja(ctx,X(b.x),y,BURBUJA*G.k,false,t);brillo(ctx,X(b.x),y,BURBUJA*G.k)});
-    s.ventiladores.forEach(v=>{const a=s.t-v.t;esc.ventilador(ctx,X(v.x),Y(v.y),v.d,u,a<.8?t*26:t*1.5)});
-    for(let i=soplos.length-1;i>=0;i--){const p=soplos[i];p.t+=p.dt;if(p.t>.5){soplos.splice(i,1);continue}ctx.strokeStyle='#fff';ctx.lineCap='round';ctx.lineWidth=3.5*u;ctx.globalAlpha=.85*(1-p.t/.5);for(let j=-1;j<2;j++){const x=X(p.x)+p.d*(14+p.t*2*(SOPLA-18)+Math.abs(j)*-6)*G.k,y=Y(p.y)+j*8*G.k;ctx.beginPath();ctx.moveTo(x-p.d*13*G.k,y);ctx.quadraticCurveTo(x-p.d*6*G.k,y+3*u*(j||1),x,y);ctx.stroke()}ctx.globalAlpha=1}
-  }
   // La mano enseña el gesto en la primera pantalla de cada pieza
   function mano(u,t){if(won||sig)return;const k=(t*.8)%1;let x,y;
     if(n===1&&!toco){x=X(s.c.x)+(k-.5)*130*u;y=Y((s.cuerdas[0].ay+s.c.y)/2)}
@@ -621,56 +610,45 @@ export function cutRope(app,back){
     else if(n===11&&s.ventiladores[0].t<0){x=X(s.ventiladores[0].x);y=Y(s.ventiladores[0].y)+Math.sin(t*7)*5*u}else return;
     ctx.globalAlpha=n===1?Math.sin(k*Math.PI):1;fluentImg(ctx,'index-pointing-up',x,y+26*u,50*u);ctx.globalAlpha=1}
   function paso(dt,now){
+    if(duelo){duelo.paso(dt,now);return}
     const w=cv.width,h=cv.height,t=now/1000;
     if(s.w!==w||s.h!==h){if(sig&&won){const e=espera,f=sig,g=got;setup();won=true;got=g;luego(e,f)}else{setup();if(running){marca();pinta()}}} // giró el móvil: se recoloca la pantalla
     const u=G.k/3.9;
     if(espera>0){espera-=dt;if(espera<=0&&sig){const f=sig;sig=null;f()}}
-    if(running&&!won&&!sig){const vivas=s.cuerdas.filter(c=>!c.cut),cx=s.c.x,cy=s.c.y,r=mueve(s,dt*(guia?.8:1));giro+=s.c.vx/s.W*dt*4;
-      s.estrellas.forEach((e,i)=>{if(e.got&&!e.visto){e.visto=true;got++;marca();sfx('coin');fx.aro(X(e.x),Y(e.y),24*u,'#ffd23f');fx.burst(X(e.x),Y(e.y),'#ffd23f',12,360);fx.pop(X(e.x),Y(e.y),pal?pal.t[i]:'+1');pinta()}});
-      (s.pasa||[]).forEach(q=>{if(q==='portal'){sfx('whoosh');haptic(20);s.portales.forEach(o=>o.bocas.forEach((b,i)=>{fx.aro(X(b.x),Y(b.y),34*u,i?'#ffd23f':'#8fe3ff');fx.burst(X(b.x),Y(b.y),i?'#ffd23f':'#8fe3ff',10,300)}));vivas.forEach(c=>cabos.push({ax:X(c.ax),ay:Y(c.ay),bx:X(cx),by:Y(cy),L:c.L*G.k,t:0}));return}
-        sfx('pop');if(q==='iman'){nota(180,.18,.14);haptic(20);fx.aro(X(s.sujeto?.x??cx),Y((s.sujeto?.y??cy)+CUELGA),36*u,'#fff');return}if(q==='seta'){nota(330,.2,.14);haptic(12)}else fx.aro(X(s.c.x),Y(s.c.y),40*u,'#bfeaff')});s.pasa=null;
-      if(r==='come')come(u);else if(r)falla(r,u)}
-    if(eatT>0)eatT-=dt;salto=Math.max(0,salto-dt*1.4);soplos.forEach(p=>{p.dt=dt});
+    if(running&&!won&&!sig){const r=M.avanza(dt*(guia?.8:1),(i,x,y)=>{got++;marca();fx.pop(x,y,pal?pal.t[i]:'+1');pinta()});if(r==='come')come(u);else if(r)falla(r,u)}
     esc.fondo(ctx,w,h,t,mundo());
-    if(guia&&!won&&running){ctx.fillStyle='rgba(255,255,255,.75)';guia.forEach(([x,y],i)=>{if(i%3===0){ctx.beginPath();ctx.arc(X(x),Y(y),4*u,0,7);ctx.fill()}})}
-    piezas(u,t);
-    s.cuerdas.forEach(r=>{const ax=X(r.ax),ay=Y(r.ay);ctx.fillStyle='#8a5a34';ctx.beginPath();ctx.roundRect(ax-19*u,ay-17*u,38*u,15*u,6*u);ctx.fill();ctx.strokeStyle='#5d3a1c';ctx.lineWidth=2.5*u;ctx.stroke();if(!r.cut)cuerda(ax,ay,X(s.c.x),Y(s.c.y),r.L*G.k,u);ctx.fillStyle='#cfd8e3';ctx.beginPath();ctx.arc(ax,ay,7*u,0,7);ctx.fill();ctx.strokeStyle='#5b6b7d';ctx.lineWidth=2.5*u;ctx.stroke()});
-    for(let i=cabos.length-1;i>=0;i--){const c=cabos[i];c.t+=dt;if(c.t>.7){cabos.splice(i,1);continue}ctx.globalAlpha=1-c.t/.7;cuerda(c.ax,c.ay,c.ax+(c.bx-c.ax)*(1-c.t),c.ay+(c.by-c.ay)*(1-c.t)+c.t*50*u,c.L*(1-c.t*.4),u);ctx.globalAlpha=1}
-    // La rana sigue el caramelo y abre la boca cuando se acerca
-    const b=boca(s),cerca=running&&!won&&Math.hypot(b.x-s.c.x,b.y-s.c.y)<44,rx=X(s.rana.x),ry=Y(s.rana.y);if(s.rana.y>=s.H*.78)esc.hoja(ctx,rx,ry+42*u,82*u);
-    drawFrogShape(ctx,rx,ry-Math.sin(salto*Math.PI)*24*u,u*(cerca?1.04:.94),eatT>0?'eat':cerca?'open':'idle',t,gorro);
-    s.portales.forEach(o=>o.bocas.forEach((b,i)=>esc.portal(ctx,X(b.x),Y(b.y),PORTAL*G.k,t,i,Math.max(0,1-(s.t-o.t)*3),s.viajes>=VIAJES)));
-    s.estrellas.forEach((e,i)=>{if(!e.got){const k=1+Math.sin(t*3+i)*.09,x=X(e.x),y=Y(e.y);ctx.fillStyle='rgba(255,230,120,.35)';ctx.beginPath();ctx.arc(x,y,25*u*k,0,7);ctx.fill();drawStarShape(ctx,x,y,(pal&&running?23:18)*u*k);if(pal&&running)text(ctx,pal.t[i],x,y+8*u,22*u)}});
+    M.pinta(h,t,dt,{guia:!won&&running?guia:null,atenta:running&&!won,oculto:won||!!(sig&&running),gorro,texto:pal&&running?i=>pal.t[i]:null});
     hearts=hearts.filter(q=>{q.y-=95*u*dt;q.life-=dt;ctx.globalAlpha=Math.min(1,Math.max(0,q.life)*1.6);drawHeartShape(ctx,q.x,q.y,13*u,'#ff5d8f');ctx.globalAlpha=1;return q.life>0});
-    if(!won&&!(sig&&running)){const x=X(s.c.x),y=Y(s.c.y);if(s.burbuja)burbuja(ctx,x,y,BURBUJA*G.k,false,t);drawCandyShape(ctx,x,y,25*u,giro+Math.sin(t*1.7)*.1);if(s.burbuja)brillo(ctx,x,y,BURBUJA*G.k)}
     if(running)mano(u,t);
     dedos.forEach(d=>pintaFilo(ctx,d.trail,u,now));
     fx.draw(ctx,dt);
+    if(dos){cartel(ctx,w,h,'Rojo contra Azul','Con tres estrellas salpicas de barro al otro',now);return}
     if(running&&!pal)palabra(); // las palabras pueden llegar con la partida empezada
-    if(!running){const z=unidad(w,h);cartel(ctx,w,h,fin||`Pantalla ${n} · ${MUNDOS_RANA[mundo()].n}`,fin?nuevo?nuevo.n:`${got} de 3 estrellas`:AYUDA_RANA[n]||'Da el caramelo a la rana',now);
+    if(!running){const z=unidad(w,h);cartel(ctx,w,h,fin||`Pantalla ${n} · ${MUNDOS_RANA[mundo()].n}`,fin?nuevo?nuevo.n:`${got} de 3 estrellas`:AYUDA_RANA[n]||'Da el caramelo a la rana',now,w>h?Math.min(w*.9,w-290*w/(cv.clientWidth||w)):w*.9);
       if(gana)for(let i=0;i<3;i++)drawStarShape(ctx,w/2+(i-1)*52*z,h*.5-(i===1?128:120)*z,(i===1?25:21)*z,i<got?'#ffd23f':'#6b5a7a')}
   }
-  start.onclick=()=>{if(gana&&n<TOTAL_RANA&&!copaHook.fn){n++;fallos=0}empieza()};
+  // Dos jugadores en el mismo móvil (rana-duelo.js). Al acabar se queda el resultado de cada uno en su lado
+  function empiezaDuelo(){fin=null;hud.textContent='';start.style.display='none';running=true;box.classList.remove('fruta-fin');box.classList.add('fruta-dos');pon();
+    duelo=creaDueloRana(cv,ctx,DIBUJOS,()=>{running=false;box.classList.replace('fruta-dos','fruta-fin');try{addStars(2)}catch(e){}start.textContent='▶ Revancha';start.style.display='block';pon()})}
+  start.onclick=()=>{if(dos){empiezaDuelo();return}if(gana&&n<TOTAL_RANA&&!copaHook.fn){n++;fallos=0}empieza()};
   function empieza(){gana=0;fin=nuevo=null;setup();fx.clear();hearts=[];running=true;start.style.display='none';pal=null;palabra();marca();pon()}
   // Mapa y repetir: solo con la partida parada y fuera de los campeonatos
-  const menu=document.createElement('div');menu.className='moto-menu';menu.innerHTML=`<button><span>Mapa</span><b></b>${ESTRELLA}</button><button>Gorros</button><button>Repetir</button>`;menu.onclick=e=>e.stopPropagation();if(!copaHook.fn)box.appendChild(menu);
-  const[plano,ropa,otra]=menu.children;ropa.onclick=()=>{sfx('click');armario(box,load,save,drawFrogShape,g=>{gorro=g})};
-  function pon(){menu.style.display=running?'none':'';plano.querySelector('b').textContent=totalMedallas({med:medallasRana(load())});otra.style.display=gana&&n<TOTAL_RANA?'':'none'}
-  function irA(k){n=k;fallos=0;fin=nuevo=null;gana=0;setup();start.textContent='▶ Empezar';pon()}
+  const menu=document.createElement('div');menu.className='moto-menu con-pistas';menu.innerHTML=`<button><span>Mapa</span><b></b>${ESTRELLA}</button><button>Gorros</button><button></button><button>Repetir</button>`;menu.onclick=e=>e.stopPropagation();if(!copaHook.fn)box.appendChild(menu);
+  const[plano,ropa,par,otra]=menu.children;par.onclick=()=>{sfx('click');if(dos){irA(n);return}dos=true;fallos=0;gana=0;fin=nuevo=null;setup();hud.textContent='';start.textContent='▶ Empezar';pon()};ropa.onclick=()=>{sfx('click');armario(box,load,save,drawFrogShape,g=>{gorro=g})};
+  function pon(){menu.style.display=running?'none':'';plano.querySelector('b').textContent=totalMedallas({med:medallasRana(load())});otra.style.display=gana&&n<TOTAL_RANA&&!dos?'':'none';par.textContent=dos?'1 jugador':'2 jugadores';plano.style.display=ropa.style.display=dos?'none':'';box.classList.toggle('en-duelo',dos)}
+  function irA(k){dos=false;duelo=null;box.classList.remove('fruta-fin','fruta-dos');hud.textContent='';n=k;fallos=0;fin=nuevo=null;gana=0;setup();start.textContent='▶ Empezar';pon()}
   plano.onclick=()=>{sfx('click');const p=load();mapa(box,{max:abiertasRana(p),med:medallasRana(p)},n,irA,{total:TOTAL_RANA,ambiente:CHARCAS,zona:i=>mundoRana(i+1),fondo:'#8fd6e8',yo:c=>{c.width=116;c.height=104;drawFrogShape(c.getContext('2d'),58,82,gorro?.44:.56,'idle',0,gorro)}})};
   otra.onclick=()=>{sfx('click');empieza()};
   setup();pon();bucle(cv,paso);
   const punto=e=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio;return[(e.clientX-r.left)*d,(e.clientY-r.top)*d]};
   const dedo=(e,x,y)=>dedos.set(e.pointerId,{x,y,trail:[{x,y,t:performance.now()}]}),hizo=()=>{if(!toco){toco=true;marca()}};
-  cv.onpointerdown=e=>{if(!running)return;const[x,y]=punto(e);dedo(e,x,y);if(won||sig)return;
-    if(s.sujeto&&Math.min(Math.hypot(x-X(s.sujeto.x),y-Y(s.sujeto.y)),Math.hypot(x-X(s.c.x),y-Y(s.c.y)))<15*G.k){const m=s.sujeto;soltar(s);hizo();sfx('pop');haptic(12);fx.aro(X(m.x),Y(m.y),38*G.k/3.9,'#ff8a8a');return}
-    if(s.burbuja&&Math.hypot(x-X(s.c.x),y-Y(s.c.y))<(BURBUJA+6)*G.k){explotar(s);hizo();sfx('pop');haptic(12);fx.aro(x,y,40*G.k/3.9,'#bfeaff');fx.burst(x,y,'#d6f3ff',14,300);return}
-    const i=s.ventiladores.findIndex(v=>Math.hypot(x-X(v.x),y-Y(v.y))<15*G.k);if(i>=0&&soplar(s,i)){const v=s.ventiladores[i];hizo();sfx('whoosh');haptic(12);soplos.push({x:v.x,y:v.y,d:v.d,t:0,dt:0})}};
-  cv.onpointermove=e=>{if(!running||(e.pointerType==='mouse'&&!e.buttons))return;const[x,y]=punto(e),d=dedos.get(e.pointerId);if(!d){dedo(e,x,y);return}
+  cv.onpointerdown=e=>{if(!running)return;const[x,y]=punto(e);if(duelo){duelo.baja(e.pointerId,x,y);return}dedo(e,x,y);if(won||sig)return;
+    if(M.toca(x,y))hizo()};
+  cv.onpointermove=e=>{if(!running||(e.pointerType==='mouse'&&!e.buttons))return;const[x,y]=punto(e),d=dedos.get(e.pointerId);if(duelo){duelo.mueve(e.pointerId,x,y);return}if(!d){dedo(e,x,y);return}
     d.trail.push({x,y,t:performance.now()});
-    if(!won&&!sig)s.cuerdas.forEach((c,i)=>{const ax=X(c.ax),ay=Y(c.ay),bx=X(s.c.x),by=Y(s.c.y),u=G.k/3.9;if(!c.cut&&cruza(d.x,d.y,x,y,ax,ay,bx,by,12*u)){cortar(s,i);hizo();cabos.push({ax,ay,bx,by,L:c.L*G.k,t:0});sfx('pop');haptic(12);fx.burst(x,y,'#d9a05b',8,240)}});
+    if(!won&&!sig&&M.corta(d.x,d.y,x,y))hizo();
     d.x=x;d.y=y};
-  cv.onpointerup=cv.onpointerleave=cv.onpointercancel=e=>dedos.delete(e.pointerId);
+  cv.onpointerup=cv.onpointerleave=cv.onpointercancel=e=>{dedos.delete(e.pointerId);if(duelo)duelo.sube(e.pointerId)};
 }
 
 // Ordena las bolas (estilo Ball Sort)
