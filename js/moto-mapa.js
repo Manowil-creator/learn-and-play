@@ -5,6 +5,7 @@ const K = '#1d1440';
 const estrella = si => `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l4 8.6 9.4 1.2-6.9 6.5 1.8 9.3L16 24l-8.3 4.6 1.8-9.3-6.9-6.5L12 11.6z" fill="${si ? '#ffd23f' : '#554d78'}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
 export const ESTRELLA = estrella(true).replace('#ffd23f', '#ff8a3d').replace('<svg', '<svg class="moneda"');
 const CANDADO = `<svg viewBox="0 0 24 26" aria-hidden="true"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="${K}" stroke-width="3.4"/><rect x="3" y="11" width="18" height="13" rx="3.5" fill="${K}"/></svg>`;
+const CORONA = `<svg class="mm-jefe" viewBox="0 0 40 28" aria-hidden="true"><path d="M5 25L2 7l10 7 8-12 8 12 10-7-3 18z" fill="#ffd23f" stroke="${K}" stroke-width="3" stroke-linejoin="round"/></svg>`;
 // Los cuatro ambientes, en el mismo orden que MUNDOS de moto.js: [campo, orilla, dibujo]
 const pino = (c, l) => `<path d="M0 0v-9" stroke="#6d4327" stroke-width="6"/><path d="M-19-7L0-42 19-7z" fill="${c}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M-9-26L0-42 9-26z" fill="${l}"/>`;
 export const AMBIENTE = [
@@ -36,8 +37,9 @@ export function sitios(total, ancho, col) {
 }
 
 export const mapaMoto = (box, g, nivel, piel, elige) => mapa(box, g, nivel, elige, { yo: c => pinta(c, piel, 'casco') });
+// jefe: en qué pantallas hay un jefe; llevan corona.
 // g: { max: última abierta, med }. total: cuántas hay (sin él, no se acaban); zona: ambiente de cada pantalla; yo: dibuja la marca de dónde está
-export function mapa(box, g, nivel, elige, { yo, total: hay = 0, ambiente = AMBIENTE, zona = i => i % 4, fondo = '#a9dca0', titulo = 'Mapa' }) {
+export function mapa(box, g, nivel, elige, { yo, total: hay = 0, ambiente = AMBIENTE, zona = i => i % 4, fondo = '#a9dca0', titulo = 'Mapa', jefe = () => false }) {
   const P = document.createElement('div'); P.className = 'mapa-moto';
   P.innerHTML = `<div class="g-cab"><button class="g-sale">◀ Volver</button><h3>${titulo}</h3><b class="g-saldo">${totalMedallas(g)} de ${3 * (hay || g.max)} ${ESTRELLA}</b></div><div class="mm-vista"></div>`;
   box.appendChild(P); const V = P.querySelector('.mm-vista'), cierra = () => { removeEventListener('resize', dibuja); P.remove(); };
@@ -50,7 +52,7 @@ export function mapa(box, g, nivel, elige, { yo, total: hay = 0, ambiente = AMBI
     const cosas = S.map((p, i) => p.x > w - w / col ? '' : `<g transform="translate(${p.x + w / col * .5} ${p.y - 26}) scale(.8)">${ambiente[zona(i)][2]}</g>`).join('');
     V.innerHTML = `<svg width="${w}" height="${alto}" aria-hidden="true"><rect width="100%" height="100%" fill="${fondo}"/>${zonas}${cosas}<path d="${d}" fill="none" stroke="${K}" stroke-width="34" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#c98a52" stroke-width="27" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f0c088" stroke-width="3" stroke-dasharray="12 14"/></svg>`
       + S.map((p, i) => { const n = i + 1, m = medallasDe(g, n), si = n <= g.max;
-        return `<button data-n="${n}" style="left:${p.x}px;top:${p.y}px" class="${m ? 'hecha' : si ? 'toca' : ''}" ${si ? '' : 'disabled'} aria-label="Pantalla ${n}${si ? `, ${m} de 3 medallas` : ', cerrada'}"><span class="mm-n">${si ? n : CANDADO}</span>${si ? `<span class="mm-e">${[1, 2, 3].map(k => estrella(k <= m)).join('')}</span>` : ''}</button>`; }).join('')
+        return `<button data-n="${n}" style="left:${p.x}px;top:${p.y}px" class="${m ? 'hecha' : si ? 'toca' : ''}" ${si ? '' : 'disabled'} aria-label="Pantalla ${n}${si ? `, ${m} de 3 medallas` : ', cerrada'}">${jefe(n) ? CORONA : ''}<span class="mm-n">${si ? n : CANDADO}</span>${si ? `<span class="mm-e">${[1, 2, 3].map(k => estrella(k <= m)).join('')}</span>` : ''}</button>`; }).join('')
       + `<canvas class="mm-yo" style="left:${S[nivel - 1].x}px;top:${S[nivel - 1].y - 22}px"></canvas>`;
     yo(V.querySelector('.mm-yo'));
     V.querySelectorAll('button').forEach(b => b.onclick = () => { cierra(); elige(+b.dataset.n); });

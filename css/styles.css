@@ -943,3 +943,6 @@ body:has(.lesson,.session-screen,.viaje):not(:has(.bottom-nav)){padding-bottom:c
 
 /* 4.73 Los gorros de la rana */
 .g-falta{margin:0;text-align:center;font-size:var(--t3)}.gorros .g-cosas{grid-auto-rows:max-content}.gorros .g-cosas .moneda,.gorros .g-saldo .moneda{width:1.1em;height:1.1em;vertical-align:-.2em}
+
+/* 4.74 Pantallas con jefe en el mapa */
+.mm-jefe{position:absolute;left:50%;top:-20px;width:34px;height:24px;transform:translateX(-50%)}

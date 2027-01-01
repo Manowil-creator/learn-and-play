@@ -43,25 +43,33 @@ export const premioCombo = n => n >= 2 ? n - 1 : 0;
 const nat = x => Number.isFinite(x) && x > 0 ? Math.min(1e6, Math.floor(x)) : 0;
 export function record(p) { const o = p.fruta && typeof p.fruta === 'object' ? p.fruta : {}; return { max: nat(o.max), ola: nat(o.ola) }; }
 // Cambia p; quien llama lo guarda. Dice si se ha batido uno anterior (la primera partida no bate nada)
-export function apuntaRecord(p, puntos, ola) { const a = record(p); p.fruta = { ...(p.fruta && typeof p.fruta === 'object' ? { med: medallas(p) } : {}), max: Math.max(a.max, nat(puntos)), ola: Math.max(a.ola, nat(ola)) }; return a.max > 0 && puntos > a.max; }
+export function apuntaRecord(p, puntos, ola) { const a = record(p); p.fruta = { ...resto(p), max: Math.max(a.max, nat(puntos)), ola: Math.max(a.ola, nat(ola)) }; return a.max > 0 && puntos > a.max; }
 export function final(puntos, nuevo) { return !puntos ? '¡Casi! Prueba otra vez' : nuevo ? '¡Nuevo récord!' : puntos >= 100 ? '¡Eres un ninja!' : '¡Buen trabajo!'; }
 
 // ---- El mapa (v4.48): 20 pantallas con una meta cada una, en cuatro mercados. Las medallas son los corazones que quedan al cumplirla ----
 export const MUNDOS = [{ n: 'Mercado', e: '' }, { n: 'Playa', e: 'coco' }, { n: 'Nieve', e: 'arandano' }, { n: 'Noche', e: 'pitaya' }]; // e: la fruta que solo sale allí
 export const POR_MUNDO = 5;
 export const mundoDe = n => Math.floor((n - 1) / POR_MUNDO);
-// Lo que hay que juntar en cada pantalla: una fruta, puntos, combos (combo3: de tres frutas o más), oleadas superadas o sandías gigantes
+// Lo que hay que juntar en cada pantalla: una fruta, puntos, combos (combo3: de tres frutas o más), oleadas superadas o sandías gigantes. La última de cada mercado es un jefe (v4.74)
 export const PANTALLAS = [
-  { fresa: 8 }, { puntos: 40 }, { combo: 6 }, { gigante: 1 }, { naranja: 8, manzana: 8 },
-  { coco: 10 }, { ola: 4 }, { puntos: 80 }, { combo3: 3 }, { coco: 9, pina: 9 },
-  { arandano: 14 }, { gigante: 2 }, { combo: 14 }, { puntos: 120 }, { arandano: 12, fresa: 12 },
-  { pitaya: 16 }, { ola: 5 }, { combo3: 7 }, { gigante: 3 }, { puntos: 160 },
+  { fresa: 8 }, { puntos: 40 }, { combo: 6 }, { gigante: 1 }, { sandion: 1 },
+  { coco: 10 }, { ola: 4 }, { puntos: 80 }, { combo3: 3 }, { capitan: 1 },
+  { arandano: 14 }, { gigante: 2 }, { combo: 14 }, { puntos: 120 }, { yeti: 1 },
+  { pitaya: 16 }, { ola: 5 }, { combo3: 7 }, { gigante: 3 }, { reina: 1 },
 ];
+// Los jefes: qué fruta son, golpes por mareo, cortes que pide para marearse, a qué velocidad se mueve, cuántas bombas tira y su truco. Cómo se juegan, en fruta-jefes.js
+export const JEFES = {
+  sandion: { n: 'Don Sandión', a: 'a Don Sandión', e: 'sandia', golpes: 4, pide: 6, vel: .7, bombas: .3, gorro: 'vaquero', bigote: true },
+  capitan: { n: 'Capitán Coco', a: 'al Capitán Coco', e: 'coco', golpes: 5, pide: 7, vel: .85, bombas: .4, truco: 'duro', gorro: 'pirata', parche: true },
+  yeti: { n: 'Yeti Arándano', a: 'al Yeti Arándano', e: 'arandano', golpes: 5, pide: 8, vel: 1, bombas: .5, truco: 'salta' },
+  reina: { n: 'Reina Pitaya', a: 'a la Reina Pitaya', ella: true, e: 'pitaya', golpes: 6, pide: 9, vel: 1.15, bombas: .6, truco: 'orbita', gorro: 'corona', pestanas: true },
+};
+export const clave = m => Object.keys(m)[0];
 const NOMBRE = { sandia: ['sandía', 'sandías'], manzana: ['manzana', 'manzanas'], naranja: ['naranja', 'naranjas'], fresa: ['fresa', 'fresas'], pina: ['piña', 'piñas'], kiwi: ['kiwi', 'kiwis'], melocoton: ['melocotón', 'melocotones'], coco: ['coco', 'cocos'], arandano: ['arándano', 'arándanos'], pitaya: ['pitaya', 'pitayas'],
   puntos: ['punto', 'puntos'], combo: ['combo', 'combos'], combo3: ['combo de 3', 'combos de 3'], ola: ['oleada', 'oleadas'], gigante: ['sandía gigante', 'sandías gigantes'] };
 const VERBO = { puntos: 'Haz', combo: 'Haz', combo3: 'Haz', ola: 'Supera', gigante: 'Rompe' };
-export const titulo = m => { const l = Object.entries(m); return `${VERBO[l[0][0]] || 'Corta'} ${l.map(([k, n]) => `${n} ${NOMBRE[k][n > 1 ? 1 : 0]}`).join(' y ')}`; };
-export const marcador = (m, h) => Object.entries(m).map(([k, n]) => `${Math.min(n, h[k] || 0)}/${n} ${NOMBRE[k][1]}`).join(' · ');
+export const titulo = m => { const l = Object.entries(m); return JEFES[l[0][0]] ? `Vence ${JEFES[l[0][0]].a}` : `${VERBO[l[0][0]] || 'Corta'} ${l.map(([k, n]) => `${n} ${NOMBRE[k][n > 1 ? 1 : 0]}`).join(' y ')}`; };
+export const marcador = (m, h) => JEFES[clave(m)] ? JEFES[clave(m)].n : Object.entries(m).map(([k, n]) => `${Math.min(n, h[k] || 0)}/${n} ${NOMBRE[k][1]}`).join(' · ');
 export const cumplida = (m, h) => Object.entries(m).every(([k, n]) => (h[k] || 0) >= n);
 // Oleada n de una pantalla: cada pantalla empieza un poco más difícil, y las frutas de la meta salen más
 // fallos: veces seguidas que no la ha pasado; cada dos, un poco más fácil, para que nadie se quede atascado
@@ -74,7 +82,22 @@ export function oleadaDe(pantalla, n, azar = Math.random, fallos = 0) {
 export const medallas = p => { const o = p.fruta && typeof p.fruta === 'object' && p.fruta.med && typeof p.fruta.med === 'object' ? p.fruta.med : {}, r = {}; PANTALLAS.forEach((_, i) => { const v = Math.min(3, nat(o[i + 1])); if (v) r[i + 1] = v; }); return r; };
 export const abiertas = p => { const m = medallas(p); let n = 1; while (n < PANTALLAS.length && m[n]) n++; return n; };
 // Cambia p; quien llama lo guarda
-export function apuntaMedallas(p, pantalla, n) { const m = medallas(p); m[pantalla] = Math.max(m[pantalla] || 0, Math.min(3, nat(n))); p.fruta = { ...record(p), med: m }; }
+export function apuntaMedallas(p, pantalla, n) { const m = medallas(p); m[pantalla] = Math.max(m[pantalla] || 0, Math.min(3, nat(n)));
+  const antes = filos(p).map(f => f.id); p.fruta = { ...record(p), ...resto(p), med: m }; if (JEFES[clave(PANTALLAS[pantalla - 1])]) p.fruta.jef = { ...vencidos(p), [pantalla]: 1 };
+  const l = filos(p).filter(f => !antes.includes(f.id)); if (!l.length) return null; const nuevo = l.find(f => f.jefe) || l.at(-1); p.fruta.filo = nuevo.id; return nuevo; // el del jefe manda
+}
+// Lo que se guarda además del récord, sin nada raro: medallas, jefes vencidos (jef) y el filo elegido
+const resto = p => { const o = p.fruta && typeof p.fruta === 'object' ? p.fruta : null; return o ? { med: medallas(p), ...(Object.keys(vencidos(p)).length ? { jef: vencidos(p) } : {}), ...(typeof o.filo === 'string' ? { filo: o.filo } : {}) } : {}; };
+export const vencidos = p => { const o = p.fruta && typeof p.fruta === 'object' && p.fruta.jef && typeof p.fruta.jef === 'object' ? p.fruta.jef : {}, r = {}; PANTALLAS.forEach((m, i) => { if (JEFES[clave(m)] && nat(o[i + 1])) r[i + 1] = 1; }); return r; };
+
+// ---- Los filos (v4.74): se ganan al juntar medallas (m) o al vencer a un jefe (jefe: su pantalla). Solo cambian el aspecto. Se dibujan en fruta-filos.js ----
+export const FILOS = [['fuego', 'Fuego', 6], ['agua', 'Agua', 12], ['flores', 'Flores', 19], ['rayo', 'Rayo', 27], ['arcoiris', 'Arcoíris', 36], ['galaxia', 'Galaxia', 48], ['oro', 'Oro', 60]].map(([id, n, m]) => ({ id, n, m }))
+  .concat([['sandia', 'Sandía', 5], ['pirata', 'Pirata', 10], ['nieve', 'Nieve', 15], ['reina', 'Reina', 20]].map(([id, n, jefe]) => ({ id, n, jefe, corto: `Pantalla ${jefe}`, como: titulo(PANTALLAS[jefe - 1]) })));
+export const suma = p => Object.values(medallas(p)).reduce((a, b) => a + b, 0);
+export const filos = p => { const t = suma(p), v = vencidos(p); return FILOS.filter(f => f.jefe ? v[f.jefe] : f.m <= t); };
+// Quien ya tenía medallas y aún no ha elegido lleva el mejor de los suyos
+export function filoDe(p) { const l = filos(p), g = p.fruta && p.fruta.filo; return g === '' ? '' : (l.find(f => f.id === g) || l.at(-1) || { id: '' }).id; }
+export function ponFilo(p, id) { if (id && !filos(p).some(f => f.id === id)) return false; p.fruta = { ...record(p), ...resto(p), filo: id }; return true; }
 
 // ---- Duelo de dos en el mismo móvil (v4.49): a los dos les sale la misma fruta a la vez. Al mejor de tres rondas ----
 export const DUELO = { rondas: 3, seg: 30, bomba: 3, regalo: 3 }; // bomba: puntos que quita; regalo: frutas del combo que le lanza una bomba al otro

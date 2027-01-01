@@ -1,7 +1,6 @@
 // Los gorros de la rana (v4.73): dibujos y armario. Cuáles hay y cuándo se ganan, en rana.js.
 import { GORROS, suma, ganados, gorroDe, ponGorro } from './rana.js';
-import { ESTRELLA } from './moto-mapa.js';
-import { sfx, haptic } from './audio.js';
+import { armario as abre } from './armario.js';
 
 const K = '#1d1440';
 const forma = (c, fill, f, g = 4) => { c.beginPath(); f(c); c.fillStyle = fill; c.fill(); if (g) { c.strokeStyle = K; c.lineWidth = g; c.lineJoin = c.lineCap = 'round'; c.stroke(); } };
@@ -29,20 +28,7 @@ export function pintaGorro(c, id, t = 0, arriba = false) {
   if (arriba) { raya(c, '#ff6b9d', 13, q => { q.moveTo(0, -2); q.quadraticCurveTo(6, -40, 0, -66); }); bola(c, 0, -70, 13, '#ff8fab', 0); }
 }
 
-// El armario: se prueba tocando. Los que faltan se pueden ver puestos y dicen cuántas medallas piden
-export function armario(box, lee, guarda, rana, alCambiar) {
-  const P = document.createElement('div'); P.className = 'garaje gorros'; let prueba = gorroDe(lee());
-  P.innerHTML = `<div class="g-cab"><button class="g-sale">◀ Volver</button><h3>Gorros</h3><b class="g-saldo">${suma(lee())} ${ESTRELLA}</b></div>
-  <div class="g-moto"><canvas role="img" aria-label="Tu rana"></canvas><p class="g-falta" role="status"></p></div><div class="g-lado"><div class="g-cosas"></div></div>`;
-  box.appendChild(P); const q = s => P.querySelector(s), cv = q('.g-moto canvas'), l = q('.g-cosas');
-  const lienzo = (c, id, t, y, z) => { const d = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (!w || !h) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const x = c.getContext('2d'); x.clearRect(0, 0, w, h); const k = Math.min(w / 200, h / z); rana(x, w / 2, h * y, k, 'idle', t, id); };
-  function todo() {
-    const p = lee(), m = suma(p), suyos = ganados(p).map(g => g.id), lleva = gorroDe(p);
-    l.innerHTML = [{ id: '', n: 'Sin gorro', m: 0 }, ...GORROS].map(g => { const si = !g.id || suyos.includes(g.id); return `<button data-id="${g.id}" class="${lleva === g.id ? 'lleva' : ''}" aria-pressed="${prueba === g.id}"><canvas></canvas><span>${g.n}</span><small>${lleva === g.id ? 'Puesto' : !g.id ? '&nbsp;' : si ? 'Es tuyo' : `${g.m} ${ESTRELLA}`}</small></button>`; }).join('');
-    l.querySelectorAll('button').forEach(b => { const id = b.dataset.id; lienzo(b.querySelector('canvas'), id, 0, .77, 240);
-      b.onclick = () => { prueba = id; const x = lee(); if (ponGorro(x, id)) { guarda(x); alCambiar(id); sfx('pop'); haptic(12); } else sfx('click'); const y = l.scrollTop; todo(); l.scrollTop = y; }; });
-    const g = GORROS.find(x => x.id === prueba), falta = g ? g.m - m : 0; q('.g-falta').textContent = falta > 0 ? `Te ${falta === 1 ? 'falta 1 medalla' : `faltan ${falta} medallas`}` : g ? g.n : 'Sin gorro';
-  }
-  const t0 = performance.now(), anima = () => { if (!P.isConnected) return; lienzo(cv, prueba, (performance.now() - t0) / 1000, .76, 245); requestAnimationFrame(anima); };
-  q('.g-sale').onclick = () => { sfx('click'); P.remove(); }; P.onclick = e => e.stopPropagation(); todo(); l.querySelector('.lleva')?.scrollIntoView({ block: 'nearest' }); anima();
-}
+// Su armario
+export const armario = (box, lee, guarda, rana, alCambiar) => abre(box, { titulo: 'Gorros', que: 'Tu rana', medallas: () => suma(lee()), cosas: [{ id: '', n: 'Sin gorro' }, ...GORROS], mias: () => ganados(lee()).map(g => g.id), lleva: () => gorroDe(lee()),
+  pon: id => { const p = lee(); if (!ponGorro(p, id)) return false; guarda(p); alCambiar(id); return true; },
+  pinta: (c, id, t, w, h, grande) => rana(c, w / 2, h * (grande ? .76 : .77), Math.min(w / 200, h / (grande ? 245 : 240)), 'idle', t, id) });
