@@ -39,7 +39,7 @@ test('la clasificación tiene a los cuatro, y sin llegar a la meta no hay podio'
   const a = newMoto(1); a.x = 3000; assert.equal(clasificacion(a, nuevosRivales(1))[3].id, 'yo');
 });
 
-test('garaje: precio fijo, algo gratis en cada estante y nada cambia la física', () => {
+test('garaje: precio fijo, algo gratis en cada estante y sin azar', () => {
   for (const [t, l] of Object.entries(TIENDAS)) { assert.equal(l[0].precio, 0, t); for (const x of l) assert.ok(Number.isInteger(x.precio) && x.n, x.id); }
   for (const f of ['moto-prendas.js', 'moto-garaje.js']) assert.doesNotMatch(readFileSync(new URL('../js/' + f, import.meta.url), 'utf8'), /Math\.random/);
   assert.doesNotMatch(readFileSync(new URL('../js/moto.js', import.meta.url), 'utf8'), /prendas|garaje/);
@@ -132,4 +132,25 @@ test('trucos: se cobran al caer bien, y no soltar a tiempo tira al piloto', asyn
     const bien = corre(n, SUELTA); assert.ok(bien.s.ganada && bien.s.trucos > 0, `pantalla ${n}`); assert.equal(bien.porTruco, 0); assert.equal(bien.monedas, bien.s.trucos * PAGA_TRUCO);
     const mal = corre(n, -1); assert.equal(mal.s.trucos, 0); assert.equal(mal.porTruco > 0, n > 2, `pantalla ${n}: solo castiga desde la 3`);
   }
+});
+
+// v4.80.0: mejoras
+import { MEJORAS, CUESTA, nivelMejora, mejoras, cuestaMejora, puedeMejorar, compraMejora } from '../js/moto-prendas.js';
+import { MEJORADO, MAX_MEJORA, MAX_CAIDAS, tramoEn, anguloCaida, wrapPi, landingKind } from '../js/moto.js';
+
+test('mejoras: se compran de una en una hasta el máximo, sin deudas, y se guardan y se juntan entre aparatos', () => {
+  assert.deepEqual(MEJORAS.map(m => m.id), Object.keys(MEJORADO)); assert.equal(CUESTA.length, MAX_MEJORA); assert.deepEqual([...CUESTA], [...CUESTA].sort((a, b) => a - b));
+  const g = lee({ gan: CUESTA[0] + CUESTA[1] }); assert.ok(puedeMejorar(g)); assert.equal(compraMejora(g, 'nada'), false); assert.ok(compraMejora(g, 'motor')); assert.ok(compraMejora(g, 'motor')); assert.equal(saldo(g), 0); assert.equal(compraMejora(g, 'motor'), false); assert.equal(puedeMejorar(g), false); assert.equal(nivelMejora(g, 'motor'), 2); assert.equal(cuestaMejora(g, 'motor'), CUESTA[2]);
+  assert.deepEqual(lee(JSON.parse(JSON.stringify(g))), g); assert.deepEqual(mejoras(g), { ...MEJORADO, motor: 2 }); g.gan = 1e5; for (const m of MEJORAS) while (compraMejora(g, m.id)); assert.deepEqual(Object.values(mejoras(g)), [3, 3, 3, 3, 3]); assert.equal(cuestaMejora(g, 'iman'), 0); assert.equal(puedeMejorar(g), false);
+  assert.deepEqual(lee({ tiene: ['mejora:motor4', 'mejora:motor0', 'mejora:x1', 'mejora:', 'mejora:motor1'] }).tiene, ['mejora:motor1']); assert.equal(nivelMejora(lee({ tiene: ['mejora:motor2'] }), 'motor'), 0);
+  const m = tiene => ({ p: {}, moto: { gan: 900, tiene } }), o = lee(fusion(null, m(['mejora:motor1']), m(['mejora:motor1', 'mejora:motor2', 'mejora:iman1'])).moto); assert.equal(nivelMejora(o, 'motor'), 2); assert.equal(nivelMejora(o, 'iman'), 1);
+});
+test('mejoras: se nota cada una, no hacen falta para ganar y con todas sigue haciendo falta equilibrio', () => {
+  const habil = s => { const k = tramoEn(s.x), I = { gas: true }; if (s.air) { const d = wrapPi(anguloCaida(s) - s.pitch - s.pitchV * .2); return { gas: d > .05, lean: d > .6, fwd: d < -.45 }; }
+    const z = k.zona && s.x > k.zona.a - 150 && s.x < k.zona.b ? k.zona.tipo : ''; if (z === 'hielo') I.gas = s.v < 130; else if (z === 'barro') { I.lean = s.rel < .45; I.gas = s.rel < .8; } else { if (s.rel > .5) I.gas = false; if (z) I.fwd = true; } I.turbo = k.turbo && k.r - s.x < 430 && k.r > s.x; return I; };
+  const corre = (n, mej, f) => { const s = newMoto(n, mej); for (let t = 0; t < 200 && !s.over; t += 1 / 60) stepMoto(s, f(s), 1 / 60); return s; }, todo = Object.fromEntries(Object.keys(MEJORADO).map(k => [k, 3]));
+  for (const n of [1, 2, 3, 4, 6, 9, 14, 20]) { const a = corre(n, null, habil); let antes = a.t; for (let v = 1; v <= 3; v++) { const b = corre(n, { motor: v }, habil); assert.ok(b.ganada && !b.hits, `pantalla ${n}, motor ${v}`); assert.ok(b.t < antes, `pantalla ${n}: ${b.t}`); antes = b.t; }
+    const c = corre(n, todo, habil); assert.ok(c.ganada && !c.hits && c.t < a.t * .93); const g = corre(n, todo, () => ({ gas: true })); assert.ok(!g.ganada && g.hits === MAX_CAIDAS, `solo gas en ${n}`); }
+  const gasta = v => { const s = newMoto(1, { turbo: v }); let t = 0; while (s.turbo > 0 && !s.crash && t < 9) { stepMoto(s, { turbo: true, fwd: true }, 1 / 60); t += 1 / 60; } return t; }; assert.ok(gasta(3) > gasta(0) * 1.8);
+  assert.equal(landingKind(.42, 0, 1), 'brusco'); assert.equal(landingKind(.42, 0, 1, 3), 'limpio'); assert.ok(corre(2, { iman: 3 }, habil).coins >= corre(2, null, habil).coins);
 });

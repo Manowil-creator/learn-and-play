@@ -206,13 +206,16 @@ function truco(s, input, dt, ev) {
   if (q.p <= 0) s.truco = null;
 }
 
-export function newMoto(n = 1) {
-  usarPantalla(n);
+// Mejoras de la moto (v4.80): nivel de 0 a 3 de cada una. Ayudan, pero el equilibrio lo sigue poniendo quien conduce
+export const MEJORADO = { motor: 0, turbo: 0, ruedas: 0, muelles: 0, iman: 0 }, MAX_MEJORA = 3;
+export const punta = mej => VMAX * (1 + .05 * (mej?.motor || 0));
+export function newMoto(n = 1, mejoras = null) {
+  usarPantalla(n); const mej = { ...MEJORADO, ...mejoras };
   return {
     pantalla: esPista(n) ? n.m + 1 : n, exig: exigencia(n), metaX: metaX(), t: 0, meta: 0, ganada: false, combo: 0, bache: -1,
     x: 0, v: 0, y: rideY(0), vy: 0, air: false, airT: 0, airFrom: 0, sec: null, rot: 0,
     pitch: slopeAngle(0), pitchV: 0, rel: 0, relV: 0, wheelie: 0, // rel: rueda delantera levantada
-    turbo: 40, turboOn: false, coins: 0, score: 0, dist: 0, hits: 0, saltos: 0,
+    mej, vmax: punta(mej), turbo: 40 + 15 * mej.turbo, turboOn: false, coins: 0, score: 0, dist: 0, hits: 0, saltos: 0,
     crash: null, inv: 0, minX: -120, squash: 0, over: false, reason: '', done: {}, shake: 0,
     truco: null, pulsado: false, hechos: [], trucos: 0, sig: Math.max(0, nivelDe(n) - 1),  // truco en marcha, los de este salto y los cobrados
   };
@@ -220,8 +223,8 @@ export function newMoto(n = 1) {
 
 // Aterrizaje según el ángulo de la moto frente al suelo: limpio, brusco o caída.
 export const margenes = exig => [.38, .8].map(q => q * (1 + (1 - exig) * .4));
-export function landingKind(pitch, ang, exig = 1) {
-  const diff = Math.abs(wrapPi(pitch - ang)), [bien, justo] = margenes(exig);
+export function landingKind(pitch, ang, exig = 1, muelles = 0) {
+  const diff = Math.abs(wrapPi(pitch - ang)), [bien, justo] = margenes(exig).map(q => q * (1 + .12 * muelles));
   return diff < bien ? 'limpio' : diff < justo ? 'brusco' : 'caida';
 }
 // Suelo donde va a caer: ángulo que hay que buscar en el aire (lo usa también el indicador).
@@ -295,33 +298,33 @@ function paso(s, input, dt, ev) {
   s.inv = Math.max(0, s.inv - dt); s.shake = Math.max(0, s.shake - dt);
   s.squash += (0 - s.squash) * Math.min(1, 7 * dt);
   s.turboOn = !!(input.turbo && s.turbo > 0 && !s.meta);
-  if (s.turboOn) { s.turbo = Math.max(0, s.turbo - 30 * dt); if (s.turbo === 0) ev.push('turbo-fin'); }
+  if (s.turboOn) { s.turbo = Math.max(0, s.turbo - 30 * (1 - .15 * s.mej.turbo) * dt); if (s.turbo === 0) ev.push('turbo-fin'); }
 
   if (!s.air) {
     const ang = slopeAngle(s.x), slope = Math.tan(ang);
     if (s.turboOn) s.v += 760 * dt;
-    else if (input.gas && s.v < VMAX && !s.meta) s.v += 350 * dt;
+    else if (input.gas && s.v < s.vmax && !s.meta) s.v += 350 * (1 + .15 * s.mej.motor) * dt;
     if (s.meta) s.v -= 520 * dt * Math.sign(s.v || 1);
     s.v -= s.v * .30 * dt + slope * 260 * dt;           // rozamiento y pendiente
-    if (s.v > VMAX && !s.turboOn) s.v -= (s.v - VMAX) * 1.6 * dt;
+    if (s.v > s.vmax && !s.turboOn) s.v -= (s.v - s.vmax) * 1.6 * dt;
     s.v = clamp(s.v, -140, VTURBO);
     if (!input.gas && Math.abs(s.v) < 30 && Math.abs(slope) < .3) s.v *= Math.max(0, 1 - 6 * dt);
     s.x += s.v * dt;
     if (s.x < s.minX) { s.x = s.minX; s.v = Math.max(0, s.v); }
 
-    const sec = tramoEn(s.x), z = sec.zona && s.x + HB > sec.zona.a && s.x < sec.zona.b ? sec.zona.tipo : '';
+    const sec = tramoEn(s.x), z = sec.zona && s.x + HB > sec.zona.a && s.x < sec.zona.b ? sec.zona.tipo : '', agarre = 1 - .22 * s.mej.ruedas;
     s.zona = z;
     if (z === 'barro' && s.rel < .16) {                  // rueda delantera hundida
-      s.v -= Math.max(0, s.v - 130) * 2.4 * dt;
+      s.v -= Math.max(0, s.v - 130) * 2.4 * agarre * dt;
       if (!s.done['h' + sec.i]) { s.done['h' + sec.i] = 1; ev.push('hundida'); }
     }
     if (z === 'hielo') {                                 // sin gas se desliza sin perder velocidad; con gas patina
       s.v += s.v * .27 * dt;
-      if (input.gas || s.turboOn) { s.v -= Math.max(0, s.v - 130) * 3.2 * dt; if (s.v > 160 && !s.done['h' + sec.i]) { s.done['h' + sec.i] = 1; ev.push('patina'); } }
+      if (input.gas || s.turboOn) { s.v -= Math.max(0, s.v - 130) * 3.2 * agarre * dt; if (s.v > 160 && !s.done['h' + sec.i]) { s.done['h' + sec.i] = 1; ev.push('patina'); } }
     }
     if (z === 'baches') {
       const k = Math.floor((s.x + HB - sec.zona.a) / (ZONAS.baches.L / ZONAS.baches.n));
-      if (k !== s.bache) { s.bache = k; const f = clamp((s.v - 270) / 300, 0, 1);
+      if (k !== s.bache) { s.bache = k; const f = clamp((s.v - 270) / 300, 0, 1) * agarre;
         if (f > .1) { s.relV += (input.fwd ? .25 : 1.75) * f * (.6 + .4 * s.exig); s.v *= 1 - .07 * f; s.squash = f * .8; ev.push('bache'); } }
     } else s.bache = -1;
     // Equilibrio: el gas levanta la rueda delantera (más a poca velocidad, cuesta arriba y con turbo);
@@ -368,7 +371,7 @@ function paso(s, input, dt, ev) {
   s.score += Math.max(0, s.v) * dt * .012;              // puntos por avanzar
 
   for (const sec of tramosEntre(s.x - 80, s.x + 80)) for (const p of sec.pick) {
-    if (s.done[p.id] || Math.hypot(p.x - s.x, p.y - (s.y + 48)) > 72) continue;
+    if (s.done[p.id] || Math.hypot(p.x - s.x, p.y - (s.y + 48)) > 72 + 30 * s.mej.iman) continue;
     s.done[p.id] = 1;
     if (p.type === 'moneda') { s.coins++; s.score += 10; ev.push('moneda'); }
     else { s.turbo = Math.min(100, s.turbo + 55); ev.push('turbo-carga'); }
@@ -394,7 +397,7 @@ function aterriza(s, sec, ev) {
     s.x = sec.pit.b + HB + 1;                               // por los pelos: la rueda trasera sube al borde
   }
   const ang = slopeAngle(s.x), q = s.truco ? s.truco.p : 0, largo = s.x - s.airFrom;
-  let kind = landingKind(s.pitch, ang, s.exig);
+  let kind = landingKind(s.pitch, ang, s.exig, s.mej.muelles);
   if (kind === 'caida') { caer(s, 'aterrizaje', ev); return; }
   if (q > .35 && s.exig > .7) { caer(s, 'truco', ev); return; } // en las dos primeras pantallas solo es un susto
   if (q > .15) kind = 'brusco';
@@ -409,7 +412,7 @@ function aterriza(s, sec, ev) {
   s.hechos = [];
   if (limpio) s.combo++; else s.combo = 0;
   if (Math.abs(s.rot) > 5) { s.score += 120; s.turbo = Math.min(100, s.turbo + 30); ev.push('voltereta'); }
-  else if (!limpio) { s.v *= .6; s.shake = .4; ev.push('brusco'); }
+  else if (!limpio) { s.v *= .6 + .1 * s.mej.muelles; s.shake = .4; ev.push('brusco'); }
   else if (largo > 900) { s.score += 60; ev.push('salto-largo'); }
   else { s.score += 30 * Math.min(5, s.combo); ev.push('aterrizaje'); }
   s.rel = clamp(wrapPi(s.pitch - ang), 0, .6); s.relV = 0; s.pitch = ang + s.rel; s.pitchV = 0;

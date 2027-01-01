@@ -26,7 +26,7 @@ test('se corre lo que se ha montado, sin cambiar piezas, y cada rampa tiene dond
       for (const x of s.items) assert.ok(x.x - x.w / 2 > s.lip && x.x + x.w / 2 <= s.zoneEnd, `${r} ${k}`); assert.ok(metaX() > tramo(2).end); assert.equal(mundoDe(q).id, 'desierto'); } }
 });
 test('solo con el gas no se gana casi nunca: sigue haciendo falta equilibrio', () => {
-  let gana = 0; for (let k = 0; k < 12; k++) { const p = { t: [['madera', 'conos', 'cuesta'], ['gigante', 'coche', ''], ['pared', 'lava', 'dunas']], r: 0 }; for (let j = 0; j < 3 + k % 4; j++) P.anade(p, 2 + j); if (corre(hecha(p.t, k % 4), { gas: true }).ganada) gana++; } assert.ok(gana <= 2, `${gana}`);
+  let gana = 0; for (let k = 0; k < 12; k++) { const p = { t: [['madera', 'conos', 'cuesta'], ['gigante', 'coche', ''], ['pared', 'lava', 'dunas']], r: 0 }; for (let j = 0; j < 3 + k % 4; j++) P.anade(p, P.saltos(k % 4)[(k + j * 5) % 12]); if (corre(hecha(p.t, k % 4), { gas: true }).ganada) gana++; } assert.ok(gana <= 2, `${gana}`);
 });
 test('los rivales la acaban y el turno de dos repite la carrera exacta', () => {
   const q = hecha([['camello', 'lava', 'dunas'], ['muelle', 'autobus', 'hielo'], ['pared', 'agua', 'barro'], ['plataforma', 'conos', 'cuesta']], 3);
@@ -37,21 +37,19 @@ test('los rivales la acaban y el turno de dos repite la carrera exacta', () => {
 test('las pantallas de siempre no cambian después de correr una pista propia', () => {
   const foto = n => { newMoto(n); return JSON.stringify([...Array(saltosDe(n)).keys()].map(tramo)); }, a = [1, 2, 7].map(foto); newMoto(hecha([['madera', 'conos', ''], ['pared', 'coche', ''], ['tierra', 'agua', '']])); assert.deepEqual([1, 2, 7].map(foto), a);
 });
-test('montar: añadir, quitar, mover y cambiar, con sus límites; cambiar borra el récord', () => {
-  const o = {}, id = P.nueva(o, 1000), p = o[id]; assert.equal(p.t.length, 3); assert.equal(P.quita(p, 0), 0); assert.equal(p.t.length, 3);
-  for (let k = 0; k < 20; k++) P.anade(p, 0); assert.equal(p.t.length, P.MAX_SALTOS); for (const s of p.t) assert.ok(cabe(s[0], s[1]), s.join());
-  assert.equal(P.mueve(p, 0, -1), 0); const a = p.t[0]; assert.equal(P.mueve(p, 0, 1), 1); assert.equal(p.t[1], a);
-  assert.equal(P.apuntaTiempo(p, 40), false); assert.equal(P.apuntaTiempo(p, 45), false); assert.equal(p.r, 40); assert.equal(P.apuntaTiempo(p, 39.5), true); P.pon(p, 0, 2, 'dunas'); assert.equal(p.r, 0);
-  P.pon(p, 0, 0, 'muelle'); P.pon(p, 0, 1, 'autobus'); assert.equal(p.t[0][1], 'autobus'); P.pon(p, 0, 0, 'plataforma'); assert.equal(p.t[0][1], 'conos'); P.pon(p, 0, 1, 'autobus'); assert.equal(p.t[0][1], 'conos');
-  while (P.puedeNueva(o)) assert.ok(P.nueva(o, 1000)); assert.equal(P.nueva(o), ''); assert.equal(Object.keys(o).length, 6); assert.equal(new Set(Object.values(o).map(q => q.n)).size, 6);
-  P.otroNombre(o, id); assert.equal(new Set(Object.values(o).map(q => q.n)).size, 6);
+test('montar: un toque pone un salto y otro lo quita; hasta tres no se guarda y cambiar borra el récord', () => {
+  const o = {}, p = P.vacia(o, 2, 1000); assert.equal(P.corrible(p), false); assert.equal(P.guardaPista(o, '', p), ''); assert.deepEqual(o, {});
+  for (let k = 0; k < 3; k++) assert.ok(P.anade(p, P.saltos(2)[k])); const id = P.guardaPista(o, '', p); assert.ok(id); assert.deepEqual(o[id].t, P.saltos(2).slice(0, 3).map(s => s.slice(1))); assert.equal(P.guardaPista(o, id, p), id);
+  P.quita(p, 0); P.guardaPista(o, id, p); assert.equal(o[id].t.length, 3, 'con dos se queda la última que valía'); for (let k = 0; k < 20; k++) P.anade(p, P.saltos(2)[k % 12]); assert.equal(p.t.length, P.MAX_SALTOS); assert.equal(P.anade(p, P.saltos(0)[0]), false);
+  assert.equal(P.apuntaTiempo(p, 40), false); assert.equal(P.apuntaTiempo(p, 45), false); assert.equal(p.r, 40); assert.equal(P.apuntaTiempo(p, 39.5), true); P.quita(p, 0); assert.equal(p.r, 0); P.apuntaTiempo(p, 30); P.ponMundo(p, 2); assert.equal(p.r, 30); P.ponMundo(p, 3); assert.equal(p.r, 0);
+  while (P.puedeNueva(o)) { const q = P.vacia(o, 0, 1000); P.sorpresa(q); assert.ok(P.guardaPista(o, '', q)); } const q = P.vacia(o, 0); P.sorpresa(q); assert.equal(P.guardaPista(o, '', q), ''); assert.equal(Object.keys(o).length, 6); assert.equal(new Set(Object.values(o).map(q => q.n)).size, 6);
 });
-test('todas las piezas tienen nombre', () => {
-  assert.deepEqual(Object.keys(P.N_RAMPA).sort(), Object.keys(RAMPAS).sort()); assert.deepEqual(Object.keys(P.N_OBST).sort(), Object.keys(OBSTACULOS).sort());
-  assert.deepEqual(Object.keys(P.N_ZONA).sort(), ['', ...Object.keys(ZONAS)].sort()); assert.equal(P.N_MUNDO.length, MUNDOS.length);
+test('doce saltos ya hechos por mundo: todos caben, cada mundo tiene los suyos y se pasan; la sorpresa no borra ni repite seguidos', () => {
+  for (let m = 0; m < 4; m++) { const l = P.saltos(m); assert.equal(l.length, 12); assert.equal(new Set(l.map(s => s[0])).size, 12); for (const [, r, o, z] of l) { assert.ok(cabe(r, o), `${r} ${o}`); assert.ok(!z || ZONAS[z]); for (const M of MUNDOS) if (M !== MUNDOS[m]) assert.ok(!M.propios.includes(o) || MUNDOS[m].propios.includes(o) || o === 'paja', `${o} en ${m}`); }
+    for (let k = 0; k < 6; k++) { const p = P.vacia({}, m); P.anade(p, l[k]); P.sorpresa(p); assert.equal(p.t.length, 5); assert.deepEqual(p.t[0], l[k].slice(1)); P.sorpresa(p); assert.equal(p.t.length, 6); p.t.forEach((s, i) => assert.notDeepEqual(s, p.t[i - 1])); const s = corre(hecha(p.t, m)); assert.ok(s.ganada && !s.hits); } }
 });
 test('guardado: ida y vuelta, y lo roto se tira', () => {
-  const g = lee({}); const id = P.nueva(g.pistas); P.anade(g.pistas[id], 1); assert.deepEqual(lee(JSON.parse(JSON.stringify(g))), g); assert.equal(saldo(g), 0);
+  const g = lee({}), n = P.vacia(g.pistas, 1); P.sorpresa(n); P.guardaPista(g.pistas, '', n); assert.deepEqual(lee(JSON.parse(JSON.stringify(g))), g); assert.equal(saldo(g), 0);
   const bien = ['madera', 'conos', ''], r = P.leePistas({ a: { t: [bien, bien, ['__proto__', 'x']] }, b: { t: [bien, bien, bien, ['plataforma', 'autobus', '']], n: 99, m: -4, r: 'x' }, '<b>': { t: [bien, bien, bien] }, c: null, d: 5 });
   assert.deepEqual(r, { b: { n: 11, m: 0, t: [bien, bien, bien], r: 0, c: 0 } }); for (const m of [null, [], 'x', 3]) assert.deepEqual(P.leePistas(m), {});
 });

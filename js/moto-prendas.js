@@ -1,7 +1,8 @@
-// El garaje de la moto (v4.40), sin DOM: qué hay, qué cuesta y cuántas monedas quedan. Todo cambia solo el aspecto:
-// ninguna compra hace correr más. Cada cosa tiene su precio a la vista y no hay sorpresas al azar.
+// El garaje de la moto (v4.40), sin DOM: qué hay, qué cuesta y cuántas monedas quedan. Las motos, los colores
+// y los cascos cambian solo el aspecto; las mejoras (v4.80) sí se notan al correr. Cada cosa tiene su precio a la vista y no hay sorpresas al azar.
 // c: chapa y traje; d: su tono oscuro; a: detalles; p: pantalón; q: su tono oscuro
 import { leePistas } from './moto-pistas.js';
+import { MAX_MEJORA } from './moto.js';
 export const COLORES = [
   { id: 'rojo', n: 'Rojo', precio: 0, c: '#e63946', d: '#b52a36', a: '#ffc93c', p: '#2f6fe4', q: '#1f4fa8' },
   { id: 'azul', n: 'Azul', precio: 60, c: '#2f6fe4', d: '#1f4fa8', a: '#ffc93c', p: '#e8edf3', q: '#c3ccd8' },
@@ -29,9 +30,18 @@ export const MODELOS = [
   { id: 'cohete', n: 'Cohete', precio: 700 },
 ];
 export const TIENDAS = { modelo: MODELOS, color: COLORES, casco: CASCOS };
+// Mejoras: tres niveles cada una, y siempre en orden. Lo que hacen está en moto.js. En la lista de compras van como mejora:motor1, mejora:motor2…
+export const MEJORAS = [
+  { id: 'motor', n: 'Motor', que: 'Corre más y acelera antes' },
+  { id: 'turbo', n: 'Turbo', que: 'Sales con más turbo y dura más' },
+  { id: 'ruedas', n: 'Ruedas', que: 'Agarran en barro, hielo y baches' },
+  { id: 'muelles', n: 'Amortiguadores', que: 'Perdonan más al caer' },
+  { id: 'iman', n: 'Imán', que: 'Atrae las monedas' },
+];
+export const CUESTA = [60, 140, 280];
 export const PREMIO = [40, 25, 15, 5], POR_MEDALLA = 20; // monedas por el puesto al llegar y por cada medalla nueva
 const DE_SERIE = { modelo: 'cross', color: 'rojo', casco: 'carrera', dorsal: '7' };
-const clave = (t, id) => t + ':' + id, cosa = k => { const [t, id] = String(k).split(':'); return (Object.hasOwn(TIENDAS, t) ? TIENDAS[t] : []).find(x => x.id === id); };
+const clave = (t, id) => t + ':' + id, cosa = k => { const [t, id] = String(k).split(':'); if (t === 'mejora') { const m = MEJORAS.find(x => x.id === String(id).slice(0, -1)), v = +String(id).at(-1); return m && v >= 1 && v <= MAX_MEJORA ? { id, precio: CUESTA[v - 1] } : undefined; } return (Object.hasOwn(TIENDAS, t) ? TIENDAS[t] : []).find(x => x.id === id); };
 
 // Lo guardado: max (pantalla), med (medallas por pantalla), gan (monedas ganadas corriendo), tiene (compras), tru (trucos hechos), esc (ya pasó por la escuela) puesto (lo que lleva) y pistas (las que ha hecho).
 // El saldo no se guarda: se calcula, y así al unir dos dispositivos no se pierde ni se inventa nada.
@@ -52,3 +62,10 @@ export function compra(g, t, id) {
 export const pon = (g, t, id) => esSuya(g, t, id) && !!(g.puesto[t] = id);
 // Todo lo que necesita el dibujo
 export const aspecto = p => ({ ...(COLORES.find(x => x.id === p.color) || COLORES[0]), casco: p.casco, modelo: p.modelo, dorsal: p.dorsal });
+
+// Nivel que tiene de una mejora, los de todas (para newMoto), lo que cuesta el siguiente y comprarlo
+export const nivelMejora = (g, id) => { let v = 0; while (v < MAX_MEJORA && g.tiene.includes(`mejora:${id}${v + 1}`)) v++; return v; };
+export const mejoras = g => Object.fromEntries(MEJORAS.map(m => [m.id, nivelMejora(g, m.id)]));
+export const cuestaMejora = (g, id) => CUESTA[nivelMejora(g, id)] || 0;
+export const puedeMejorar = g => MEJORAS.some(m => { const c = cuestaMejora(g, m.id); return c && saldo(g) >= c; });
+export function compraMejora(g, id) { const c = MEJORAS.some(m => m.id === id) && cuestaMejora(g, id); if (!c || saldo(g) < c) return false; g.tiene.push(`mejora:${id}${nivelMejora(g, id) + 1}`); return true; }
