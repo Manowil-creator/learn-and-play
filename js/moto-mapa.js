@@ -27,6 +27,11 @@ export const CHARCAS = [['#8ddf9a', '', junco],
   ['#4a4fa0', '', `<path d="M-6 0v-20h12v20z" fill="#fff1d6" stroke="${K}" stroke-width="3"/><path d="M-22-18q2-26 22-26t22 26q-22 8-44 0z" fill="#f0476a" stroke="${K}" stroke-width="3"/><circle cx="-8" cy="-28" r="4" fill="#fff"/><circle cx="8" cy="-32" r="5" fill="#fff"/>`],
   ['#9cc7cc', '', `<path d="M-13 0v-20a13 13 0 0 1 26 0v20" fill="none" stroke="${K}" stroke-width="15"/><path d="M-13-2v-18a13 13 0 0 1 26 0v18" fill="none" stroke="#e8483f" stroke-width="9"/><path d="M-13-2v-7M13-2v-7" stroke="#f2f7fb" stroke-width="9"/>`],
   ['#b08be0', '', `<g stroke="${K}" stroke-width="3"><circle cx="-12" cy="-14" r="13" fill="#2f7bd6"/><circle cx="13" cy="-34" r="13" fill="#ff8a3d"/></g><circle cx="-12" cy="-14" r="6" fill="#8fe3ff"/><circle cx="13" cy="-34" r="6" fill="#ffd23f"/>`]];
+// Los mares de Burbujas, en el orden de MUNDOS de burbujas.js
+export const MARES = [['#4fd3e6', '', `<path d="M0 0v-20M0-10l-14-14v-10M0-16l14-12v-12M0-20v-22" fill="none" stroke="${K}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0v-20M0-10l-14-14v-10M0-16l14-12v-12M0-20v-22" fill="none" stroke="#ff6b9d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`],
+  ['#d5f0fb', '', `<path d="M-24 0l8-30 10 8 8-24 12 20 8-6 4 32z" fill="#fff" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M2-44l12 20 8-6 4 30H6z" fill="#a9dcf5"/>`],
+  ['#5fb39a', '', `<path d="M0-22v-30M0-50l18 9-18 8" fill="#ff8a3d" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><path d="M-26-24h52l-9 24h-34z" fill="#8a5a34" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><circle cx="-8" cy="-13" r="4" fill="#ffd23f"/><circle cx="8" cy="-13" r="4" fill="#ffd23f"/>`],
+  ['#3a3f9a', '', `<path d="M-18-26a18 18 0 0 1 36 0z" fill="#b98cff" stroke="${K}" stroke-width="3"/><path d="M-11-24q-5 10 0 22M0-24q5 12 0 24M11-24q-5 10 0 22" fill="none" stroke="#e5ccff" stroke-width="4" stroke-linecap="round"/><circle cx="-6" cy="-33" r="3" fill="#fff"/>`]];
 const medallasDe = (g, n) => Math.max(0, Math.min(3, g.med[n] | 0));
 export const totalMedallas = g => Object.keys(g.med).reduce((s, n) => s + medallasDe(g, n), 0);
 // Se enseñan las abiertas y, detrás, unas cuantas cerradas hasta completar la fila
