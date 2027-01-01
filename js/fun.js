@@ -18,6 +18,8 @@ import { mapa, mapaMoto, MERCADOS, CHARCAS, totalMedallas, ESTRELLA } from './mo
 import { rivalSVG } from './rivales.js';
 import { speak } from './speech.js';
 import { crea, nivel as nivelRana, campo, boca, mueve, cortar, explotar, soplar, cruza, camino, medallas as medallasRana, abiertas as abiertasRana, apuntaMedallas as apuntaMedallasRana, premio as premioRana, mundoDe as mundoRana, MUNDOS as MUNDOS_RANA, TOTAL as TOTAL_RANA, AYUDA as AYUDA_RANA, CON_AYUDA, BURBUJA, SETA, ZARZA, ALCANCE as SOPLA } from './rana.js';
+import { soltar, gorroDe, CUELGA, PORTAL, VIAJES } from './rana.js';
+import { pintaGorro, armario } from './rana-gorros.js';
 import { unidad, fruta, PULPA, burbuja, brillo, bola, porteria, portero, posePortero, levanta, tocaCuerpo, guantes, guantesEn, escenaMercado, escenaMar, escenaBosque, escenaConcierto, escenaCharca, escenaLaboratorio, escenaJuguetes, escenaEstadio, escenaIslas } from './escenarios.js';
 import { FRUTAS, TALLA, REGALO, GIGANTE, HUECO, PUNTOS_ESTRELLA, oleada, premioCombo, record, apuntaRecord, final, TODAS, MUNDOS, PANTALLAS, mundoDe as mercadoDe, titulo, marcador as marcaMeta, cumplida, oleadaDe, medallas as medallasFruta, abiertas, apuntaMedallas } from './frutas.js';
 import { creaDuelo } from './fruta-duelo.js';
@@ -135,7 +137,7 @@ function drawCandyShape(ctx,x,y,r,rot=0){
   if(!fluentImg(ctx,'candy',x,y,r*2.6,rot)){ctx.save();ctx.translate(x,y);ctx.fillStyle='#ff4d6d';
     ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.restore()}
 }
-function drawFrogShape(ctx,x,y,s,state='idle',t=0){
+function drawFrogShape(ctx,x,y,s,state='idle',t=0,gorro=''){
   // state: idle | open (boca abierta, lengua fuera) | eat (ojos felices, mejillas)
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
   const bob=state==='eat'?Math.abs(Math.sin(t*14))*8:Math.sin(t*2.2)*2.5;
@@ -152,11 +154,12 @@ function drawFrogShape(ctx,x,y,s,state='idle',t=0){
   // Barriga
   ctx.fillStyle='#e6fcf5';ctx.beginPath();ctx.ellipse(0,30,42,30,0,0,7);ctx.fill();
   // Lengua
-  if(state==='open'){
+  const lengua=()=>{
     ctx.strokeStyle='#ff6b9d';ctx.lineWidth=13;ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(0,-6);ctx.quadraticCurveTo(6,-58,0,-96);ctx.stroke();
     ctx.fillStyle='#ff8fab';ctx.beginPath();ctx.arc(0,-100,13,0,7);ctx.fill();
-  }
+  };
+  if(state==='open'&&!gorro)lengua();
   // Boca
   if(state==='open'){
     ctx.fillStyle='#7f1d3a';ctx.beginPath();ctx.ellipse(0,-2,30,22,0,0,7);ctx.fill();
@@ -184,6 +187,7 @@ function drawFrogShape(ctx,x,y,s,state='idle',t=0){
       ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sd*31,-65,2.6,0,7);ctx.fill();
     }
   });
+  if(gorro)pintaGorro(ctx,gorro,t,state==='open');
   ctx.restore();
 }
 // Respuesta de un reto dentro del juego: un dibujo o un texto que se encoge si no cabe
@@ -483,10 +487,10 @@ export function simon(app,back){
     else{fx.burst(g.x,g.y,'#ff4d5e',30,600);sfx('bad');haptic(60);running=false;if(voz)fx.pop(g.x,g.y-g.R*.5,'Era '+EN[seq[step]],'#fff');const stars=Math.max(1,seq.length-1);fin=seq.length>5?'¡Qué memoria!':'¡Casi, casi!';addStars(stars);hud.textContent=`★ Nivel ${seq.length}\u00a0· +${stars} estrellas`;start.textContent='▶ Otra vez';start.style.display='block'}};
 }
 
-// Alimenta a la rana: cortar cuerdas, explotar burbujas y soplar. La física, el mapa y las medallas están en rana.js; las pantallas, en rana-niveles.js
+// Alimenta a la rana: cortar cuerdas, explotar burbujas, soplar y soltar del imán. La física, el mapa y las medallas están en rana.js; las pantallas, en rana-niveles.js
 export function cutRope(app,back){
   const{cv,ctx,hud,start}=shell(app,'Alimenta a la rana',icon('candy'),back),esc=escenaCharca();
-  let n=copaHook.fn?copaHook.rana:abiertasRana(load()),N,s,G,running=false,won=false,fin=null,gana=0,got=0,fallos=0,pasadas=0,toco=false,eatT=0,hearts=[],espera=0,sig=null,salto=0,giro=0,pal=null,palNivel=0,guia=null;
+  let n=copaHook.fn?copaHook.rana:abiertasRana(load()),N,s,G,running=false,won=false,fin=null,gana=0,got=0,fallos=0,pasadas=0,toco=false,eatT=0,hearts=[],espera=0,sig=null,salto=0,giro=0,pal=null,palNivel=0,guia=null,gorro=gorroDe(load()),nuevo=null;
   const fx=fxMake(),cabos=[],soplos=[],dedos=new Map(),box=cv.parentElement,R=retos(box); // cada dedo lleva su propio trazo: { x, y, trail }
   const mundo=()=>mundoRana(n),X=x=>G.x+x*G.k,Y=y=>G.y+y*G.k;
   // En el nivel experto, las tres estrellas llevan los trozos de una palabra en inglés; la misma hasta pasar de pantalla
@@ -501,11 +505,11 @@ export function cutRope(app,back){
     ctx.strokeStyle='rgba(110,68,32,.8)';ctx.lineWidth=1.8*u;const n=Math.max(3,Math.floor(L/(9*u)));for(let i=1;i<n;i++){const t=i/n,q=1-t,x=q*q*ax+2*q*t*mx+t*t*bx,y=q*q*ay+2*q*t*my+t*t*by;ctx.beginPath();ctx.moveTo(x-2.4*u,y-2.4*u);ctx.lineTo(x+2.4*u,y+2.4*u);ctx.stroke()}}
   function come(u){won=true;eatT=1.2;salto=1;haptic(40);const b=boca(s),rx=X(s.rana.x),ry=Y(s.rana.y);fx.burst(X(b.x),Y(b.y),'#ff8fab',18,420);fallos=0;pasadas++;
     for(let k=0;k<8;k++)hearts.push({x:rx+(Math.random()-.5)*150*u,y:ry-30*u,life:1+Math.random()});
-    if(!copaHook.fn){const p=load();apuntaMedallasRana(p,n,got);save(p)}
+    if(!copaHook.fn){const p=load();nuevo=apuntaMedallasRana(p,n,got);save(p)}
     const pts=got+2;addStars(pts,'',pasadas%3===0); // tres pantallas cuentan como una partida
     if(got===3)fx.fiesta(cv.width,60);if(pal){if(got===3)apuntar({materia:'ingles'},true);R.aviso(`${pal.w.en} = ${pal.w.es}`,true,1.5);if(!isMuted())speak(pal.w.en)}
     hud.textContent=`¡Ñam! ${got} de 3 estrellas · +${pts}`;
-    luego(1.5,()=>{running=false;gana=premioRana(got);fin=n===TOTAL_RANA?'¡Has pasado el mapa!':got===3?'¡Perfecto!':'¡Ñam, qué rico!';start.textContent=n<TOTAL_RANA&&!copaHook.fn?'▶ Siguiente':'▶ Otra vez';start.style.display='block';hud.textContent='';dedos.clear();R.quita();pon()})}
+    luego(1.5,()=>{running=false;gana=premioRana(got);if(nuevo){gorro=nuevo.id;salto=1;sfx('win');fx.fiesta(cv.width,60)}fin=nuevo?'¡Gorro nuevo!':n===TOTAL_RANA?'¡Has pasado el mapa!':got===3?'¡Perfecto!':'¡Ñam, qué rico!';start.textContent=n<TOTAL_RANA&&!copaHook.fn?'▶ Siguiente':'▶ Otra vez';start.style.display='block';hud.textContent='';dedos.clear();R.quita();pon()})}
   function falla(r,u){fallos++;const x=X(s.c.x),y=Y(s.c.y);if(r==='pincha'){sfx('crash');haptic(40);fx.burst(x,y,'#ff4d6d',22,420)}else if(r==='cae'&&s.c.y>s.H*.9){sfx('splash');fx.burst(x,cv.height*.95,'#bdf0ff',20,480)}else sfx('bad');
     hud.textContent=r==='pincha'?'¡Ay, pincha! Prueba otra vez':r==='sube'?'¡Se fue volando! Prueba otra vez':s.c.y>s.H*.9?'¡Al agua! Prueba otra vez':'¡Se escapó! Prueba otra vez';luego(.9,()=>{setup();pinta();marca()})}
   function piezas(u,t){
@@ -514,6 +518,7 @@ export function cutRope(app,back){
     if(s.rana.y<s.H*.78){[-1,1].forEach(k=>palo(X(s.rana.x)+k*62*u,Y(s.rana.y)+54*u));esc.tronco(ctx,X(s.rana.x),Y(s.rana.y)+44*u,u)}
     s.setas.forEach(e=>esc.seta(ctx,X(e.x),Y(e.y),SETA*G.k,Math.max(0,1-(s.t-e.t)*4)));
     s.zarzas.forEach(e=>esc.zarza(ctx,X(e.x),Y(e.y),ZARZA*G.k));
+    s.imanes.forEach(m=>esc.iman(ctx,X(m.x),Y(m.y),8*G.k,t,s.sujeto===m,m.cansado));
     s.burbujas.forEach(b=>{if(b.usada)return;const y=Y(b.y)+Math.sin(t*2+b.x)*2*u;burbuja(ctx,X(b.x),y,BURBUJA*G.k,false,t);brillo(ctx,X(b.x),y,BURBUJA*G.k)});
     s.ventiladores.forEach(v=>{const a=s.t-v.t;esc.ventilador(ctx,X(v.x),Y(v.y),v.d,u,a<.8?t*26:t*1.5)});
     for(let i=soplos.length-1;i>=0;i--){const p=soplos[i];p.t+=p.dt;if(p.t>.5){soplos.splice(i,1);continue}ctx.strokeStyle='#fff';ctx.lineCap='round';ctx.lineWidth=3.5*u;ctx.globalAlpha=.85*(1-p.t/.5);for(let j=-1;j<2;j++){const x=X(p.x)+p.d*(14+p.t*2*(SOPLA-18)+Math.abs(j)*-6)*G.k,y=Y(p.y)+j*8*G.k;ctx.beginPath();ctx.moveTo(x-p.d*13*G.k,y);ctx.quadraticCurveTo(x-p.d*6*G.k,y+3*u*(j||1),x,y);ctx.stroke()}ctx.globalAlpha=1}
@@ -522,6 +527,7 @@ export function cutRope(app,back){
   function mano(u,t){if(won||sig)return;const k=(t*.8)%1;let x,y;
     if(n===1&&!toco){x=X(s.c.x)+(k-.5)*130*u;y=Y((s.cuerdas[0].ay+s.c.y)/2)}
     else if(n===6&&s.burbuja){x=X(s.c.x);y=Y(s.c.y)+Math.sin(t*7)*5*u}
+    else if(n===21&&s.sujeto){x=X(s.sujeto.x);y=Y(s.sujeto.y)+Math.sin(t*7)*5*u}
     else if(n===11&&s.ventiladores[0].t<0){x=X(s.ventiladores[0].x);y=Y(s.ventiladores[0].y)+Math.sin(t*7)*5*u}else return;
     ctx.globalAlpha=n===1?Math.sin(k*Math.PI):1;fluentImg(ctx,'index-pointing-up',x,y+26*u,50*u);ctx.globalAlpha=1}
   function paso(dt,now){
@@ -529,9 +535,10 @@ export function cutRope(app,back){
     if(s.w!==w||s.h!==h){if(sig&&won){const e=espera,f=sig,g=got;setup();won=true;got=g;luego(e,f)}else{setup();if(running){marca();pinta()}}} // giró el móvil: se recoloca la pantalla
     const u=G.k/3.9;
     if(espera>0){espera-=dt;if(espera<=0&&sig){const f=sig;sig=null;f()}}
-    if(running&&!won&&!sig){const r=mueve(s,dt*(guia?.8:1));giro+=s.c.vx/s.W*dt*4;
+    if(running&&!won&&!sig){const vivas=s.cuerdas.filter(c=>!c.cut),cx=s.c.x,cy=s.c.y,r=mueve(s,dt*(guia?.8:1));giro+=s.c.vx/s.W*dt*4;
       s.estrellas.forEach((e,i)=>{if(e.got&&!e.visto){e.visto=true;got++;marca();sfx('coin');fx.aro(X(e.x),Y(e.y),24*u,'#ffd23f');fx.burst(X(e.x),Y(e.y),'#ffd23f',12,360);fx.pop(X(e.x),Y(e.y),pal?pal.t[i]:'+1');pinta()}});
-      (s.pasa||[]).forEach(q=>{sfx('pop');if(q==='seta'){nota(330,.2,.14);haptic(12)}else fx.aro(X(s.c.x),Y(s.c.y),40*u,'#bfeaff')});s.pasa=null;
+      (s.pasa||[]).forEach(q=>{if(q==='portal'){sfx('whoosh');haptic(20);s.portales.forEach(o=>o.bocas.forEach((b,i)=>{fx.aro(X(b.x),Y(b.y),34*u,i?'#ffd23f':'#8fe3ff');fx.burst(X(b.x),Y(b.y),i?'#ffd23f':'#8fe3ff',10,300)}));vivas.forEach(c=>cabos.push({ax:X(c.ax),ay:Y(c.ay),bx:X(cx),by:Y(cy),L:c.L*G.k,t:0}));return}
+        sfx('pop');if(q==='iman'){nota(180,.18,.14);haptic(20);fx.aro(X(s.sujeto?.x??cx),Y((s.sujeto?.y??cy)+CUELGA),36*u,'#fff');return}if(q==='seta'){nota(330,.2,.14);haptic(12)}else fx.aro(X(s.c.x),Y(s.c.y),40*u,'#bfeaff')});s.pasa=null;
       if(r==='come')come(u);else if(r)falla(r,u)}
     if(eatT>0)eatT-=dt;salto=Math.max(0,salto-dt*1.4);soplos.forEach(p=>{p.dt=dt});
     esc.fondo(ctx,w,h,t,mundo());
@@ -541,7 +548,8 @@ export function cutRope(app,back){
     for(let i=cabos.length-1;i>=0;i--){const c=cabos[i];c.t+=dt;if(c.t>.7){cabos.splice(i,1);continue}ctx.globalAlpha=1-c.t/.7;cuerda(c.ax,c.ay,c.ax+(c.bx-c.ax)*(1-c.t),c.ay+(c.by-c.ay)*(1-c.t)+c.t*50*u,c.L*(1-c.t*.4),u);ctx.globalAlpha=1}
     // La rana sigue el caramelo y abre la boca cuando se acerca
     const b=boca(s),cerca=running&&!won&&Math.hypot(b.x-s.c.x,b.y-s.c.y)<44,rx=X(s.rana.x),ry=Y(s.rana.y);if(s.rana.y>=s.H*.78)esc.hoja(ctx,rx,ry+42*u,82*u);
-    drawFrogShape(ctx,rx,ry-Math.sin(salto*Math.PI)*24*u,u*(cerca?1.04:.94),eatT>0?'eat':cerca?'open':'idle',t);
+    drawFrogShape(ctx,rx,ry-Math.sin(salto*Math.PI)*24*u,u*(cerca?1.04:.94),eatT>0?'eat':cerca?'open':'idle',t,gorro);
+    s.portales.forEach(o=>o.bocas.forEach((b,i)=>esc.portal(ctx,X(b.x),Y(b.y),PORTAL*G.k,t,i,Math.max(0,1-(s.t-o.t)*3),s.viajes>=VIAJES)));
     s.estrellas.forEach((e,i)=>{if(!e.got){const k=1+Math.sin(t*3+i)*.09,x=X(e.x),y=Y(e.y);ctx.fillStyle='rgba(255,230,120,.35)';ctx.beginPath();ctx.arc(x,y,25*u*k,0,7);ctx.fill();drawStarShape(ctx,x,y,(pal&&running?23:18)*u*k);if(pal&&running)text(ctx,pal.t[i],x,y+8*u,22*u)}});
     hearts=hearts.filter(q=>{q.y-=95*u*dt;q.life-=dt;ctx.globalAlpha=Math.min(1,Math.max(0,q.life)*1.6);drawHeartShape(ctx,q.x,q.y,13*u,'#ff5d8f');ctx.globalAlpha=1;return q.life>0});
     if(!won&&!(sig&&running)){const x=X(s.c.x),y=Y(s.c.y);if(s.burbuja)burbuja(ctx,x,y,BURBUJA*G.k,false,t);drawCandyShape(ctx,x,y,25*u,giro+Math.sin(t*1.7)*.1);if(s.burbuja)brillo(ctx,x,y,BURBUJA*G.k)}
@@ -549,22 +557,23 @@ export function cutRope(app,back){
     dedos.forEach(d=>pintaFilo(ctx,d.trail,u,now));
     fx.draw(ctx,dt);
     if(running&&!pal)palabra(); // las palabras pueden llegar con la partida empezada
-    if(!running){const z=unidad(w,h);cartel(ctx,w,h,fin||`Pantalla ${n} · ${MUNDOS_RANA[mundo()].n}`,fin?`${got} de 3 estrellas`:AYUDA_RANA[n]||'Da el caramelo a la rana',now);
+    if(!running){const z=unidad(w,h);cartel(ctx,w,h,fin||`Pantalla ${n} · ${MUNDOS_RANA[mundo()].n}`,fin?nuevo?nuevo.n:`${got} de 3 estrellas`:AYUDA_RANA[n]||'Da el caramelo a la rana',now);
       if(gana)for(let i=0;i<3;i++)drawStarShape(ctx,w/2+(i-1)*52*z,h*.5-(i===1?128:120)*z,(i===1?25:21)*z,i<got?'#ffd23f':'#6b5a7a')}
   }
   start.onclick=()=>{if(gana&&n<TOTAL_RANA&&!copaHook.fn){n++;fallos=0}empieza()};
-  function empieza(){gana=0;fin=null;setup();fx.clear();hearts=[];running=true;start.style.display='none';pal=null;palabra();marca();pon()}
+  function empieza(){gana=0;fin=nuevo=null;setup();fx.clear();hearts=[];running=true;start.style.display='none';pal=null;palabra();marca();pon()}
   // Mapa y repetir: solo con la partida parada y fuera de los campeonatos
-  const menu=document.createElement('div');menu.className='moto-menu';menu.innerHTML=`<button><span>Mapa</span><b></b>${ESTRELLA}</button><button>Repetir</button>`;menu.onclick=e=>e.stopPropagation();if(!copaHook.fn)box.appendChild(menu);
-  const[plano,otra]=menu.children;
+  const menu=document.createElement('div');menu.className='moto-menu';menu.innerHTML=`<button><span>Mapa</span><b></b>${ESTRELLA}</button><button>Gorros</button><button>Repetir</button>`;menu.onclick=e=>e.stopPropagation();if(!copaHook.fn)box.appendChild(menu);
+  const[plano,ropa,otra]=menu.children;ropa.onclick=()=>{sfx('click');armario(box,load,save,drawFrogShape,g=>{gorro=g})};
   function pon(){menu.style.display=running?'none':'';plano.querySelector('b').textContent=totalMedallas({med:medallasRana(load())});otra.style.display=gana&&n<TOTAL_RANA?'':'none'}
-  function irA(k){n=k;fallos=0;fin=null;gana=0;setup();start.textContent='▶ Empezar';pon()}
-  plano.onclick=()=>{sfx('click');const p=load();mapa(box,{max:abiertasRana(p),med:medallasRana(p)},n,irA,{total:TOTAL_RANA,ambiente:CHARCAS,zona:i=>mundoRana(i+1),fondo:'#8fd6e8',yo:c=>{c.width=116;c.height=104;drawFrogShape(c.getContext('2d'),58,66,.6)}})};
+  function irA(k){n=k;fallos=0;fin=nuevo=null;gana=0;setup();start.textContent='▶ Empezar';pon()}
+  plano.onclick=()=>{sfx('click');const p=load();mapa(box,{max:abiertasRana(p),med:medallasRana(p)},n,irA,{total:TOTAL_RANA,ambiente:CHARCAS,zona:i=>mundoRana(i+1),fondo:'#8fd6e8',yo:c=>{c.width=116;c.height=104;drawFrogShape(c.getContext('2d'),58,82,gorro?.44:.56,'idle',0,gorro)}})};
   otra.onclick=()=>{sfx('click');empieza()};
   setup();pon();bucle(cv,paso);
   const punto=e=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio;return[(e.clientX-r.left)*d,(e.clientY-r.top)*d]};
   const dedo=(e,x,y)=>dedos.set(e.pointerId,{x,y,trail:[{x,y,t:performance.now()}]}),hizo=()=>{if(!toco){toco=true;marca()}};
   cv.onpointerdown=e=>{if(!running)return;const[x,y]=punto(e);dedo(e,x,y);if(won||sig)return;
+    if(s.sujeto&&Math.min(Math.hypot(x-X(s.sujeto.x),y-Y(s.sujeto.y)),Math.hypot(x-X(s.c.x),y-Y(s.c.y)))<15*G.k){const m=s.sujeto;soltar(s);hizo();sfx('pop');haptic(12);fx.aro(X(m.x),Y(m.y),38*G.k/3.9,'#ff8a8a');return}
     if(s.burbuja&&Math.hypot(x-X(s.c.x),y-Y(s.c.y))<(BURBUJA+6)*G.k){explotar(s);hizo();sfx('pop');haptic(12);fx.aro(x,y,40*G.k/3.9,'#bfeaff');fx.burst(x,y,'#d6f3ff',14,300);return}
     const i=s.ventiladores.findIndex(v=>Math.hypot(x-X(v.x),y-Y(v.y))<15*G.k);if(i>=0&&soplar(s,i)){const v=s.ventiladores[i];hizo();sfx('whoosh');haptic(12);soplos.push({x:v.x,y:v.y,d:v.d,t:0,dt:0})}};
   cv.onpointermove=e=>{if(!running||(e.pointerType==='mouse'&&!e.buttons))return;const[x,y]=punto(e),d=dedos.get(e.pointerId);if(!d){dedo(e,x,y);return}

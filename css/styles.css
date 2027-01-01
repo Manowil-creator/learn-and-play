@@ -940,3 +940,6 @@ body:has(.lesson,.session-screen,.viaje):not(:has(.bottom-nav)){padding-bottom:c
   [data-encaja] .vineta{height:auto;max-height:calc(100vh - 170px)}
   .mas-abajo{left:auto;right:calc(50% + .6rem);transform:none;min-height:48px;padding:.2rem 1rem;font-size:var(--t2)}.mas-abajo:active{transform:translateY(3px)}
 }
+
+/* 4.73 Los gorros de la rana */
+.g-falta{margin:0;text-align:center;font-size:var(--t3)}.gorros .g-cosas{grid-auto-rows:max-content}.gorros .g-cosas .moneda,.gorros .g-saldo .moneda{width:1.1em;height:1.1em;vertical-align:-.2em}

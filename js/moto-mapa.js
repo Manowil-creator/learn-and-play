@@ -23,7 +23,9 @@ const junco = `<path d="M-9 0v-30M7 0v-40" stroke="${K}" stroke-width="8" stroke
 export const CHARCAS = [['#8ddf9a', '', junco],
   ['#f6bfe0', '', `<g stroke="${K}" stroke-width="3"><circle cx="-6" cy="-14" r="13" fill="#d8f5ff"/><circle cx="11" cy="-32" r="9" fill="#d8f5ff"/><circle cx="-8" cy="-42" r="6" fill="#d8f5ff"/></g>`],
   ['#ffd894', '', `<path d="M0 0v-30" stroke="${K}" stroke-width="8"/><path d="M0 0v-30" stroke="#fff" stroke-width="4"/><g stroke="${K}" stroke-width="2.5" stroke-linejoin="round"><path d="M0-32l-6-20h16z" fill="#ff8a3d"/><path d="M0-32l20-6v16z" fill="#ffd23f"/><path d="M0-32l6 20h-16z" fill="#ff8a3d"/><path d="M0-32l-20 6v-16z" fill="#ffd23f"/></g>`],
-  ['#4a4fa0', '', `<path d="M-6 0v-20h12v20z" fill="#fff1d6" stroke="${K}" stroke-width="3"/><path d="M-22-18q2-26 22-26t22 26q-22 8-44 0z" fill="#f0476a" stroke="${K}" stroke-width="3"/><circle cx="-8" cy="-28" r="4" fill="#fff"/><circle cx="8" cy="-32" r="5" fill="#fff"/>`]];
+  ['#4a4fa0', '', `<path d="M-6 0v-20h12v20z" fill="#fff1d6" stroke="${K}" stroke-width="3"/><path d="M-22-18q2-26 22-26t22 26q-22 8-44 0z" fill="#f0476a" stroke="${K}" stroke-width="3"/><circle cx="-8" cy="-28" r="4" fill="#fff"/><circle cx="8" cy="-32" r="5" fill="#fff"/>`],
+  ['#9cc7cc', '', `<path d="M-13 0v-20a13 13 0 0 1 26 0v20" fill="none" stroke="${K}" stroke-width="15"/><path d="M-13-2v-18a13 13 0 0 1 26 0v18" fill="none" stroke="#e8483f" stroke-width="9"/><path d="M-13-2v-7M13-2v-7" stroke="#f2f7fb" stroke-width="9"/>`],
+  ['#b08be0', '', `<g stroke="${K}" stroke-width="3"><circle cx="-12" cy="-14" r="13" fill="#2f7bd6"/><circle cx="13" cy="-34" r="13" fill="#ff8a3d"/></g><circle cx="-12" cy="-14" r="6" fill="#8fe3ff"/><circle cx="13" cy="-34" r="6" fill="#ffd23f"/>`]];
 const medallasDe = (g, n) => Math.max(0, Math.min(3, g.med[n] | 0));
 export const totalMedallas = g => Object.keys(g.med).reduce((s, n) => s + medallasDe(g, n), 0);
 // Se enseñan las abiertas y, detrás, unas cuantas cerradas hasta completar la fila
