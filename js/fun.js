@@ -14,13 +14,13 @@ import { paraCorrer, apuntaTiempo } from './moto-pistas.js';
 import { EQUIPOS as MOTEROS, RONDAS, nuevaGrabacion, graba, repite, avanza, nuevoDuelo, quien, pantalla, apunta, sigue, campeon } from './moto-dos.js';
 import { nuevaEscuela, avanzaEscuela, DICE, FIN } from './moto-escuela.js';
 import { guiaHtml, pintaGuia } from './moto-guia.js';
-import { mapa, mapaMoto, MERCADOS, CHARCAS, MARES as MARES_MAPA, totalMedallas, ESTRELLA } from './moto-mapa.js';
+import { mapa, mapaMoto, MERCADOS, CHARCAS, MARES as MARES_MAPA, ISLAS, totalMedallas, ESTRELLA } from './moto-mapa.js';
 import { rivalSVG } from './rivales.js';
 import { speak } from './speech.js';
 import { crea, nivel as nivelRana, campo, boca, mueve, cortar, explotar, soplar, cruza, camino, medallas as medallasRana, abiertas as abiertasRana, apuntaMedallas as apuntaMedallasRana, premio as premioRana, mundoDe as mundoRana, MUNDOS as MUNDOS_RANA, TOTAL as TOTAL_RANA, AYUDA as AYUDA_RANA, CON_AYUDA, BURBUJA, SETA, ZARZA, ALCANCE as SOPLA } from './rana.js';
 import { soltar, gorroDe, CUELGA, PORTAL, VIAJES } from './rana.js';
 import { pintaGorro, armario } from './rana-gorros.js';
-import { unidad, fruta, PULPA, burbuja, brillo, bola, porteria, portero, posePortero, levanta, tocaCuerpo, guantes, guantesEn, escenaMercado, escenaMar, escenaBosque, escenaConcierto, escenaCharca, escenaLaboratorio, escenaJuguetes, escenaEstadio, escenaIslas } from './escenarios.js';
+import { unidad, fruta, PULPA, burbuja, brillo, bola, porteria, portero, posePortero, levanta, tocaCuerpo, guantes, guantesEn, escenaMercado, escenaMar, escenaBosque, escenaConcierto, escenaCharca, escenaLaboratorio, escenaJuguetes, escenaEstadio } from './escenarios.js';
 import { FRUTAS, TALLA, REGALO, GIGANTE, HUECO, PUNTOS_ESTRELLA, oleada, premioCombo, record, apuntaRecord, final, TODAS, MUNDOS, PANTALLAS, mundoDe as mercadoDe, titulo, marcador as marcaMeta, cumplida, oleadaDe, medallas as medallasFruta, abiertas, apuntaMedallas } from './frutas.js';
 import { FILOS, filos, filoDe, ponFilo, suma as medallasDe, JEFES, clave } from './frutas.js';
 import { esJefe, creaJefe, avanzaJefe, cuentaFruta, pega, bombaDe, pintaJefe, pintaVida, RADIO } from './fruta-jefes.js';
@@ -28,7 +28,9 @@ import { pintaFilo, muestra } from './fruta-filos.js';
 import { armario as abreArmario } from './armario.js';
 import { MUNDOS as MARES, mundoDe as marDe, PANTALLAS as PANTALLAS_BUR, ESPECIALES, AYUDA as AYUDA_BUR, MAS, RAYO, titulo as tituloBur, marcador as marcaBur, crea as creaBur, avanza as avanzaBur, toca as tocaBur, acierto as aciertoBur, premio as premioBur, record as recordBur, medallas as medallasBur, abiertas as abiertasBur, apuntaMedallas as apuntaMedallasBur, apuntaRecord as apuntaRecordBur } from './burbujas.js';
 import { pintaBurbuja, pezDe } from './burbujas-dibujo.js';
-import { creaDuelo } from './fruta-duelo.js';
+import { creaDuelo, campo as campoDe, cual as cualDe, dentro as dentroDe } from './fruta-duelo.js';
+import { MUNDOS as MUNDOS_PU, PANTALLAS as PANTALLAS_PU, AYUDA as AYUDA_PU, MAX as MAX_PU, mundoDe as mundoPu, titulo as tituloPu, crea as creaPu, avanza as avanzaPu, puestoDe as puestoPu, medallasDe as medallasDePu, estrellasDe as estrellasPu, pistaDuelo, ganaDuelo, medallas as medallasPu, abiertas as abiertasPu, apuntaMedallas as apuntaMedallasPu } from './puentes.js';
+import { escenaPuentes, camara as camaraPu } from './puentes-dibujo.js';
 import { hayEjercicio, dejarEjercicio, ejercicio } from './entre.js';
 import { avisa, JUSTO } from './voz.js';
 import { cuentaTiempo } from './premio.js';
@@ -1114,7 +1116,7 @@ export function hillMoto(app,back){
 
 // Carrera de puentes: recoge fichas de tu color y construye tu puente
 // Mecánica inspirada en los juegos de puentes de Poki/MSN, con nombre y dibujos propios.
-function drawRunnerShape(ctx,x,y,s,col,carry,walk,dir,isPlayer){
+function drawRunnerShape(ctx,x,y,s,col,carry,walk,dir,nombre,gorro){
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
   // Sombra
   ctx.fillStyle='rgba(29,20,64,.28)';ctx.beginPath();ctx.ellipse(0,30,26,8,0,0,7);ctx.fill();
@@ -1151,323 +1153,98 @@ function drawRunnerShape(ctx,x,y,s,col,carry,walk,dir,isPlayer){
   ctx.fillStyle='rgba(255,143,171,.8)';[-20,20].forEach(cx=>{ctx.beginPath();ctx.arc(cx,4,6,0,7);ctx.fill()});
   ctx.strokeStyle='#1d1440';ctx.lineWidth=3.5;
   ctx.beginPath();ctx.arc(ex,2,10,.15*Math.PI,.85*Math.PI);ctx.stroke();
-  // Gorra
-  ctx.fillStyle='#1d1440';ctx.beginPath();ctx.arc(0,-24,19,Math.PI,0);ctx.fill();
-  ctx.beginPath();ctx.ellipse(14,-24,15,5,.15,0,7);ctx.fill();
-  drawStarShape(ctx,0,-33,7,'#ffd23f');
-  if(isPlayer){
+  if(gorro){ctx.save();ctx.translate(0,38);ctx.scale(.64,.64);pintaGorro(ctx,gorro,performance.now()/1000);ctx.restore()}
+  else{ctx.fillStyle='#1d1440';ctx.beginPath();ctx.arc(0,-24,19,Math.PI,0);ctx.fill();
+    ctx.beginPath();ctx.ellipse(14,-24,15,5,.15,0,7);ctx.fill();drawStarShape(ctx,0,-33,7,'#ffd23f')}
+  if(nombre){
     const ay=-80-Math.min(carry,12)*8.5+Math.sin(performance.now()/280)*4;
     ctx.fillStyle='#ffd23f';ctx.strokeStyle='#1d1440';ctx.lineWidth=3;
     ctx.beginPath();ctx.moveTo(0,ay+20);ctx.lineTo(-13,ay);ctx.lineTo(13,ay);ctx.closePath();ctx.fill();ctx.stroke();
-    text(ctx,'TÚ',0,ay-8,17,'#1d1440');
+    text(ctx,nombre,0,ay-8,20,'#fff');
   }
   ctx.restore();
 }
 
-export function bridgeRace(app,back){
-  const{cv,ctx,hud,start}=shell(app,'Carrera de puentes',icon('bridge'),back),islas=escenaIslas();
-  // Mundo lógico 1000x600, escalado a la pantalla
-  const W=1000,H=600,RIVER_X=392,FINISH_X=768,CELLS=10,CELL=(FINISH_X-RIVER_X)/CELLS;
-  const LANES=[168,300,432];
-  const DEFS=[
-    {col:'#2f9bff',dark:'#1663b8',name:'Tú',player:true,speed:232},
-    {col:'#ff4d5e',dark:'#c22536',name:'Rojo',speed:138,lane:0},
-    {col:'#37b24d',dark:'#1e7a34',name:'Verde',speed:146,lane:1},
-    {col:'#b04dff',dark:'#7b2cbf',name:'Morado',speed:132,lane:2},
-  ];
-  let puesto={},actors=[],tokens=[],bridges=[],parts=[],confetti=[];
-  let cd=0,running=false,finished=false,last=0,elapsed=0,joy=null,cam=null,keys={},finishOrder=[],msg='',msgT=0,audio=null;
-  const ac=new AbortController();
+export function bridgeRace(app,back){ // en el mapa (pantalla n) cada carrera tiene sus islas y sus trampas; a dos, la pantalla se parte. En los campeonatos, la carrera clásica
+  const{cv,ctx,hud,start}=shell(app,'Carrera de puentes',icon('bridge'),back),box=cv.parentElement,fx=fxMake(),d=()=>devicePixelRatio;box.classList.add('puentes');
+  const esc=escenaPuentes({sprite:(c,k,x,y,a,b)=>drawImg(c,KENNEY_GAMES[k],x,y,a,b),img:fluentImg,estrella:drawStarShape,text,listo:()=>Object.values(KENNEY_GAMES).every(k=>imgOf(k).naturalWidth),
+    corredor:(c,a,n)=>drawRunnerShape(c,a.x,a.y,1,a.col,a.lleva,a.paso,a.mareo>0?{x:0,y:0}:a.dir,n,a.gorro)});
+  let pantalla=copaHook.fn?0:abiertasPu(load()),fallos=0,gana=0,fin=null,dos=false,rondas=[],running=false,cd=0,descanso=0,parts=[],msg=['',''],msgT=[0,0],cams=[null,null];
+  const nueva=()=>{cams=[null,null];parts=[];msgT=[0,0];esc.puesto.clear();fx.clear();s=dos?creaPu(pistaDuelo(rondas.length),{dos:true}):creaPu(pantalla,{fallos,vel:copaHook.vel})};let s;nueva();
+  const joy=[null,null],keys={},ac=new AbortController(),mitad=()=>dos,zona=i=>dos?campoDe(i,cv.width,cv.height):{w:cv.width,h:cv.height,x:0,y:0,gira:false};
   // En el nivel experto, tres carteles en la isla: pasar por el correcto da 4 fichas de golpe
-  const R=retos(cv.parentElement,{textos:true});let pre=[],proxP=0;
-  function ponPregunta(){const q=R.nueva(),p=actors[0],xs=[110,215,310].sort(()=>Math.random()-.5);pre=q.ops.map((op,i)=>({op,x:xs[i],y:[128,300,472][i]}));pre.forEach(t=>{if(Math.hypot(t.x-p.x,t.y-p.y)<80)t.x=t.x>200?t.x-150:t.x+150})}
-  function mira(p,dt){if(!_exp)return;if(!R.q){proxP-=dt;if(proxP<=0&&!p.done)ponPregunta();return}
+  const R=retos(box,{textos:true});let pre=[],proxP=0;
+  const islaDe=a=>s.m.islas.findIndex(([p,q])=>a.x>=p&&a.x<q);
+  function ponPregunta(k){const q=R.nueva(),p=s.actores[0],[a,b]=s.m.islas[k],xs=[.36,.58,.8].map(z=>a+z*(b-a)).sort(()=>Math.random()-.5);pre=q.ops.map((op,i)=>({op,x:xs[i],y:[172,300,440][i],k}));pre.forEach(t=>{for(let v=0;v<30&&s.m.trampas.some(o=>o.k==='geiser'&&Math.hypot(o.x-t.x,o.y-t.y)<90);v++)t.x=a+(.34+Math.random()*.48)*(b-a)});pre.forEach(t=>{if(Math.hypot(t.x-p.x,t.y-p.y)<80)t.x+=t.x>(a+b)/2?-150:150})}
+  function mira(p,dt){if(!_exp||dos)return;const k=islaDe(p);if(R.q&&k>=0&&pre.length&&pre[0].k!==k){pre=[];R.quita();proxP=.5}
+    if(!R.q){proxP-=dt;if(proxP<=0&&!p.hecho&&k>=0&&k<s.m.islas.length-1)ponPregunta(k);return}
     const t=pre.find(t=>Math.abs(t.x-p.x)<52&&Math.abs(t.y-p.y)<34);if(!t)return;pre=[];R.responde(t.op.ok);proxP=t.op.ok?4:5;
-    if(t.op.ok){p.carry=Math.min(16,p.carry+4);sfx('coin');haptic(20);for(let k=0;k<12;k++)parts.push({x:t.x,y:t.y,vx:(Math.random()-.5)*220,vy:-60-Math.random()*120,life:.6,col:'#ffd23f',r:3+Math.random()*4});msg='¡Bien! +4 fichas';msgT=1.1}else{sfx('bad');haptic(30)}}
-
-  function beep(freq,dur=.09,vol=.07){
-    if(isMuted())return;
-    try{
-      audio=audio||unlock();if(!audio)return;
-      if(audio.state==='suspended')audio.resume();
-      const o=audio.createOscillator(),g=audio.createGain();
-      o.frequency.value=freq;o.type='sine';o.connect(g);g.connect(audio.destination);
-      g.gain.setValueAtTime(vol,audio.currentTime);
-      g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);
-      o.start();o.stop(audio.currentTime+dur);
-    }catch(e){}
-  }
-  function spawnToken(colorIdx){
-    return{color:colorIdx,x:56+Math.random()*300,y:86+Math.random()*428,
-      bob:Math.random()*6.28,respawn:0};
-  }
-  function setup(){
-    actors=DEFS.map((d,i)=>({...d,idx:i,x:110,y:[240,120,360,480][i],
-      carry:0,walk:Math.random()*6,dir:{x:1,y:0},done:false,place:0,
-      state:'collect',target:null,pause:0,need:10+Math.floor(Math.random()*3),think:Math.random()*.3}));
-    tokens=[];
-    for(let c=0;c<4;c++)for(let i=0;i<9;i++)tokens.push(spawnToken(c));
-    bridges=LANES.map(()=>Array(CELLS).fill(-1));puesto={};
-    parts=[];confetti=[];finishOrder=[];elapsed=0;finished=false;msg='';joy=null;
-  }
-  function laneAt(y){let best=-1,bd=1e9;LANES.forEach((ly,i)=>{const d=Math.abs(y-ly);if(d<bd){bd=d;best=i}});return bd<=40?best:-1}
-  function cellAt(x){return Math.floor((x-RIVER_X)/CELL)}
-  // ¿Puede el actor estar en (nx,ny)? Construye si hace falta y tiene fichas.
-  function tryMove(a,nx,ny){
-    ny=Math.max(64,Math.min(H-52,ny));
-    if(nx<RIVER_X){a.x=Math.max(42,nx);a.y=ny;return true}
-    if(nx>=FINISH_X){
-      // Ya viene cruzando el puente (paso máximo por frame << ancho del río):
-      // dejarle salir a la isla aunque se haya desviado de la calle del puente.
-      a.x=Math.min(W-44,nx);a.y=ny;return true;
-    }
-    const li=laneAt(ny);
-    if(li<0){ // choca con el borde del río: desliza en vertical
-      if(a.x<RIVER_X)a.y=ny;
-      return false;
-    }
-    const ci=cellAt(nx);
-    if(ci>=0&&ci<CELLS&&bridges[li][ci]<0){
-      if(a.carry<=0){
-        if(a.player&&msgT<=0){msg='¡Sin fichas! Vuelve a por más';msgT=1.4;beep(180,.14,.08)}
-        return false;
-      }
-      a.carry--;bridges[li][ci]=a.idx;puesto[li+'-'+ci]=performance.now()/1000;
-      for(let k=0;k<7;k++)parts.push({x:RIVER_X+ci*CELL+CELL/2,y:LANES[li],
-        vx:(Math.random()-.5)*130,vy:-40-Math.random()*90,life:.55,col:DEFS[a.idx].col,r:3+Math.random()*4});
-      if(a.player)beep(520+ci*40,.07,.06);
-    }
-    a.x=nx;a.y=LANES[li]+Math.max(-26,Math.min(26,ny-LANES[li]));
-    return true;
-  }
-  function moveActor(a,vx,vy,dt){
-    const sp=Math.hypot(vx,vy);if(sp<1)return;
-    a.dir={x:vx/sp,y:vy/sp};a.walk+=dt*11*Math.min(1,sp/a.speed);
-    // Ejes por separado para deslizar por los bordes
-    tryMove(a,a.x+vx*dt,a.y);
-    tryMove(a,a.x,a.y+vy*dt);
-  }
-  function pickup(a){
-    tokens.forEach(t=>{
-      if(t.respawn>0||t.color!==a.idx||a.carry>=16)return;
-      if(Math.hypot(t.x-a.x,t.y-a.y)<32){
-        a.carry++;t.respawn=3;
-        parts.push({x:t.x,y:t.y-14,vx:0,vy:-70,life:.4,col:DEFS[a.idx].col,r:5});
-        if(a.player)beep(760+a.carry*35,.06,.055);
-      }
-    });
-  }
-  function progress(a){return a.done?2:a.x/W}
-  function playerPlace(){
-    const sorted=[...actors].sort((p,q)=>progress(q)-progress(p));
-    return sorted.findIndex(a=>a.player)+1;
-  }
-  function aiThink(a,dt){
-    if(a.done)return{x:0,y:0};
-    a.think-=dt;
-    const li=a.lane,built=bridges[li].filter(v=>v>=0).length,left=CELLS-built;
-    if(a.state==='collect'&&a.carry>=a.need)a.state='cross';
-    if(a.state==='cross'&&a.carry<=0&&a.x<FINISH_X&&left>0)a.state='collect';
-    let tx,ty;
-    if(a.state==='collect'){
-      if(a.x>=RIVER_X){tx=300;ty=LANES[li]} // volver a la isla
-      else{
-        if(!a.target||a.target.respawn>0||a.think<=0){
-          a.think=.5;
-          const near=tokens.filter(t=>t.color===a.idx&&t.respawn<=0)
-            .sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y)).slice(0,3);
-          a.target=near.length?near[Math.floor(Math.random()*near.length)]:null;
-        }
-        if(a.target){tx=a.target.x;ty=a.target.y}else{tx=200;ty=300}
-      }
-    }else{
-      tx=FINISH_X+90;ty=LANES[li];
-      if(Math.abs(a.y-LANES[li])>8&&a.x<RIVER_X-70){tx=a.x;ty=LANES[li]}
-    }
-    if(a.pause>0){a.pause-=dt;return{x:0,y:0}}
-    if(Math.random()<dt*.12)a.pause=.6+Math.random()*.9; // despistes ganables
-    const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy)||1;
-    const gap=Math.max(-.15,Math.min(.3,(progress(actors[0])-progress(a))*.5)),sp=a.speed*copaHook.vel*(a.state==='collect'?.85:1)*(1+gap); // los rivales aprietan si vas por delante
-    return{x:dx/d*sp,y:dy/d*sp};
-  }
-  function endRace(place,timeout=false){
-    if(finished)return;finished=true;running=false;pre=[];R.quita();
-    const stars=place===1?6:place===2?4:place===3?3:2;
-    addStars(stars);
-    hud.textContent=timeout?`Tiempo · Puesto ${place}º de 4\u00a0· +${stars} estrellas`
-      :place===1?`¡Has ganado!\u00a0· +${stars} estrellas`:`Puesto ${place}º de 4\u00a0· +${stars} estrellas`;
-    start.textContent='▶ Otra carrera';start.style.display='block';
-    for(let k=0;k<90;k++)confetti.push({x:Math.random()*W,y:-20-Math.random()*260,
-      vx:(Math.random()-.5)*70,vy:120+Math.random()*170,rot:Math.random()*6,
-      col:['#ffd23f','#ff4d5e','#2f9bff','#37b24d','#b04dff'][k%5],life:3.4});
-    beep(place===1?880:520,.22,.09);setTimeout(()=>beep(place===1?1174:659,.26,.09),160);
-    draw();confettiLoop();
-  }
-  function update(dt){
-    elapsed+=dt;if(msgT>0)msgT-=dt;
-    tokens.forEach(t=>{if(t.respawn>0){t.respawn-=dt;if(t.respawn<=0)Object.assign(t,spawnToken(t.color))}});
-    // Jugador: joystick o teclado
-    const p=actors[0];let vx=0,vy=0;
-    if(joy){vx=joy.dx*p.speed;vy=joy.dy*p.speed}
-    if(keys.ArrowLeft||keys.a)vx-=p.speed;
-    if(keys.ArrowRight||keys.d)vx+=p.speed;
-    if(keys.ArrowUp||keys.w)vy-=p.speed;
-    if(keys.ArrowDown||keys.s)vy+=p.speed;
-    const m=Math.hypot(vx,vy);if(m>p.speed){vx=vx/m*p.speed;vy=vy/m*p.speed}
-    if(!p.done)moveActor(p,vx,vy,dt);
-    mira(p,dt);
-    actors.slice(1).forEach(a=>{const v=aiThink(a,dt);moveActor(a,v.x,v.y,dt)});
-    actors.forEach(a=>{
-      pickup(a);
-      if(!a.done&&a.x>=FINISH_X+18){
-        a.done=true;a.place=finishOrder.length+1;finishOrder.push(a.idx);
-        if(a.player)endRace(a.place);
-        else if(msgT<=0){msg=`${a.name} ha llegado ${a.place}º`;msgT=1.6}
-      }
-    });
-    parts=parts.filter(pt=>{pt.life-=dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=260*dt;return pt.life>0});
-    if(running&&!finished){
-      hud.textContent=`Fichas ${p.carry} · Puesto ${playerPlace()}º · ${Math.floor(elapsed)}s`;
-      if(elapsed>150)endRace(playerPlace(),true);
-    }
-  }
-  // En horizontal se ve todo el mundo. En vertical se vería diminuto: se amplía y la cámara va con el jugador
-  function camara(w,h,d){
-    if(w>=h)return{s:Math.min(w/W,h/H),ox:(w-W*Math.min(w/W,h/H))/2,oy:(h-H*Math.min(w/W,h/H))/2,alto:false};
-    const s=Math.max(w/W,Math.min(h*.74/H,w/430)),v=w/s,meta=Math.max(0,Math.min(W-v,actors[0].x-v*.42));
-    cam=cam===null||!running?meta:cam+(meta-cam)*.14;
-    return{s,ox:-cam*s,oy:(h-H*s)*.45,alto:true};
-  }
-  function draw(){
-    const w=cv.width,h=cv.height,d=devicePixelRatio;
-    const{s,ox,oy,alto}=camara(w,h,d);
-    const t=performance.now()/1000,listo=['treeLarge','treeSmall','rock'].every(k=>{const im=imgOf(KENNEY_GAMES[k]);return im.complete&&im.naturalWidth});
-    // En vertical el paisaje es más ancho que la pantalla: se pinta entero y se mueve con la cámara
-    ctx.save();if(alto)ctx.translate(ox,0);
-    islas(ctx,alto?Math.round(W*s):w,h,t,s,alto?0:ox,oy,(c,k,x,y,a,b)=>drawImg(c,KENNEY_GAMES[k],x,y,a,b),listo,RIVER_X,FINISH_X,LANES);
-    ctx.restore();ctx.save();ctx.translate(ox,oy);ctx.scale(s,s);
-    // Meta: estrella que gira y banderines
-    [70,532].forEach((y,i)=>{ctx.strokeStyle='#8a5a34';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(FINISH_X+100,y);ctx.lineTo(FINISH_X+100,y-54);ctx.stroke();ctx.fillStyle=i?'#ff5d6c':'#ffd23f';ctx.beginPath();ctx.moveTo(FINISH_X+102,y-54);for(let k=0;k<=6;k++)ctx.lineTo(FINISH_X+102+k*7,y-54+Math.sin(t*6-k*.8)*k*.7+k*1.5);for(let k=6;k>=0;k--)ctx.lineTo(FINISH_X+102+k*7,y-26+Math.sin(t*6-k*.8)*k*.7-k*1.5);ctx.fill()});
-    ctx.fillStyle='rgba(255,235,120,.4)';ctx.beginPath();ctx.arc(FINISH_X+146,252,48+Math.sin(t*3)*5,0,7);ctx.fill();
-    drawStarShape(ctx,FINISH_X+146,252+Math.sin(t*2.4)*5,36);
-    text(ctx,'META',FINISH_X+146,328,32,'#fff');
-    // Puentes construidos: tablones del color de quien los puso
-    bridges.forEach((row,li)=>row.forEach((owner,ci)=>{
-      if(owner<0)return;
-      const x=RIVER_X+ci*CELL,y=LANES[li];
-      const n=puesto[li+'-'+ci]||0,k=Math.min(1,(t-n)/.22),q=k<1?.5+.5*k+Math.sin(k*Math.PI)*.22:1; // cada tablón entra con un saltito
-      ctx.fillStyle='rgba(8,40,90,.35)';ctx.beginPath();ctx.roundRect(x+3,y-18,CELL-4,66,9);ctx.fill();
-      ctx.save();ctx.translate(x+CELL/2,y);ctx.scale(q,q);ctx.translate(-CELL/2,0);
-      ctx.fillStyle=DEFS[owner].dark;ctx.beginPath();ctx.roundRect(1.5,-24,CELL-3,62,8);ctx.fill();
-      ctx.fillStyle=DEFS[owner].col;ctx.beginPath();ctx.roundRect(1.5,-31,CELL-3,60,8);ctx.fill();
-      ctx.lineWidth=2.5;ctx.strokeStyle='rgba(29,20,64,.5)';ctx.stroke();
-      ctx.fillStyle='rgba(255,255,255,.42)';ctx.beginPath();ctx.roundRect(6,-27,CELL-12,6,3);ctx.fill();
-      ctx.strokeStyle='rgba(29,20,64,.18)';ctx.lineWidth=2;[-9,6].forEach(o=>{ctx.beginPath();ctx.moveTo(7,o);ctx.lineTo(CELL-7,o);ctx.stroke()});
-      ctx.fillStyle='rgba(255,255,255,.75)';[-15,18].forEach(o=>{ctx.beginPath();ctx.arc(CELL/2,o,3.2,0,7);ctx.fill()});ctx.restore();
-    }));
-    // Fichas en la isla
-    tokens.forEach(tk=>{
-      if(tk.respawn>0)return;
-      const bobY=Math.sin(t*3.4+tk.bob)*3.5;
-      ctx.fillStyle='rgba(29,20,64,.25)';
-      ctx.beginPath();ctx.ellipse(tk.x,tk.y+13,17,5,0,0,7);ctx.fill();
-      if(tk.color===0){ctx.strokeStyle=`rgba(255,255,255,${.55+.35*Math.sin(t*4+tk.bob)})`;ctx.lineWidth=7;ctx.beginPath();ctx.roundRect(tk.x-20,tk.y-11+bobY,40,24,9);ctx.stroke()} // las tuyas brillan
-      ctx.fillStyle=DEFS[tk.color].dark;ctx.beginPath();ctx.roundRect(tk.x-19,tk.y-4+bobY,38,17,7);ctx.fill();
-      ctx.fillStyle=DEFS[tk.color].col;ctx.beginPath();ctx.roundRect(tk.x-19,tk.y-10+bobY,38,17,7);ctx.fill();
-      ctx.lineWidth=2;ctx.strokeStyle='rgba(29,20,64,.5)';ctx.stroke();
-      ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.roundRect(tk.x-13,tk.y-7+bobY,16,4,2);ctx.fill();
-    });
-    pre.forEach(k=>letrero(ctx,k.op,k.x,k.y+Math.sin(t*3+k.x)*3,k.op.art?76:Math.max(74,k.op.t.length*17+22),k.op.art?66:50,1.15));
-    // Partículas
-    parts.forEach(pt=>{ctx.globalAlpha=Math.max(0,pt.life*1.8);ctx.fillStyle=pt.col;
-      ctx.beginPath();ctx.arc(pt.x,pt.y,pt.r,0,7);ctx.fill();ctx.globalAlpha=1});
-    // Personajes ordenados por Y
-    [...actors].sort((a,b)=>a.y-b.y).forEach(a=>
-      drawRunnerShape(ctx,a.x,a.y,1,a.col,a.carry,a.walk,a.dir,a.player));
+    if(t.op.ok){p.lleva=Math.min(MAX_PU,p.lleva+4);sfx('coin');haptic(20);chispas(t.x,t.y,'#ffd23f',12);di(0,'¡Bien! +4 fichas',1.1)}else{sfx('bad');haptic(30)}}
+  const chispas=(x,y,col,n)=>{for(let k=0;k<n;k++)parts.push({x,y,vx:(Math.random()-.5)*200,vy:-40-Math.random()*110,life:.6,col,r:3+Math.random()*4})},di=(i,t,seg)=>{msg[i]=t;msgT[i]=seg};
+  function sucesos(){for(const e of s.ev){const a=e.a,yo=a&&a.yo;
+    if(e.k==='pon'){esc.puesto.set(e.id,performance.now()/1000);chispas(e.x,e.y,a.col,7);if(yo)nota(520+e.c*40,.07,.06)}
+    if(e.k==='coge'){parts.push({x:e.x,y:e.y-14,vx:0,vy:-70,life:.4,col:a.col,r:5});if(yo)nota(760+a.lleva*35,.06,.055)}
+    if(e.k==='sin'&&msgT[a.i]<=0){di(a.i,'¡Sin fichas! Vuelve a por más',1.4);nota(180,.14,.08)}
+    if(e.k==='golpe'){chispas(a.x,a.y-20,'#fff',10);if(yo){sfx('crash');haptic(50);di(a.i,{cangrejo:'¡Ay, un cangrejo!',bola:'¡Bola de nieve!',geiser:'¡Cómo quema!'}[e.de],1.2)}}
+    if(e.k==='pulpo'){chispas(e.x,e.y,'#bfeaff',16);sfx('land');if(!dos)di(0,'¡El pulpo ha roto un tablón!',1.3)}
+    if(e.k==='bota'&&yo){sfx('coin');haptic(20);di(a.i,'¡A toda velocidad!',1.1)}
+    if(e.k==='llega'&&!yo&&!dos&&msgT[0]<=0)di(0,`${a.n} ha llegado ${a.puesto}º`,1.6)}}
+  function end(){running=false;pre=[];R.quita();joy[0]=joy[1]=null;
+    if(dos){const g=puestoPu(s,0)<puestoPu(s,1)?0:1;rondas.push(g);sfx('win');const z=zona(g);if(!z.gira)fx.fiesta(cv.width,60);
+      if(ganaDuelo(rondas)<0){descanso=3;return}box.classList.replace('fruta-dos','fruta-fin');try{addStars(2)}catch(e){}start.textContent='▶ Revancha';start.style.display='block';pon();return}
+    const place=s.actores[0].puesto,stars=estrellasPu(place),tarde=s.fin==='tiempo';gana=0;
+    if(pantalla){gana=medallasDePu(place);fallos=gana?0:fallos+1;if(gana){const p=load();apuntaMedallasPu(p,pantalla,gana);save(p)}}
+    fin=place===1?gana&&pantalla===PANTALLAS_PU.length?'¡Has ganado el mapa!':'¡Has ganado!':`${tarde?'Tiempo · ':''}Puesto ${place}º de 4`;if(place<4)fx.fiesta(cv.width,place===1?110:60);
+    addStars(stars);hud.textContent=`${Math.floor(s.t)} segundos\u00a0· +${stars} estrellas`;start.textContent=gana&&pantalla<PANTALLAS_PU.length?'▶ Siguiente':'▶ Otra carrera';start.style.display='block';pon()}
+  const eje=(a,b)=>(keys[b]?1:0)-(keys[a]?1:0),flechas=()=>[eje('ArrowLeft','ArrowRight'),eje('ArrowUp','ArrowDown')],letras=()=>[eje('a','d'),eje('w','s')];
+  function mandos(){const t=dos?[letras(),flechas()]:[flechas().map((v,i)=>v||letras()[i])];return t.map((v,i)=>joy[i]?[joy[i].dx,joy[i].dy]:v)}
+  function avanzaTodo(dt){
+    if(cd>0){const a=Math.ceil(cd/.8);cd-=dt;const b=Math.ceil(cd/.8);if(cd<=0){nota(880,.2,.09);[0,1].forEach(i=>di(i,'¡YA!',.7))}else if(b<a||cd+dt>=2.4)nota(440,.08,.06);return}
+    const p=s.actores[0];avanzaPu(s,dt,mandos());sucesos();mira(p,dt);if(pantalla&&!dos&&AYUDA_PU[pantalla]&&s.t-dt<.75&&s.t>=.75)di(0,AYUDA_PU[pantalla],2.6);
+    if(s.fin)end()}
+  function vista(i,dt,t,now){
+    const z=zona(i),{w,h}=z,a=s.actores[i],u=unidad(w,h),c=camaraPu(w,h,a.x,s.m.ancho,running?cams[i]:null,mitad());cams[i]=c.cam;
+    ctx.save();ctx.beginPath();ctx.rect(z.x,z.y,w,h);ctx.clip();if(z.gira){ctx.translate(z.x+w,z.y+h);ctx.rotate(Math.PI)}else ctx.translate(z.x,z.y);
+    esc.pinta(ctx,w,h,t,s,c,{yo:i,nombres:!dos&&(!running||cd>0),sobre:()=>{pre.forEach(k=>letrero(ctx,k.op,k.x,k.y+Math.sin(t*3+k.x)*3,k.op.art?76:Math.max(74,k.op.t.length*17+22),k.op.art?66:50,1.15))}});
+    ctx.save();ctx.translate(c.ox,c.oy);ctx.scale(c.s,c.s);parts.forEach(p=>{ctx.globalAlpha=Math.max(0,Math.min(1,p.life*1.8));ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()});ctx.restore();ctx.globalAlpha=1;
+    // Por dónde va cada uno, con un trazo por río
+    const bw=Math.min(w*.72,440*u),bx=(w-bw)/2,by=h-22*u,f=x=>bx+12*u+Math.min(1,x/(s.m.meta+18))*(bw-24*u);ctx.fillStyle='rgba(29,20,64,.6)';ctx.beginPath();ctx.roundRect(bx,by-10*u,bw,20*u,10*u);ctx.fill();ctx.fillStyle='rgba(120,205,255,.55)';s.m.rios.forEach(r=>ctx.fillRect(f(r.x0),by-4*u,f(r.x1)-f(r.x0),8*u));
+    [...s.actores].reverse().forEach(b=>{ctx.fillStyle=b.col;ctx.beginPath();ctx.arc(f(b.x),by,(b.i===i?9:6)*u,0,7);ctx.fill();ctx.lineWidth=2*u;ctx.strokeStyle='#fff';ctx.stroke()});
+    const j=joy[i];if(j&&running){ctx.save();ctx.scale(d(),d());ctx.fillStyle='rgba(29,20,64,.35)';ctx.beginPath();ctx.arc(j.bx,j.by,54,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='rgba(255,210,63,.95)';ctx.beginPath();ctx.arc(j.bx+j.dx*38,j.by+j.dy*38,26,0,7);ctx.fill();ctx.strokeStyle='#1d1440';ctx.stroke();ctx.restore()}
+    if(dos&&ganaDuelo(rondas)<0){const g=[0,1].map(k=>rondas.filter(r=>r===k).length);ctx.fillStyle='rgba(29,20,64,.7)';ctx.beginPath();ctx.roundRect(w/2-104*u,10*u,208*u,38*u,19*u);ctx.fill();text(ctx,a.n,w/2-62*u,37*u,23*u,i?'#ff8f9a':'#8fcaff');text(ctx,`${a.lleva} fichas`,w/2+14*u,36*u,18*u);for(let k=0;k<2;k++)drawStarShape(ctx,w/2+(66+k*23)*u,29*u,9*u,k<g[i]?'#ffd23f':'#6b5a7a')}
+    const arriba=dos?84*u:Math.max(104*u,92*d());
+    if(running&&cd>0){text(ctx,String(Math.ceil(cd/.8)),w/2,h*.5,92*u*(1+(cd/.8%1)*.25),'#ffd23f');if(dos)text(ctx,`Ronda ${rondas.length+1}`,w/2,h*.5-100*u,30*u)}
+    else if(msgT[i]>0&&running){const g=24*u;ctx.font=`${g}px 'Lilita One',system-ui`;const k=Math.min(1,(w-60*u)/ctx.measureText(msg[i]).width),tw=ctx.measureText(msg[i]).width*k;ctx.fillStyle='rgba(29,20,64,.88)';ctx.beginPath();ctx.roundRect(w/2-tw/2-18*u,arriba-28*u,tw+36*u,40*u,20*u);ctx.fill();ctx.strokeStyle='#ffd23f';ctx.lineWidth=3*u;ctx.stroke();text(ctx,msg[i],w/2,arriba,g*k,'#ffd23f')}
+    if(dos&&!running){ctx.fillStyle='rgba(29,20,64,.38)';ctx.fillRect(0,0,w,h);const m=h*.5,ga=rondas.at(-1)===i,todo=ganaDuelo(rondas)>=0;if(rondas.length){text(ctx,ga?todo?'¡Has ganado!':'¡Ronda para ti!':todo?'¡Buena carrera!':'¡Casi!',w/2,m-20*u,42*u,ga?'#ffd23f':'#fff');const g=[0,1].map(k=>rondas.filter(r=>r===k).length);text(ctx,`${g[i]} a ${g[1-i]}`,w/2,m+18*u,26*u)}}
     ctx.restore();
-    // Marcadores: fijos en la pantalla, por debajo del rótulo de arriba
-    const k=alto?w/620:s,mx=alto?(w-W*k)/2:ox;ctx.save();ctx.translate(mx,alto?h-664*k:oy);ctx.scale(k,k);
-    ctx.fillStyle='rgba(29,20,64,.6)';ctx.beginPath();ctx.roundRect(240,566,520,26,13);ctx.fill();ctx.fillStyle='#fff';for(let k=0;k<4;k++)ctx.fillRect(744+(k%2)*5,570+k*5,5,5);
-    actors.forEach(a=>{const px=252+Math.min(1,a.x/(FINISH_X+18))*496;ctx.fillStyle=a.col;ctx.beginPath();ctx.arc(px,579,a.player?10:7,0,7);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke()});
-    ctx.restore();
-    // Joystick flotante
-    if(joy&&running){
-      ctx.save();ctx.scale(d,d);
-      ctx.fillStyle='rgba(29,20,64,.35)';ctx.beginPath();ctx.arc(joy.bx,joy.by,54,0,7);ctx.fill();
-      ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=4;ctx.stroke();
-      ctx.fillStyle='rgba(255,210,63,.95)';ctx.beginPath();
-      ctx.arc(joy.bx+joy.dx*38,joy.by+joy.dy*38,26,0,7);ctx.fill();
-      ctx.strokeStyle='#1d1440';ctx.stroke();ctx.restore();
-    }
-    ctx.save();ctx.translate(mx,alto?70*d-64*k:oy+Math.max(0,70*d-oy-64*k));ctx.scale(k,k);
-    if(msg&&msgT>0){
-      ctx.fillStyle='rgba(29,20,64,.88)';
-      const tw=ctx.measureText(msg).width;
-      ctx.beginPath();ctx.roundRect(W/2-260,64,520,58,29);ctx.fill();
-      ctx.strokeStyle='#ffd23f';ctx.lineWidth=4;ctx.stroke();
-      text(ctx,msg,W/2,103,32,'#ffd23f');
-    }
-    if(finished){
-      confetti.forEach(c=>{ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.rot);
-        ctx.fillStyle=c.col;ctx.fillRect(-8,-4,16,8);ctx.restore()});
-      const place=actors[0].place||playerPlace();
-      ctx.fillStyle='rgba(29,20,64,.90)';
-      ctx.beginPath();ctx.roundRect(W/2-300,84,600,104,34);ctx.fill();
-      ctx.strokeStyle='#ffd23f';ctx.lineWidth=5;ctx.stroke();
-      text(ctx,place===1?'¡HAS GANADO!':`Puesto ${place}º de 4`,W/2,150,54,'#ffd23f');
-      drawStarShape(ctx,W/2-262,128,30);drawStarShape(ctx,W/2+262,128,30);
-    }
-    ctx.restore();
-    if(!running&&!finished)cartel(ctx,w,h,'¡Cruza el río!',_exp?'Coge fichas azules y pasa por la respuesta: ¡4 fichas de golpe!':'Coge fichas azules, haz tu puente y llega a la META',performance.now());
   }
-  let raf=0;
-  function loop(now){
-    if(!running)return;
-    if(!cv.isConnected){running=false;ac.abort();return} // se salió del juego sin pulsar Salir
-    const dt=Math.min(.04,(now-last)/1000||.016);last=now;
-    if(cd>0){cd-=dt;msg=cd>1.6?'3':cd>.8?'2':'1';msgT=.2;if(cd<=0){msg='¡YA!';msgT=.7;beep(880,.2,.09)}else if(Math.abs(cd%.8)<dt)beep(440,.08,.06);draw();raf=requestAnimationFrame(loop);return}
-    update(dt);draw();
-    if(running)raf=requestAnimationFrame(loop);
-  }
-  function confettiLoop(){
-    if(!finished||!cv.isConnected)return;
-    confetti=confetti.filter(c=>{c.life-=.016;c.x+=c.vx*.016;c.y+=c.vy*.016;c.rot+=.12;return c.life>0&&c.y<H+30});
-    draw();
-    if(confetti.length)requestAnimationFrame(confettiLoop);
-  }
-  const stop=()=>{running=false;cancelAnimationFrame(raf)};
-  app.querySelector('#exit-game').addEventListener('click',stop);
-  app.querySelector('#exit-fs').addEventListener('click',stop);
-  start.onclick=()=>{
-    setup();pre=[];proxP=1.2;R.quita();cd=2.4;running=true;last=performance.now();start.style.display='none';
-    hud.textContent='Fichas 0 · Puesto 1º · 0s';
-    beep(660,.1,.07);
-    cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
-  };
-  setup();
-  bucle(cv,()=>{if(!running&&!finished)draw()}); // el mar y los patos también se mueven antes de empezar
-  // Gancho de prueba: permite verificar la partida automatizada (posición, fichas, puentes)
-  window.__lpBridge=()=>({running,finished,elapsed,
-    actors:actors.map(a=>({x:Math.round(a.x),y:Math.round(a.y),carry:a.carry,done:a.done,place:a.place,player:!!a.player})),
-    bridges:bridges.map(r=>[...r]),
-    tokens:tokens.filter(t=>t.color===0&&t.respawn<=0).map(t=>({x:Math.round(t.x),y:Math.round(t.y)}))});
-  // Joystick: tocar en cualquier sitio y arrastrar. En píxeles de pantalla, para que no se mueva con la cámara
-  const punto=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
-  cv.onpointerdown=e=>{
-    if(!running)return;
-    cv.setPointerCapture&&e.pointerId!==undefined&&cv.setPointerCapture(e.pointerId);
-    const p=punto(e);joy={bx:p.x,by:p.y,dx:0,dy:0,id:e.pointerId};
-  };
-  cv.onpointermove=e=>{
-    if(!joy||e.pointerId!==joy.id)return;
-    const p=punto(e);let dx=p.x-joy.bx,dy=p.y-joy.by;
-    const d=Math.hypot(dx,dy),max=54;
-    if(d>max){joy.bx=p.x-dx/d*max;joy.by=p.y-dy/d*max;dx=p.x-joy.bx;dy=p.y-joy.by}
-    const m=Math.hypot(dx,dy);
-    if(m<8){joy.dx=0;joy.dy=0}else{const k=Math.min(1,m/max);joy.dx=dx/m*k;joy.dy=dy/m*k}
-  };
-  const endJoy=e=>{if(joy&&e.pointerId===joy.id)joy=null};
-  cv.onpointerup=endJoy;cv.onpointercancel=endJoy;cv.onpointerleave=endJoy;
-  addEventListener('keydown',e=>{keys[e.key]=true},{signal:ac.signal});
-  addEventListener('keyup',e=>{keys[e.key]=false},{signal:ac.signal});
+  function paso(dt,now){
+    dt/=copaHook.vel;const t=now/1000; // en los campeonatos solo se aceleran los rivales
+    msgT=msgT.map(m=>m-dt);parts=parts.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;return p.life>0});
+    if(running)avanzaTodo(dt);else if(descanso>0&&(descanso-=dt)<=0)sale();
+    (dos?[0,1]:[0]).forEach(i=>vista(i,dt,t,now));const w=cv.width,h=cv.height,u=unidad(w,h);
+    if(dos){ctx.fillStyle='#1d1440';const g=6*u;if(w>h)ctx.fillRect(w/2-g/2,0,g,h);else ctx.fillRect(0,h/2-g/2,w,g)}
+    else if(running)hud.textContent=cd>0?pantalla?tituloPu(pantalla):'¡Cruza el río!':`Fichas ${s.actores[0].lleva} · Puesto ${puestoPu(s)}º · ${Math.floor(s.t)}s`;
+    else{const sub=fin?pantalla?gana?`${gana} de 3 medallas`:'Llega entre los tres primeros':'':pantalla?AYUDA_PU[pantalla]||tituloPu(pantalla):_exp?'Coge fichas azules y pasa por la respuesta: ¡4 fichas de golpe!':'Coge fichas azules, haz tu puente y llega a la META';
+      cartel(ctx,w,h,fin||(pantalla?`Carrera ${pantalla} · ${MUNDOS_PU[s.m.mundo].n}`:'¡Cruza el río!'),sub,now,w>h?w-300*d():w*.9);
+      if(fin&&pantalla)for(let i=0;i<3;i++)drawStarShape(ctx,w/2+(i-1)*52*u,h*.5-(i===1?117:112)*u,(i===1?20:17)*u,i<gana?'#ffd23f':'#6b5a7a')}
+    fx.draw(ctx,dt)}
+  function sale(){nueva();fin=null;pre=[];proxP=1.2;R.quita();cd=2.4;descanso=0;running=true;start.style.display='none';if(dos){box.classList.remove('fruta-fin');box.classList.add('fruta-dos');hud.textContent=''}pon()}
+  start.onclick=()=>{if(dos){if(ganaDuelo(rondas)>=0)rondas=[]}else if(gana&&pantalla<PANTALLAS_PU.length)pantalla++;gana=0;sale()};
+  // Mapa y dos jugadores: solo con la partida parada y fuera de los campeonatos
+  const menu=document.createElement('div');menu.className='moto-menu';menu.innerHTML=`<button><span>Mapa</span><b></b>${ESTRELLA}</button><button></button>`;menu.onclick=e=>e.stopPropagation();if(!copaHook.fn)box.appendChild(menu);
+  const[plano,otro]=menu.children;
+  function pon(){menu.style.display=running||descanso>0?'none':'';plano.querySelector('b').textContent=totalMedallas({med:medallasPu(load())});otro.textContent=dos?'1 jugador':'2 jugadores'}
+  function irA(n){dos=false;rondas=[];box.classList.remove('fruta-fin','fruta-dos');if(n!==pantalla)fallos=0;pantalla=n;fin=null;gana=0;hud.textContent='';start.textContent='▶ Empezar';nueva();pon()}
+  plano.onclick=()=>{sfx('click');const p=load();mapa(box,{max:abiertasPu(p),med:medallasPu(p)},pantalla,irA,{total:PANTALLAS_PU.length,ambiente:ISLAS,zona:i=>mundoPu(i+1),fondo:'#5cc3e6',yo:c=>{c.width=116;c.height=104;drawRunnerShape(c.getContext('2d'),58,58,1.1,'#2f9bff',0,0,{x:1,y:0},'')}})};
+  otro.onclick=()=>{sfx('click');if(dos){irA(pantalla);return}dos=true;rondas=[];fallos=0;sale()};pon();
+  bucle(cv,paso);
+  // Joystick: tocar en cualquier sitio y arrastrar. A dos, cada uno en su mitad; el dedo se queda en la mitad en la que se apoyó
+  const punto=(e,i)=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*d(),y=(e.clientY-r.top)*d();return dentroDe(zona(i),x,y).map(v=>v/d())};
+  cv.onpointerdown=e=>{if(!running)return;const r=cv.getBoundingClientRect(),i=dos?cualDe(e.clientX-r.left,e.clientY-r.top,r.width,r.height):0;if(joy[i])return;cv.setPointerCapture&&e.pointerId!==undefined&&cv.setPointerCapture(e.pointerId);const[x,y]=punto(e,i);joy[i]={bx:x,by:y,dx:0,dy:0,id:e.pointerId}};
+  cv.onpointermove=e=>{const i=joy.findIndex(j=>j&&j.id===e.pointerId);if(i<0)return;const j=joy[i],[x,y]=punto(e,i);let dx=x-j.bx,dy=y-j.by;const l=Math.hypot(dx,dy),max=54;
+    if(l>max){j.bx=x-dx/l*max;j.by=y-dy/l*max;dx=x-j.bx;dy=y-j.by}const m=Math.hypot(dx,dy);if(m<8)j.dx=j.dy=0;else{const k=Math.min(1,m/max);j.dx=dx/m*k;j.dy=dy/m*k}};
+  const suelta=e=>{const i=joy.findIndex(j=>j&&j.id===e.pointerId);if(i>=0)joy[i]=null};
+  cv.onpointerup=cv.onpointercancel=suelta;
+  const tecla=v=>e=>{if(!cv.isConnected)return ac.abort();keys[e.key.length===1?e.key.toLowerCase():e.key]=v};addEventListener('keydown',tecla(true),{signal:ac.signal});addEventListener('keyup',tecla(false),{signal:ac.signal});
 }

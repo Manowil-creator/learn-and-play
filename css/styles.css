@@ -946,3 +946,5 @@ body:has(.lesson,.session-screen,.viaje):not(:has(.bottom-nav)){padding-bottom:c
 
 /* 4.74 Pantallas con jefe en el mapa */
 .mm-jefe{position:absolute;left:50%;top:-20px;width:34px;height:24px;transform:translateX(-50%)}
+/* 4.76 Carrera de puentes a dos: al acabar, el menú va arriba para no tapar quién ha ganado */
+@media(orientation:landscape){.fruta-fin.puentes .moto-menu{flex-direction:row;left:calc(84px + env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top))}}
