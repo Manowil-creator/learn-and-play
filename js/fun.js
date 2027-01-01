@@ -14,7 +14,7 @@ import { paraCorrer, apuntaTiempo } from './moto-pistas.js';
 import { EQUIPOS as MOTEROS, RONDAS, nuevaGrabacion, graba, repite, avanza, nuevoDuelo, quien, pantalla, apunta, sigue, campeon } from './moto-dos.js';
 import { nuevaEscuela, avanzaEscuela, DICE, FIN } from './moto-escuela.js';
 import { guiaHtml, pintaGuia } from './moto-guia.js';
-import { mapa, mapaMoto, MERCADOS, CHARCAS, MARES as MARES_MAPA, ISLAS, totalMedallas, ESTRELLA } from './moto-mapa.js';
+import { mapa, mapaMoto, MERCADOS, CHARCAS, MARES as MARES_MAPA, ISLAS, PRADOS, totalMedallas, ESTRELLA } from './moto-mapa.js';
 import { rivalSVG } from './rivales.js';
 import { speak } from './speech.js';
 import { crea, nivel as nivelRana, campo, boca, mueve, cortar, explotar, soplar, cruza, camino, medallas as medallasRana, abiertas as abiertasRana, apuntaMedallas as apuntaMedallasRana, premio as premioRana, mundoDe as mundoRana, MUNDOS as MUNDOS_RANA, TOTAL as TOTAL_RANA, AYUDA as AYUDA_RANA, CON_AYUDA, BURBUJA, SETA, ZARZA, ALCANCE as SOPLA } from './rana.js';
@@ -28,6 +28,7 @@ import { pintaFilo, muestra } from './fruta-filos.js';
 import { armario as abreArmario } from './armario.js';
 import { MUNDOS as MARES, mundoDe as marDe, PANTALLAS as PANTALLAS_BUR, ESPECIALES, AYUDA as AYUDA_BUR, MAS, RAYO, titulo as tituloBur, marcador as marcaBur, crea as creaBur, avanza as avanzaBur, toca as tocaBur, acierto as aciertoBur, premio as premioBur, record as recordBur, medallas as medallasBur, abiertas as abiertasBur, apuntaMedallas as apuntaMedallasBur, apuntaRecord as apuntaRecordBur } from './burbujas.js';
 import { pintaBurbuja, pezDe } from './burbujas-dibujo.js';
+import { MUNDOS as MUNDOS_MEM, PANTALLAS as PANTALLAS_MEM, AYUDA as AYUDA_MEM, mundoDe as mundoMem, titulo as tituloMem, topes as topesMem, medallasCon as medallasConMem, premio as premioMem, crea as creaMem, toca as tocaMem, tapa as tapaMem, acabado as acabadoMem, ayuda as ayudaMem, reparte as reparteMem, medallas as medallasMem, abiertas as abiertasMem, apuntaMedallas as apuntaMedallasMem } from './memoria.js';
 import { creaDuelo, campo as campoDe, cual as cualDe, dentro as dentroDe } from './fruta-duelo.js';
 import { MUNDOS as MUNDOS_PU, PANTALLAS as PANTALLAS_PU, AYUDA as AYUDA_PU, MAX as MAX_PU, mundoDe as mundoPu, titulo as tituloPu, crea as creaPu, avanza as avanzaPu, puestoDe as puestoPu, medallasDe as medallasDePu, estrellasDe as estrellasPu, pistaDuelo, ganaDuelo, medallas as medallasPu, abiertas as abiertasPu, apuntaMedallas as apuntaMedallasPu } from './puentes.js';
 import { escenaPuentes, camara as camaraPu } from './puentes-dibujo.js';
@@ -439,13 +440,15 @@ export function bubbles(app,back){ // en el mapa (pantalla n) hay una meta y tre
     fx.pop(X,Y,it.e==='reloj'?`¡+${MAS} segundos!`:it.e==='pez'?`¡Libre! +${r.pts}`:it.e==='rayo'&&r.otras.length>1?`¡Zas! +${r.pts}`:'+'+r.pts,COLOR[it.e]||'#fff')};
 }
 
-// Memoria de animales: cartas con sprites Kenney Animal Pack Remastered (CC0, ver creditos.html)
+// Memoria de animales: en el mapa (tablero n), los animales de cada mundo. En los campeonatos y en el nivel experto, las seis parejas clásicas,
+// con sprites Kenney Animal Pack Remastered (CC0, ver creditos.html)
 export function emojiMemory(app,back){
-  const{cv,ctx,hud,start}=shell(app,'Memoria de animales',icon('brain'),back),esc=escenaBosque();
+  const{cv,ctx,hud,start}=shell(app,'Memoria de animales',icon('brain'),back),esc=escenaBosque(),mar=escenaMar(fluentImg),box=cv.parentElement;
   const animals=KENNEY_ANIMALS.map(a=>{const img=new Image();img.src=a.src;return{...a,img}});
   const TONO={dog:'#ffe3c2',bear:'#f6d5b5',duck:'#fff3b8',elephant:'#d6e8f7',frog:'#d3f5cf',rabbit:'#fbdcea'};
-  let cards=[],open=[],matched=0,moves=0,running=false,lock=0,fin=null,t0=0,partida=-1;const R=retos(cv.parentElement);
+  let cards=[],open=[],matched=0,moves=0,running=false,lock=0,fin=null,t0=0,partida=-1,s=null,tablero=copaHook.fn?0:abiertasMem(load()),gana=0,mira=0,avisoT=0,pilla=0,antes=[];const R=retos(cv.parentElement);
   const fx=fxMake();
+  const enMapa=()=>tablero>0&&!_exp,mundo=()=>enMapa()?mundoMem(tablero):1;
   // Dos cartas iguales, con el nombre del animal en inglés. En el nivel experto son distintas: dibujo y palabra, o cuenta y resultado
   let conR=false;
   function parejas(){conR=_exp;if(!conR)return animals.map(a=>({id:a.id,a:{animal:a,pie:a.id},b:{animal:a,pie:a.id},dice:`¡${a.label[0].toUpperCase()+a.label.slice(1)} = ${a.id}!`,palabra:a.id}));
@@ -453,8 +456,11 @@ export function emojiMemory(app,back){
     if(n%2)return parejasMates(R.nivel('maths')).map(p=>({...p,materia:'maths'}));
     if(!R.palabras.length||(R.curso<=2&&n===0))return animals.map(a=>({id:a.id,a:{animal:a},b:{t:a.id,voz:true},dice:`${a.label} = ${a.id}`,materia:'ingles',palabra:a.id}));
     return parejasPalabras(R.palabras,R.curso).map(p=>({...p,materia:'ingles'}))}
-  function deal(){cards=parejas().flatMap(p=>[{a:p,c:p.a},{a:p,c:p.b}]).map(c=>({...c,k:Math.random()})).sort((p,q)=>p.k-q.k).map(c=>({...c,up:false,done:false,giro:0,salto:0,mal:0}));open=[];matched=0;moves=0;lock=0}
+  function deal(){mira=avisoT=pilla=0;if(enMapa()){s=creaMem(tablero,{antes});antes=[...new Set(s.cartas.map(c=>c.id))];cards=s.cartas;cards.forEach(c=>Object.assign(c,{a:{id:c.id},c:{},giro:0,salto:0,mal:0}));open=[];moves=0;lock=0;return}
+    s=null;cards=parejas().flatMap(p=>[{a:p,c:p.a},{a:p,c:p.b}]).map(c=>({...c,k:Math.random()})).sort((p,q)=>p.k-q.k).map(c=>({...c,up:false,done:false,giro:0,salto:0,mal:0}));open=[];matched=0;moves=0;lock=0}
   function drawAnimal(a,x,y,s){if(a.img.complete&&a.img.naturalWidth){const k=Math.min(s/a.img.naturalWidth,s/a.img.naturalHeight),w=a.img.naturalWidth*k,h=a.img.naturalHeight*k;ctx.drawImage(a.img,x-w/2,y-h/2,w,h)}else drawStarShape(ctx,x,y,s*.32)}
+  const FONDO=['#fff0c9','#dff3cf','#d5effb','#ffe3bd'],negros={};
+  function sombra(art,x,y,z){let n=negros[art];if(!n){const im=imgOf(artPath(art));if(!im.complete||!im.naturalWidth)return;n=negros[art]=document.createElement('canvas');n.width=n.height=160;const k=n.getContext('2d');k.drawImage(im,0,0,160,160);k.globalCompositeOperation='source-in';k.fillStyle='#3b2f63';k.fillRect(0,0,160,160)}ctx.drawImage(n,x-z/2,y-z/2,z,z)}
   function carta(c,x,y,cw,ch,u){ // giro 0 = dorso, 1 = animal
     const g=Math.max(.04,Math.abs(Math.cos(c.giro*Math.PI))),cara=c.giro>.5,r=cw*.15,sal=Math.sin(Math.min(1,c.salto)*Math.PI);
     ctx.save();ctx.translate(x+cw/2+(c.mal>0?Math.sin(c.mal*40)*5*u:0),y+ch/2-sal*16*u);
@@ -462,25 +468,41 @@ export function emojiMemory(app,back){
     ctx.scale(g*(1+sal*.06),1+sal*.06);ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(-cw/2,-ch/2,cw,ch,r);ctx.fill();
     ctx.lineWidth=2.5*u;ctx.strokeStyle=c.done?'#2fbf5b':'rgba(29,20,64,.6)';ctx.stroke();
     const m=cw*.07;ctx.beginPath();ctx.roundRect(-cw/2+m,-ch/2+m,cw-2*m,ch-2*m,r*.7);
-    if(cara){ctx.fillStyle=TONO[c.a.id]||(c.c.t?'#dcefff':'#fff3dc');ctx.fill();if(c.c.animal)drawAnimal(c.c.animal,0,c.c.pie?-ch*.07:0,cw*(c.c.pie?.7:.76));else drawOp(ctx,c.c,0,0,c.c.art?cw*.4:cw*.32,cw*.82);if(c.done){ctx.lineWidth=4*u;ctx.strokeStyle='#4ee06b';ctx.stroke()}if(c.c.pie)text(ctx,c.c.pie.toUpperCase(),0,ch*.39,Math.min(cw*.15,ch*.13),'#fff')}
+    if(cara){ctx.fillStyle=c.lupa?'#ffe48a':c.animal?c.sombra?'#e9e4f5':FONDO[mundo()]:TONO[c.a.id]||(c.c.t?'#dcefff':'#fff3dc');ctx.fill();if(c.lupa)fluentImg(ctx,'magnifying-glass-tilted-left',0,0,cw*.62);else if(c.animal){if(c.sombra)sombra(c.animal.art,0,-ch*.07,cw*.66);else fluentImg(ctx,c.animal.art,0,-ch*.07,cw*.66);if(!c.sombra||c.done)text(ctx,c.animal.id.toUpperCase(),0,ch*.39,Math.min(cw*.15,ch*.13,cw*1.25/c.animal.id.length),'#fff');else text(ctx,'?',0,ch*.39,cw*.17,'#fff')}else if(c.c.animal)drawAnimal(c.c.animal,0,c.c.pie?-ch*.07:0,cw*(c.c.pie?.7:.76));else drawOp(ctx,c.c,0,0,c.c.art?cw*.4:cw*.32,cw*.82);if(c.done){ctx.lineWidth=4*u;ctx.strokeStyle='#4ee06b';ctx.stroke()}if(c.c.pie)text(ctx,c.c.pie.toUpperCase(),0,ch*.39,Math.min(cw*.15,ch*.13),'#fff')}
     else{const gr=ctx.createLinearGradient(0,-ch/2,0,ch/2);gr.addColorStop(0,'#ffb347');gr.addColorStop(1,'#f0742e');ctx.fillStyle=gr;ctx.fill();ctx.save();ctx.clip();ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=cw*.06;for(let i=-6;i<7;i++){ctx.beginPath();ctx.moveTo(i*cw*.2-ch/2,-ch/2);ctx.lineTo(i*cw*.2+ch/2,ch/2);ctx.stroke()}ctx.restore();
       const p=cw*.13;ctx.fillStyle='#fff6e0';ctx.beginPath();ctx.ellipse(0,p*.7,p*1.25,p,0,0,7);ctx.fill();[[-1.35,-.35],[-.5,-1.1],[.5,-1.1],[1.35,-.35]].forEach(([a,b])=>{ctx.beginPath();ctx.ellipse(a*p,b*p,p*.42,p*.55,a*.25,0,7);ctx.fill()})} // huella
     ctx.restore()}
+  const di=(t,seg)=>{avisoT=seg;hud.textContent=t};
   function paso(dt,now){
-    const w=cv.width,h=cv.height,u=unidad(w,h);esc.fondo(ctx,w,h,now/1000);
-    // Apaisado 6x2 y vertical 3x4: cartas más grandes y sin quedar debajo del marcador
-    const cols=w>h?6:3,rows=12/cols,gap=12*u,top=66*u,cw=Math.min((w-gap*(cols+1))/cols,(h-top-gap*(rows+.6))/rows*.84),ch=cw/.84,x0=(w-(cw*cols+gap*(cols-1)))/2,y0=top+(h-top-gap-(ch*rows+gap*(rows-1)))/2;
-    cards.forEach((c,i)=>{c.x=x0+(i%cols)*(cw+gap);c.y=y0+Math.floor(i/cols)*(ch+gap);c.w=cw;c.h=ch;
+    const w=cv.width,h=cv.height,u=unidad(w,h),M=mundo();if(M===2)mar.fondo(ctx,w,h,now/1000,0);else esc.fondo(ctx,w,h,now/1000,M);
+    const gap=(cards.length>16?8:12)*u,top=66*u,g=reparteMem(cards.length,w,h-top,gap);
+    cards.forEach((c,i)=>{const q=g.sitios[c.sitio??i],k0=c.x===undefined||!running?1:Math.min(1,dt*6);c.x=(c.x??0)+(q[0]-(c.x??0))*k0;c.y=(c.y??0)+(top+q[1]-(c.y??0))*k0;c.w=g.w;c.h=g.h;if(s){c.up=c.vista||(mira>0&&!c.lupa);c.done=c.hecha}
       const meta=c.up||c.done?1:0;c.giro+=Math.sign(meta-c.giro)*Math.min(Math.abs(meta-c.giro),dt*4.5);if(c.salto>0&&c.salto<1)c.salto+=dt*2;if(c.mal>0)c.mal-=dt;
-      const e=running?Math.min(1,Math.max(0,(now-t0)/1000*2.6-i*.09)):1,k=1-Math.pow(1-e,3);carta(c,c.x,c.y+(1-k)*(h-c.y),cw,ch,u)});
-    if(lock>0){lock-=dt;if(lock<=0){open.forEach(o=>o.up=false);open=[]}}
+      const e=running?Math.min(1,Math.max(0,(now-t0)/1000*2.6-i*(1.08/cards.length))):1,k=1-Math.pow(1-e,3);if(c.lupa&&c.done)ctx.globalAlpha=.35;carta(c,c.x,c.y+(1-k)*(h-c.y),g.w,g.h,u);ctx.globalAlpha=1});
+    if(mira>0)mira-=dt;if(avisoT>0&&(avisoT-=dt)<=0&&running)marca();
+    if(lock>0){lock-=dt;if(lock<=0){if(s){const r=s.mueve?null:tapaMem(s);if(r){s.mueve=s.cierra=true;lock=1.1;pilla={t:1.1,l:r};di('¡El mapache ha cambiado dos cartas!',2);sfx('land');r.forEach(c=>c.salto=.01)}else{s.mueve=s.cierra=false;if(ayudaMem(s)){mira=1.9;di('¡Una ayudita! Míralas bien',1.9);sfx('good')}}}else{open.forEach(o=>o.up=false);open=[]}}}
+    if(pilla&&pilla.t>0){pilla.t-=dt;const[a,b]=pilla.l,z=g.w*.62,x=(a.x+b.x+g.w)/2,y=(a.y+b.y+g.h)/2;fluentImg(ctx,'raccoon',x,y+Math.sin(now/70)*4*u,z*Math.min(1,pilla.t*4,(1.1-pilla.t)*6),Math.sin(now/90)*.16)}
     fx.draw(ctx,dt);
-    if(!running&&fin!=='espera')cartel(ctx,w,h,fin||'¡Busca las parejas!',fin?`${moves} movimientos`:_exp?'Une cada dibujo con su palabra, o cada cuenta con su resultado':'Encuentra los 6 animales repetidos',now);
+    if(!running&&fin!=='espera'){const mapa=enMapa();
+      cartel(ctx,w,h,fin||(mapa?`Tablero ${tablero} · ${MUNDOS_MEM[M].n}`:'¡Busca las parejas!'),fin?gana?gana===3?`${moves} intentos · 3 de 3 medallas`:`${moves} intentos · Para 3 medallas: ${topesMem(tablero)[0]} o menos`:`${moves} movimientos`:mapa?AYUDA_MEM[tablero]||tituloMem(tablero):_exp?'Une cada dibujo con su palabra, o cada cuenta con su resultado':'Encuentra los 6 animales repetidos',now,w>h&&mapa?w-300*devicePixelRatio:w*.9);
+      if(gana)for(let i=0;i<3;i++)drawStarShape(ctx,w/2+(i-1)*52*u,h*.5-(i===1?117:112)*u,(i===1?20:17)*u,i<gana?'#ffd23f':'#6b5a7a')}
+    if(!running&&fin!=='espera')pon();
   }
-  start.onclick=()=>{deal();fx.clear();running=true;t0=performance.now();start.style.display='none';hud.textContent='0 movimientos'};
-  deal();bucle(cv,paso);
+  const marca=()=>{if(avisoT>0)return;const m=medallasConMem(tablero,moves);hud.textContent=`${moves} ${moves===1?'intento':'intentos'}\u00a0· ${m} de 3 ★`}; // las medallas que se llevaría ahora
+  function acaba(){running=false;fin='espera';fx.fiesta(cv.width);setTimeout(()=>{if(!cv.isConnected)return;gana=medallasConMem(tablero,moves);const p=load();apuntaMedallasMem(p,tablero,gana);save(p);fin=gana===3?'¡Memoria de elefante!':'¡Las has encontrado!';const stars=premioMem(tablero,moves);addStars(stars);hud.textContent=`+${stars} ${stars===1?'estrella':'estrellas'}`;start.textContent=tablero<PANTALLAS_MEM.length?'▶ Siguiente':'▶ Otra vez';start.style.display='block'},900)}
+  function tocaMapa(c){ // en el mapa manda memoria.js
+    if(mira>0)return;const r=tocaMem(s,c),u=unidad(cv.width,cv.height),X=c.x+c.w/2,Y=c.y+c.h/2;if(!r)return;sfx('click');haptic(8);moves=s.intentos;marca();
+    if(r==='lupa'){c.salto=.01;mira=2.2;di('¡Míralas bien!',2.2);sfx('coin');fx.aro(X,Y,c.w*.6,'#ffd23f');return}
+    if(r==='falla'){lock=.95;s.abiertas.forEach(o=>o.mal=.5);return}
+    if(r==='grupo'){const l=cards.filter(o=>o.id===c.id);l.forEach(o=>{o.salto=.01;fx.burst(o.x+o.w/2,o.y+o.h/2,'#ffd23f',16,420);fx.aro(o.x+o.w/2,o.y+o.h/2,o.w*.5,'#4ee06b')});const a=c.animal;fx.pop(cv.width/2,120*u,`¡${a.es[0].toUpperCase()+a.es.slice(1)} = ${a.id}!`,'#4ee06b');if(a.voz&&!isMuted())speak(a.id);if(acabadoMem(s))acaba()}}
+  start.onclick=()=>{if(enMapa()&&gana&&tablero<PANTALLAS_MEM.length)tablero++;gana=0;fin=null;deal();fx.clear();running=true;t0=performance.now();start.style.display='none';if(s){avisoT=0;marca()}else hud.textContent='0 movimientos';pon()};
+  const menu=document.createElement('div');menu.className='moto-menu';menu.innerHTML=`<button><span>Mapa</span><b></b>${ESTRELLA}</button>`;menu.onclick=e=>e.stopPropagation();if(!copaHook.fn)box.appendChild(menu);
+  let medido='';function pon(){menu.style.display=running||!enMapa()?'none':'';const k=`${enMapa()}|${gana}|${tablero}`;if(k===medido)return;medido=k;menu.querySelector('b').textContent=totalMedallas({med:medallasMem(load())});if(!running&&!fin&&!!s!==enMapa())deal()}
+  function irA(n){tablero=n;fin=null;gana=0;hud.textContent='';start.textContent='▶ Empezar';fx.clear();deal();pon()}
+  menu.firstChild.onclick=()=>{sfx('click');const p=load();mapa(box,{max:abiertasMem(p),med:medallasMem(p)},tablero,irA,{total:PANTALLAS_MEM.length,ambiente:PRADOS,zona:i=>mundoMem(i+1),fondo:'#a9dca0',yo:c=>{c.width=c.height=104;const im=imgOf(artPath('monkey-face')),f=()=>c.getContext('2d').drawImage(im,8,4,88,88);im.complete&&im.naturalWidth?f():im.addEventListener('load',f,{once:true})}})};
+  deal();pon();bucle(cv,paso);
   cv.onpointerdown=e=>{if(!running||lock>0)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*devicePixelRatio,y=(e.clientY-r.top)*devicePixelRatio,u=unidad(cv.width,cv.height);
-    const c=cards.find(c=>!c.up&&!c.done&&x>c.x&&x<c.x+c.w&&y>c.y&&y<c.y+c.h);if(!c)return;
+    const c=cards.find(c=>!c.up&&!c.done&&x>c.x&&x<c.x+c.w&&y>c.y&&y<c.y+c.h);if(!c)return;if(s){tocaMapa(c);return}
     c.up=true;open.push(c);sfx('click');haptic(8);if(c.c.voz&&!isMuted())speak(c.c.t);
     if(open.length===2){moves++;hud.textContent=moves+(moves===1?' movimiento':' movimientos');
       if(open[0].a.id===open[1].a.id){const id=c.a.id;open.forEach(o=>{o.done=true;o.salto=.01;fx.burst(o.x+o.w/2,o.y+o.h/2,'#ffd23f',16,420);fx.aro(o.x+o.w/2,o.y+o.h/2,o.w*.5,'#4ee06b')});fx.pop(cv.width/2,120*u,c.a.dice,'#4ee06b');if(conR)apuntar({materia:c.a.materia},true);if(!isMuted()&&c.a.palabra)speak(id);matched++;open=[];

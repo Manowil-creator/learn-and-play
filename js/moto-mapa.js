@@ -36,6 +36,7 @@ export const ISLAS = [['#8fdc86', '', `<path d="M0 0v-16" stroke="${K}" stroke-w
   ['#ffe29a', '', `<path d="M0 2q6-20 2-36" fill="none" stroke="${K}" stroke-width="10" stroke-linecap="round"/><path d="M0 2q6-20 2-36" fill="none" stroke="#a9713c" stroke-width="5" stroke-linecap="round"/><path d="M2-36q-18-16-30 2 16-4 30-2 14-2 30 2-12-18-30-2-4-16-16-18 12 6 16 18z" fill="#37b06a" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`],
   ['#eef9ff', '', `<path d="M0 4v-10" stroke="${K}" stroke-width="9"/><path d="M-22-4h44L0-52z" fill="#3d8f7a" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M-10-30h20L0-50z" fill="#fff"/>`],
   ['#b98b80', '', `<path d="M-32 2q16-14 20-40h24q4 26 20 40z" fill="#5a3a3d" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M-11-37h22l-4 20-5-7-5 13-4-14z" fill="#ff7a2b"/><circle cx="2" cy="-48" r="6" fill="#ddd"/>`]];
+export const PRADOS = [['#cfe98a', '', `<path d="M-24 4v-26l10-16h28l10 16V4z" fill="#d9483b" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M-9 4v-18H9V4" fill="#fff3dc" stroke="${K}" stroke-width="3"/>`], ['#6cc47a', '', ISLAS[0][2]], MARES[0], ['#f0b065', '', ISLAS[1][2]]];
 const medallasDe = (g, n) => Math.max(0, Math.min(3, g.med[n] | 0));
 export const totalMedallas = g => Object.keys(g.med).reduce((s, n) => s + medallasDe(g, n), 0);
 // Se enseñan las abiertas y, detrás, unas cuantas cerradas hasta completar la fila
