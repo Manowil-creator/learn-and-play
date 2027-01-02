@@ -21,6 +21,8 @@ import { guia, idGuia, guiasDeNivel, nombreGuia, pistaDe, conMarca, sobra, facil
 import { cuento, cuentoVisto } from './cuentos/index.js';
 import { botonMesa, mesaActiva } from './mesa.js';
 import { cuentaDe, VECES, estadoNuevo, tecladoHtml, columnaActiva, columnaHtml, diagnostico, corrige, acertada, resuelta, elige } from './columna.js';
+import { columnaGuiada, avanza } from './columna.js';
+import { tocaGuiar, cuentaGuiada, pasosDe, completarDe, pasosGuiaHtml, pasosActivos, completarHtml, completarActivo, ROTULO } from './guiado.js';
 import { explica, abreExplica } from './explica.js';
 import { HERMANAS, RESUELVE, formaDe, huecos, partes, piezasDe, construida } from './formas.js';
 import { guionNuevo, siguiente, aprendeDe, bases, cuantos, aMano as probMano, anotaSesion, segundosHoy, late, MINUTOS, MIN, MIN_LENGUA } from './sesion.js';
@@ -369,21 +371,30 @@ function quiz(el, back, title, iconKey, subject, curso, level, diaria = false, p
     el.innerHTML = `<section class="game-screen lesson leccion-nueva${big ? ' big' : ''}">${hud()}<div id="explica"></div></section>`; activaPausa();
     explica(el.querySelector('#explica'), subject, id, { conCuento, desde: ex && ex.i, alPaso: i => guarda(q, { ex: { i, c: conCuento } }), aplaza: puedeApartar(q, id) ? () => pideApartar(q, id) : null, fin: () => { if (!sabe().includes(id)) ensenados.push(id); pregunta(q, id); window.scrollTo({ top: 0 }); } });
   }
+  // ¿Va guiada, con huecos que rellenar? (js/guiado.js) Al empezar un tema, tras un fallo y en la que se repite
+  const conApoyo = (q, id) => {
+    const m = matDe(q); if (!id || q.guiada || q.reto) return false; if (q.extra || q.retry) return true;
+    const x = temasDeNivel(m, nivelDe(q)).find(t => t.id === id); return tocaGuiar(x ? estadoTema(L.dom, m, x) : { n: 0, r: [] }, respuestas.filter(r => r.m === m && idGuia(m, r.q) === id).map(r => r.ala));
+  };
+  const dichos = new Set(); // qué rótulos ya se han leído: cada uno, una vez por lección
   const nota = q => { const t = avisado ? ['seedling', 'Guardado para más adelante. Vamos con otra cosa.'] : q.reto ? ['trophy', '¡Reto! Es más difícil. Si no sale, no pasa nada.'] : q.refuerzo ? ['seedling', 'Vamos con una más fácil de lo mismo.'] : q.guiada ? ['pencil', 'Esta está a medias. Acábala tú.'] : q.otra ? ['repeat', 'Otra parecida. ¡Ahora sí!'] : q.retry ? ['repeat', 'Vamos a repetir esta, ¡tú puedes!'] : q.otroDia ? ['repeat', q.n ? 'Esta ya te salió otro día. ¿Te acuerdas?' : 'Esta te costó otro día. ¡Seguro que ahora sale!'] : q.sabido ? ['brain', 'Esto ya lo aprendiste. ¿Te acuerdas?'] : null; return t ? `<p class="hint">${artIcon(t[0])} ${t[1]}</p>` : ''; };
   function pregunta(q, id, como = {}) {
-    const m = matDe(q), g = guia(m, id), opts = shuffle(q.options), cuenta = m === 'maths' && (como.col ?? Math.random() < (q.mano ? q.mano * VECES / RESUELVE : VECES)) ? cuentaDe(q) : null, aMano = !cuenta && !q.retry && !q.extra && (como.modo ?? Math.random() < (q.mano ?? RESUELVE));
+    const m = matDe(q), g = guia(m, id), apoyo = como.apoyo ?? (como.modo === undefined && conApoyo(q, id)), deMates = apoyo && m === 'maths', guiada = deMates ? cuentaGuiada(q) : null, pasosG = deMates && !guiada ? pasosDe(q) : null, comp = apoyo && !guiada && !pasosG ? completarDe(q, n) : null;
+    const conHuecos = !!(guiada || pasosG || comp), rotulo = guiada ? ROTULO.columna : pasosG ? ROTULO.pasos : comp ? comp.letras ? ROTULO.letras : ROTULO.frase : '';
+    // Si no hay nada que rellenar, con ayuda se elige entre una menos
+    const opts = shuffle(apoyo && !conHuecos && q.options.length > 3 ? [q.correct, ...shuffle(q.options.filter(o => o !== q.correct)).slice(0, 2)] : q.options), cuenta = guiada ? guiada.C : !apoyo && m === 'maths' && (como.col ?? Math.random() < (q.mano ? q.mano * VECES / RESUELVE : VECES)) ? cuentaDe(q) : null, aMano = !cuenta && !apoyo && !q.retry && !q.extra && (como.modo ?? Math.random() < (q.mano ?? RESUELVE));
     // Casi siempre se resuelve sin opciones a la vista (js/formas.js): así no vale acertar por descarte
     const { tipo, grupo } = aMano && !q.guiada && !q.reto ? formaDe(q, n, () => Array.from({ length: HERMANAS }, () => preguntaDeGuia(m, nivelDe(q), id))) : { tipo: 'elegir' }, teclado = tipo === 'numero';
     // Escribir la palabra: con las letras a la vista en 1.º y 2.º y con el teclado desde 3.º. Construir la frase: tocando sus palabras
     const mat = cuenta || grupo ? { html: '' } : materialDe(m, q, id), dib = Object.fromEntries((mat.opciones || []).map((s, i) => [q.options[i], s]));
     const sola = tipo === 'palabra' ? q.teclea ? { fija: '', palabra: String(q.correct) } : partes(q.correct) : null, letras = !!sola && n <= 2, palabra = !!sola && n >= 3, deFrase = tipo === 'frase' && !q.ordena ? piezasDe(q, n) : null;
-    const piezas = q.ordena ? palabrasDeFrase(q.correct) : letras ? [...sola.palabra.toLowerCase()] : deFrase ? [...deFrase.suyas, ...deFrase.sobran] : null
+    const piezas = comp ? null : q.ordena ? palabrasDeFrase(q.correct) : letras ? [...sola.palabra.toLowerCase()] : deFrase ? [...deFrase.suyas, ...deFrase.sobran] : null
     const oir = q.decir && !q.guiada ? !q.alFinal : conVoz();
-    let ayuda = false, r = como.modo === undefined ? undefined : null; // ayuda: ya ha fallado una vez y ha visto la pista; r: su ritmo en el primer intento (null: no se mide)
-    const fijo = { modo: aMano, col: !!cuenta }, varias = !!grupo; // cómo se pregunta: igual si se vuelve a ella
+    let ayuda = !!(apoyo && como.pista), r = como.modo === undefined && !apoyo ? undefined : null; // ayuda: ya ha fallado una vez y ha visto la pista; r: su ritmo en el primer intento (null: no se mide)
+    const fijo = { modo: aMano, col: !!cuenta, apoyo }, varias = !!grupo; // cómo se pregunta: igual si se vuelve a ella
     guarda(q, { ...como, ...fijo });
     const cartel = nota(q); avisado = false;
-    el.innerHTML = `<section class="game-screen lesson${big ? ' big' : ''}">${hud()}${cartel}<div class="cuerpo"><div class="enun">${q.lee ? `<p class="lee">${q.lee}</p>` : ''}${pide(`<h2>${q.ordena ? `${/^¿Cómo se dice/.test(q.prompt) ? `${q.prompt} ` : ''}Ordena las palabras.` : grupo ? `${grupo.titulo ? grupo.titulo : ''}<small>${TITULO[tipo]}</small>` : enunciado(q)}</h2>${oir ? `<button id="say" class="say" aria-label="Escuchar">${artIcon('speaker')} <span>Escuchar</span></button>` : ''}`)}${cuenta ? '<div id="cuenta"></div>' : ''}${figura(q.fig)}${mat.html}${q.pasos ? pasosHtml(q.pasos) : ''}</div><div class="resp">${cuenta ? tecladoHtml(cuenta) : teclado ? `<div class="teclado"><input id="num" inputmode="none" autocomplete="off" aria-label="Escribe el resultado" placeholder="Escribe el resultado"><div>${[...'1234567890,'].map(t => `<button data-t="${t}">${t}</button>`).join('')}<button data-t="x" aria-label="Borrar">⌫</button></div><button id="ok">Comprobar</button></div>` : palabra ? `<form class="escribe-r">${q.teclea ? '' : `<p class="huecos" aria-label="Empieza por ${sola.palabra[0]} y tiene ${sola.palabra.length} letras">${sola.fija ? `<span>${sola.fija}</span> ` : ''}${huecos(q.correct)}</p>`}<input id="txt" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="40" ${q.idioma ? 'lang="en"' : ''} aria-label="Escribe la respuesta" placeholder="Escribe la respuesta"><button id="ok">Comprobar</button></form>` : piezas ? piezasHtml(piezas, letras) : grupo ? grupoHtml(tipo, grupo) : `<div class="answers${largas(opts)}${mat.opciones ? ' con-dib' : ''}">${opts.map((o, k) => `<button class="answer" data-i="${k}">${conDibujo(dib[o], o)}</button>`).join('')}</div>`}<div id="feedback" class="fb" role="status" aria-live="polite"></div><div class="ayudas">${m === 'maths' ? botonMesa : ''}${q.reto ? '<button id="saltar" class="ver-ejemplo">Hoy no</button>' : g && !q.guiada ? `<button id="ver" class="ver-ejemplo" aria-expanded="false">${artIcon('bulb')} Ver un ejemplo</button>${cuento(m, id) ? `<button id="cuento" class="ver-ejemplo">${artIcon('book')} Ver el cuento</button>` : ''}${puedeApartar(q, id) ? botonAplaza : ''}` : ''}</div>${!q.reto && g && !q.guiada ? '<div id="ejemplo" hidden></div>' : ''}</div></div></section>`;
+    el.innerHTML = `<section class="game-screen lesson${big ? ' big' : ''}">${hud()}${cartel}<div class="cuerpo"><div class="enun">${q.lee ? `<p class="lee">${q.lee}</p>` : ''}${pide(`<h2>${q.ordena ? `${/^¿Cómo se dice/.test(q.prompt) ? `${q.prompt} ` : ''}${comp ? ROTULO.frase : 'Ordena las palabras.'}` : grupo ? `${grupo.titulo ? grupo.titulo : ''}<small>${TITULO[tipo]}</small>` : enunciado(q)}${rotulo && !q.ordena ? `<small>${rotulo}</small>` : ''}</h2>${oir ? `<button id="say" class="say" aria-label="Escuchar">${artIcon('speaker')} <span>Escuchar</span></button>` : ''}`)}${apoyo && m !== 'maths' && g ? `<p class="guia-i">${artIcon('bulb')} <span>${g.idea}</span></p>` : ''}${guiada?.antes ? `<p class="guia-antes">${guiada.antes}</p>` : ''}${cuenta ? '<div id="cuenta"></div>' : ''}${figura(q.fig)}${mat.html}${q.pasos ? pasosHtml(q.pasos) : ''}</div><div class="resp">${cuenta ? tecladoHtml(cuenta, !!guiada) : pasosG ? pasosGuiaHtml(n > 2) : comp ? completarHtml(comp, !!q.idioma && !/[áéíóúñ¿¡]/i.test(q.correct)) : teclado ? `<div class="teclado"><input id="num" inputmode="none" autocomplete="off" aria-label="Escribe el resultado" placeholder="Escribe el resultado"><div>${[...'1234567890,'].map(t => `<button data-t="${t}">${t}</button>`).join('')}<button data-t="x" aria-label="Borrar">⌫</button></div><button id="ok">Comprobar</button></div>` : palabra ? `<form class="escribe-r">${q.teclea ? '' : `<p class="huecos" aria-label="Empieza por ${sola.palabra[0]} y tiene ${sola.palabra.length} letras">${sola.fija ? `<span>${sola.fija}</span> ` : ''}${huecos(q.correct)}</p>`}<input id="txt" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="40" ${q.idioma ? 'lang="en"' : ''} aria-label="Escribe la respuesta" placeholder="Escribe la respuesta"><button id="ok">Comprobar</button></form>` : piezas ? piezasHtml(piezas, letras) : grupo ? grupoHtml(tipo, grupo) : `<div class="answers${largas(opts)}${mat.opciones ? ' con-dib' : ''}">${opts.map((o, k) => `<button class="answer" data-i="${k}">${conDibujo(dib[o], o)}</button>`).join('')}</div>`}<div id="feedback" class="fb" role="status" aria-live="polite"></div><div class="ayudas">${m === 'maths' ? botonMesa : ''}${m === 'maths' && !apoyo && !q.reto && !q.guiada && (cuentaGuiada(q) || pasosDe(q)) ? `<button id="guia" class="ver-ejemplo">${artIcon('pencil')} Paso a paso</button>` : ''}${q.reto ? '<button id="saltar" class="ver-ejemplo">Hoy no</button>' : g && !q.guiada ? `<button id="ver" class="ver-ejemplo" aria-expanded="false">${artIcon('bulb')} Ver un ejemplo</button>${cuento(m, id) ? `<button id="cuento" class="ver-ejemplo">${artIcon('book')} Ver el cuento</button>` : ''}${puedeApartar(q, id) ? botonAplaza : ''}` : ''}</div>${!q.reto && g && !q.guiada ? '<div id="ejemplo" hidden></div>' : ''}</div></div></section>`;
     activaPausa();
     const modo = cuenta ? 'columna' : teclado ? 'numero' : palabra ? 'escribir' : piezas || grupo ? 'piezas' : 'elegir', van = reloj(); let oye = q.oir ? letrasDe(q.decir) : 0;
     // Primer intento: a qué ritmo ha respondido. Dice si ha fallado sin tiempo de leer, dos veces seguidas
@@ -392,9 +403,11 @@ function quiz(el, back, title, iconKey, subject, curso, level, diaria = false, p
       prisas = !ok && r !== null && r < PRISA ? prisas + 1 : 0;
       return prisas >= 2;
     };
-    const $ = s => el.querySelector(s), di = () => q.guiada ? decir([enunciadoVoz(q), ...q.pasos.map(paraVoz)]) : grupo ? decir([grupo.titulo && !q.idioma && paraVoz(grupo.titulo), TITULO[tipo]]) : q.ordena ? decir([/^¿Cómo se dice/.test(q.prompt) && paraVoz(q.prompt), 'Ordena las palabras.']) : speak(paraDecir(q), q.idioma || 'es-ES');
+    const $ = s => el.querySelector(s), di = () => q.guiada ? decir([enunciadoVoz(q), ...q.pasos.map(paraVoz)]) : grupo ? decir([grupo.titulo && !q.idioma && paraVoz(grupo.titulo), TITULO[tipo]]) : q.ordena ? decir([/^¿Cómo se dice/.test(q.prompt) && paraVoz(q.prompt), comp ? ROTULO.frase : 'Ordena las palabras.']) : speak(paraDecir(q), q.idioma || 'es-ES');
     const sy = $('#say'); if (sy) sy.onclick = () => { if (!q.oir) oye = letrasDe(paraDecir(q)); di(); };
     if (!isMuted() && (q.oir || (sy && nivelVoz() >= TODO))) { if (!q.oir) oye = letrasDe(paraDecir(q)); di(); }
+    else if (rotulo && !dichos.has(rotulo)) { dichos.add(rotulo); avisa([rotulo], JUSTO); }
+    if ($('#guia')) $('#guia').onclick = () => { calla(); pregunta(q, id, { ...fijo, apoyo: true, modo: false, pista: ayuda }); window.scrollTo({ top: 0 }); };
     if ($('#saltar')) $('#saltar').onclick = finish;
     if ($('#ver')) $('#ver').onclick = () => { if (r === undefined) r = null; const c = $('#ejemplo'); if (!c.innerHTML) c.innerHTML = ejemploHtml(g); c.hidden = !c.hidden; $('#ver').setAttribute('aria-expanded', !c.hidden); if (!c.hidden) { c.scrollIntoView({ block: 'nearest' }); avisa(ejemploVoz(g), TODO); } };
     if ($('#aplaza')) $('#aplaza').onclick = () => { if (r === undefined) r = null; pideApartar(q, id); };
@@ -402,13 +415,13 @@ function quiz(el, back, title, iconKey, subject, curso, level, diaria = false, p
     if (m === 'maths') mesaActiva(el, q, { curso: n, texto: enunciado(q), alAbrir: () => { if (r === undefined) r = null; } }); // con la mesa abierta no se mide el ritmo
     const fb = $('#feedback'), ver = () => fb.scrollIntoView({ block: 'nearest' });
     // Primer fallo: una pista, y se puede volver a intentar. Con dos opciones no hay segundo intento: solo queda una
-    const daPista = (b, dado, texto) => {
+    const daPista = (b, dado, texto, dilo = true) => {
       const corre = midete(false); ayuda = true; guarda(q, { ...fijo, pista: true, dado });
-      const p = texto ? { texto } : pistaDe(m, q), fuera = p.quita && !teclado && !palabra && !piezas ? sobra(q.options, q.correct, dado) : null;
+      const p = texto ? { texto } : pistaDe(m, q), fuera = p.quita && !teclado && !palabra && !piezas && !conHuecos ? sobra(q.options, q.correct, dado) : null;
       el.querySelectorAll('.answer').forEach(x => { if (x === b || String(opts[+x.dataset.i]) === String(dado) || (fuera !== null && String(opts[+x.dataset.i]) === String(fuera))) { x.disabled = true; x.classList.add('fuera'); } });
       if (p.marca) $('.lee').innerHTML = conMarca(q);
       fb.className = 'fb pista'; fb.innerHTML = `${artIcon('bulb')} <span><b>Casi.${corre ? ' Léela entera, sin prisa.' : ''} Una pista:</b> ${p.texto}</span>`; if (!como.pista) reacciona(el, 'casi'); el.querySelector('.lesson').classList.add('pista-dada'); ver();
-      avisa(['Casi. Una pista.', nivelDe(q) <= 4 && paraVoz(p.texto)], JUSTO);
+      avisa(['Casi. Una pista.', dilo && nivelDe(q) <= 4 && paraVoz(p.texto)], JUSTO);
     };
     const responde = (ok, b, paso = '') => { // paso: en una cuenta en columna, dónde ha estado el fallo
       if (!ayuda) midete(ok);
@@ -461,7 +474,16 @@ function quiz(el, back, title, iconKey, subject, curso, level, diaria = false, p
       return -1;
     }, deFrase ? deFrase.suyas.length : piezas.length);
     if (grupo) grupoActivo(el, tipo, grupo, { yaFallo: () => ayuda, falla: k => daPista(null, undefined, tipo === 'unir' ? 'Esa pareja no va. Prueba con otra.' : k > 1 ? `Ya tienes puestas las que están bien. Cambia las otras ${k}.` : 'Solo falla una. Cámbiala.'), acaba: ok => responde(ok, el.querySelector('.clasifica,.une')) });
-    if (cuenta) {
+    // Guiadas: cada fallo se dice en el momento y se vuelve a intentar. Acertar tras un fallo cuenta como acertar con pista
+    const limpiaPista = () => { if (fb.classList.contains('pista')) { fb.className = 'fb'; fb.innerHTML = ''; } };
+    if (guiada) {
+      const caja = $('#cuenta'), S = estadoNuevo(cuenta), v = Array.isArray(como.dado) && como.dado.length === cuenta.celdas.length ? como.dado : [];
+      while (S.lc !== null || (v[S.i] !== null && v[S.i] !== undefined && S.v[S.i] === null)) if (avanza(cuenta, S)) break; // se dejó a medias
+      columnaGuiada(el, caja, cuenta, S, { sale: limpiaPista, falla: (t, S, dilo) => daPista(null, [...S.v], t, dilo), acaba: (ok, S) => { responde(ok, caja); caja.innerHTML = columnaHtml(cuenta, S, { cerrada: true }); } });
+    }
+    if (pasosG) pasosActivos(el, pasosG, { sale: limpiaPista, falla: (t, dilo) => daPista(null, undefined, t, dilo), acaba: ok => responde(ok, $('.guia-pasos')) });
+    if (comp) completarActivo(el, comp, { yaFallo: () => ayuda, falla: () => daPista(null), acaba: ok => responde(ok, $('.comp-l')) });
+    if (cuenta && !guiada) {
       const caja = $('#cuenta'), S = Array.isArray(como.dado) && como.dado.length === cuenta.celdas.length ? { ...estadoNuevo(cuenta), v: como.dado } : estadoNuevo(cuenta);
       const pista = S => { const d = diagnostico(cuenta, S); daPista(caja, [...S.v], d.t); corrige(cuenta, S, d.k); return d.k; };
       const acaba = (S, ok, paso) => { responde(ok, caja, paso); caja.innerHTML = columnaHtml(cuenta, ok ? S : resuelta(cuenta), { cerrada: true, mira: ok ? -1 : diagnostico(cuenta, S).k }); return -1; };
@@ -484,7 +506,7 @@ function quiz(el, back, title, iconKey, subject, curso, level, diaria = false, p
       el.querySelectorAll('[data-t]').forEach(t => t.onclick = () => { inp.value = t.dataset.t === 'x' ? inp.value.slice(0, -1) : (inp.value + t.dataset.t).slice(0, 12); });
       ok.onclick = comprueba; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); comprueba(); } };
     }
-    if (como.pista && !cuenta) { r = null; daPista(null, como.dado); } // se dejó con la pista puesta: sigue igual
+    if (como.pista && !cuenta && !conHuecos) { r = null; daPista(null, como.dado); } // se dejó con la pista puesta: sigue igual
   }
   function finish() {
     const gana = estrellas(), minutos = minutosDe(gana, minutosTope), p = reward(gana, subject, minutos), S = learnState(p), hoy = localDay(), aprendidos = [], tocados = new Map(); let sube = false, baja = false;

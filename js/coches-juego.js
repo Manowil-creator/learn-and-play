@@ -1,6 +1,6 @@
 // Carreras de coches (v4.62), la pantalla: portada, carrera, escuela, resultado, garaje y mapa.
 // Conducción en coches.js, rivales en coches-rivales.js, dibujo en coches-escena.js. Sustituye a «Esquiva el tráfico».
-import { shell, text, fxMake, addStars, copaHook, enExperto, letrero, drawStarShape } from './fun.js?v=4.82.0';
+import { shell, text, fxMake, addStars, copaHook, enExperto, letrero, drawStarShape } from './fun.js?v=4.83.0';
 import { sfx, haptic, motor, musica, preparaMoto, isMuted, CARRERA } from './audio.js';
 import { icon, artPath } from './art.js';
 import { rivalSVG } from './rivales.js';

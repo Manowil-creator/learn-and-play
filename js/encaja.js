@@ -3,7 +3,7 @@
 // Vale para todas las pantallas con respuestas: lecciones, sesión, misión, prueba de nivel, lectura, memoria, cuentos y preguntas entre partidas.
 const CAJAS = '.lesson,.session-screen,.viaje,.entre-caja,.game-screen:has(.answers)';
 // Lo que hay que ver para contestar, y los botones de ayuda, que van detrás y solo si queda sitio
-export const RESPUESTAS = '.answers .answer,.entre-ops .answer,.busca .answer,.ex-ops .answer,.ex-sig,.teclado button,.escribe-r #ok,#check-spell,.piezas #ok,.clasifica #ok,.un,.mt-c,#said,.nuevas~.seguir,.fb.pista';
+export const RESPUESTAS = '.answers .answer,.entre-ops .answer,.busca .answer,.ex-ops .answer,.ex-sig,.teclado button,.escribe-r #ok,#check-spell,.piezas #ok,.guia-t #ok,.clasifica #ok,.un,.mt-c,#said,.nuevas~.seguir,.fb.pista';
 const AYUDAS = '.ayudas,#pr-ns,.ayudas~button';
 export const NIVELES = 3, AIRE = 6;
 

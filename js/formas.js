@@ -10,7 +10,7 @@ const CORTAS = /^(sí|no|yes|verdadero|falso|true|false|ninguno|ninguna|todos|to
 // Preguntas que no se entienden sin ver las opciones: «¿Cuál de estas…?», «¿Qué palabra es un verbo?»
 const LISTA = /\bcuál(es)?\b(?! (es|son|fue|era) (el|la|los|las|tu|su)\b)|\bde est[ao]s\b|\bqué (frase|oración|número|opción|grupo|lista|serie|texto|título|fracción)\b|\bqué palabra\b(?! (es lo contrario|significa|quiere decir|falta|completa))|\bwhich (one|word|sentence)\b|correctamente|bien (escrit|dich)[ao]/i;
 // Un cuento que solo se oye tampoco: recordarlo ya es bastante, no hace falta además escribir la respuesta
-const necesitaOpciones = q => (q.oir && q.leido && q.prompt.startsWith('Escucha. ')) || LISTA.test(sinHtml(q.prompt));
+const necesitaOpciones = q => (/número más (grande|pequeño)/.test(q.prompt) && q.options.some(o => /,/.test(o))) || (q.oir && q.leido && q.prompt.startsWith('Escucha. ')) || LISTA.test(sinHtml(q.prompt));
 const pelada = s => String(s).replace(/[.!?¿¡]/g, '').trim();
 // Las palabras de una respuesta, con sus mayúsculas (hay nombres propios) y sin los signos de los extremos
 export const palabras = s => String(s).replace(/^[¿¡\s]+|[.!?\s]+$/g, '').split(/\s+/).filter(Boolean);

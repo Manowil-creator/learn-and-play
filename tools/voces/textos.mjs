@@ -54,6 +54,14 @@ for (const [mat, niveles] of Object.entries(TEMARIO)) if (mat !== 'ingles') nive
 const K = await m('columna.js');
 TEMARIO.maths.slice(0, 4).forEach((n, i) => n.temas.forEach(t => { for (let k = 0; k < MUESTRAS; k++) { const c = K.cuentaDe(S.preguntaDeGuia('maths', i + 1, t[2], [])); if (!c) continue; const e = K.estadoNuevo(c), al = Math.floor(Math.random() * c.celdas.length); c.celdas.forEach((x, j) => { e.v[j] = j === al ? [null, (x.x + 1) % 10, (x.x + 9) % 10, Math.floor(Math.random() * 10)][k % 4] : x.x; }); if (c.op === '−' && k % 3 === 0) c.celdas.forEach((x, j) => { const A = Math.floor(c.a / 10 ** j) % 10, B = Math.floor(c.b / 10 ** j) % 10; e.v[j] = Math.abs(A - B); }); const d = K.diagnostico(c, e); if (d && !d.falta) pon('maths-2', paraVoz(d.t)); } }));
 for (const c of ['decenas', 'centenas', 'millares']) pon('maths-2', `Te falta escribir la que te llevabas. Va delante, en ${c === 'millares' ? 'los' : 'las'} ${c}.`);
+// Ejercicios guiados: qué hay que hacer y qué se dice al fallar, que se lee en 1.º y 2.º (js/guiado.js)
+const GU = await m('guiado.js');
+for (const x of [...Object.values(GU.ROTULO), K.LLEVA_MAL]) pon('comun', x);
+TEMARIO.maths.slice(0, 4).forEach((n, i) => n.temas.forEach(t => { for (let k = 0; k < Math.min(MUESTRAS, 300); k++) {
+  const q = S.preguntaDeGuia('maths', i + 1, t[2], []), c = GU.cuentaGuiada(q), T = !c && GU.pasosDe(q);
+  if (T) for (const e of T.slice(0, -1)) { const r = typeof e === 'string' && GU.cuentaAntes(e); if (r) pon('maths-2', paraVoz(GU.OTRA_VEZ(r))); }
+  if (c) { const e = K.estadoNuevo(c.C); for (let j = 0; j < 30; j++) { pon('maths-2', paraVoz(K.falloGuiado(c.C, e, (K.toca(c.C, e) + 1 + k % 9) % 10))); if (K.avanza(c.C, e)) break; } }
+} }));
 // La mesa de cuentas: qué se puede hacer ahora
 for (const x of Object.values((await m('mesa.js')).TEXTOS)) pon('comun', x);
 // «Aún no lo he dado»
