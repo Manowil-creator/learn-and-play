@@ -60,7 +60,7 @@ for (const x of [...Object.values(GU.ROTULO), K.LLEVA_MAL]) pon('comun', x);
 TEMARIO.maths.slice(0, 4).forEach((n, i) => n.temas.forEach(t => { for (let k = 0; k < Math.min(MUESTRAS, 300); k++) {
   const q = S.preguntaDeGuia('maths', i + 1, t[2], []), c = GU.cuentaGuiada(q), T = !c && GU.pasosDe(q);
   if (T) for (const e of T.slice(0, -1)) { const r = typeof e === 'string' && GU.cuentaAntes(e); if (r) pon('maths-2', paraVoz(GU.OTRA_VEZ(r))); }
-  if (c) { const e = K.estadoNuevo(c.C); for (let j = 0; j < 30; j++) { pon('maths-2', paraVoz(K.falloGuiado(c.C, e, (K.toca(c.C, e) + 1 + k % 9) % 10))); if (K.avanza(c.C, e)) break; } }
+  if (c) { const e = K.estadoNuevo(c.C); for (let j = 0; j < 60; j++) { if (K.toca(c.C, e) >= 0) pon('maths-2', paraVoz(K.falloGuiado(c.C, e, (K.toca(c.C, e) + 1 + k % 9) % 10))); if (K.avanza(c.C, e)) break; } }
 } }));
 // La mesa de cuentas: qué se puede hacer ahora
 for (const x of Object.values((await m('mesa.js')).TEXTOS)) pon('comun', x);

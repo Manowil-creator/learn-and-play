@@ -964,8 +964,7 @@ body:has(.lesson,.session-screen,.viaje):not(:has(.bottom-nav)){padding-bottom:c
 .guia-antes{max-width:430px;margin:.3rem auto;text-align:center;font-weight:800;font-size:var(--t2)}
 .tabla-c{display:flex;flex-wrap:wrap;justify-content:center;gap:.15rem;margin:.3rem 0;font-weight:800;font-size:var(--t2);color:var(--tinta)}.tabla-c b{flex-basis:100%;text-align:center;font-size:var(--t1);color:inherit}
 .tabla-c span{display:grid;justify-items:center;min-width:1.8rem;padding:.1rem .15rem;background:var(--amarc);border-radius:var(--r1);line-height:1.15}.tabla-c small{font-size:var(--t1);font-weight:600}
-.guiada .pie-c button:disabled{display:none}.va-sola .ayuda .cc{height:2rem;min-height:0;font-size:var(--t2)}.va-sola .ayuda button.cc{width:2rem;margin:0 calc((var(--cc) - 2rem)/2)}[data-encaja="3"] .va-sola{--cc:34px;padding:.15rem .6rem .3rem;margin:.15rem auto}[data-encaja="3"] .guiada .paso-c{min-height:0}
-.pie-c .llama:not(:disabled){background:var(--amarc);color:var(--tinta);outline:4px solid var(--azul);outline-offset:2px}
+.va-sola .ayuda .cc{height:2rem;min-height:0;font-size:var(--t2)}.va-sola .ayuda button.cc{width:2rem;margin:0 calc((var(--cc) - 2rem)/2)}[data-encaja="3"] .va-sola{--cc:34px;padding:.15rem .6rem .3rem;margin:.15rem auto}[data-encaja="3"] .guiada .paso-c{min-height:0}
 .guia-pasos{max-width:560px;margin:.5rem auto;padding:.6rem .9rem;background:var(--blanco);color:var(--tinta);border:var(--borde);border-radius:var(--r2);font-size:var(--t3);font-weight:700;line-height:1.5;text-align:center}.guia-pasos p{margin:.25rem 0}.guia-pasos small{font-size:var(--t1);font-weight:700}
 .gh{display:inline-block;min-width:2.2em;padding:0 .3em;box-sizing:border-box;border:3px solid var(--azul);border-radius:var(--r1);background:var(--azulc);text-align:center;line-height:1.4}.gh.lleno{min-width:0;border-color:var(--verde2);background:var(--verdec)}.gh.mira{border-color:var(--rojo);background:var(--rojoc)}
 .guia-i{display:flex;gap:.5rem;align-items:center;max-width:680px;margin:.4rem auto;padding:.4rem .7rem;box-sizing:border-box;background:var(--amarc);color:var(--tinta);border-radius:var(--r2);font-size:var(--t2);line-height:1.3;text-align:left}.guia-i .art-icon{flex:none;width:1.6rem;height:1.6rem}
@@ -975,3 +974,12 @@ body:has(.lesson,.session-screen,.viaje):not(:has(.bottom-nav)){padding-bottom:c
 :is([data-encaja="2"],[data-encaja="3"]) .guia-i{display:none}
 .comp-l .comp-f{margin-right:.55em}[data-encaja] .comp-l .comp-f{margin-right:.4em}
 @media(max-width:600px),(max-height:480px){.lesson:not([data-encaja]) .bocadillo:has(.say,.hear):has(h2 small){padding-bottom:2.3rem}}
+/* v4.84: en la resta, coger una de al lado: tachar, escribir las que quedan y llevarla a la derecha */
+.cc:has(>.uno){padding-left:.2em}.tocar .uno{margin-left:-3px}.guiada .paso-c{text-wrap:balance}
+.uno{position:absolute;left:1px;top:50%;transform:translateY(-50%);font-style:normal;font-size:.72em;color:var(--rojo)}.ayuda .uno{left:calc(50% - .75em);font-size:1em}
+button.cc.tocar{border:3px dashed var(--azul);background:var(--amarc);animation:late 1s ease-in-out infinite alternate}@keyframes late{to{background:var(--azulc)}}
+.ayuda .diez{position:absolute;z-index:3;left:calc(100% - 15px);top:calc(50% - 15px);width:30px;height:30px;min-width:0;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:3px solid var(--rojo);border-radius:50%;background:var(--amarc);color:var(--rojo);font-size:var(--t2);font-weight:800;line-height:1;box-shadow:none;cursor:grab;touch-action:none}
+.diez::before{content:'';position:absolute;inset:-12px;border-radius:50%}.diez.va{transition:transform .35s ease-out}
+.cc.destino{outline:3px dashed var(--rojo);outline-offset:-3px;border-radius:var(--r1);cursor:pointer}.cc.destino.cerca{background:var(--azulc)}
+.guiada [data-d]:disabled{opacity:.35}
+@media(prefers-reduced-motion:reduce){button.cc.tocar{animation:none}.diez.va{transition:none}}

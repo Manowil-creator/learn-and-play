@@ -152,8 +152,31 @@ function chica(C, k) {
   for (let x = 0; x < i; x++) ll = Math.floor((A[x] * m + ll) / 10);
   return { l: i < A.length ? [m, A[i]] : [], por: true, i, ll, total: (i < A.length ? m * A[i] : 0) + ll, sube: i + 1 < A.length ? i + 1 : null };
 }
-// Qué se hace ahora: { t: el texto, abre: hay que abrir antes }
+// En la resta guiada, coger una de al lado va en tres gestos, como en el cuaderno: tachar la cifra, escribir arriba las que quedan y llevar la cogida a la derecha.
+// S.pr: { k: columna de la que se coge, fase: 'tacha' | 'queda' | 'lleva', t: las cifras de arriba según va }. Con ceros en medio se repite: 304 → la centena a las decenas y una decena a las unidades
+function prestamo(C, S) {
+  if (C.op !== '−' || S.v[S.i] !== null) return S.pr = null;
+  const { c } = C.celdas[S.i], t = arriba(C, S.ab), b = cifras(C.b, C.ancho)[c]; if (t[c] >= b) return S.pr = null;
+  if (!S.pr) { let k = c + 1; while (!t[k]) k++; S.pr = { k, fase: 'tacha', t }; }
+  return S.pr;
+}
+// Hecho el gesto de ahora, al siguiente
+function siguePrestamo(C, S) {
+  const p = S.pr, { c } = C.celdas[S.i];
+  if (p.fase === 'tacha') p.fase = 'queda'; else if (p.fase === 'queda') { p.t[p.k]--; p.fase = 'lleva'; }
+  else { p.t[p.k - 1] += 10; if (--p.k === c) { S.pr = null; abre(C, S, c); } else p.fase = 'tacha'; }
+}
+const plural = (C, c) => sitio(C, c)[0].replace(/^l[ao]s /, ''), una = (C, c) => sitio(C, c)[1], sola = (C, c) => una(C, c).replace(/^una? /, ''), esEl = (C, c) => una(C, c).startsWith('un ');
+function pasoPrestamo(C, S) {
+  const { k, fase, t } = S.pr, { c } = C.celdas[S.i], b = cifras(C.b, C.ancho)[c], el = esEl(C, k);
+  if (fase === 'queda') return { t: `${t[k] === 1 ? `Tenías ${una(C, k)} y la coges`.replace(/la coges$/, el ? 'lo coges' : 'la coges') : `Tenías ${t[k]} ${plural(C, k)} y coges ${el ? 'uno' : 'una'}`}. ¿${el ? 'Cuántos' : 'Cuántas'} quedan?` };
+  if (fase === 'lleva') return { t: `${el ? 'Llévalo' : 'Llévala'} a la derecha: ${una(C, k)} son 10 ${plural(C, k - 1)}.`, lleva: true };
+  if (t[k] === 10) return { t: `Ahora tienes 10 ${plural(C, k)}. Toca el 10 para coger ${una(C, k)}.`, tacha: true };
+  return { t: `${may(plural(C, c))}: ${t[c]} − ${b}. No llega. Toca el ${t[k]} para coger ${una(C, k)}.`, tacha: true };
+}
+// Qué se hace ahora: { t: el texto, tacha: hay que tocar la cifra de al lado, lleva: hay que pasar la cogida a la derecha }
 export function pasoGuiado(C, S) {
+  if (prestamo(C, S)) return pasoPrestamo(C, S);
   const { f, c, j } = C.celdas[S.i];
   if (C.op === '÷') {
     const { p, x } = C.pasos[j]; if (f !== 'q') {
@@ -166,7 +189,7 @@ export function pasoGuiado(C, S) {
   if (C.op === '−') {
     const t = arriba(C, S.ab)[c], b = cifras(C.b, C.ancho)[c];
     if (!hayCifra(C, C.b, c)) return { t: `${donde}: no se quita nada. Baja el ${t}.` };
-    return t < b ? { t: `${donde}: ${t} − ${b}. No llega: abre ${sitio(C, c + 1)[1]}.`, abre: true } : { t: `${donde}: ${t} − ${b}` };
+    return { t: `${donde}: ${t} − ${b}` };
   }
   if (S.lc !== null) { const y = chica(C, S.i - 1); return { t: `Son ${y.total}. Has escrito el ${y.total % 10}. ¿Cuántas te llevas?` }; }
   const y = chica(C, S.i), fila = f === 'p0' ? 'Primera fila: ' : f === 'p1' ? 'Segunda fila: ' : y.por ? '' : C.p ? 'Suma las filas: ' : `${donde}: `;
@@ -177,13 +200,12 @@ export function pasoGuiado(C, S) {
 }
 const quedaNada = (C, S, k) => C.celdas.slice(k).every(x => x.ini && !x.x && (C.op !== '−' || (!hayCifra(C, C.b, x.c) && !arriba(C, S.ab)[x.c])));
 export const acabada = (C, S) => S.lc === null && (S.v[C.celdas.length - 1] !== null || quedaNada(C, S, S.v[S.i] === null ? S.i : S.i + 1));
-// Lo que va ahora: la cifra o la llevada
-export const toca = (C, S) => S.lc !== null ? Math.floor(chica(C, S.i - 1).total / 10) : C.celdas[S.i].x;
+// Lo que va ahora: la cifra, la llevada o las que quedan al coger una; -1 si no es escribir, sino tachar o llevar
+export const toca = (C, S) => prestamo(C, S) ? (S.pr.fase === 'queda' ? S.pr.t[S.pr.k] - 1 : -1) : S.lc !== null ? Math.floor(chica(C, S.i - 1).total / 10) : C.celdas[S.i].x;
 // Escribe una cifra buena y pasa a lo siguiente. Devuelve si la cuenta ya está
 export function avanza(C, S) {
-  const d = toca(C, S); if (S.lc !== null) { escribe(C, S, d); return false; }
-  const k = S.i, { c } = C.celdas[k];
-  if (C.op === '−') { const b = cifras(C.b, C.ancho)[c]; if (arriba(C, S.ab)[c] < b) abre(C, S, c); } // lo ha hecho de cabeza: se abre igual, para que la siguiente cuadre
+  const d = toca(C, S); if (S.pr) { siguePrestamo(C, S); return false; } if (S.lc !== null) { escribe(C, S, d); return false; }
+  const k = S.i;
   escribe(C, S, d);
   if (acabada(C, S)) return true;
   if (C.op === '+' || C.op === '×') { const y = chica(C, k); if (y.total > 9 && y.sube !== null && C.celdas[S.i].f === C.celdas[k].f) S.lc = y.sube; }
@@ -193,7 +215,9 @@ export function avanza(C, S) {
 export const LLEVA_MAL = 'Mira cuántas decenas salen. Esas te llevas.';
 export function falloGuiado(C, S, d) {
   if (S.lc !== null) return LLEVA_MAL;
-  const v = [...S.v]; v[S.i] = d; const x = diagnostico(C, { ...S, v }); return x ? x.t : '';
+  if (prestamo(C, S)) return `Mira ${sitio(C, S.pr.k)[0]}: ${S.pr.t[S.pr.k]} − 1.`;
+  const v = [...S.v]; v[S.i] = d; const x = diagnostico(C, { ...S, v }); if (x && S.ab.includes(C.celdas[x.k].c) && /^Has restado al revés/.test(x.t)) { const { c } = C.celdas[x.k]; return `Mira ${sitio(C, c)[0]}: ${arriba(C, S.ab)[c]} − ${cifras(C.b, C.ancho)[c]}.`; } // ya ha cogido la decena
+  return x ? x.t : '';
 }
 // La tabla que hace falta: la del divisor, siempre; la de la cifra que multiplica, cuando se ha equivocado
 export function tablaDe(C, S, fallo) {
@@ -227,13 +251,20 @@ export function columnaHtml(C, S, { cerrada = false, mira = -1, guiada = false }
     return `<div class="columna divide"><div><div class="cf">${cols.map((c, i) => `<span class="cc${i < C.k ? ' coge' : ''}">${d[c]}</span>`).join('')}</div>${C.pasos.map((_, j) => resto(j)).join('')}</div><div><div class="cf caja-d">${b.map(x => `<span class="cc">${x}</span>`).join('')}</div><div class="cf">${C.pasos.map((_, j) => celda(C.celdas.findIndex(x => x.f === 'q' && x.j === j))).join('')}</div></div></div>`;
   }
   const num = (n, f) => { const t = cifras(n, C.dec + 1); return c => c < t.length ? `<span class="cc${coma(c)}${ojo(c, f)}">${t[c]}</span>` : `<span class="cc${ojo(c, f)}"></span>`; };
-  const T = C.op === '−' ? arriba(C, S.ab) : [], A = cifras(C.a, C.dec + 1), van = columnasLleva(C, S);
-  const lleva = C.op === '−' ? (S.ab.length ? fila('ayuda', '', c => `<span class="cc">${c < A.length && T[c] !== A[c] ? T[c] : ''}</span>`) : fila('ayuda', '', () => nada))
+  const A = cifras(C.a, C.dec + 1);
+  // Lo cogido se escribe como un 1 pequeño delante de la cifra: 3 y una decena, 13. Solo se tacha la cifra que ha cambiado
+  const pr = guiada && !cerrada ? S.pr : null, T = C.op === '−' ? (pr ? pr.t : arriba(C, S.ab)) : [], cambia = c => c < A.length && T[c] % 10 !== A[c], con = c => `${T[c] > 9 ? '<i class="uno">1</i>' : ''}`;
+  const encima = c => { const aqui = pr && pr.k === c ? pr.fase : ''; if (aqui === 'queda') return '<button class="cc ll aqui" disabled aria-label="Las que quedan"></button>';
+    return `<span class="cc${pr && pr.fase === 'lleva' && pr.k - 1 === c && cambia(c) ? ' destino' : ''}">${cambia(c) ? con(c) + T[c] % 10 : ''}${aqui === 'lleva' ? `<button class="diez" aria-label="Llevar ${una(C, c)} a la derecha">1</button>` : ''}</span>`; };
+  const deArriba = c => { if (c >= A.length) return `<span class="cc${ojo(c)}"></span>`; const k = pr && pr.k === c, dentro = (cambia(c) ? '' : con(c)) + A[c];
+    return k && pr.fase === 'tacha' ? `<button class="cc${coma(c)} tocar" data-tacha aria-label="Tachar el ${T[c]} y coger ${una(C, c)}">${dentro}</button>` : `<span class="cc${coma(c)}${ojo(c)}${cambia(c) || k ? ' tacha' : ''}${pr && pr.fase === 'lleva' && pr.k - 1 === c && !cambia(c) ? ' destino' : ''}">${dentro}</span>`; };
+  const van = columnasLleva(C, S);
+  const lleva = C.op === '−' ? fila('ayuda', '', encima)
     : fila('ayuda', '', c => van.includes(c) && (!guiada || S.lc === c || S.ll[c]) ? (cerrada ? `<span class="cc">${S.ll[c] ?? ''}</span>` : `<button class="cc ll${S.lc === c ? ' aqui' : ''}" data-ll="${c}"${guiada ? ' disabled' : ''} aria-label="Me llevo, en ${sitio(C, c)[0]}: ${S.ll[c] ?? 'nada'}">${S.ll[c] ?? ''}</button>`) : nada);
   const pon = f => c => { const k = C.celdas.findIndex(x => x.f === f && x.c === c); return k < 0 ? nada : celda(k); };
-  return `<div class="columna${guiada ? ' va-sola' : ''}">${lleva}${fila('', '', C.op === '−' ? c => c < A.length ? `<span class="cc${coma(c)}${ojo(c)}${T[c] !== A[c] ? ' tacha' : ''}">${A[c]}</span>` : `<span class="cc${ojo(c)}"></span>` : num(C.a, 0))}${fila('raya', C.op, num(C.b, 1))}${C.p ? fila('', '', pon('p0')) + fila('raya', '+', pon('p1')) : ''}${fila('', '', pon('r'))}</div>`;
+  return `<div class="columna${guiada ? ' va-sola' : ''}">${lleva}${fila('', '', C.op === '−' ? deArriba : num(C.a, 0))}${fila('raya', C.op, num(C.b, 1))}${C.p ? fila('', '', pon('p0')) + fila('raya', '+', pon('p1')) : ''}${fila('', '', pon('r'))}</div>`;
 }
-export const tecladoHtml = (C, guiada = false) => `<div class="teclado de-columna${guiada ? ' guiada' : ''}"><p id="paso" class="paso-c" aria-live="polite"></p><div>${[...'12345'].map(t => `<button data-d="${t}">${t}</button>`).join('')}${guiada ? '' : '<button data-d="x" aria-label="Borrar">⌫</button>'}${[...'67890'].map(t => `<button data-d="${t}">${t}</button>`).join('')}</div>${guiada && C.op !== '−' ? '' : `<p class="pie-c">${C.op === '−' ? '<button id="abre" class="ghost"></button>' : ''}${guiada ? '' : '<button id="ok">Comprobar</button>'}</p>`}</div>`;
+export const tecladoHtml = (C, guiada = false) => `<div class="teclado de-columna${guiada ? ' guiada' : ''}"><p id="paso" class="paso-c" aria-live="polite"></p><div>${[...'12345'].map(t => `<button data-d="${t}">${t}</button>`).join('')}${guiada ? '' : '<button data-d="x" aria-label="Borrar">⌫</button>'}${[...'67890'].map(t => `<button data-d="${t}">${t}</button>`).join('')}</div>${guiada ? '' : `<p class="pie-c">${C.op === '−' ? '<button id="abre" class="ghost"></button>' : ''}<button id="ok">Comprobar</button></p>`}</div>`;
 
 // caja: donde va la cuadrícula; el: la pantalla, con el teclado. comprueba(S) devuelve la celda desde la que se sigue, 'sigue' si solo faltaba acabar, o -1 si ya está respondida
 export function columnaActiva(el, caja, C, S, comprueba) {
@@ -270,16 +301,30 @@ export const tablaHtml = (n, hasta = 9) => `<p class="tabla-c" aria-label="Tabla
 // falla(texto, v): un fallo; acaba(bien, v): terminada, y si ha salido sin que hubiera que poner ninguna
 export const INTENTOS = 3;
 export function columnaGuiada(el, caja, C, S, { falla, acaba, sale = () => {} }) {
-  const $ = s => el.querySelector(s), bAbre = $('#abre'), pie = $('.de-columna'); let mal = 0, puestas = 0, fin = false;
+  const $ = s => el.querySelector(s), pie = $('.de-columna'); let mal = 0, puestas = 0, fin = false, volando = false;
   function pinta() {
-    const p = pasoGuiado(C, S), t = tablaDe(C, S, mal > 0);
+    const p = pasoGuiado(C, S), t = tablaDe(C, S, mal > 0), foco = caja.contains(document.activeElement);
     caja.innerHTML = columnaHtml(C, S, { guiada: true, mira: mal && S.lc === null ? S.i : -1 });
     $('#paso').textContent = p.t; pie.querySelector('.tabla-c')?.remove(); if (t) $('#paso').insertAdjacentHTML('afterend', tablaHtml(t));
-    if (bAbre) { bAbre.disabled = !p.abre; bAbre.classList.toggle('llama', !!p.abre); bAbre.textContent = `Abrir ${(sitio(C, C.celdas[S.i].c + 1) || [0, 'otra'])[1]}`; }
+    el.querySelectorAll('.de-columna [data-d]').forEach(b => { b.disabled = !!(p.tacha || p.lleva); }); // ahora no toca escribir
+    const x = caja.querySelector('[data-tacha]'), d = caja.querySelector('.diez');
+    if (x) x.onclick = () => { avanza(C, S); sale(); pinta(); }; if (d) llevaDiez(d);
+    if (foco) (x || d)?.focus({ preventScroll: true });
+  }
+  // La cogida se arrastra a la columna de la derecha; con un toque va sola
+  function llevaDiez(d) {
+    const meta = caja.querySelector('.destino'), va = () => { const a = d.getBoundingClientRect(), b = meta.getBoundingClientRect(); return [b.left + b.width * .25 - a.left - a.width / 2, b.top + b.height / 2 - a.top - a.height / 2]; };
+    let de = null, x = 0, y = 0; const pon = (i, j) => { x = i; y = j; d.style.transform = i || j ? `translate(${i}px,${j}px)` : ''; };
+    const llega = () => { if (volando) return; volando = true; const [i, j] = va(), t = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 380; d.classList.add('va'); pon(x + i, y + j); setTimeout(() => { volando = false; if (!caja.isConnected || !d.isConnected) return; avanza(C, S); sale(); pinta(); }, t); };
+    d.onpointerdown = e => { if (volando) return; de = [e.clientX, e.clientY]; try { d.setPointerCapture(e.pointerId); } catch {} };
+    d.onpointermove = e => { if (de && !volando) { pon(e.clientX - de[0], e.clientY - de[1]); meta.classList.toggle('cerca', Math.hypot(...va()) < 46); } };
+    d.onpointerup = () => { if (!de) return; const corto = Math.hypot(x, y) < 8, cerca = Math.hypot(...va()) < 46; de = null; if (corto || cerca) llega(); else pon(0, 0); };
+    d.onpointercancel = () => { de = null; if (!volando) pon(0, 0); };
+    d.onclick = llega; meta.onclick = llega;
   }
   const sigue = (suya = true) => { mal = 0; if (suya) sale(); if (!avanza(C, S)) return pinta(); fin = true; document.removeEventListener('keydown', tecla); el.querySelectorAll('.de-columna button').forEach(b => { b.disabled = true; }); pie.querySelector('.tabla-c')?.remove(); $('#paso').textContent = ''; acaba(!puestas, S); };
   const teclea = d => {
-    if (fin) return; if (d === toca(C, S)) return sigue();
+    if (fin || toca(C, S) < 0) return; if (d === toca(C, S)) return sigue();
     const t = falloGuiado(C, S, d); mal++;
     if (mal >= INTENTOS) { puestas++; falla(`Ahí va un ${toca(C, S)}.`, S, false); return sigue(false); }
     pinta(); falla(t, S);
@@ -289,6 +334,5 @@ export function columnaGuiada(el, caja, C, S, { falla, acaba, sale = () => {} })
     if (!e.ctrlKey && !e.metaKey && !e.altKey && /^\d$/.test(e.key) && !document.querySelector('.ex-capa')) teclea(+e.key);
   }
   el.querySelectorAll('[data-d]').forEach(b => { b.onclick = () => teclea(+b.dataset.d); });
-  if (bAbre) bAbre.onclick = () => { abre(C, S); pinta(); };
   document.addEventListener('keydown', tecla); pinta();
 }

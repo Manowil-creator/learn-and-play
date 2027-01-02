@@ -7,7 +7,7 @@ const cuenta = t => C.cuentaDe({ prompt: `${t} = ?`, guia: 'sumar100' }), num = 
 // Hace la cuenta entera como se le dice y devuelve lo que se ha ido leyendo
 function hazla(c) {
   const s = C.estadoNuevo(c), dicho = [];
-  for (let i = 0; i < 60; i++) { let p = C.pasoGuiado(c, s); dicho.push(p.t); if (p.abre) { C.abre(c, s); p = C.pasoGuiado(c, s); assert.ok(!p.abre); dicho.push(p.t); } if (C.avanza(c, s)) return { s, dicho }; }
+  for (let i = 0; i < 60; i++) { const p = C.pasoGuiado(c, s); dicho.push(p.t); assert.equal(C.toca(c, s) < 0, !!(p.tacha || p.lleva)); if (C.avanza(c, s)) return { s, dicho }; }
   assert.fail('no acaba');
 }
 const deMates = (veces, f) => S.TEMARIO.maths.forEach((n, i) => n.temas.forEach(t => { for (let k = 0; k < veces; k++) f(S.preguntaDeGuia('maths', i + 1, t[2], []), i + 1); }));
@@ -15,8 +15,13 @@ const deMates = (veces, f) => S.TEMARIO.maths.forEach((n, i) => n.temas.forEach(
 test('guiada: 30 × 3, como en el cuaderno', () => assert.deepEqual(hazla(cuenta('30 × 3')).dicho, ['3 × 0', '3 × 3']));
 test('guiada: pide la llevada cuando toca y avisa de la que queda delante', () => {
   assert.deepEqual(hazla(cuenta('67 × 4')).dicho, ['4 × 7', 'Son 28. Has escrito el 8. ¿Cuántas te llevas?', '4 × 6 y 2 que te llevabas', 'Falta la que te llevabas. Va delante de todo.']);
-  assert.match(hazla(cuenta('97 × 16')).dicho.join('|'), /Segunda fila: vas por las decenas\. Empieza con un 0/); assert.match(hazla(cuenta('32 − 15')).dicho[0], /2 − 5\. No llega: abre una decena/);
+  assert.match(hazla(cuenta('97 × 16')).dicho.join('|'), /Segunda fila: vas por las decenas\. Empieza con un 0/); assert.match(hazla(cuenta('32 − 15')).dicho[0], /2 − 5\. No llega\. Toca el 3/);
   assert.match(hazla(cuenta('96 ÷ 4')).dicho.join('|'), /^¿Cuántas veces cabe 4 en 9\?\|4 × 2 = 8\. 9 − 8: ¿cuánto sobra\?\|Bajas el 6/);
+});
+test('guiada: en la resta se tacha la decena, se escriben las que quedan y se lleva una a la derecha', () => {
+  assert.deepEqual(hazla(cuenta('43 − 29')).dicho, ['Unidades: 3 − 9. No llega. Toca el 4 para coger una decena.', 'Tenías 4 decenas y coges una. ¿Cuántas quedan?', 'Llévala a la derecha: una decena son 10 unidades.', 'Unidades: 13 − 9', 'Decenas: 3 − 2']);
+  const c = cuenta('1000 − 457'), s = C.estadoNuevo(c), v = []; while (!v.at(-1)?.includes('10 − 7')) { v.push(C.pasoGuiado(c, s).t); C.avanza(c, s); } assert.equal(v.length, 10); // con ceros, de una en una
+  const d = cuenta('42 − 17'), e = C.estadoNuevo(d); for (let i = 0; i < 3; i++) C.avanza(d, e); assert.equal(C.falloGuiado(d, e, 6), 'Mira las unidades: 12 − 7.'); // ya abierta, no manda abrir otra vez
 });
 test('guiada: todas las cuentas y los problemas de una cuenta acaban bien, y cada fallo tiene su porqué', () => {
   let problemas = 0;
@@ -26,7 +31,7 @@ test('guiada: todas las cuentas y los problemas de una cuenta acaban bien, y cad
     const r = g.C.celdas.filter(x => x.res).map(x => x.x); if (g.C.op !== '÷') r.reverse();
     assert.equal(+r.join('') / 10 ** g.C.dec, +num(q.correct).replace(/\s*€$/, '').replace(',', '.'), q.prompt);
     assert.ok(!(num(g.antes).match(/\d+(,\d+)?/g) || []).includes(num(q.correct)) || q.prompt.includes(q.correct), `«${g.antes}» dice la respuesta`);
-    const e = C.estadoNuevo(g.C); for (let i = 0; i < 40; i++) { const d = (C.toca(g.C, e) + 1 + i % 8) % 10; assert.ok(C.falloGuiado(g.C, e, d).length > 8, `${q.prompt} ${d}`); assert.ok(!/undefined|NaN/.test(C.columnaHtml(g.C, e, { guiada: true }))); if (C.avanza(g.C, e)) break; }
+    const e = C.estadoNuevo(g.C); for (let i = 0; i < 40; i++) { if (C.toca(g.C, e) < 0) { C.avanza(g.C, e); continue; } const d = (C.toca(g.C, e) + 1 + i % 8) % 10; assert.ok(C.falloGuiado(g.C, e, d).length > 8, `${q.prompt} ${d}`); assert.ok(!/undefined|NaN/.test(C.columnaHtml(g.C, e, { guiada: true }))); if (C.avanza(g.C, e)) break; }
   });
   assert.ok(problemas > 50);
 });
