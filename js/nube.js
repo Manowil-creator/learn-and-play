@@ -51,7 +51,7 @@ export function cliente() {
   if (sb) return Promise.resolve(sb);
   return sbP = sbP || (async () => {
     if (!window.supabase) await script(new URL('../friends-stars/vendor/supabase.js', import.meta.url).href);
-    return sb = window.supabase.createClient(SUPA.url, SUPA.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce', storageKey: SESION } });
+    return sb = window.supabase.createClient(SUPA.url, SUPA.key, { realtime: { params: { eventsPerSecond: 20 } }, auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce', storageKey: SESION } });
   })().catch(e => { sbP = null; throw e; });
 }
 // La cuenta que hay en este dispositivo, sin conectarse: también vale la que se abrió desde Friends Stars. La de invitado no cuenta

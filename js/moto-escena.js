@@ -498,7 +498,7 @@ export function makeScene() {
       if (!q.vuela && !p.h) { const b = Math.sin(T * 9) * 5; poly(c, [[-15, -66 + b], [15, -66 + b], [0, -42 + b]], '#ffd23f', INK, 3.4); } c.restore(); }
   }
   function nombre(c, r, i) {                                // etiqueta del rival, encima de su casco
-    const s = r.s, x = X(s.crash ? s.crash.piloto.x : s.x), y = Y((s.crash ? s.crash.piloto.y - 10 : s.y) + (r.jefe ? 224 : i % 2 ? 196 : 168)); if (x < -60 * Z || x > W + 60 * Z) return;
+    const s = r.s, x = X(s.crash ? s.crash.piloto.x : s.x), y = Y((s.crash ? s.crash.piloto.y - 10 : s.y) + (r.jefe ? 224 : [168, 196, 224][i % 3])); if (x < -60 * Z || x > W + 60 * Z) return;
     c.save(); c.translate(x, y); c.scale(Z, Z); c.font = "19px 'Lilita One',system-ui"; const w = c.measureText(r.corto).width + 20;
     poly(c, [[-7, 5], [7, 5], [0, 14]], r.piel.c, INK, 2.4); box(c, -w / 2, -19, w, 26, 9, r.piel.c, INK, 2.6); letrero(c, r.corto, 0, 1, 19, '#fff', INK); c.restore();
   }
@@ -547,7 +547,7 @@ export function makeScene() {
         for (const o of q.items) { oval(c, X(o.x), Y(q.level) + 2 * Z, o.w * .56 * Z, 6 * Z, 'rgba(43,29,58,.28)'); sprite(c, OBST, o.tipo, X(o.x), Y(q.level), o.tipo === 'piedras' ? o.k % 2 : o.tipo === 'hoguera' ? Math.floor(T * 7 + o.k) % 2 : 0); } }
       recogibles(c, s, secs); for (const r of rivales) if (r.trampas) trampas(c, r); for (let i = rivales.length; i--;) moto(c, rivales[i], activo);
       moto(c, yo, activo); if (activo && !s.crash && !s.meta) indicador(c, s); for (const q of secs) if (q.pit) foso(c, q, true); pintaParts(c, dt); clima(c, x0, x1); rivales.forEach((q, i) => nombre(c, q, i));
-      if (s.turboOn && activo) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 3 * Z; c.lineCap = 'round'; for (let i = 0; i < 7; i++) { const y = R(.2, .8) * h, x = R(0, w), l = R(80, 200) * Z; c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y); c.stroke(); } }
+      if ((s.turboOn || s.reb && !s.air) && activo) { c.strokeStyle = s.turboOn ? 'rgba(255,255,255,.7)' : 'rgba(144,224,239,.55)'; c.lineWidth = 3 * Z; c.lineCap = 'round'; for (let i = 0; i < 7; i++) { const y = R(.2, .8) * h, x = R(0, w), l = R(80, 200) * Z; c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y); c.stroke(); } }
       c.restore();
     },
   };

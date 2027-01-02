@@ -13,7 +13,7 @@ export function igual(a, b) { // sin mirar el orden de las claves: la base de da
 }
 const DIA = /^\d{4}-\d{2}-\d{2}/;
 // Contadores: lo de cada dispositivo se suma. Los demás números (niveles, rangos, récords) se quedan con el mayor
-const SUMA = /^p\.(stars|sessions|fsGames|comboDays|creditsEarned|aciertos|playMinutes|regalo|played\.[^.]+|diario\.[^.]+\.[^.]+|learn\.hist\.[^.]+|juegos\.[^.]+\.(ok|n))$|^pend$|^moto\.(gan|tru)$|^coches\.gan$/;
+const SUMA = /^p\.(stars|sessions|fsGames|comboDays|creditsEarned|aciertos|playMinutes|regalo|played\.[^.]+|diario\.[^.]+\.[^.]+|learn\.hist\.[^.]+|juegos\.[^.]+\.(ok|n))$|^pend$|^moto\.(gan|tru|liga|vic)$|^coches\.gan$/;
 const LISTA = /^p\.(dias|badges|casa|ajedrez\.lec|moda\.looks|learn\.(guias|cuentos|vis|miss|rep)\.[^.]+)$|^(moto|coches)\.tiene$/;   // conjuntos: se juntan
 const PUESTOS = /^p\.(copa\.[wf]|copas\.[^.]+\.[wf]|(ajedrez|damas)\.w)$/;            // una casilla por rival: la mejor de cada una
 const nid = x => obj(x) ? `${x.prompt}|${x.correct}` : typeof x + x;

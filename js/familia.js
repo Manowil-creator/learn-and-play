@@ -131,11 +131,11 @@ const LINEA = { no: ['No', 'Juega solo contra la máquina'], sala: ['Con código
 export function enLineaHtml(p, nombre) {
   const m = enLinea(p);
   return `<details id="en-linea" class="age-picker">${filaAjuste('globe', 'Partidas en línea', m === 'no' ? 'No permitidas' : m === 'sala' ? 'Con código' : 'Todas')}
-    <label for="alias">Alias de ${nombre} en Friends Stars</label><div class="row alias-f"><input id="alias" class="spell-input" maxlength="14" autocomplete="off" value="${p.alias || limpiaNombre(p.nombre)}"><button id="alias-ok" class="ghost">Guardar alias</button></div>
-    <p class="nota">Es lo que ven los demás en las partidas en línea. Mejor que no sea su nombre y apellidos.</p>
+    <label for="alias">Alias de ${nombre} para jugar en línea</label><div class="row alias-f"><input id="alias" class="spell-input" maxlength="14" autocomplete="off" value="${p.alias || limpiaNombre(p.nombre)}"><button id="alias-ok" class="ghost">Guardar alias</button></div>
+    <p class="nota">Es lo que ven los demás en las partidas en línea de Friends Stars y de las motos. Mejor que no sea su nombre y apellidos.</p>
     <p>¿Puede jugar por internet con otras personas?</p>
     <div class="linea-o" role="group" aria-label="Partidas en línea de ${nombre}">${EN_LINEA.map(k => `<button data-linea="${k}" aria-pressed="${k === m}"><b>${LINEA[k][0]}</b><small>${LINEA[k][1]}</small></button>`).join('')}</div>
-    <p id="linea-msg" role="status" aria-live="polite"></p><p class="nota">Es el permiso de ${nombre}: cada jugador tiene el suyo. En Friends Stars no hay chat.</p></details>`;
+    <p id="linea-msg" role="status" aria-live="polite"></p><p class="nota">Es el permiso de ${nombre}: cada jugador tiene el suyo. No hay chat en ninguno de los dos juegos.</p></details>`;
 }
 // Devuelve false si falta el alias: sin él no se puede jugar en línea
 export function ponEnLinea(p, alias, modo = p.online) {

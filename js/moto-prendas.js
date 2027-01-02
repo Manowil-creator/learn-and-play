@@ -46,12 +46,12 @@ export const PREMIO = [40, 25, 15, 5], POR_MEDALLA = 20; // monedas por el puest
 const DE_SERIE = { modelo: 'cross', color: 'rojo', casco: 'carrera', dorsal: '7' };
 const clave = (t, id) => t + ':' + id, cosa = k => { const [t, id] = String(k).split(':'); if (t === 'mejora') { const m = MEJORAS.find(x => x.id === String(id).slice(0, -1)), v = +String(id).at(-1); return m && v >= 1 && v <= MAX_MEJORA ? { id, precio: CUESTA[v - 1] } : undefined; } return (Object.hasOwn(TIENDAS, t) ? TIENDAS[t] : []).find(x => x.id === id); };
 
-// Lo guardado: max (pantalla), med (medallas por pantalla), gan (monedas ganadas corriendo), tiene (compras), tru (trucos hechos), esc (ya pasó por la escuela) puesto (lo que lleva) y pistas (las que ha hecho).
+// Lo guardado: max (pantalla), med (medallas por pantalla), gan (monedas ganadas corriendo), tiene (compras), tru (trucos hechos), liga (puntos, moto-liga.js), vic (copas ganadas en línea), esc (ya pasó por la escuela) puesto (lo que lleva) y pistas (las que ha hecho).
 // El saldo no se guarda: se calcula, y así al unir dos dispositivos no se pierde ni se inventa nada.
 export function lee(g) {
   g = g && typeof g === 'object' && !Array.isArray(g) ? g : {};
   const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, med = obj(g.med), pu = obj(g.puesto);
-  const o = { max: Math.max(1, Math.min(999, g.max | 0)), med, gan: Math.max(0, Math.floor(+g.gan) || 0), tru: Math.max(0, Math.floor(+g.tru) || 0), esc: g.esc ? 1 : 0, tiene: [...new Set(Array.isArray(g.tiene) ? g.tiene : [])].filter(cosa), puesto: { ...DE_SERIE }, pistas: leePistas(g.pistas) };
+  const o = { max: Math.max(1, Math.min(999, g.max | 0)), med, gan: Math.max(0, Math.floor(+g.gan) || 0), tru: Math.max(0, Math.floor(+g.tru) || 0), liga: Math.max(0, Math.min(9999, Math.floor(+g.liga) || 0)), vic: Math.max(0, Math.floor(+g.vic) || 0), esc: g.esc ? 1 : 0, tiene: [...new Set(Array.isArray(g.tiene) ? g.tiene : [])].filter(cosa), puesto: { ...DE_SERIE }, pistas: leePistas(g.pistas) };
   for (const t of Object.keys(TIENDAS)) if (esSuya(o, t, pu[t])) o.puesto[t] = pu[t];
   if (/^\d{1,2}$/.test(pu.dorsal)) o.puesto.dorsal = String(pu.dorsal);
   return o;

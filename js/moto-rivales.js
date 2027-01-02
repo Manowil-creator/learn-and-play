@@ -12,11 +12,13 @@ export const CORREDORES = [
 const SALIDA = [-40, -80, -118];                        // parrilla: el jugador sale delante
 
 // facil: ritmo algo más bajo (en los campeonatos lo que cuenta es el objetivo de la ronda, no el puesto).
-export function nuevosRivales(n, { azar = Math.random, facil = false } = {}) {
+// liga (0 a 4, moto-liga.js): más arriba corren más, fallan menos y esperan menos a quien se queda atrás.
+const ESPERA = [.84, .87, .91, .95, 1];
+export function nuevosRivales(n, { azar = Math.random, facil = false, liga = 0 } = {}) {
   const k = nivelDe(n);
   return CORREDORES.map((c, i) => {
     const s = newMoto(n); s.x = SALIDA[i]; s.sig += i + 1;
-    return { ...c, s, ritmo: Math.min(.97, c.ritmo + Math.min(.12, .015 * (k - 1)) - (facil ? .06 : 0)), fallo: c.fallo * Math.max(.4, 1 - .06 * (k - 1)), azar, salto: -1, malo: false, pinta: -1, caidas: 0, llega: 0 };
+    return { ...c, s, ritmo: Math.min(.97 + .005 * liga, c.ritmo + Math.min(.12, .015 * (k - 1)) + .02 * liga - (facil ? .06 : 0)), fallo: c.fallo * Math.max(.4, 1 - .06 * (k - 1)) * (1 - .15 * liga), espera: ESPERA[liga], azar, salto: -1, malo: false, pinta: -1, caidas: 0, llega: 0 };
   });
 }
 
@@ -29,7 +31,7 @@ export function mandos(r, xJugador) {
   }
   const z = k.zona && s.x > k.zona.a - 150 && s.x < k.zona.b ? k.zona.tipo : '', falta = k.r - s.x, d = s.x - xJugador;
   // Si se escapa mucho afloja un poco, y si se queda atrás aprieta: la carrera se mantiene viva. Un jefe mareado (moto-jefes.js) casi se para
-  const v = Math.max(r.mareo > 0 ? 200 : 580 * Math.min(1, r.ritmo * (d > 420 ? .84 : d < -600 ? 1.08 : 1)), falta > -240 && falta < 700 ? k.vReq * 1.12 : 0);
+  const v = Math.max(r.mareo > 0 ? 200 : 580 * Math.min(1, r.ritmo * (d > 420 ? r.espera || .84 : d < -600 ? 1.08 : 1)), falta > -240 && falta < 700 ? k.vReq * 1.12 : 0);
   const I = { gas: s.v < v };
   if (z === 'hielo') I.gas = s.v < 130; else if (z === 'barro') { I.lean = s.rel < .45; I.gas = s.rel < .8; } else { if (s.rel > .5) I.gas = false; if (z) I.fwd = true; }
   I.turbo = k.turbo && falta < 430 && falta > 0;
@@ -60,4 +62,10 @@ export function clasificacion(s, rs) {
   l.splice(s.ganada ? puesto(s, rs) - 1 : 3, 0, null); // sin llegar a la meta no hay podio
   const orden = l.filter(Boolean).sort((a, b) => (a.t || 1e9) - (b.t || 1e9) || b.x - a.x);
   return l.map(q => q ? orden.shift() : { id: 'yo', n: 'Tú', x: s.x, t: s.ganada ? s.t : 0 });
+}
+// ¿Va justo detrás de otro? Los dos en el suelo, de prisa y a menos de tres motos
+export const rebufo = (s, rs) => !s.air && !s.crash && s.v > 300 && rs.some(r => { const d = r.s.x - s.x; return d > 70 && d < 330 && !r.s.crash && !r.s.air; });
+// Por cuánto se ha ganado o perdido, en segundos: > 0, lo que sacó al segundo; < 0, lo que faltó para el primero; null si no se sabe todavía
+export function ventaja(s, rs) {
+  if (!s.ganada) return null; const t = rs.map(r => r.llega).filter(Boolean), m = Math.min(...t); return t.length ? m - s.t : null;
 }

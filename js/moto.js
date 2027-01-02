@@ -9,7 +9,7 @@ export const HB = 40;            // media distancia entre ejes
 export const PIT = 95;           // profundidad de un foso
 export const KMH = .15;          // unidades/s → km/h del marcador
 export const MAX_CAIDAS = 3;
-const G = 900, VMAX = 580, VTURBO = 820;
+const G = 900, VMAX = 580, VTURBO = 820, REBUFO = 1.07;
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const wrapPi = a => { a = (a + Math.PI) % (Math.PI * 2); return (a < 0 ? a + Math.PI * 2 : a) - Math.PI; };
@@ -302,11 +302,13 @@ function paso(s, input, dt, ev) {
 
   if (!s.air) {
     const ang = slopeAngle(s.x), slope = Math.tan(ang);
+    // A rebufo (v4.85): justo detrás de otro se corta el viento. Algo más de punta y el turbo se va llenando (quién va detrás lo dice rebufo() de moto-rivales.js)
+    const reb = !!(input.rebufo && input.gas && !s.meta), tope = s.vmax * (reb ? REBUFO : 1); if (reb) { s.turbo = Math.min(100, s.turbo + 8 * dt); if (!s.reb) ev.push('rebufo'); } s.reb = reb;
     if (s.turboOn) s.v += 760 * dt;
-    else if (input.gas && s.v < s.vmax && !s.meta) s.v += 350 * (1 + .15 * s.mej.motor) * dt;
+    else if (input.gas && s.v < tope && !s.meta) s.v += 350 * (1 + .15 * s.mej.motor) * dt;
     if (s.meta) s.v -= 520 * dt * Math.sign(s.v || 1);
     s.v -= s.v * .30 * dt + slope * 260 * dt;           // rozamiento y pendiente
-    if (s.v > s.vmax && !s.turboOn) s.v -= (s.v - s.vmax) * 1.6 * dt;
+    if (s.v > tope && !s.turboOn) s.v -= (s.v - tope) * 1.6 * dt;
     s.v = clamp(s.v, -140, VTURBO);
     if (!input.gas && Math.abs(s.v) < 30 && Math.abs(slope) < .3) s.v *= Math.max(0, 1 - 6 * dt);
     s.x += s.v * dt;
