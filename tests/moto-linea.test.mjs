@@ -65,7 +65,7 @@ test('una moto viaja entera en un mensaje, también cayéndose', () => {
 });
 test('lo que llega de fuera roto o con mala idea no rompe nada', () => {
   for (const x of [null, 3, 'x', [], {}, { rol: 'h' }, { rol: 'h', car: 4, res: { orden: 'x' }, lista: ['__proto__', 7] }, { nm: '<img src=x>', piel: { color: '__proto__', casco: 'constructor', dorsal: '<b>' } }]) { const e = limpiaEstado(x); if (!e) continue; assert.doesNotMatch(e.nm, /[<>]/); assert.equal(e.piel.color, 'rojo'); assert.equal(e.piel.dorsal, '7'); if (e.lista) assert.deepEqual(e.lista, []); }
-  assert.deepEqual(limpiaPiel(undefined), { color: 'rojo', casco: 'carrera', modelo: 'cross', rueda: 'nor', dorsal: '7' });
+  assert.deepEqual(limpiaPiel(undefined), { color: 'rojo', casco: 'carrera', modelo: 'cross', rueda: 'nor', estela: 'fuego', atras: 'nada', frente: 'nada', llanta: 'radios', dorsal: '7' });
   const r = nuevoRemoto('jaaaaaaaa', limpiaEstado({ nm: 'Bea' }), 2), ev = []; for (const a of [null, [], [1], Array(20).fill(NaN), Array(20).fill('x'), Array(50).fill(1), Array(20).fill(1e300)]) { recibe(r, a, 1, ev); for (const k of ['x', 'y', 'v', 'pitch']) assert.ok(Number.isFinite(r.s[k]), k); }
   const W = mundo(), a = jugador(W, 'Ana', { anfitrion: true }); W.pasa(1); for (const m of [null, {}, { id: '__proto__', p: {} }, { id: 'jotro1234', p: { rol: 'h', lista: [] } }]) for (const t of ['st', 'm', 'bye', 'hi', 'raro']) W.canales[0].al(t, m); assert.deepEqual(a.S.lista(), [a.S.id]);
 });

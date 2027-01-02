@@ -222,20 +222,47 @@ function truco(s, input, dt, ev) {
 }
 
 // Mejoras de la moto (v4.80): nivel de 0 a 3 de cada una. Ayudan, pero el equilibrio lo sigue poniendo quien conduce
-export const MEJORADO = { motor: 0, turbo: 0, ruedas: 0, muelles: 0, iman: 0 }, MAX_MEJORA = 3;
-export const punta = mej => VMAX * (1 + .05 * (mej?.motor || 0)) * tamano(mej).vmax;
+export const MEJORADO = { motor: 0, turbo: 0, ruedas: 0, muelles: 0, iman: 0 }, MAX_MEJORA = 3, HUECOS = 6; // HUECOS: los niveles que caben a la vez en una moto
+export const punta = mej => VMAX * (1 + .03 * (mej?.motor || 0) - .008 * (mej?.ruedas || 0) - .01 * (mej?.iman || 0)) * tamano(mej).vmax;
 // El tamaño de las ruedas (v4.86) no es mejor ni peor: las grandes corren más y se tragan los baches; las pequeñas salen antes y giran más en el aire.
-export const TAMANOS = { nor: { r: 22, vmax: 1, ac: 1, giro: 1, bache: 1, peso: 0 }, peq: { r: 17, vmax: .965, ac: 1.22, giro: 1.22, bache: 1.25, peso: -.1 }, gra: { r: 28, vmax: 1.035, ac: .86, giro: .84, bache: .5, peso: .12 } };
-const tamano = mej => TAMANOS[Object.hasOwn(TAMANOS, mej?.tam) ? mej.tam : 'nor'];
+export const TAMANOS = { nor: { r: 22, vmax: 1, ac: 1, giro: 1, bache: 1, peso: 0, gasto: 1, agarre: 1 }, peq: { r: 17, vmax: .965, ac: 1.22, giro: 1.22, bache: 1.25, peso: -.1, gasto: .8, agarre: .85 }, gra: { r: 28, vmax: 1.03, ac: .86, giro: .84, bache: .5, peso: .12, gasto: 1.25, agarre: 1.25 } };
+// El carácter de cada moto (v4.87): cada una es buena para algo y peor para otra cosa. agarre: lo que la frenan barro, hielo, baches y charcos (menos es mejor);
+// salto: lo alto que sube; gasto: lo deprisa que gasta el turbo (menos es mejor); perdona: margen al caer
+const IGUAL = { vmax: 1, ac: 1, giro: 1, bache: 1, peso: 0, agarre: 1, salto: 1, gasto: 1, perdona: 1 };
+export const CARACTER = {
+  cross: {},
+  retro: { vmax: .97, ac: 1.25, perdona: 1.25, bache: .7 },
+  tiburon: { vmax: .98, agarre: .4, ac: .95 },
+  dragon: { gasto: .4, peso: .05, agarre: 1.25 },
+  cohete: { vmax: 1.12, ac: .95, giro: .9, agarre: 1.5, peso: .22, gasto: 1.7 },
+  canguro: { salto: 1.13, giro: 1.15, vmax: .98, peso: -.18 },
+  bufalo: { peso: .32, bache: .4, agarre: .75, ac: .85, giro: .85, vmax: 1.01 },
+};
+const tamano = mej => { const t = TAMANOS[Object.hasOwn(TAMANOS, mej?.tam) ? mej.tam : 'nor'], c = { ...IGUAL, ...(Object.hasOwn(CARACTER, mej?.modelo) ? CARACTER[mej.modelo] : null) };
+  return { ...c, r: t.r, vmax: c.vmax * t.vmax, ac: c.ac * t.ac, giro: c.giro * t.giro, bache: c.bache * t.bache, peso: c.peso + t.peso, gasto: c.gasto * t.gasto, agarre: c.agarre * t.agarre }; };
+// Cada mejora tiene su pega: el motor pesa, el depósito de turbo quita arranque, los tacos y el imán quitan punta, y los amortiguadores cabecean
+const arranque = mej => (1 + .15 * (mej?.motor || 0)) * (1 - .04 * (mej?.turbo || 0)) * tamano(mej).ac, agarra = mej => (1 - .22 * (mej?.ruedas || 0)) * (1 + .1 * (mej?.motor || 0)) * tamano(mej).agarre;
+// Cada mundo pide algo (v4.87): en la nieve manda el agarre, en la arena se hunden las pesadas y de noche el turbo se rellena solo a las que lo gastan poco.
+// Con la moto de serie todo va igual que siempre. PIDE: la barra (barras) que más cuenta en cada mundo, y cómo se dice
+export const PIDE = { valle: ['Velocidad', 'las que corren'], nieve: ['Agarre', 'las que agarran'], desierto: ['Ligera', 'las ligeras'], noche: ['Turbo', 'las que tienen mucho turbo'] };
+export function suelo(mundo, mej) {
+  const q = (x, a, b) => clamp(1 + x, a, b), a = 1 - agarra(mej), p = 1 - pesoDe(mej);
+  if (mundo === 'nieve') return { vmax: q(.2 * a, .9, 1.16), ac: q(.3 * a, .86, 1.3), turbo: 0 };
+  if (mundo === 'desierto') return { vmax: q(.8 * p, .87, 1.18), ac: q(.8 * p, .86, 1.3), turbo: 0 };
+  if (mundo === 'noche') return { vmax: 1, ac: 1, turbo: clamp(9 * (1 / tamano(mej).gasto - 1), 0, 12) + 3.5 * (mej?.turbo || 0) };
+  return { vmax: 1, ac: 1, turbo: 0 };
+}
+// Cómo es una moto, en barras, de 0 a 1
+export function barras(mej) { const t = tamano(mej), q = (x, a, b) => Math.max(.06, Math.min(1, (x - a) / (b - a))); return { Velocidad: q(punta(mej) / VMAX, .88, 1.26), Arranque: q(arranque(mej), .55, 1.9), Salto: q(t.salto * (1 + (t.giro - 1) * .3), .85, 1.22), Agarre: q(-agarra(mej), -1.45, -.1), Ligera: q(-pesoDe(mej), -1.62, -.78), Turbo: q((1 + .22 * (mej?.turbo || 0)) / t.gasto, .6, 2.6) }; }
 // Lo que pesa: un motor grande cuesta más de frenar y de girar en el aire, pero empuja más fuerte
 export const pesoDe = mej => 1 + .07 * (mej?.motor || 0) + tamano(mej).peso;
 export function newMoto(n = 1, mejoras = null) {
   usarPantalla(n); const mej = { ...MEJORADO, ...mejoras };
-  const s = {
+  const va = suelo(mundoDe(n).id, mej), s = {
     pantalla: esPista(n) ? n.m + 1 : n, exig: exigencia(n), metaX: metaX(), t: 0, meta: 0, ganada: false, combo: 0, bache: -1,
     x: 0, v: 0, y: rideY(0), vy: 0, air: false, airT: 0, airFrom: 0, sec: null, rot: 0,
     pitch: slopeAngle(0), pitchV: 0, rel: 0, relV: 0, wheelie: 0, // rel: rueda delantera levantada
-    mej, tam: tamano(mej), peso: pesoDe(mej), vuelco: {}, mira: [], cajas: false, caja: '', suerte: 0, golpes: [], escudo: 0, vmax: punta(mej), turbo: 40 + 15 * mej.turbo, turboOn: false, coins: 0, score: 0, dist: 0, hits: 0, saltos: 0,
+    mej, tam: tamano(mej), peso: pesoDe(mej), arranque: arranque(mej) * va.ac, recarga: va.turbo, agarre: agarra(mej), vuelco: {}, mira: [], cajas: false, caja: '', suerte: 0, golpes: [], escudo: 0, vmax: Math.max(550, punta(mej) * va.vmax), turbo: 40 + 15 * mej.turbo, turboOn: false, coins: 0, score: 0, dist: 0, hits: 0, saltos: 0,
     crash: null, inv: 0, minX: -120, squash: 0, over: false, reason: '', done: {}, shake: 0,
     truco: null, pulsado: false, hechos: [], trucos: 0, sig: Math.max(0, nivelDe(n) - 1),  // truco en marcha, los de este salto y los cobrados
   };
@@ -244,8 +271,8 @@ export function newMoto(n = 1, mejoras = null) {
 
 // Aterrizaje según el ángulo de la moto frente al suelo: limpio, brusco o caída.
 export const margenes = exig => [.38, .8].map(q => q * (1 + (1 - exig) * .4));
-export function landingKind(pitch, ang, exig = 1, muelles = 0) {
-  const diff = Math.abs(wrapPi(pitch - ang)), [bien, justo] = margenes(exig).map(q => q * (1 + .12 * muelles));
+export function landingKind(pitch, ang, exig = 1, muelles = 0, perdona = 1) {
+  const diff = Math.abs(wrapPi(pitch - ang)), [bien, justo] = margenes(exig).map(q => q * (1 + .12 * muelles) * perdona);
   return diff < bien ? 'limpio' : diff < justo ? 'brusco' : 'caida';
 }
 // Suelo donde va a caer: ángulo que hay que buscar en el aire (lo usa también el indicador).
@@ -315,18 +342,24 @@ export function stepMoto(s, input, dt) {
   for (let k = 0; k < n && !s.crash && !s.over; k++) paso(s, input, dt / n, ev);
   return ev;
 }
+// Una moto que arranca despacio también tiene que poder con todos los saltos: si no va a llegar a la velocidad que pide la rampa, empuja como la de serie
+function justo(s) {
+  const k = tramoEn(s.x), d = k.r - s.x, v = Math.min(545, k.vReq * 1.2);
+  return s.arranque >= 1 || d < -k.L || s.x < k.f2 - 420 || s.v >= v ? 0 : clamp(((v * v - s.v * s.v) / (1.5 * Math.max(60, d)) + .3 * v) / 350, 0, 2);
+}
 function paso(s, input, dt, ev) {
   s.inv = Math.max(0, s.inv - dt); s.shake = Math.max(0, s.shake - dt);
   s.squash += (0 - s.squash) * Math.min(1, (7 - 1.3 * s.mej.muelles) * dt); s.escudo = Math.max(0, s.escudo - dt);
+  if (s.recarga && !s.meta) s.turbo = Math.min(100, s.turbo + s.recarga * dt);
   s.turboOn = !!(input.turbo && s.turbo > 0 && !s.meta);
-  if (s.turboOn) { s.turbo = Math.max(0, s.turbo - 30 * (1 - .15 * s.mej.turbo) * dt); if (s.turbo === 0) ev.push('turbo-fin'); }
+  if (s.turboOn) { s.turbo = Math.max(0, s.turbo - 30 * (1 - .15 * s.mej.turbo) * s.tam.gasto * dt); if (s.turbo === 0) ev.push('turbo-fin'); }
 
   if (!s.air) {
     const ang = slopeAngle(s.x), slope = Math.tan(ang);
     // A rebufo (v4.85): justo detrás de otro se corta el viento. Algo más de punta y el turbo se va llenando (quién va detrás lo dice rebufo() de moto-rivales.js)
     const reb = !!(input.rebufo && input.gas && !s.meta), tope = s.vmax * (reb ? REBUFO : 1); if (reb) { s.turbo = Math.min(100, s.turbo + 8 * dt); if (!s.reb) ev.push('rebufo'); } s.reb = reb;
     if (s.turboOn) s.v += 760 * dt;
-    else if (input.gas && s.v < tope && !s.meta) s.v += 350 * (1 + .15 * s.mej.motor) * s.tam.ac * dt;
+    else if (input.gas && s.v < tope && !s.meta) s.v += 350 * Math.max(s.arranque, justo(s)) * dt;
     if (s.meta) s.v -= 520 * dt * Math.sign(s.v || 1);
     const suelta = !input.gas && !s.turboOn && s.zona !== 'hielo' && !s.meta;
     s.v -= s.v * .30 * (suelta ? 1 - .17 * s.mej.motor : 1) * dt + slope * 260 * dt; // rozamiento y pendiente: con más motor, al soltar gas tarda más en pararse
@@ -340,7 +373,7 @@ function paso(s, input, dt, ev) {
       if (p && antes < e && s.x >= e && !libre(s, k.i)) { s.x = e - .5; if (s.v > 90) { ev.push('tope'); s.squash = .6; } s.v = s.v > 200 ? -s.v * .2 : 0; s.rel = Math.min(s.rel, .1); s.relV = 0; } // volcado: toca esperar
       else if (p && antes < p && s.x >= p) { s.vuelco[k.i] = s.t; ev.push('vuelca'); } }
 
-    const sec = tramoEn(s.x), z = sec.zona && s.x + HB > sec.zona.a && s.x < sec.zona.b ? sec.zona.tipo : '', agarre = 1 - .22 * s.mej.ruedas;
+    const sec = tramoEn(s.x), z = sec.zona && s.x + HB > sec.zona.a && s.x < sec.zona.b ? sec.zona.tipo : '', agarre = s.agarre;
     s.zona = z;
     if (z === 'barro' && s.rel < .16) {                  // rueda delantera hundida
       s.v -= Math.max(0, s.v - 130) * 2.4 * agarre * dt;
@@ -357,7 +390,7 @@ function paso(s, input, dt, ev) {
     } else s.bache = -1;
     // Equilibrio: el gas levanta la rueda delantera (más a poca velocidad, cuesta arriba y con turbo);
     // el peso la baja, pero cada vez menos cuanto más levantada va.
-    const E = .7 + .3 * s.exig, par = s.meta ? 0 : (input.gas || s.turboOn ? 5.6 * (1 - .74 * Math.min(1, Math.abs(s.v) / VMAX)) + (s.turboOn ? .9 : 0) + Math.max(0, slope) * 9 : 0) * E * (1 + .05 * s.mej.muelles); // muy blanda: cabecea más al acelerar
+    const E = .7 + .3 * s.exig, par = s.meta ? 0 : (input.gas || s.turboOn ? 5.6 * (1 - .74 * Math.min(1, Math.abs(s.v) / VMAX)) + (s.turboOn ? .9 : 0) + Math.max(0, slope) * 9 : 0) * E * (1 + .035 * s.mej.muelles); // muy blanda: cabecea más al acelerar
     s.relV += (par - (2.9 - 1.5 * Math.min(1, s.rel)) + (input.lean && s.v > 90 ? 3.4 : 0) - (input.fwd ? 6.5 : 0) - (s.meta ? 6 : 0) - (input.gas || s.rel < .05 ? 0 : 2.2)) * dt;
     s.relV *= Math.max(0, 1 - 2.4 * dt);
     s.rel += s.relV * dt;
@@ -373,7 +406,7 @@ function paso(s, input, dt, ev) {
       // Despegue: al llegar la rueda delantera al borde de la rampa, y solo ahí.
       s.x = sec.lip - HB; s.y = (groundH(s.x - HB) + groundH(sec.lip - .5)) / 2;
       s.pitch = Math.atan2(groundH(sec.lip - .5) - groundH(s.x - HB), 2 * HB) + s.rel;
-      s.v = Math.max(150, s.v); s.vy = launchVy(sec.tipo, s.v);
+      s.v = Math.max(150, s.v); s.vy = launchVy(sec.tipo, s.v) * s.tam.salto;
       s.pitchV = RAMPAS[sec.tipo].giro; s.air = true; s.airT = 0; s.airFrom = s.x; s.sec = sec; s.rot = 0; s.truco = null; s.hechos = []; s.pulsado = !!input.truco; s.rel = 0; s.relV = 0; s.wheelie = 0;
       ev.push('rampa'); if (sec.tipo === 'muelle') ev.push('muelle');
     } else {
@@ -426,7 +459,7 @@ function aterriza(s, sec, ev) {
     s.x = sec.pit.b + HB + 1;                               // por los pelos: la rueda trasera sube al borde
   }
   const ang = slopeAngle(s.x), q = s.truco ? s.truco.p : 0, largo = s.x - s.airFrom;
-  let kind = landingKind(s.pitch, ang, s.exig, s.mej.muelles);
+  let kind = landingKind(s.pitch, ang, s.exig, s.mej.muelles, s.tam.perdona);
   if (kind === 'caida') { caer(s, 'aterrizaje', ev); return; }
   if (q > .35 && s.exig > .7) { caer(s, 'truco', ev); return; } // en las dos primeras pantallas solo es un susto
   if (q > .15) kind = 'brusco';
@@ -439,7 +472,7 @@ function aterriza(s, sec, ev) {
   const limpio = kind === 'limpio'; s.truco = null;
   if (s.hechos.length && limpio) { const n = s.hechos.length; s.trucos += n; s.coins += PAGA_TRUCO * n; s.score += 50 * n * n; s.turbo = Math.min(100, s.turbo + 20 * n); ev.push('trucos-' + n); }
   s.hechos = [];
-  if (limpio) s.combo++; else s.combo = 0;
+  if (limpio) { s.combo++; if (s.tam.salto > 1) s.v = Math.min(Math.max(s.v, s.vmax * 1.08), s.v + 600 * (s.tam.salto - 1)); } else s.combo = 0; // la que salta mucho sale con impulso si cae bien
   if (Math.abs(s.rot) > 5) { s.score += 120; s.turbo = Math.min(100, s.turbo + 30); ev.push('voltereta'); }
   else if (!limpio) { s.v *= .6 + .1 * s.mej.muelles; s.shake = .4; ev.push('brusco'); }
   else if (largo > 900) { s.score += 60; ev.push('salto-largo'); }

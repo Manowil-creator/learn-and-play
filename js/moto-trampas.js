@@ -41,7 +41,8 @@ export function creaPelea(s, rivales, { id = 'yo', azar = Math.random, maquina =
     for (const c of P.charcos) { if (c.de === q || c.ya[q] || t - c.t < .4) continue; const f = v.x + HB - c.x; if (f < -34) continue; c.ya[q] = 1;
       if (f > 70 || v.air || v.crash || v.inv > 0) continue;
       if (v.rel > .1) { v.coins += PAGA; v.turbo = Math.min(100, v.turbo + 20); ev.push('trampa-bien'); }
-      else if (!v.escudo) { v.v = Math.max(Math.min(v.v, 130), v.v * .5); v.shake = .35; v.squash = .7; v.escudo = ESCUDO; ev.push('trampa-mal'); } }
+      else if (!v.escudo) { v.v = Math.max(Math.min(v.v, 130), v.v * Math.max(.35, .85 - .35 * v.agarre)); // con buen agarre, el charco frena menos
+        v.shake = .35; v.squash = .7; v.escudo = ESCUDO; ev.push('trampa-mal'); } }
     return ev;
   };
   // Un paso: caduca lo viejo y, contra la máquina, sus pilotos también juegan

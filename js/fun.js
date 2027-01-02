@@ -11,7 +11,7 @@ import { makeScene, casco, viste } from './moto-escena.js';
 import { CORREDORES, nuevosRivales, correnRivales, mandos, puesto, clasificacion, rebufo, ventaja } from './moto-rivales.js';
 import { lee as leeMoto, saldo, aspecto, montada, vestida, puedeMejorar, ganaCasco, PREMIO } from './moto-prendas.js';
 import { esJefe as esJefeMoto, jefeDe as jefeMoto, nuevoJefe, pasoJefe, marea, PAGA_TRAMPA } from './moto-jefes.js';
-import { garaje, MONEDA } from './moto-garaje.js';
+import { garaje, DE_MOTO, MONEDA } from './moto-garaje.js';
 import { constructor as constructorPistas } from './moto-constructor.js';
 import { paraCorrer, apuntaTiempo } from './moto-pistas.js';
 import { EQUIPOS as MOTEROS, RONDAS, nuevaGrabacion, graba, repite, avanza, nuevoDuelo, quien, pantalla, apunta, sigue, campeon } from './moto-dos.js';
@@ -1227,7 +1227,7 @@ export function hillMoto(app,back){
   // El garaje y el mapa: solo con la moto parada y fuera de los campeonatos
   const menu=document.createElement('div');menu.className='moto-menu';menu.innerHTML=`<button><span>Garaje</span><b></b>${MONEDA}</button><button><span>Mapa</span><b></b>${ESTRELLA}</button><button class="m-esc"><span>Escuela</span></button><button class="m-pis"><span>Mis pistas</span></button><button class="moto-linea"><img src="${artPath('globe-with-meridians')}" alt=""><span>En línea</span></button>`;menu.classList.add('con-pistas');box.appendChild(menu);
   const[taller,plano,aula,mias,linea]=menu.children;linea.onclick=()=>{sfx('click');start.style.display='none';enLinea();elegir()};aula.onclick=()=>{sfx('click');escuela()};menu.onclick=e=>e.stopPropagation();
-  taller.onclick=()=>{sfx('click');garaje(box,guardado,()=>{guarda();piel=vestida(guardado)},elegir)};
+  taller.onclick=()=>{sfx('click');garaje(box,guardado,()=>{guarda();piel=vestida(guardado)},elegir,{...DE_MOTO,mundo:mundoDe(P()).id})};
   plano.onclick=()=>{sfx('click');mapaMoto(box,guardado,nivel,piel,n=>{propia=null;fin=false;nivel=n;pon()})};
   // Mis pistas: se montan, se corren solo o por turnos. Al volver se queda en la pantalla de antes
   const conPista=id=>{obra=false;propia=paraCorrer(guardado.pistas[id],id);fin=false;hud.textContent=''};

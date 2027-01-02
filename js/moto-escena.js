@@ -4,6 +4,7 @@
 import { HB, PIT, KMH, hash, groundH, arcen, ruedas, slopeAngle, tramoEn, tramosEntre, anguloCaida, margenes, OBSTACULOS, ZONAS, MUNDOS, RAMPAS, TAMANOS, pivote, echado, perfil } from './moto.js';
 import { TEMAS, FOSOS, CARTEL, RESTOS as RESTOS_M, piezas } from './moto-mundos.js';
 import { aspecto } from './moto-prendas.js';
+import { echa, DETRAS as COLAS, DELANTE as MORROS, LLANTA, NUEVAS } from './moto-piezas.js';
 import { dondeTrampa } from './moto-jefes.js';
 import { colorDe } from './moto-cascos.js';
 
@@ -31,6 +32,7 @@ function rueda(c, x, y, r, giro) {
   c.closePath(); c.fill();
   circ(c, 0, 0, r - 4, '#39323f'); c.strokeStyle = P.a; c.lineWidth = 2.4; c.beginPath(); c.arc(0, 0, r - 6.5, 0, TAU); c.stroke();
   circ(c, 0, 0, r - 7.7, '#cdd5df'); circ(c, 0, 0, r - 8.4, '#5b5566');
+  if (LLANTA[P.llanta]) { LLANTA[P.llanta](c, P, r - 7.2); circ(c, 0, 0, 2.2, '#e8edf3'); c.restore(); return; }
   c.strokeStyle = '#e8edf3'; c.lineWidth = .9; c.beginPath();
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; c.moveTo(Math.cos(a) * 3, Math.sin(a) * 3); c.lineTo(Math.cos(a + .25) * (r - 7.5), Math.sin(a + .25) * (r - 7.5)); }
   c.stroke(); circ(c, 0, 0, 3.6, '#e8edf3'); circ(c, 0, 0, 1.6, INK); c.restore();
@@ -67,11 +69,11 @@ export function drawBike(c, giro = 0, sus = 0) {
   poly(c, [[20, -57], [34, -55], [57, -46], [62, -40], [52, -42.5], [30, -48], [21, -50]], P.c, INK, 2);
   poly(c, [[24, -75], [31, -73], [35, -56], [27, -56]], '#fff', INK, 2);
   line(c, INK, 4.6, [23, -70], [20, -80], [13, -82]); line(c, '#8f99a8', 2, [23, -70], [20, -80]); line(c, P.c, 5, [15, -81.5], [10, -82]);
-  (MODELO[P.modelo] || (() => {}))(c);
+  COLAS[P.atras]?.(c, P); (MODELO[P.modelo] || (() => {}))(c, P); MORROS[P.frente]?.(c, P);
   c.restore(); c.restore();
 }
 // Lo que cada modelo añade encima de la moto de cross (mismas medidas: solo cambia el aspecto)
-const MODELO = {
+const MODELO = { ...NUEVAS,
   retro(c) {                                             // faro redondo, depósito cromado y maletín
     circ(c, 34, -66, 9.5, INK); circ(c, 34, -66, 7.4, '#dfe5ec'); circ(c, 35, -66, 5, '#ffe58a');
     c.beginPath(); c.ellipse(13, -61, 15, 8.5, .28, 0, TAU); c.fillStyle = P.c; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.2; c.stroke(); line(c, '#fff', 2.6, [4, -64], [16, -63]); oval(c, 13, -58, 5.5, 3, P.a, .28);
@@ -535,7 +537,7 @@ export function makeScene() {
     c.save(); c.translate(X(s.x), Y(g) + 3 * Z); c.rotate(s.air ? 0 : -slopeAngle(s.x)); oval(c, 0, 0, 62 * k * Z, 7 * k * Z, `rgba(43,29,58,${.32 * k})`); c.restore();
     if (s.inv > 0 && Math.floor(s.inv * 9) % 2) c.globalAlpha = .45;
     c.save(); c.translate(X((w.rx + w.fx) / 2), Y((w.ry + w.fy) / 2)); c.rotate(ang); c.scale(Z * (q.esc || 1), Z * (q.esc || 1));
-    if (s.turboOn && activo) { const f = R(34, 62); [['#ff5964', 1], ['#ff9f1c', .72], ['#fff3b0', .4]].forEach(([col, q]) => { c.save(); c.translate(-44, -54); c.rotate(.32); c.fillStyle = col; c.beginPath(); c.moveTo(0, -8 * q); c.quadraticCurveTo(-f * .5 * q, -9 * q, -f * q, 0); c.quadraticCurveTo(-f * .5 * q, 9 * q, 0, 8 * q); c.fill(); c.restore(); }); }
+    if (s.turboOn && activo) echa(c, P.estela, T);
     if (C.id === 'noche') { const g = c.createLinearGradient(38, 0, 330, 0); g.addColorStop(0, 'rgba(255,240,170,.55)'); g.addColorStop(1, 'rgba(255,240,170,0)'); poly(c, [[36, -66], [330, -128], [330, -2], [36, -58]], g); }
     if (q.mareo > 0) c.rotate(Math.sin(T * 9) * .05);
     const sus = s.squash + (s.air ? -.35 : 0); drawBike(c, giro, sus); drawRiderOn(c, { de: pose.de, atras: pose.atras, sus, truco: s.air ? s.truco : null }); c.restore(); c.globalAlpha = 1;
@@ -588,6 +590,7 @@ export function makeScene() {
       for (const r of rivales) { r.giro ??= 0; r.pose ??= { de: 0, atras: 0 }; r.piel ??= aspecto(r); anima(r, {}, dt, activo); }
       if (activo && !s.air && !s.crash && s.v > 90 && (input.gas || s.turboOn) && Math.random() < dt * 42) polvo(s.x - HB - 10, groundH(s.x - HB), 1, -s.v * .15, C.polvo, s.turboOn ? 12 : 8);
 
+      if (activo) for (const q of [yo, ...rivales]) if (q.s.turboOn && !q.s.crash && q.piel.estela === 'barro' && Math.random() < dt * 45) trozos(q.s.x - HB - 24, q.s.y + 24, 2, ['#5b3a22', '#80573a'], .55);
       if (activo && s.zona === 'barro' && !s.air && !s.crash && s.v > 60 && Math.random() < dt * 40) { trozos(s.x + (s.rel < .16 ? HB : -HB), groundH(s.x) + 4, 2, ['#5b3a22', '#80573a'], .5); parts.slice(-2).forEach(p => { p.k = 'gota'; }); }
 
       c.save(); if (s.shake > 0) c.translate(R(-9, 9) * Z * s.shake * 2, R(-7, 7) * Z * s.shake * 2);

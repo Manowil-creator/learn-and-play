@@ -1,17 +1,17 @@
 // Carreras de motos en línea (v4.85), sin DOM. Cada móvil mueve su moto con la física de siempre y cuenta a los demás cómo va unas pocas
 // veces por segundo; entre aviso y aviso, la misma física adivina lo que hace cada rival. El puesto sale del tiempo de cada uno, medido
 // en su propio móvil desde el semáforo, así que una conexión lenta no quita puestos. Manda en la sala quien la crea.
-import { OBSTACULOS, MAX_CAIDAS, groundH, metaX, mundoDe, newMoto, rideY, slopeAngle, stepMoto, tramo, tramoEn, usarPantalla, TRUCOS, TAMANOS, MAX_MEJORA, MEJORADO } from './moto.js';
+import { OBSTACULOS, MAX_CAIDAS, groundH, metaX, mundoDe, newMoto, rideY, slopeAngle, stepMoto, tramo, tramoEn, usarPantalla, TRUCOS, TAMANOS, MAX_MEJORA, MEJORADO, HUECOS } from './moto.js';
 import { CORREDORES, nuevosRivales, correnRivales } from './moto-rivales.js';
 import { creaPelea, limpiaJugada } from './moto-trampas.js';
 import { limpiaDis } from './moto-cascos.js';
-import { COLORES, CASCOS, MODELOS, aspecto } from './moto-prendas.js';
+import { COLORES, CASCOS, MODELOS, PIEZAS, aspecto } from './moto-prendas.js';
 import { limpiaNombre } from './progress.js';
 import { cliente } from './nube.js';
 
 export const MAX = 4, CARRERAS = 3, PUNTOS = [10, 6, 4, 2], SIN_LLEGAR = 1, PREMIO_COPA = [50, 25, 10, 0];
 export const DIFICULTAD = [{ n: 'Fácil', de: 1 }, { n: 'Media', de: 5 }, { n: 'Difícil', de: 13 }];
-const V = 'lpm2', SALIDA = 4200, CIERRE = 25000, TOPE = 240000, DESCANSO = 12000, AUTO = 12000, PERDIDO = 12000, AUSENTE = 5000, CADA = 3000, PASO = 1 / 60, ADIVINA = 1.1;
+const V = 'lpm3', SALIDA = 4200, CIERRE = 25000, TOPE = 240000, DESCANSO = 12000, AUTO = 12000, PERDIDO = 12000, AUSENTE = 5000, CADA = 3000, PASO = 1 / 60, ADIVINA = 1.1;
 const fin = Number.isFinite, num = (x, a, b, d = 0) => fin(x) ? Math.max(a, Math.min(b, x)) : d, red = (x, k = 100) => Math.round(x * k) / k;
 const esId = x => typeof x === 'string' && /^[a-z0-9]{6,12}$/.test(x), esBot = x => typeof x === 'string' && /^bot[0-2]$/.test(x), esCodigo = x => typeof x === 'string' && /^\d{6}$/.test(x);
 export const nuevoId = (azar = Math.random) => 'j' + Array.from({ length: 9 }, () => Math.floor(azar() * 36).toString(36)).join('');
@@ -19,11 +19,11 @@ export const semillero = n => { n = Math.abs(n | 0) % 2147483646 + 1; return () 
 
 // ───────── Lo que llega de fuera no es de fiar: se queda solo lo que se entiende ─────────
 const deLista = (l, x) => l.some(q => q.id === x) ? x : l[0].id;
-export const limpiaPiel = (p, conTexto = true) => { p = p && typeof p === 'object' ? p : {}; const o = { color: deLista(COLORES, p.color), casco: deLista(CASCOS, p.casco), modelo: deLista(MODELOS, p.modelo), rueda: Object.hasOwn(TAMANOS, String(p.rueda)) ? p.rueda : 'nor', dorsal: /^\d{1,2}$/.test(p.dorsal) ? String(p.dorsal) : '7' };
+export const limpiaPiel = (p, conTexto = true) => { p = p && typeof p === 'object' ? p : {}; const o = { color: deLista(COLORES, p.color), casco: deLista(CASCOS, p.casco), modelo: deLista(MODELOS, p.modelo), rueda: Object.hasOwn(TAMANOS, String(p.rueda)) ? p.rueda : 'nor', ...Object.fromEntries(Object.entries(PIEZAS).map(([k, l]) => [k, deLista(l, p[k])])), dorsal: /^\d{1,2}$/.test(p.dorsal) ? String(p.dorsal) : '7' };
   if (p.casco === 'propio' && p.dis && typeof p.dis === 'object') { o.casco = 'propio'; o.dis = limpiaDis(p.dis, conTexto); }
-  if (p.mej && typeof p.mej === 'object') o.mej = Object.fromEntries(Object.keys(MEJORADO).map(k => [k, Math.floor(num(p.mej[k], 0, MAX_MEJORA))])); return o; };
-// La moto con la que corre cada uno. Las ruedas cuentan siempre; las mejoras, solo si en la sala se ha elegido «Cada uno la suya»
-export const motoDe = (piel, mot) => ({ ...(mot ? piel?.mej : null), tam: piel?.rueda });
+  if (p.mej && typeof p.mej === 'object') { let q = HUECOS; o.mej = Object.fromEntries(Object.keys(MEJORADO).map(k => { const v = Math.floor(num(p.mej[k], 0, Math.min(q, MAX_MEJORA))); q -= v; return [k, v]; })); } return o; };
+// La moto con la que corre cada uno. Las ruedas y el modelo cuentan siempre, porque todos tienen su pega; las mejoras, solo si en la sala se ha elegido «Cada uno la suya»
+export const motoDe = (piel, mot) => ({ ...(mot ? piel?.mej : null), tam: piel?.rueda, modelo: piel?.modelo });
 const quienes = l => Array.isArray(l) ? [...new Set(l.filter(x => esId(x) || esBot(x)))].slice(0, MAX) : [];
 export function limpiaEstado(p) {
   if (!p || typeof p !== 'object') return null;

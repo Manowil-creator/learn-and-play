@@ -31,6 +31,7 @@ const ENTERO = [
   [/^p\.liga$/, mayor(x => (x.oros || []).reduce?.((s, n) => s + num(n), 0) || 0, x => num(x.div), x => num(x.j))],
   [/^p\.(reto|entre|robot\.mios|inventos\.mias|ritmo\.[^.]+)$/, a => a],
   [/^moto\.cascos\.[^.]+$/, mayor(x => x.fue ? 1 : 0)], // un casco perdido en un sitio está perdido en todos
+  [/^moto\.(motos\.[^.]+|puesto\.mej)$/, a => a], // cómo está montada una moto: entera, la de un sitio o la del otro
   [/^moto\.pistas\.[^.]+$/, a => a], // una pista cambiada en los dos sitios no se mezcla: sería otra
   // La cartera de Friends Stars, con la misma regla que su nube: la partida con más recorrido
   [/^fs$/, mayor(x => num(x.trophies) + 30 * (x.chars || []).length + 2 * num(x.games) + 5 * num(x.capsules) + 3 * num(x.gifts), x => num(x.updated))],
