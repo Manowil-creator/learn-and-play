@@ -132,7 +132,7 @@ export function enLineaHtml(p, nombre) {
   const m = enLinea(p);
   return `<details id="en-linea" class="age-picker">${filaAjuste('globe', 'Partidas en línea', m === 'no' ? 'No permitidas' : m === 'sala' ? 'Con código' : 'Todas')}
     <label for="alias">Alias de ${nombre} para jugar en línea</label><div class="row alias-f"><input id="alias" class="spell-input" maxlength="14" autocomplete="off" value="${p.alias || limpiaNombre(p.nombre)}"><button id="alias-ok" class="ghost">Guardar alias</button></div>
-    <p class="nota">Es lo que ven los demás en las partidas en línea de Friends Stars y de las motos. Mejor que no sea su nombre y apellidos.</p>
+    <p class="nota">Es lo que ven los demás en las partidas en línea de Friends Stars y de las motos. Mejor que no sea su nombre y apellidos. En las salas con código también ven el casco que haya diseñado en las motos, con su texto corto, y pueden jugárselo en una copa.</p>
     <p>¿Puede jugar por internet con otras personas?</p>
     <div class="linea-o" role="group" aria-label="Partidas en línea de ${nombre}">${EN_LINEA.map(k => `<button data-linea="${k}" aria-pressed="${k === m}"><b>${LINEA[k][0]}</b><small>${LINEA[k][1]}</small></button>`).join('')}</div>
     <p id="linea-msg" role="status" aria-live="polite"></p><p class="nota">Es el permiso de ${nombre}: cada jugador tiene el suyo. No hay chat en ninguno de los dos juegos.</p></details>`;

@@ -5,7 +5,7 @@ const C = '#4ee06b', A = '#90e0ef', M = '#ffd166', N = '#ff9f1c', R = '#ff8fc7';
 // [botón, color, qué hace, giro de la moto, altura, extra]
 const FICHAS = [
   ['GAS', C, 'Corre', -.06, 0, 'polvo'],
-  ['ATRÁS', A, 'Levanta la rueda', -.55, 0],
+  ['ATRÁS', A, 'Levanta la rueda. Sin gas, frena', -.55, 0],
   ['ADELANTE', M, 'Baja la rueda', .32, 34],
   ['Flecha', '#ffffff', 'En lo verde caes bien', -.1, 30, 'arco'],
   ['TURBO', N, 'Salta más lejos', -.2, 22, 'fuego'],

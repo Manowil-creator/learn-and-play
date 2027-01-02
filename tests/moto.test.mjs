@@ -83,7 +83,7 @@ test('en el aire el gas sube el morro y sin gas baja', () => {
 
 test('zonas: cada una castiga hacerlo mal y se pasa con su gesto', () => {
   for (const n of [4, 5, 6, 7, 8, 11, 12, 18, 20]) { newMoto(n);
-    for (let i = 1; i < saltosDe(n); i++) { newMoto(n); const z = tramo(i).zona; if (!z) continue;
+    for (let i = 1; i < saltosDe(n); i++) { newMoto(n); const z = tramo(i).zona; if (!z || z.tipo === 'balancin') continue;
       const pasa = f => { const s = en(n, z.a - 230, 520); let t = 0; while (s.x < z.b + 60 && !s.crash && t < 20) { stepMoto(s, f(s), 1 / 60); t += 1 / 60; } return { s, t }; };
       const mal = pasa(() => ({ gas: true }));
       const bien = pasa(z.tipo === 'cuesta' || z.tipo === 'dunas' ? s => ({ gas: s.rel < .5, fwd: true }) : z.tipo === 'baches' || z.tipo === 'hielo' ? () => ({}) : s => ({ gas: s.rel < .8, lean: s.rel < .45 }));
@@ -126,7 +126,7 @@ test('mundos: cada uno trae lo suyo, dibujado, y ninguno usa lo de otro', async 
   const P = piezas({}), viejos = ['piedras', 'troncos', 'barrera', 'neumaticos', 'barriles', 'paja', 'coche', 'agua', 'barro'];
   for (const [id, o] of Object.entries(OBSTACULOS)) { if (o.foso) assert.ok(FOSOS[id], id); else assert.ok(P.OBST[id] || viejos.includes(id), id); if (!viejos.includes(id)) assert.ok(CARTEL[id] && RESTOS[id], id); }
   for (let n = 1; n <= 24; n++) { newMoto(n); const M = mundoDe(n); let suyos = 0;
-    for (let i = 0; i < saltosDe(n); i++) { const s = tramo(i); if (M.propios.includes(s.obst)) suyos++; for (const m of MUNDOS) if (m !== M) assert.ok(!m.propios.includes(s.obst), `${s.obst} en ${M.id}`); if (s.zona) assert.ok(n === 1 || M.zonas.includes(s.zona.tipo) || s.zona.tipo === 'baches'); }
+    for (let i = 0; i < saltosDe(n); i++) { const s = tramo(i); if (M.propios.includes(s.obst)) suyos++; for (const m of MUNDOS) if (m !== M) assert.ok(!m.propios.includes(s.obst), `${s.obst} en ${M.id}`); if (s.zona) assert.ok(n === 1 || M.zonas.includes(s.zona.tipo) || ['baches', 'balancin'].includes(s.zona.tipo)); }
     assert.ok(suyos >= 2, `pantalla ${n}: solo ${suyos}`); }
 });
 test('más largas que antes, y se pueden acabar todas', () => {

@@ -79,11 +79,22 @@ export const ZONAS = {
   baches: { L: 560, n: 5 },        // de prisa rebotan y empinan: soltar gas o echarse ADELANTE
   hielo: { L: 520 },               // con gas la rueda patina y frena: soltarlo y dejarse llevar
   dunas: { L: 1260, alto: 120, n: 3 }, // tres cuestas seguidas: ADELANTE en cada una
+  balancin: { L: 520, alto: 62, medio: 200 }, // v4.86: un tronco que vuelca al pasar: quien venga detrás espera a que vuelva
 };
 // En las pistas propias, la velocidad que pide cada salto: la justa para que el obstáculo quepa debajo. Sin turbo: se pasan siempre.
 const SUAVE = 380, FUERTE = 470, hueco = (tipo, v) => Math.max(110, alcance(tipo, v, tipo === 'doble' ? 55 : 0) - 12);
 export const cabe = (tipo, obst, v = FUERTE) => !!OBSTACULOS[obst].foso || OBSTACULOS[obst].w <= hueco(tipo, v) - 45;
 const pide = (tipo, obst) => { let v = SUAVE; while (v < FUERTE && !cabe(tipo, obst, v)) v += 10; return v; };
+// El tronco balancín: el suelo que pisa cada moto es siempre el mismo (sube hasta el centro y baja, porque el tronco vuelca con ella).
+// Lo que cambia con el tiempo es si se puede subir. s.vuelco guarda cuándo volcó cada tronco; s.mira, las listas que hay que mirar: en una carrera, las de todos
+const sube = d => Math.sqrt(d * d + 900) - 30;
+const loma = (z, x) => Math.max(0, ZONAS.balancin.alto * (1 - sube(x - pivote(z)) / sube(ZONAS.balancin.medio)));
+export const pivote = z => (z.a + z.b) / 2, ESPERA = 1.2, VUELVE = .5;
+const volco = (s, i) => Math.max(-9, ...s.mira.map(l => l[i] ?? -9));
+export const libre = (s, i, t = s.t) => t - volco(s, i) >= ESPERA + VUELVE;
+// Hacia dónde está echado: -1, listo para subir; 1, volcado al otro lado
+export const echado = (s, i, t = s.t) => { const q = t - volco(s, i); return q < 0 || q >= ESPERA + VUELVE ? -1 : q < .15 ? q / .075 - 1 : q < ESPERA ? 1 : 1 - 2 * smooth((q - ESPERA) / VUELVE); };
+export const juntos = (...l) => { const v = {}; for (const s of l) { s.vuelco = v; s.mira = [v]; } return v; }; // los que corren a la vez comparten troncos
 const tramos = [];
 let pantalla = 1;
 export const saltosDe = n => esPista(n) ? n.t.length : n ? Math.min(13, 7 + Math.floor(n / 2)) : ESCUELA.length;
@@ -112,7 +123,8 @@ function construir(i) {
   const vReq = propio ? pide(tipo, obst) : turbo ? (!pantalla ? 600 : tipo === 'gigante' ? 590 : 650) : 320 + Math.min(130, dif * 13) + h(3) * 25;
   const from = p ? p.end : 260, level0 = p ? p.level : 0;
   // Zona de habilidad antes de la carrerilla
-  const Z = propio ? propio[2] || null : fin || i === 0 || esPista(pantalla) ? null : !pantalla ? [null, 'cuesta'][i] : pantalla === 1 ? [null, 'cuesta', null, 'barro', null, 'cuesta'][i] : i === 1 && pantalla < 4 ? M.zonas[0] : i === 3 && pantalla === 2 ? 'baches' : h(9) < .45 + pantalla * .03 ? M.zonas[Math.floor(h(10) * 3)] : null;
+  const suelto = j => hash((n * 1009 + j) * 131 + 11) >= .5; // el tronco balancín no quita sitio a los saltos seguidos
+  const Z0 = propio ? propio[2] || null : fin || i === 0 || esPista(pantalla) ? null : !pantalla ? [null, 'cuesta'][i] : pantalla === 1 ? [null, 'cuesta', null, 'barro', null, 'cuesta'][i] : i === 1 && pantalla < 4 ? M.zonas[0] : i === 3 && pantalla === 2 ? 'baches' : h(9) < .45 + pantalla * .03 ? M.zonas[Math.floor(h(10) * 3)] : null, Z = !propio && !fin && !esPista(pantalla) && pantalla > 1 && (i % 4 === 0 && i && suelto(i) || i % 4 === 1 && i > 4 && !suelto(i - 1)) ? 'balancin' : Z0;
   const alta = p && ALTAS.includes(p.tipo), za = alta || !pantalla ? 900 : 420; // sitio para aterrizar y leer el cartel
   const zona = Z ? { tipo: Z, a: from + za, b: from + za + ZONAS[Z].L } : null, f2 = zona ? zona.b : from;
   // Salto seguido: la rampa siguiente espera justo detrás del aterrizaje (contando el salto más largo a todo gas)
@@ -139,6 +151,8 @@ function construir(i) {
   const mid = f2 + (r - f2) * .14;
   for (let k = 0; k < 3; k++) s.pick.push({ id: `m${i}_${k}`, type: 'moneda', x: mid + k * 62, dy: 58 });
   if (turbo || i % 2 === 1) s.pick.push({ id: 't' + i, type: 'turbo', x: f2 + (r - f2) * .37, dy: 62 });
+  // Una caja con una jugada dentro (moto-trampas.js). Solo está cuando se corre contra otros
+  if (i % 3 === 1 && !seguido) s.pick.push({ id: 'j' + i, type: 'caja', x: f2 + (r - f2) * .56, dy: 62 });
   if (fin) s.pick = [];
   tramos.push(s);
   for (const q of s.pick) if (q.dy) q.y = groundH(q.x) + q.dy;
@@ -169,6 +183,7 @@ export const perfil = (s, u) => s.tipo === 'plataforma' ? smooth(u) : s.tipo ===
 export function groundH(x, s = tramoEn(x)) {
   const b = arcen(x, s);
   if (x < s.r) {
+    if (s.zona?.tipo === 'balancin') return x > s.zona.a && x < s.zona.b ? b + loma(s.zona, x) : b;
     if (s.zona?.tipo !== 'baches' || x <= s.zona.a || x >= s.zona.b) return b;
     return b + 9 * (1 - Math.cos((x - s.zona.a) / ZONAS.baches.L * Math.PI * 2 * ZONAS.baches.n));
   }
@@ -208,17 +223,23 @@ function truco(s, input, dt, ev) {
 
 // Mejoras de la moto (v4.80): nivel de 0 a 3 de cada una. Ayudan, pero el equilibrio lo sigue poniendo quien conduce
 export const MEJORADO = { motor: 0, turbo: 0, ruedas: 0, muelles: 0, iman: 0 }, MAX_MEJORA = 3;
-export const punta = mej => VMAX * (1 + .05 * (mej?.motor || 0));
+export const punta = mej => VMAX * (1 + .05 * (mej?.motor || 0)) * tamano(mej).vmax;
+// El tamaño de las ruedas (v4.86) no es mejor ni peor: las grandes corren más y se tragan los baches; las pequeñas salen antes y giran más en el aire.
+export const TAMANOS = { nor: { r: 22, vmax: 1, ac: 1, giro: 1, bache: 1, peso: 0 }, peq: { r: 17, vmax: .965, ac: 1.22, giro: 1.22, bache: 1.25, peso: -.1 }, gra: { r: 28, vmax: 1.035, ac: .86, giro: .84, bache: .5, peso: .12 } };
+const tamano = mej => TAMANOS[Object.hasOwn(TAMANOS, mej?.tam) ? mej.tam : 'nor'];
+// Lo que pesa: un motor grande cuesta más de frenar y de girar en el aire, pero empuja más fuerte
+export const pesoDe = mej => 1 + .07 * (mej?.motor || 0) + tamano(mej).peso;
 export function newMoto(n = 1, mejoras = null) {
   usarPantalla(n); const mej = { ...MEJORADO, ...mejoras };
-  return {
+  const s = {
     pantalla: esPista(n) ? n.m + 1 : n, exig: exigencia(n), metaX: metaX(), t: 0, meta: 0, ganada: false, combo: 0, bache: -1,
     x: 0, v: 0, y: rideY(0), vy: 0, air: false, airT: 0, airFrom: 0, sec: null, rot: 0,
     pitch: slopeAngle(0), pitchV: 0, rel: 0, relV: 0, wheelie: 0, // rel: rueda delantera levantada
-    mej, vmax: punta(mej), turbo: 40 + 15 * mej.turbo, turboOn: false, coins: 0, score: 0, dist: 0, hits: 0, saltos: 0,
+    mej, tam: tamano(mej), peso: pesoDe(mej), vuelco: {}, mira: [], cajas: false, caja: '', suerte: 0, golpes: [], escudo: 0, vmax: punta(mej), turbo: 40 + 15 * mej.turbo, turboOn: false, coins: 0, score: 0, dist: 0, hits: 0, saltos: 0,
     crash: null, inv: 0, minX: -120, squash: 0, over: false, reason: '', done: {}, shake: 0,
     truco: null, pulsado: false, hechos: [], trucos: 0, sig: Math.max(0, nivelDe(n) - 1),  // truco en marcha, los de este salto y los cobrados
   };
+  s.mira = [s.vuelco]; return s;
 }
 
 // Aterrizaje según el ángulo de la moto frente al suelo: limpio, brusco o caída.
@@ -296,7 +317,7 @@ export function stepMoto(s, input, dt) {
 }
 function paso(s, input, dt, ev) {
   s.inv = Math.max(0, s.inv - dt); s.shake = Math.max(0, s.shake - dt);
-  s.squash += (0 - s.squash) * Math.min(1, 7 * dt);
+  s.squash += (0 - s.squash) * Math.min(1, (7 - 1.3 * s.mej.muelles) * dt); s.escudo = Math.max(0, s.escudo - dt);
   s.turboOn = !!(input.turbo && s.turbo > 0 && !s.meta);
   if (s.turboOn) { s.turbo = Math.max(0, s.turbo - 30 * (1 - .15 * s.mej.turbo) * dt); if (s.turbo === 0) ev.push('turbo-fin'); }
 
@@ -305,14 +326,19 @@ function paso(s, input, dt, ev) {
     // A rebufo (v4.85): justo detrás de otro se corta el viento. Algo más de punta y el turbo se va llenando (quién va detrás lo dice rebufo() de moto-rivales.js)
     const reb = !!(input.rebufo && input.gas && !s.meta), tope = s.vmax * (reb ? REBUFO : 1); if (reb) { s.turbo = Math.min(100, s.turbo + 8 * dt); if (!s.reb) ev.push('rebufo'); } s.reb = reb;
     if (s.turboOn) s.v += 760 * dt;
-    else if (input.gas && s.v < tope && !s.meta) s.v += 350 * (1 + .15 * s.mej.motor) * dt;
+    else if (input.gas && s.v < tope && !s.meta) s.v += 350 * (1 + .15 * s.mej.motor) * s.tam.ac * dt;
     if (s.meta) s.v -= 520 * dt * Math.sign(s.v || 1);
-    s.v -= s.v * .30 * dt + slope * 260 * dt;           // rozamiento y pendiente
+    const suelta = !input.gas && !s.turboOn && s.zona !== 'hielo' && !s.meta;
+    s.v -= s.v * .30 * (suelta ? 1 - .17 * s.mej.motor : 1) * dt + slope * 260 * dt; // rozamiento y pendiente: con más motor, al soltar gas tarda más en pararse
+    if (suelta && input.lean && s.rel < .05 && s.v > 0) s.v = Math.max(0, s.v - 420 / s.peso ** 2 * dt); // ATRÁS sin gas: el freno
     if (s.v > tope && !s.turboOn) s.v -= (s.v - tope) * 1.6 * dt;
     s.v = clamp(s.v, -140, VTURBO);
     if (!input.gas && Math.abs(s.v) < 30 && Math.abs(slope) < .3) s.v *= Math.max(0, 1 - 6 * dt);
-    s.x += s.v * dt;
+    const antes = s.x; s.x += s.v * dt;
     if (s.x < s.minX) { s.x = s.minX; s.v = Math.max(0, s.v); }
+    { const k = tramoEn(s.x), p = k.zona?.tipo === 'balancin' ? pivote(k.zona) : 0, e = p - ZONAS.balancin.medio - HB;
+      if (p && antes < e && s.x >= e && !libre(s, k.i)) { s.x = e - .5; if (s.v > 90) { ev.push('tope'); s.squash = .6; } s.v = s.v > 200 ? -s.v * .2 : 0; s.rel = Math.min(s.rel, .1); s.relV = 0; } // volcado: toca esperar
+      else if (p && antes < p && s.x >= p) { s.vuelco[k.i] = s.t; ev.push('vuelca'); } }
 
     const sec = tramoEn(s.x), z = sec.zona && s.x + HB > sec.zona.a && s.x < sec.zona.b ? sec.zona.tipo : '', agarre = 1 - .22 * s.mej.ruedas;
     s.zona = z;
@@ -326,12 +352,12 @@ function paso(s, input, dt, ev) {
     }
     if (z === 'baches') {
       const k = Math.floor((s.x + HB - sec.zona.a) / (ZONAS.baches.L / ZONAS.baches.n));
-      if (k !== s.bache) { s.bache = k; const f = clamp((s.v - 270) / 300, 0, 1) * agarre;
+      if (k !== s.bache) { s.bache = k; const f = clamp((s.v - 270) / 300, 0, 1) * agarre * s.tam.bache * (1 - .12 * s.mej.muelles);
         if (f > .1) { s.relV += (input.fwd ? .25 : 1.75) * f * (.6 + .4 * s.exig); s.v *= 1 - .07 * f; s.squash = f * .8; ev.push('bache'); } }
     } else s.bache = -1;
     // Equilibrio: el gas levanta la rueda delantera (más a poca velocidad, cuesta arriba y con turbo);
     // el peso la baja, pero cada vez menos cuanto más levantada va.
-    const E = .7 + .3 * s.exig, par = s.meta ? 0 : (input.gas || s.turboOn ? 5.6 * (1 - .74 * Math.min(1, Math.abs(s.v) / VMAX)) + (s.turboOn ? .9 : 0) + Math.max(0, slope) * 9 : 0) * E;
+    const E = .7 + .3 * s.exig, par = s.meta ? 0 : (input.gas || s.turboOn ? 5.6 * (1 - .74 * Math.min(1, Math.abs(s.v) / VMAX)) + (s.turboOn ? .9 : 0) + Math.max(0, slope) * 9 : 0) * E * (1 + .05 * s.mej.muelles); // muy blanda: cabecea más al acelerar
     s.relV += (par - (2.9 - 1.5 * Math.min(1, s.rel)) + (input.lean && s.v > 90 ? 3.4 : 0) - (input.fwd ? 6.5 : 0) - (s.meta ? 6 : 0) - (input.gas || s.rel < .05 ? 0 : 2.2)) * dt;
     s.relV *= Math.max(0, 1 - 2.4 * dt);
     s.rel += s.relV * dt;
@@ -364,7 +390,7 @@ function paso(s, input, dt, ev) {
     const giro = (input.lean ? 1 : 0) - (input.fwd ? 1 : 0), e = s.exig;
     const deriva = (input.gas || s.turboOn ? 1.15 : -.75) * (.55 + .45 * e);
     const ayuda = clamp(wrapPi(anguloCaida(s) - s.pitch) * 2, -1, 1) * (1 - e) * .8;
-    s.pitchV += ((giro ? giro * 5.2 : deriva + ayuda) - s.pitchV) * Math.min(1, (giro ? 6 : 4.5) * dt);
+    s.pitchV += ((giro ? giro * 5.2 * s.tam.giro * (1 - .04 * s.mej.motor) : deriva + ayuda) - s.pitchV) * Math.min(1, (giro ? 6 : 4.5) * dt);
     s.pitch += s.pitchV * dt; s.rot += s.pitchV * dt; truco(s, input, dt, ev);
     if (choca(s, sec, ev)) return;
     aterriza(s, sec, ev); if (s.crash) return;
@@ -373,9 +399,10 @@ function paso(s, input, dt, ev) {
   s.score += Math.max(0, s.v) * dt * .012;              // puntos por avanzar
 
   for (const sec of tramosEntre(s.x - 80, s.x + 80)) for (const p of sec.pick) {
-    if (s.done[p.id] || Math.hypot(p.x - s.x, p.y - (s.y + 48)) > 72 + 30 * s.mej.iman) continue;
+    if (s.done[p.id] || p.type === 'caja' && (!s.cajas || s.caja) || Math.hypot(p.x - s.x, p.y - (s.y + 48)) > 72 + 30 * s.mej.iman) continue;
     s.done[p.id] = 1;
     if (p.type === 'moneda') { s.coins++; s.score += 10; ev.push('moneda'); }
+    else if (p.type === 'caja') { s.caja = hash(sec.i * 7 + s.suerte) < .5 ? 'charco' : 'globo'; ev.push('caja-' + s.caja); }
     else { s.turbo = Math.min(100, s.turbo + 55); ev.push('turbo-carga'); }
   }
   if (!s.meta && s.x >= s.metaX && !s.air) { s.meta = .001; s.ganada = true; s.reason = '¡Meta!'; s.score += 200; ev.push('meta'); }
