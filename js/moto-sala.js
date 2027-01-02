@@ -25,7 +25,7 @@ export function abreLinea(box, o) {
   function cierra() { if (!vivo) return; vivo = false; suelta(); clearInterval(iv); removeEventListener('pagehide', adios); P.remove(); o.sale(); }
   // Con un casco en juego, irse es perderlo: se avisa antes. Si se corta la conexión, no se pierde
   function seguroSale() { if (q('.ln-aviso')) return; const d = document.createElement('div'); d.className = 'ln-aviso'; d.setAttribute('role', 'alertdialog'); d.innerHTML = '<p>Si te vas ahora, pierdes el casco que has puesto en juego.</p><div><button class="ln-ya">Me quedo</button><button class="ln-va">Irme y perderlo</button></div>'; P.appendChild(d);
-    d.querySelector('.ln-ya').onclick = () => { sfx('click'); d.remove(); }; d.querySelector('.ln-va').onclick = () => { sfx('click'); o.cascos({ pierdo: S?.cid, quien: 'la copa' }); suelta(true); entrada(); }; }
+    d.querySelector('.ln-ya').onclick = () => { sfx('click'); d.remove(); }; d.querySelector('.ln-va').onclick = () => { sfx('click'); o.cascos({ pierdo: S?.cid, quien: 'quien ganó' }); suelta(true); entrada(); }; }
   const adios = () => S?.sale(); addEventListener('pagehide', adios);
 
   function entrada(msg = '') {
@@ -86,7 +86,7 @@ export function abreLinea(box, o) {
     d.querySelectorAll('[data-id]').forEach(b => { pintaCasco(b.querySelector('canvas'), o.guardado.cascos[b.dataset.id]); b.onclick = () => { sfx('click'); usa(b.dataset.id); }; });
     d.querySelector('.ln-no-va').onclick = () => { sfx('click'); usa(''); }; const n = d.querySelector('.v-nuevo'); if (n) n.onclick = () => { sfx('click'); d.remove(); taller(box, o.guardado, id => { o.guarda(); S?.pon(id, o.guardado.cascos[id]); }, () => { if (vista === 'sala' && S) sala(); }); };
   }
-  const quita = () => box.querySelectorAll('.ln-elige,.v-taller').forEach(x => x.remove());
+  const quita = () => box.querySelectorAll('.ln-elige,.v-taller,.ln-aviso').forEach(x => x.remove());
   const espera = corren => { if (!S) return; if (!corren && S.apuesta()) { const f = S.faltan(); dice(S.lista().length < 2 ? 'Para jugarse un casco hacen falta al menos dos personas.' : f.includes(S.id) ? 'Toca «Elige tu casco» para entrar en el juego.' : f.length ? `Falta el casco de ${f.map(S.nombre).join(' y de ')}.` : S.anfitrion ? '¡Cascos en juego! Quien gane la copa se los lleva.' : `Cascos en juego. Esperando a que ${S.nombre(S.lista()[0])} empiece…`); return; } const a = Math.ceil(S.quedan() / 1000), n = S.lista().length;
     dice(corren ? 'Hay una carrera en marcha. Entras en la siguiente.' : a ? `La carrera empieza en ${a}` : S.anfitrion ? n < 2 ? S.h.pub ? 'Esperando pilotos… Puedes empezar ya contra la máquina.' : 'Di estos números a tus amigos para que entren.' : '¡Ya sois ' + n + '! Cuando queráis, a correr.' : `Esperando a que ${S.nombre(S.lista()[0])} empiece…`); };
 
@@ -104,6 +104,8 @@ export function abreLinea(box, o) {
     if (!vivo) return;
     if (que === 'fuera') { quita(); const c = S?.mando || '', H = S?.herencia; if (H) { o.cascos({ gano: [H] }); S = null; T?.cierra(); T = null; turno++; o.para(); entrada(`${esc(c)} se ha ido a mitad de la copa. ¡Te quedas con su casco!`); return; } S = null; T?.cierra(); T = null; publica = false; turno++; o.para(); entrada(c ? `${esc(c)} ha cerrado la sala.` : 'Se ha cerrado la sala.'); return; }
     if (!S) return; // todavía entrando
+    if (que === 'solo') { quita(); o.para(); const b = S.cobra(), n = b?.gano?.length; if (n) o.cascos(b); S.vuelve(); sala(); // los demás se han ido
+      const d = document.createElement('div'); d.className = 'ln-aviso'; d.setAttribute('role', 'alertdialog'); d.innerHTML = `<p>${n ? `Los demás se han ido. ¡Ganas la copa y ${n > 1 ? 'sus cascos' : 'su casco'}!` : 'Los demás han perdido la conexión. La copa se anula y cada uno conserva su casco.'}</p><div>${n ? b.gano.map(() => '<canvas></canvas>').join('') : ''}</div><button class="ln-ya">Vale</button>`; box.appendChild(d); d.onclick = e => e.stopPropagation(); d.querySelectorAll('canvas').forEach((c, i) => pintaCasco(c, b.gano[i].dis)); d.querySelector('button').onclick = () => { sfx('click'); d.remove(); }; return; }
     if (que === 'carrera') { quita(); botin = null; if (!o.deja()) { cierra(); return; } premio = null; P.hidden = true; vista = 'carrera'; haptic(30); o.corre(S.carrera, S); return; }
     if (que === 'res') { const r = S.res(), l = S.final() ? copaDe(r.orden) : null; premio = o.acaba(r.orden, r.orden.findIndex(x => x.id === S.id) + 1, l ? l.findIndex(x => x.id === S.id) + 1 : 0); botin = S.cobra(); if (botin && (botin.gano ? !botin.gano.length : !botin.pierdo)) botin = null; if (botin) o.cascos(botin); puntos(); return; }
     if (vista === 'copa' && !S.h?.car) { sala(); return; } // otra vuelta a la sala, para volver a elegir casco

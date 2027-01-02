@@ -17,7 +17,7 @@ export const colorDe = id => (FONDOS.find(x => x.id === id) || FONDOS[0]).c;
 
 const esId = k => /^c[a-z0-9]{4,20}$/.test(k), nom = x => typeof x === 'string' ? x.replace(/[<>&"'`\u0000-\u001f]/g, '').slice(0, 14) : '';
 export function leeCascos(x) {
-  const o = {}; for (const [k, v] of Object.entries(obj(x)).slice(0, 200)) { if (!esId(k) || !v || typeof v !== 'object') continue; o[k] = { ...limpiaDis(v), h: Number.isFinite(v.h) ? v.h : 0 }; if (nom(v.de)) o[k].de = nom(v.de); if (nom(v.fue)) o[k].fue = nom(v.fue); }
+  const o = {}; for (const [k, v] of Object.entries(obj(x)).slice(0, 200)) { if (!esId(k) || !v || typeof v !== 'object') continue; o[k] = { ...limpiaDis(v), h: Number.isFinite(v.h) ? v.h : 0 }; if (nom(v.de)) o[k].de = nom(v.de); if (nom(v.fue) && v.fue !== 'la copa') o[k].fue = nom(v.fue); } // «la copa» lo ponía la 4.86.0 al irse, y podía perderse sin que nadie lo ganara: se devuelven
   return o;
 }
 const nuevoId = (g, azar) => { let id; do id = 'c' + Array.from({ length: 9 }, () => Math.floor(azar() * 36).toString(36)).join(''); while (g.cascos[id]); return id; };

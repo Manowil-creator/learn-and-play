@@ -11,7 +11,7 @@ import { cliente } from './nube.js';
 
 export const MAX = 4, CARRERAS = 3, PUNTOS = [10, 6, 4, 2], SIN_LLEGAR = 1, PREMIO_COPA = [50, 25, 10, 0];
 export const DIFICULTAD = [{ n: 'Fácil', de: 1 }, { n: 'Media', de: 5 }, { n: 'Difícil', de: 13 }];
-const V = 'lpm2', SALIDA = 4200, CIERRE = 25000, TOPE = 240000, DESCANSO = 12000, AUTO = 12000, PERDIDO = 12000, CADA = 3000, PASO = 1 / 60, ADIVINA = 1.1;
+const V = 'lpm2', SALIDA = 4200, CIERRE = 25000, TOPE = 240000, DESCANSO = 12000, AUTO = 12000, PERDIDO = 12000, AUSENTE = 5000, CADA = 3000, PASO = 1 / 60, ADIVINA = 1.1;
 const fin = Number.isFinite, num = (x, a, b, d = 0) => fin(x) ? Math.max(a, Math.min(b, x)) : d, red = (x, k = 100) => Math.round(x * k) / k;
 const esId = x => typeof x === 'string' && /^[a-z0-9]{6,12}$/.test(x), esBot = x => typeof x === 'string' && /^bot[0-2]$/.test(x), esCodigo = x => typeof x === 'string' && /^\d{6}$/.test(x);
 export const nuevoId = (azar = Math.random) => 'j' + Array.from({ length: 9 }, () => Math.floor(azar() * 36).toString(36)).join('');
@@ -148,7 +148,9 @@ export function creaSala({ canal, codigo, anfitrion = false, publica = false, di
   // v: se ha ido a propósito. Si hay cascos en juego, lo pierde; si se cortó la conexión, no
   function fuera(q, v) { const g = G.get(q), b = S.h?.bote; if (v && anfitrion && b && !b.gana && b.l.some(x => x.id === q)) idos.add(q);
     if (v && g.rol === 'h' && b && !b.gana && b.l.some(x => x.id === q)) { const tot = x => g.res?.orden.find(o => o.id === x)?.tot || 0, l = b.l.filter(x => x.id !== q && g.lista.includes(x.id)).sort((x, y) => tot(y.id) - tot(x.id)); if (l[0]?.id === id) S.herencia = b.l.find(x => x.id === q); } // se fue quien mandaba: su casco, para quien iba por delante
-    G.delete(q); if (g.rol === 'h') { avisa('fuera'); S.sale(); return; } if (anfitrion) S.tic(); avisa('sala'); }
+    G.delete(q); if (g.rol === 'h') { avisa('fuera'); S.sale(); return; } if (anfitrion) { if (b && !b.gana && b.l.some(x => x.id === id) && !b.l.some(x => G.has(x.id))) { solo(); return; } S.tic(); } avisa('sala'); }
+  // Ya no queda nadie más en la copa de cascos: se acaba aquí. Gana quien sigue, con los cascos de los que se fueron a propósito (v4.86.1)
+  function solo() { const b = mio.bote; b.l = b.l.filter(x => x.id === id || idos.has(x.id)); b.gana = id; S.carrera = null; mio.car = mio.res = null; mio.apu = false; resT = 0; idos.clear(); S.tic(); avisa('solo'); }
   function abre(car) { S.carrera = creaCarrera({ car, dif: S.dif, yo: id, gente: q => G.has(q) ? { ...G.get(q), piel: piel(q) } : null, manda: a => C.manda('m', { id, a }), juega: a => C.manda('x', { id, a }), ahora }); }
   function delHost(h) {
     if (h.car) { const t0 = ahora() + h.car.queda;
@@ -158,10 +160,11 @@ export function creaSala({ canal, codigo, anfitrion = false, publica = false, di
   }
   // ───── La copa de cascos: solo en salas con código. Cada uno pone uno de los suyos y quien gana se los lleva todos ─────
   const enBote = () => { const b = S.h?.bote; return b && !b.gana && b.l.some(q => q.id === id) ? b : null; };
-  S.apuesta = () => !!S.h?.apu; S.cadaUno = () => !!S.h?.mot; S.puesto = q => q === id ? mio.ap : G.get(q)?.ap || null; S.enJuego = () => !!enBote() && !muerta; S.cid = '';
+  S.apuesta = () => !!S.h?.apu; S.cadaUno = () => !!S.h?.mot; S.puesto = q => q === id ? mio.ap : G.get(q)?.ap || null; S.enJuego = () => !muerta && !!enBote()?.l.some(q => G.has(q.id) && ahora() - G.get(q.id).visto < AUSENTE); // si no hay nadie más, no hay a quién darle el casco: irse no lo pierde
+  S.cid = '';
   S.ponMot = v => { if (!anfitrion || publica || S.corriendo()) return; mio.mot = !!v; publica_(); avisa('sala'); };
   S.ponApu = v => { if (!anfitrion || publica || S.corriendo()) return; mio.apu = !!v; publica_(); avisa('sala'); };
-  S.pon = (cid, dis) => { if (S.enJuego()) return; S.cid = dis ? cid : ''; mio.ap = dis ? limpiaDis(dis) : null; publica_(); avisa('sala'); };
+  S.pon = (cid, dis) => { if (enBote()) return; S.cid = dis ? cid : ''; mio.ap = dis ? limpiaDis(dis) : null; publica_(); avisa('sala'); };
   S.faltan = () => S.apuesta() ? S.lista().filter(q => !S.puesto(q)) : [];
   S.puede = () => !S.apuesta() || !!mio.bote && !mio.bote.gana || S.lista().length > 1 && !S.faltan().length;
   // Al acabar: qué me llevo o a quién le doy el mío. Una sola vez por copa
@@ -210,7 +213,8 @@ export function creaSala({ canal, codigo, anfitrion = false, publica = false, di
     // En una sala pública la primera carrera sale sola, para que nadie espere de más
     if (publica && !mio.car) { if (mio.lista.length > 1 && !autoT) { autoT = t + AUTO; publica_(); } else if (mio.lista.length < 2 && autoT) { autoT = 0; publica_(); } if (autoT && t >= autoT) S.empieza(); }
   };
-  S.sale = (queriendo = false) => { if (muerta) return; C.manda('bye', { id, v: queriendo ? 1 : 0 }); muerta = true; clearInterval(iv); clearTimeout(cola); setTimeout(() => C.cierra(), 150); };
+  S.sale = (queriendo = false) => { if (muerta) return; const bye = () => C.manda('bye', { id, v: queriendo ? 1 : 0 }); bye(); if (queriendo && reloj) { setTimeout(bye, 120); setTimeout(bye, 300); } // de irse depende un casco: se dice más de una vez
+  muerta = true; clearInterval(iv); clearTimeout(cola); setTimeout(() => C.cierra(), queriendo ? 450 : 150); };
   S.muerta = () => muerta; S.listo = C.listo; const iv = reloj ? setInterval(S.tic, 250) : 0; return S;
 }
 
